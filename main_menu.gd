@@ -5,6 +5,7 @@ var billing
 var premium_purchase_option_id: String = ""
 var premium_offer_id: String = ""
 var premium_dialog_price_lbl: Label = null
+var premium_dialog_currency_lbl: Label = null
 var _pending_manual_restore: bool = false
 var _restore_timeout_token: int = 0
 
@@ -601,6 +602,8 @@ var rand_a_btn: Button
 var single_random_btn: Button = null
 var top_stripe_panel: PanelContainer
 var main_scroll: ScrollContainer
+var home_scroll: ScrollContainer = null
+var away_scroll: ScrollContainer = null
 
 # --- TAB NAVIGATION ---
 var current_tab: int = 1   # 0=Stats, 1=Home, 2=Shop
@@ -1171,61 +1174,53 @@ func _ready():
 	var s_gap_search_h = Control.new(); s_gap_search_h.custom_minimum_size = Vector2(0, 4 if is_tablet else 6); home_col.add_child(s_gap_search_h)
 	var s_gap_search_a = Control.new(); s_gap_search_a.custom_minimum_size = Vector2(0, 4 if is_tablet else 6); away_col.add_child(s_gap_search_a)
 	
-	var scroll_both = ScrollContainer.new()
-	scroll_both.name = "ScrollContainer"
-	scroll_both.custom_minimum_size = Vector2(max_w, 140 if is_tablet else 200)
-	scroll_both.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	scroll_both.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll_both.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll_both.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	var v_sc = scroll_both.get_v_scroll_bar()
-	v_sc.custom_minimum_size.x = 6
-	
-	var sb_style = StyleBoxFlat.new()
-	sb_style.bg_color = Color8(255, 255, 255, 12)
-	sb_style.corner_radius_top_left = 3; sb_style.corner_radius_top_right = 3
-	sb_style.corner_radius_bottom_left = 3; sb_style.corner_radius_bottom_right = 3
-	
-	var gb_style = StyleBoxFlat.new()
-	gb_style.bg_color = active_theme.accent.lightened(0.2)
-	gb_style.corner_radius_top_left = 3; gb_style.corner_radius_top_right = 3
-	gb_style.corner_radius_bottom_left = 3; gb_style.corner_radius_bottom_right = 3
-	gb_style.expand_margin_top = -14
-	gb_style.expand_margin_bottom = -14
-	
-	var gb_hover = gb_style.duplicate()
-	gb_hover.bg_color = active_theme.accent.lightened(0.38)
-	
-	v_sc.add_theme_stylebox_override("scroll", sb_style)
-	v_sc.add_theme_stylebox_override("grabber", gb_style)
-	v_sc.add_theme_stylebox_override("grabber_highlight", gb_hover)
-	v_sc.add_theme_stylebox_override("grabber_pressed", gb_hover)
-	
-	list_shifter_vbox.add_child(scroll_both)
-	main_scroll = scroll_both
+	var create_team_col_scroll = func(scroll_name: String) -> ScrollContainer:
+		var sc = ScrollContainer.new()
+		sc.name = scroll_name
+		sc.custom_minimum_size = Vector2(320, 140 if is_tablet else 200)
+		sc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+		return sc
 	
 	var lists_hbox = HBoxContainer.new()
-	lists_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lists_hbox.name = "TeamListsHBox"
+	lists_hbox.custom_minimum_size = Vector2(max_w, 140 if is_tablet else 200)
+	lists_hbox.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	lists_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lists_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	lists_hbox.add_theme_constant_override("separation", 20) # Match header columns gap
-	scroll_both.add_child(lists_hbox)
+	list_shifter_vbox.add_child(lists_hbox)
+	
+	home_scroll = create_team_col_scroll.call("HomeScrollContainer")
+	lists_hbox.add_child(home_scroll)
+	main_scroll = home_scroll
+	
+	away_scroll = create_team_col_scroll.call("AwayScrollContainer")
+	lists_hbox.add_child(away_scroll)
 	
 	home_list = VBoxContainer.new()
 	home_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	home_list.custom_minimum_size = Vector2(320, 0)
+	home_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	home_list.add_theme_constant_override("separation", 6 if is_tablet else 8)
-	lists_hbox.add_child(home_list)
+	home_scroll.add_child(home_list)
 	
 	away_list = VBoxContainer.new()
 	away_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	away_list.custom_minimum_size = Vector2(320, 0)
+	away_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	away_list.add_theme_constant_override("separation", 6 if is_tablet else 8)
-	lists_hbox.add_child(away_list)
+	away_scroll.add_child(away_list)
 	
 	TEAM_NAMES = Global.TEAMS.keys()
 	home_selected = Global.home_selected
 	away_selected = Global.away_selected
+	_sync_league_dropdown_to_team(Global.home_team_name, true, false)
+	_sync_league_dropdown_to_team(Global.away_team_name, false, false)
 	populate_teams()
+	call_deferred("_scroll_team_lists_to_selected", true, true, false)
 	
 	# --- RASTGELE, MAC HAKKI KARTI & MACI BASLAT DOCK ALANI ---
 	var pre_action_gap = Control.new()
@@ -1818,10 +1813,35 @@ func _get_premium_cta_verb() -> String:
 func _format_premium_buy_text() -> String:
 	var lang = Global.current_lang
 	var price_str = Global.get_formatted_premium_price()
-	var fmt = LANG.get(lang, LANG["ENG"]).get("SHOP_BUY", "%s — BUY NOW")
+	var fmt = LANG.get(lang, LANG["ENG"]).get("SHOP_BUY", "%s : BUY NOW").replace("—", ":")
 	if "%s" in fmt:
 		return fmt % price_str
-	return price_str + " — " + fmt
+	return price_str + " : " + fmt
+
+func _get_elite_club_feature_tags() -> Array:
+	var lang = Global.current_lang
+	var tags_map = {
+		"TR": ["Reklamsız", "Tüm Kozmetikler", "Sınırsız Maç"],
+		"ENG": ["Ad-Free", "All Cosmetics", "Unlimited Matches"],
+		"ESP": ["Sin Anuncios", "Todos Cosméticos", "Partidos Ilimitados"],
+		"POR": ["Sem Anúncios", "Todos Cosméticos", "Jogos Ilimitados"],
+		"ITA": ["Zero Pubblicità", "Tutti Cosmetici", "Partite Illimitate"]
+	}
+	return tags_map.get(lang, tags_map["ENG"])
+
+func _get_elite_club_muted_perks_line() -> String:
+	return "  •  ".join(PackedStringArray(_get_elite_club_feature_tags()))
+
+func _get_elite_club_onetime_note() -> String:
+	var lang = Global.current_lang
+	var notes = {
+		"TR": "TEK SEFERLİK ÖDEME",
+		"ENG": "ONE-TIME UNLOCK",
+		"ESP": "PAGO ÚNICO",
+		"POR": "PAGAMENTO ÚNICO",
+		"ITA": "ACQUISTO SINGOLO"
+	}
+	return notes.get(lang, notes["ENG"])
 
 func _format_premium_currency_badge_text() -> String:
 	var price_str = Global.get_formatted_premium_price()
@@ -1888,7 +1908,14 @@ func _on_billing_query_product_details_response(response: Dictionary):
 					Global.set_play_billing_price(price_str, currency_code, amount_micros)
 					print("[Billing] Loaded dynamic regional price: ", Global.get_formatted_premium_price(), " currency=", currency_code, " option_id=", premium_purchase_option_id, " offer_id='", premium_offer_id, "'")
 					if is_instance_valid(premium_dialog_price_lbl):
-						premium_dialog_price_lbl.text = _format_premium_currency_badge_text()
+						premium_dialog_price_lbl.text = Global.get_formatted_premium_price()
+					if is_instance_valid(premium_dialog_currency_lbl):
+						var dlg_cc = Global.get_premium_currency_code()
+						var dlg_fp = Global.get_formatted_premium_price()
+						var show_cc = (dlg_cc != "" and not (dlg_cc in dlg_fp))
+						premium_dialog_currency_lbl.text = dlg_cc
+						if is_instance_valid(premium_dialog_currency_lbl.get_parent()):
+							premium_dialog_currency_lbl.get_parent().visible = show_cc
 					update_theme_visuals()
 					_refresh_shop_tab()
 	else:
@@ -2161,9 +2188,22 @@ func update_theme_visuals():
 				else:
 					entry["node"].text = " " + LANG[lang].get("PRO_ACTIVE", "ELİT AKTİF")
 			else:
-				entry["node"].text = _get_premium_cta_verb()
+				entry["node"].text = ""
+		elif t == "label_premium_cta_verb" and entry["node"] is Label:
+			entry["node"].text = _get_premium_cta_verb()
 		elif t == "label_premium_price_badge" and entry["node"] is Label:
-			entry["node"].text = _format_premium_currency_badge_text()
+			entry["node"].text = Global.get_formatted_premium_price()
+		elif t == "label_premium_price_amount" and entry["node"] is Label:
+			entry["node"].text = Global.get_formatted_premium_price()
+		elif t == "label_premium_currency_code" and entry["node"] is Label:
+			var p_cc = Global.get_premium_currency_code()
+			var p_fp = Global.get_formatted_premium_price()
+			entry["node"].text = p_cc
+			entry["node"].visible = (p_cc != "" and not (p_cc in p_fp))
+		elif t == "label_premium_muted_perks" and entry["node"] is Label:
+			entry["node"].text = _get_elite_club_muted_perks_line()
+		elif t == "label_premium_onetime_note" and entry["node"] is Label:
+			entry["node"].text = _get_elite_club_onetime_note()
 		elif LANG[lang].has(entry["key"]):
 			var txt = LANG[lang][entry["key"]]
 			if t == "label" and entry["node"] is Label:
@@ -2204,16 +2244,17 @@ func update_theme_visuals():
 			elif t == "placeholder" and entry["node"] is LineEdit:
 				entry["node"].add_theme_color_override("font_placeholder_color", Color.WHITE)
 
-	if is_instance_valid(main_scroll):
-		var v_sc = main_scroll.get_v_scroll_bar()
-		var gb_style = v_sc.get_theme_stylebox("grabber")
-		if gb_style is StyleBoxFlat:
-			gb_style.bg_color = active_theme.accent.darkened(0.2)
-			gb_style.expand_margin_top = -14
-			gb_style.expand_margin_bottom = -14
-			v_sc.add_theme_stylebox_override("grabber", gb_style)
-			v_sc.add_theme_stylebox_override("grabber_highlight", gb_style)
-			v_sc.add_theme_stylebox_override("grabber_pressed", gb_style)
+	for sc_node in [home_scroll, away_scroll]:
+		if is_instance_valid(sc_node):
+			var v_sc = sc_node.get_v_scroll_bar()
+			var gb_style = v_sc.get_theme_stylebox("grabber")
+			if gb_style is StyleBoxFlat:
+				gb_style.bg_color = active_theme.accent.darkened(0.2)
+				gb_style.expand_margin_top = -14
+				gb_style.expand_margin_bottom = -14
+				v_sc.add_theme_stylebox_override("grabber", gb_style)
+				v_sc.add_theme_stylebox_override("grabber_highlight", gb_style)
+				v_sc.add_theme_stylebox_override("grabber_pressed", gb_style)
 	
 	if league_dropdown_home: style_popup_menu(league_dropdown_home.get_popup())
 	if league_dropdown_away: style_popup_menu(league_dropdown_away.get_popup())
@@ -4075,6 +4116,7 @@ func _on_swap_teams_pressed():
 
 	Global.save_progression()
 	populate_teams()
+	call_deferred("_scroll_team_lists_to_selected", true, true, true)
 
 	if is_instance_valid(versus_badge):
 		versus_badge.pivot_offset = versus_badge.size * 0.5
@@ -4110,6 +4152,7 @@ func populate_teams():
 	
 	var create_team_btn = func(team: String, is_home_col: bool) -> Button:
 		var btn = Button.new()
+		btn.set_meta("team_key", team)
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		btn.custom_minimum_size = Vector2(320, 52 if is_tablet else 64)
 		
@@ -4594,6 +4637,32 @@ func _update_start_button_display():
 		elif Global.current_lang == "POR": vip_txt = "PARTIDAS ILIMITADAS"
 		elif Global.current_lang == "ITA": vip_txt = "PARTITE ILLIMITATE"
 		match_fee_lbl.text = vip_txt
+	elif Global.UNLIMITED_MATCHES_PROMO:
+		if is_instance_valid(match_fee_chip): match_fee_chip.visible = false
+		if is_instance_valid(match_fee_divider): match_fee_divider.visible = false
+		sb.bg_color = Color8(12, 40, 24, 232)
+		sb.border_color = Color8(34, 197, 94)
+		sb.shadow_color = Color8(0, 0, 0, 90)
+		sb.shadow_size = 6
+		sb.shadow_offset = Vector2(0, 2)
+		if is_instance_valid(match_fee_icon):
+			match_fee_icon.visible = true
+			if ResourceLoader.exists("res://match_ticket_icon.svg"):
+				match_fee_icon.texture = load("res://match_ticket_icon.svg")
+			else:
+				match_fee_icon.texture = null
+			match_fee_icon.modulate = Color8(110, 255, 160)
+			match_fee_icon.queue_redraw()
+		if is_instance_valid(match_fee_dots):
+			match_fee_dots.visible = false
+		match_fee_lbl.add_theme_color_override("font_color", Color.WHITE)
+		match_fee_lbl.add_theme_font_size_override("font_size", 18 if is_tablet else 19)
+		var promo_txt = "SINIRSIZ MAÇ"
+		if Global.current_lang == "ENG": promo_txt = "UNLIMITED MATCHES"
+		elif Global.current_lang == "ESP": promo_txt = "PARTIDOS ILIMITADOS"
+		elif Global.current_lang == "POR": promo_txt = "PARTIDAS ILIMITADAS"
+		elif Global.current_lang == "ITA": promo_txt = "PARTITE ILLIMITATE"
+		match_fee_lbl.text = promo_txt
 	else:
 		if is_instance_valid(match_fee_chip): match_fee_chip.visible = false
 		if is_instance_valid(match_fee_divider): match_fee_divider.visible = false
@@ -4857,6 +4926,78 @@ func _show_insufficient_tokens_dialog():
 	)
 	btn_vbox.add_child(close_btn)
 
+func _get_league_dropdown_index_for_id(league_id: String) -> int:
+	for i in range(LEAGUE_FILTER_CONFIG.size()):
+		if LEAGUE_FILTER_CONFIG[i].get("id", "") == league_id:
+			return i
+	return -1
+
+func _sync_league_dropdown_to_team(team_key: String, is_home: bool, clear_search: bool = true) -> void:
+	if not Global.TEAMS.has(team_key):
+		return
+	var team_lg = str(Global.TEAMS[team_key].get("league", "TURKEY"))
+	var target_idx = _get_league_dropdown_index_for_id(team_lg)
+	if target_idx < 0:
+		return
+	if is_home:
+		Global.last_selected_league_home = target_idx
+		if is_instance_valid(league_dropdown_home) and target_idx < league_dropdown_home.item_count:
+			league_dropdown_home.select(target_idx)
+		if clear_search and is_instance_valid(search_bar_home) and search_bar_home.text != "":
+			search_bar_home.set_block_signals(true)
+			search_bar_home.text = ""
+			search_bar_home.set_block_signals(false)
+	else:
+		Global.last_selected_league_away = target_idx
+		if is_instance_valid(league_dropdown_away) and target_idx < league_dropdown_away.item_count:
+			league_dropdown_away.select(target_idx)
+		if clear_search and is_instance_valid(search_bar_away) and search_bar_away.text != "":
+			search_bar_away.set_block_signals(true)
+			search_bar_away.text = ""
+			search_bar_away.set_block_signals(false)
+
+func _scroll_single_column_to_team(sc: ScrollContainer, list_vbox: VBoxContainer, team_key: String, animate: bool = true) -> void:
+	if not is_instance_valid(sc) or not is_instance_valid(list_vbox):
+		return
+	var idx = -1
+	var btn_node: Control = null
+	var children = list_vbox.get_children()
+	for i in range(children.size()):
+		var ch = children[i]
+		if ch is Control and str(ch.get_meta("team_key", "")) == team_key:
+			idx = i
+			btn_node = ch
+			break
+	if idx < 0 or btn_node == null:
+		return
+	var btn_h = btn_node.size.y if btn_node.size.y > 0.0 else float(btn_node.custom_minimum_size.y)
+	var sep = float(list_vbox.get_theme_constant("separation"))
+	var item_y = btn_node.position.y if btn_node.position.y > 0.0 or idx == 0 else float(idx) * (btn_h + sep)
+	var view_h = sc.size.y if sc.size.y > 0.0 else float(sc.custom_minimum_size.y)
+	var content_h = max(list_vbox.size.y, float(children.size()) * (btn_h + sep) - sep)
+	var max_scroll = max(0.0, content_h - view_h)
+	var target_v = int(round(clamp(item_y - (view_h - btn_h) * 0.5, 0.0, max_scroll)))
+	if animate and is_inside_tree():
+		var tw = sc.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sc, "scroll_vertical", target_v, 0.24)
+		btn_node.pivot_offset = btn_node.size * 0.5 if btn_node.size.x > 0.0 else btn_node.custom_minimum_size * 0.5
+		var pulse = btn_node.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		pulse.tween_property(btn_node, "scale", Vector2(1.035, 1.035), 0.12)
+		pulse.tween_property(btn_node, "scale", Vector2.ONE, 0.14)
+	else:
+		sc.scroll_vertical = target_v
+
+func _scroll_team_lists_to_selected(do_home: bool = true, do_away: bool = true, animate: bool = true) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if do_home:
+		_scroll_single_column_to_team(home_scroll, home_list, Global.home_team_name, animate)
+	if do_away:
+		_scroll_single_column_to_team(away_scroll, away_list, Global.away_team_name, animate)
+
 func _on_single_random_pressed():
 	Global.play_click()
 	var teams = Global.TEAMS.keys()
@@ -4872,8 +5013,11 @@ func _on_single_random_pressed():
 	Global.away_team_name = away_candidates[randi() % away_candidates.size()]
 	away_selected = true
 	Global.away_selected = true
+	_sync_league_dropdown_to_team(Global.home_team_name, true, true)
+	_sync_league_dropdown_to_team(Global.away_team_name, false, true)
 	Global.save_progression()
 	populate_teams()
+	call_deferred("_scroll_team_lists_to_selected", true, true, true)
 
 func _on_random_team_pressed(is_home: bool):
 	Global.play_click()
@@ -4887,12 +5031,15 @@ func _on_random_team_pressed(is_home: bool):
 		Global.home_team_name = rand_team
 		home_selected = true
 		Global.home_selected = true
+		_sync_league_dropdown_to_team(rand_team, true, true)
 	else:
 		Global.away_team_name = rand_team
 		away_selected = true
 		Global.away_selected = true
+		_sync_league_dropdown_to_team(rand_team, false, true)
 	Global.save_progression()
 	populate_teams()
+	call_deferred("_scroll_team_lists_to_selected", is_home, not is_home, true)
 
 # ======================================================
 # GHOST SCREEN (SKELETON LOADER) & TAB NAVIGATION HELPERS
@@ -6350,7 +6497,13 @@ func _build_shop_tab() -> Control:
 	cred_btn.add_theme_stylebox_override("hover", cp_hover)
 	cred_btn.add_theme_stylebox_override("pressed", cp_pressed)
 	cred_btn.add_theme_stylebox_override("focus", cp_style)
-	cred_btn.pressed.connect(_show_admob_rewarded)
+	cred_btn.pressed.connect(func():
+		if Global.ADS_ENABLED:
+			_show_admob_rewarded()
+		else:
+			Global.play_click()
+			_open_lucky_wheel()
+	)
 	
 	var cred_margin = MarginContainer.new()
 	cred_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -6450,12 +6603,18 @@ func _build_shop_tab() -> Control:
 	vbox.add_child(rewards_hbox)
 
 	var ad_btn = Button.new()
-	ad_btn.text = LANG[Global.current_lang]["SHOP_WATCH_AD"]
-	ad_btn.icon = load("res://video.svg")
+	var gift_btn_txt = "HEDİYE AL (+50 Jeton)"
+	if Global.current_lang == "ENG": gift_btn_txt = "FREE GIFT (+50 Coins)"
+	elif Global.current_lang == "ESP": gift_btn_txt = "REGALO GRATIS (+50 Monedas)"
+	elif Global.current_lang == "POR": gift_btn_txt = "PRESENTE GRÁTIS (+50 Moedas)"
+	elif Global.current_lang == "ITA": gift_btn_txt = "REGALO GRATIS (+50 Monete)"
+	ad_btn.text = LANG[Global.current_lang]["SHOP_WATCH_AD"] if Global.ADS_ENABLED else gift_btn_txt
+	ad_btn.icon = load("res://video.svg") if Global.ADS_ENABLED else preload("res://jeton_icon.svg")
 	ad_btn.expand_icon = true
 	ad_btn.add_theme_constant_override("icon_max_width", int(clamp(round(26.0 * ui_s), 22, 34)))
 	ad_btn.add_theme_constant_override("h_separation", 8)
-	ui_labels.append({"node": ad_btn, "key": "SHOP_WATCH_AD", "type": "button"})
+	if Global.ADS_ENABLED:
+		ui_labels.append({"node": ad_btn, "key": "SHOP_WATCH_AD", "type": "button"})
 	ad_btn.add_theme_font_override("font", custom_font)
 	ad_btn.add_theme_font_size_override("font_size", int(clamp(round(22.0 * ui_s), 19, 28)))
 	ad_btn.add_theme_color_override("font_color", Color.WHITE)
@@ -6472,23 +6631,45 @@ func _build_shop_tab() -> Control:
 		ad_norm_sb.border_color = active_theme.accent.lightened(0.28)
 	ad_btn.custom_minimum_size = Vector2(200, reward_btn_h)
 	ad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ad_btn.pressed.connect(_show_admob_rewarded)
+	if Global.ADS_ENABLED:
+		ad_btn.pressed.connect(_show_admob_rewarded)
+	else:
+		ad_btn.pressed.connect(_claim_free_gift_reward)
 
 	var hourglass_tex = load("res://hourglass_icon.svg")
 	var video_tex = load("res://video.svg")
+	var gift_coin_tex = preload("res://jeton_icon.svg")
 	var update_btn_display = func():
 		if not is_instance_valid(ad_btn): return
-		if not Global.is_rewarded_ad_ready():
-			var cd = int(Global.get_rewarded_ad_cooldown_left())
-			var mins = cd / 60
-			var secs = cd % 60
-			ad_btn.icon = hourglass_tex
-			ad_btn.text = "%02d:%02d" % [mins, secs]
-			ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
+		if Global.ADS_ENABLED:
+			if not Global.is_rewarded_ad_ready():
+				var cd = int(Global.get_rewarded_ad_cooldown_left())
+				var mins = cd / 60
+				var secs = cd % 60
+				ad_btn.icon = hourglass_tex
+				ad_btn.text = "%02d:%02d" % [mins, secs]
+				ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
+			else:
+				ad_btn.icon = video_tex
+				ad_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)")
+				ad_btn.modulate = Color.WHITE
 		else:
-			ad_btn.icon = video_tex
-			ad_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)")
-			ad_btn.modulate = Color.WHITE
+			if not Global.is_free_gift_ready():
+				var cd = int(ceil(Global.get_free_gift_cooldown_left()))
+				var mins = cd / 60
+				var secs = cd % 60
+				ad_btn.icon = hourglass_tex
+				ad_btn.text = "%02d:%02d" % [mins, secs]
+				ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
+			else:
+				var ready_gift_txt = "HEDİYE AL (+50 Jeton)"
+				if Global.current_lang == "ENG": ready_gift_txt = "FREE GIFT (+50 Coins)"
+				elif Global.current_lang == "ESP": ready_gift_txt = "REGALO GRATIS (+50 Monedas)"
+				elif Global.current_lang == "POR": ready_gift_txt = "PRESENTE GRÁTIS (+50 Moedas)"
+				elif Global.current_lang == "ITA": ready_gift_txt = "REGALO GRATIS (+50 Monete)"
+				ad_btn.icon = gift_coin_tex
+				ad_btn.text = ready_gift_txt
+				ad_btn.modulate = Color.WHITE
 
 	var update_ad_btn_timer = Timer.new()
 	update_ad_btn_timer.wait_time = 1.0
@@ -6525,23 +6706,23 @@ func _build_shop_tab() -> Control:
 	wheel_btn.pressed.connect(_open_lucky_wheel)
 	rewards_hbox.add_child(wheel_btn)
 
-	# --- 3. ELİT KULÜP SHOWCASE BANNER (Theme-Harmonized & Modern) ---
+	# --- 3. ELİT KULÜP SHOWCASE BANNER (Clean Crest, Muted Perks & Modern Mobile Game Integrated Price CTA) ---
 	var prem_panel = PanelContainer.new()
 	prem_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prem_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	prem_panel.size_flags_stretch_ratio = 0.80
 	var prem_style = StyleBoxFlat.new()
-	var prem_bg = active_theme.bg_bottom.darkened(0.32)
+	var prem_bg = active_theme.bg_bottom.darkened(0.28)
 	prem_style.bg_color = Color(prem_bg.r, prem_bg.g, prem_bg.b, 0.96)
 	prem_style.corner_radius_top_left = 16; prem_style.corner_radius_top_right = 16
 	prem_style.corner_radius_bottom_left = 16; prem_style.corner_radius_bottom_right = 16
-	prem_style.border_width_top = 2; prem_style.border_width_bottom = 3
+	prem_style.border_width_top = 2; prem_style.border_width_bottom = 4
 	prem_style.border_width_left = 2; prem_style.border_width_right = 2
 	prem_style.border_color = active_theme.accent.lightened(0.18)
-	prem_style.shadow_color = Color8(0, 0, 0, 140)
+	prem_style.shadow_color = Color8(0, 0, 0, 145)
 	prem_style.shadow_size = 10
-	prem_style.content_margin_left = 14; prem_style.content_margin_right = 14
-	var prem_pad_v = int(clamp(round(9.0 * ui_s), 6, 15))
+	prem_style.content_margin_left = 16; prem_style.content_margin_right = 14
+	var prem_pad_v = int(clamp(round(10.0 * ui_s), 7, 15))
 	prem_style.content_margin_top = prem_pad_v
 	prem_style.content_margin_bottom = prem_pad_v
 	prem_panel.add_theme_stylebox_override("panel", prem_style)
@@ -6550,49 +6731,35 @@ func _build_shop_tab() -> Control:
 	var prem_hbox = HBoxContainer.new()
 	prem_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	prem_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prem_hbox.add_theme_constant_override("separation", 12)
+	prem_hbox.add_theme_constant_override("separation", 14)
 	prem_panel.add_child(prem_hbox)
 
 	var prem_left_vb = VBoxContainer.new()
 	prem_left_vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	prem_left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prem_left_vb.add_theme_constant_override("separation", 3)
+	prem_left_vb.add_theme_constant_override("separation", int(clamp(round(4.0 * ui_s), 3, 7)))
 	prem_hbox.add_child(prem_left_vb)
 
 	var prem_title_hb = HBoxContainer.new()
 	prem_title_hb.alignment = BoxContainer.ALIGNMENT_BEGIN
-	prem_title_hb.add_theme_constant_override("separation", 8)
+	prem_title_hb.add_theme_constant_override("separation", 9)
 	prem_left_vb.add_child(prem_title_hb)
 
-	var crown_badge = PanelContainer.new()
-	var cb_style = StyleBoxFlat.new()
-	cb_style.bg_color = active_theme.accent.darkened(0.52)
-	cb_style.corner_radius_top_left = 9; cb_style.corner_radius_top_right = 9
-	cb_style.corner_radius_bottom_left = 9; cb_style.corner_radius_bottom_right = 9
-	cb_style.border_width_left = 1; cb_style.border_width_right = 1
-	cb_style.border_width_top = 1; cb_style.border_width_bottom = 1
-	cb_style.border_color = active_theme.accent.lightened(0.22)
-	crown_badge.add_theme_stylebox_override("panel", cb_style)
-	var cb_sz = int(clamp(round(34.0 * ui_s), 30, 44))
-	crown_badge.custom_minimum_size = Vector2(cb_sz, cb_sz)
-	crown_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	prem_title_hb.add_child(crown_badge)
-
-	var crown_center = CenterContainer.new()
-	crown_badge.add_child(crown_center)
-
+	# Bare icon right in place without any background container box
 	var crown_icon = TextureRect.new()
 	crown_icon.texture = preload("res://crownicon.svg")
-	var ci_sz = int(clamp(round(21.0 * ui_s), 18, 28))
+	var ci_sz = int(clamp(round(29.0 * ui_s), 25, 36))
 	crown_icon.custom_minimum_size = Vector2(ci_sz, ci_sz)
 	crown_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crown_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crown_center.add_child(crown_icon)
+	crown_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	crown_icon.modulate = active_theme.accent.lightened(0.32)
+	prem_title_hb.add_child(crown_icon)
 
 	var prem_icon_lbl = Label.new()
 	prem_icon_lbl.text = LANG[Global.current_lang].get("PRO_PASS_TITLE", "ELİT KULÜP")
 	prem_icon_lbl.add_theme_font_override("font", custom_font)
-	prem_icon_lbl.add_theme_font_size_override("font_size", int(clamp(round(26.0 * ui_s), 22, 34)))
+	prem_icon_lbl.add_theme_font_size_override("font_size", int(clamp(round(27.0 * ui_s), 23, 35)))
 	prem_icon_lbl.add_theme_color_override("font_color", Color.WHITE)
 	prem_icon_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 190))
 	prem_icon_lbl.add_theme_constant_override("shadow_offset_y", 2)
@@ -6605,48 +6772,33 @@ func _build_shop_tab() -> Control:
 	prem_desc.text = LANG[Global.current_lang]["SHOP_PRO_DESC"]
 	prem_desc.add_theme_font_override("font", custom_font)
 	prem_desc.add_theme_font_size_override("font_size", int(clamp(round(16.0 * ui_s), 14, 21)))
-	prem_desc.add_theme_color_override("font_color", Color.WHITE)
+	prem_desc.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 0.94))
 	_apply_text_outline(prem_desc, 2, Color8(0, 0, 0, 210))
 	prem_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	ui_labels.append({"node": prem_desc, "key": "SHOP_PRO_DESC", "type": "label"})
 	prem_left_vb.add_child(prem_desc)
 
+	# Subtle muted summary line below description (no boxy chips)
+	var perks_muted_lbl = Label.new()
+	perks_muted_lbl.name = "ElitePerksMutedLabel"
+	perks_muted_lbl.text = _get_elite_club_muted_perks_line()
+	perks_muted_lbl.add_theme_font_override("font", custom_font)
+	perks_muted_lbl.add_theme_font_size_override("font_size", int(clamp(round(14.5 * ui_s), 13, 18)))
+	var muted_col = Color(0.84, 0.90, 0.96, 0.62).lerp(Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.62), 0.22)
+	perks_muted_lbl.add_theme_color_override("font_color", muted_col)
+	perks_muted_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	ui_labels.append({"node": perks_muted_lbl, "key": "PRO_PERKS_MUTED", "type": "label_premium_muted_perks"})
+	prem_left_vb.add_child(perks_muted_lbl)
+
 	var prem_right_vb = VBoxContainer.new()
 	prem_right_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	prem_right_vb.add_theme_constant_override("separation", 4)
+	prem_right_vb.add_theme_constant_override("separation", int(clamp(round(6.0 * ui_s), 4, 8)))
 	prem_hbox.add_child(prem_right_vb)
 
-	var p_btn_w = int(clamp(round(188.0 * ui_s), 170, 236))
-
-	if not Global.is_premium:
-		var prem_price_badge = PanelContainer.new()
-		prem_price_badge.custom_minimum_size = Vector2(p_btn_w, 0)
-		var ppb_style = StyleBoxFlat.new()
-		var ppb_bg = active_theme.accent.darkened(0.55)
-		ppb_style.bg_color = Color(ppb_bg.r, ppb_bg.g, ppb_bg.b, 0.96)
-		ppb_style.corner_radius_top_left = 8; ppb_style.corner_radius_top_right = 8
-		ppb_style.corner_radius_bottom_left = 8; ppb_style.corner_radius_bottom_right = 8
-		ppb_style.border_width_left = 1; ppb_style.border_width_right = 1
-		ppb_style.border_width_top = 1; ppb_style.border_width_bottom = 2
-		ppb_style.border_color = Color8(255, 206, 84, 225)
-		ppb_style.content_margin_left = 8; ppb_style.content_margin_right = 8
-		ppb_style.content_margin_top = 2; ppb_style.content_margin_bottom = 2
-		prem_price_badge.add_theme_stylebox_override("panel", ppb_style)
-		prem_price_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		prem_right_vb.add_child(prem_price_badge)
-
-		var prem_price_lbl = Label.new()
-		prem_price_lbl.text = _format_premium_currency_badge_text()
-		prem_price_lbl.add_theme_font_override("font", custom_font)
-		prem_price_lbl.add_theme_font_size_override("font_size", int(clamp(round(17.0 * ui_s), 15, 22)))
-		prem_price_lbl.add_theme_color_override("font_color", Color8(255, 232, 148))
-		_apply_text_outline(prem_price_lbl, 2, Color8(0, 0, 0, 230))
-		prem_price_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		prem_price_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ui_labels.append({"node": prem_price_lbl, "key": "PRO_PRICE_BADGE", "type": "label_premium_price_badge"})
-		prem_price_badge.add_child(prem_price_lbl)
+	var p_btn_w = int(clamp(round(196.0 * ui_s), 182, 238))
 
 	var buy_btn = Button.new()
+	buy_btn.name = "EliteBuyButton"
 	if Global.is_premium:
 		if OS.is_debug_build():
 			buy_btn.text = " " + LANG[Global.current_lang].get("PRO_OFF", "ELİT KAPAT")
@@ -6660,35 +6812,123 @@ func _build_shop_tab() -> Control:
 			buy_btn.add_theme_constant_override("icon_max_width", 18)
 			buy_btn.add_theme_constant_override("h_separation", 6)
 		buy_btn.disabled = false
-		apply_3d_style_to_button(buy_btn, Color8(34, 140, 60, 230), Color8(18, 75, 30), 10, 3.0, 12, 6)
+		apply_3d_style_to_button(buy_btn, Color8(34, 140, 60, 230), Color8(18, 75, 30), 13, 3.5, 12, 6)
+		buy_btn.add_theme_font_override("font", custom_font)
+		buy_btn.add_theme_font_size_override("font_size", int(clamp(round(20.0 * ui_s), 17, 25)))
 		buy_btn.add_theme_color_override("font_color", Color.WHITE)
 		_apply_text_outline(buy_btn, 3, Color8(0, 0, 0, 235))
+		buy_btn.custom_minimum_size = Vector2(p_btn_w, int(clamp(round(52.0 * ui_s), 48, 60)))
 		ui_labels.append({"node": buy_btn, "key": "SHOP_BUY", "type": "button_buy_premium"})
 	else:
-		buy_btn.text = _get_premium_cta_verb()
+		# Modern mobile game store pattern (Brawl Stars / Clash Royale / FC Mobile):
+		# A single cohesive 3D tactile CTA button harmonized with active_theme.accent,
+		# stacking the bold action verb over the authoritative Play Store regional price.
+		buy_btn.text = ""
 		ui_labels.append({"node": buy_btn, "key": "SHOP_BUY", "type": "button_buy_premium"})
-		apply_3d_style_to_button(buy_btn, active_theme.accent.darkened(0.14), active_theme.accent.darkened(0.46), 10, 3.0, 12, 6)
-		buy_btn.add_theme_color_override("font_color", Color.WHITE)
-		buy_btn.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 180))
-		buy_btn.add_theme_constant_override("shadow_offset_y", 2)
-		_apply_text_outline(buy_btn, 3, Color8(0, 0, 0, 235))
+		var btn_h = int(clamp(round(62.0 * ui_s), 56, 74))
+		buy_btn.custom_minimum_size = Vector2(p_btn_w, btn_h)
+		apply_3d_style_to_button(buy_btn, active_theme.accent.darkened(0.10), active_theme.accent.darkened(0.46), 14, 4, 10, 5)
+		for st_name in ["normal", "hover", "focus"]:
+			var st_sb = buy_btn.get_theme_stylebox(st_name)
+			if st_sb is StyleBoxFlat:
+				st_sb.border_width_left = 2; st_sb.border_width_right = 2
+				st_sb.border_width_top = 2
+				st_sb.border_color = active_theme.accent.lightened(0.32) if st_name != "hover" else active_theme.accent.lightened(0.44)
+				st_sb.shadow_color = Color8(0, 0, 0, 110)
+				st_sb.shadow_size = 6
+				st_sb.shadow_offset = Vector2(0, 2)
 		buy_btn.pressed.connect(_on_buy_premium_pressed)
-	buy_btn.add_theme_font_override("font", custom_font)
-	buy_btn.add_theme_font_size_override("font_size", int(clamp(round(19.0 * ui_s), 16, 24)))
-	buy_btn.custom_minimum_size = Vector2(p_btn_w, int(clamp(round(40.0 * ui_s), 36, 52)))
+
+		var btn_inner = VBoxContainer.new()
+		btn_inner.set_anchors_preset(Control.PRESET_FULL_RECT)
+		btn_inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		btn_inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn_inner.add_theme_constant_override("separation", -3)
+		buy_btn.add_child(btn_inner)
+
+		var cta_verb_lbl = Label.new()
+		cta_verb_lbl.name = "EliteCtaVerbLabel"
+		cta_verb_lbl.text = _get_premium_cta_verb()
+		cta_verb_lbl.add_theme_font_override("font", custom_font)
+		cta_verb_lbl.add_theme_font_size_override("font_size", int(clamp(round(22.0 * ui_s), 19, 27)))
+		cta_verb_lbl.add_theme_color_override("font_color", Color.WHITE)
+		cta_verb_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 190))
+		cta_verb_lbl.add_theme_constant_override("shadow_offset_y", 2)
+		_apply_text_outline(cta_verb_lbl, 3, Color8(0, 0, 0, 235))
+		cta_verb_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cta_verb_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cta_verb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_labels.append({"node": cta_verb_lbl, "key": "SHOP_BUY_VERB", "type": "label_premium_cta_verb"})
+		btn_inner.add_child(cta_verb_lbl)
+
+		# Subtle inlaid price strip inside the CTA button (theme-tinted dark glass, never clashing yellow/black)
+		var price_strip = PanelContainer.new()
+		price_strip.name = "ElitePriceBadgeStrip"
+		price_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		price_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ps_style = StyleBoxFlat.new()
+		var ps_bg = active_theme.bg_bottom.darkened(0.35)
+		ps_style.bg_color = Color(ps_bg.r, ps_bg.g, ps_bg.b, 0.42)
+		ps_style.corner_radius_top_left = 7; ps_style.corner_radius_top_right = 7
+		ps_style.corner_radius_bottom_left = 7; ps_style.corner_radius_bottom_right = 7
+		ps_style.content_margin_left = 10; ps_style.content_margin_right = 10
+		ps_style.content_margin_top = 0; ps_style.content_margin_bottom = 1
+		price_strip.add_theme_stylebox_override("panel", ps_style)
+		btn_inner.add_child(price_strip)
+
+		var price_row = HBoxContainer.new()
+		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		price_row.add_theme_constant_override("separation", 5)
+		price_strip.add_child(price_row)
+
+		var p_formatted = Global.get_formatted_premium_price()
+		var p_cc = Global.get_premium_currency_code()
+
+		var prem_price_lbl = Label.new()
+		prem_price_lbl.name = "ElitePriceAmountLabel"
+		prem_price_lbl.text = p_formatted
+		prem_price_lbl.add_theme_font_override("font", custom_font)
+		prem_price_lbl.add_theme_font_size_override("font_size", int(clamp(round(17.5 * ui_s), 15, 22)))
+		prem_price_lbl.add_theme_color_override("font_color", Color.WHITE)
+		_apply_text_outline(prem_price_lbl, 2, Color8(0, 0, 0, 225))
+		prem_price_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		prem_price_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		prem_price_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_labels.append({"node": prem_price_lbl, "key": "PRO_PRICE_BADGE", "type": "label_premium_price_badge"})
+		price_row.add_child(prem_price_lbl)
+
+		var cur_code_lbl = Label.new()
+		cur_code_lbl.name = "EliteCurrencyCodeLabel"
+		cur_code_lbl.text = p_cc
+		cur_code_lbl.visible = (p_cc != "" and not (p_cc in p_formatted))
+		cur_code_lbl.add_theme_font_override("font", custom_font)
+		cur_code_lbl.add_theme_font_size_override("font_size", int(clamp(round(13.5 * ui_s), 12, 17)))
+		cur_code_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.78))
+		_apply_text_outline(cur_code_lbl, 2, Color8(0, 0, 0, 210))
+		cur_code_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cur_code_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cur_code_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_labels.append({"node": cur_code_lbl, "key": "PRO_CURRENCY_CODE", "type": "label_premium_currency_code"})
+		price_row.add_child(cur_code_lbl)
+
 	prem_right_vb.add_child(buy_btn)
 
 	var rest_shop_btn = Button.new()
 	rest_shop_btn.text = LANG[Global.current_lang].get("RESTORE_PURCHASES", "Satın Alımları Geri Yükle")
 	rest_shop_btn.add_theme_font_override("font", custom_font)
 	rest_shop_btn.add_theme_font_size_override("font_size", int(clamp(round(14.0 * ui_s), 13, 18)))
-	rest_shop_btn.add_theme_color_override("font_color", Color.WHITE)
-	_apply_text_outline(rest_shop_btn, 2, Color8(0, 0, 0, 220))
+	rest_shop_btn.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98, 0.72))
+	rest_shop_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	_apply_text_outline(rest_shop_btn, 2, Color8(0, 0, 0, 200))
 	ui_labels.append({"node": rest_shop_btn, "key": "RESTORE_PURCHASES", "type": "button"})
 	rest_shop_btn.custom_minimum_size = Vector2(p_btn_w, int(clamp(round(24.0 * ui_s), 22, 30)))
 	var rest_shop_style = StyleBoxFlat.new()
 	rest_shop_style.bg_color = Color(0, 0, 0, 0)
 	rest_shop_btn.add_theme_stylebox_override("normal", rest_shop_style)
+	rest_shop_btn.add_theme_stylebox_override("hover", rest_shop_style)
+	rest_shop_btn.add_theme_stylebox_override("pressed", rest_shop_style)
+	rest_shop_btn.add_theme_stylebox_override("focus", rest_shop_style)
 	rest_shop_btn.pressed.connect(_on_restore_purchases_pressed)
 	prem_right_vb.add_child(rest_shop_btn)
 
@@ -6763,12 +7003,12 @@ func _build_shop_tab() -> Control:
 
 	var ball_skin_names = [
 		{"id": "default", "name_key": "SKIN_CLASSIC", "price": 0, "color": Color.WHITE},
-		{"id": "gold", "name_key": "SKIN_GOLD", "price": 100, "color": Color8(255,190,0)},
-		{"id": "neon", "name_key": "SKIN_NEON", "price": 300, "color": Color8(90,255,50)},
-		{"id": "chrome", "name_key": "SKIN_CHROME", "price": 400, "color": Color8(255,255,255)},
-		{"id": "lava", "name_key": "SKIN_LAVA", "price": 500, "color": Color8(255,80,20)},
-		{"id": "ice", "name_key": "SKIN_ICE", "price": 500, "color": Color8(100,230,255)},
-		{"id": "obsidian", "name_key": "SKIN_OBSIDIAN", "price": 600, "color": Color8(140, 60, 220)}
+		{"id": "gold", "name_key": "SKIN_GOLD", "price": 200, "color": Color8(255,190,0)},
+		{"id": "neon", "name_key": "SKIN_NEON", "price": 400, "color": Color8(90,255,50)},
+		{"id": "chrome", "name_key": "SKIN_CHROME", "price": 500, "color": Color8(255,255,255)},
+		{"id": "lava", "name_key": "SKIN_LAVA", "price": 600, "color": Color8(255,80,20)},
+		{"id": "ice", "name_key": "SKIN_ICE", "price": 600, "color": Color8(100,230,255)},
+		{"id": "obsidian", "name_key": "SKIN_OBSIDIAN", "price": 700, "color": Color8(140, 60, 220)}
 	]
 
 	for skin_data in ball_skin_names:
@@ -6933,11 +7173,11 @@ func _build_shop_tab() -> Control:
 
 	var hat_list = [
 		{"id": "none", "name_key": "HAT_NONE", "price": 0, "icon": null},
-		{"id": "kings_crown", "name_key": "HAT_KINGS_CROWN", "price": 500, "icon": preload("res://hat_kings_crown.png")},
+		{"id": "kings_crown", "name_key": "HAT_KINGS_CROWN", "price": 700, "icon": preload("res://hat_kings_crown.png")},
 		{"id": "queens_crown", "name_key": "HAT_QUEENS_CROWN", "price": 500, "icon": preload("res://hat_queens_crown.png")},
-		{"id": "player_mask", "name_key": "HAT_PLAYER_MASK", "price": 1000, "icon": preload("res://hat_player_mask.png")},
+		{"id": "player_mask", "name_key": "HAT_PLAYER_MASK", "price": 1200, "icon": preload("res://hat_player_mask.png")},
 		{"id": "viking_helmet", "name_key": "HAT_VIKING", "price": 1250, "icon": preload("res://hat_viking.png")},
-		{"id": "magic_hat", "name_key": "HAT_MAGIC", "price": 1500, "icon": preload("res://hat_magic.png")}
+		{"id": "magic_hat", "name_key": "HAT_MAGIC", "price": 1000, "icon": preload("res://hat_magic.png")}
 	]
 
 	for h_data in hat_list:
@@ -7318,7 +7558,9 @@ func _on_buy_premium_pressed():
 		"ITA": "UNISCITI AL CLUB ÉLITE"
 	}
 	
-	var p_price = Global.get_formatted_premium_price()
+	var dlg_fp = Global.get_formatted_premium_price()
+	var dlg_cc_str = Global.get_premium_currency_code()
+	var p_price = _format_premium_currency_badge_text()
 	var desc_dict = {
 		"TR": "%s karşılığında Elit Kulüp üyeliğiyle reklamsız deneyime, tüm özel kozmetiklere ve sınırsız maç hakkına kalıcı erişim elde et. Bu satın alım Google Play üzerinden gerçekleşir." % p_price,
 		"ENG": "Get permanent access to Elite Club perks (ad-free play, all custom cosmetics, and unlimited matches) for %s via Google Play." % p_price,
@@ -7339,26 +7581,67 @@ func _on_buy_premium_pressed():
 	var dlg_price_pill = PanelContainer.new()
 	dlg_price_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var dpp_style = StyleBoxFlat.new()
-	var dpp_bg = active_theme.accent.darkened(0.54)
+	var dpp_bg = active_theme.bg_bottom.darkened(0.32)
 	dpp_style.bg_color = Color(dpp_bg.r, dpp_bg.g, dpp_bg.b, 0.96)
-	dpp_style.corner_radius_top_left = 10; dpp_style.corner_radius_top_right = 10
-	dpp_style.corner_radius_bottom_left = 10; dpp_style.corner_radius_bottom_right = 10
+	dpp_style.corner_radius_top_left = 14; dpp_style.corner_radius_top_right = 14
+	dpp_style.corner_radius_bottom_left = 14; dpp_style.corner_radius_bottom_right = 14
 	dpp_style.border_width_left = 2; dpp_style.border_width_right = 2
-	dpp_style.border_width_top = 1; dpp_style.border_width_bottom = 2
-	dpp_style.border_color = Color8(255, 206, 84, 230)
-	dpp_style.content_margin_left = 16; dpp_style.content_margin_right = 16
-	dpp_style.content_margin_top = 4; dpp_style.content_margin_bottom = 4
+	dpp_style.border_width_top = 2; dpp_style.border_width_bottom = 3
+	dpp_style.border_color = active_theme.accent.lightened(0.24)
+	dpp_style.content_margin_left = 20; dpp_style.content_margin_right = 20
+	dpp_style.content_margin_top = 6; dpp_style.content_margin_bottom = 6
 	dlg_price_pill.add_theme_stylebox_override("panel", dpp_style)
 	dlg_vbox.add_child(dlg_price_pill)
 
+	var dlg_price_row = HBoxContainer.new()
+	dlg_price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	dlg_price_row.add_theme_constant_override("separation", 8)
+	dlg_price_pill.add_child(dlg_price_row)
+
 	premium_dialog_price_lbl = Label.new()
-	premium_dialog_price_lbl.text = _format_premium_currency_badge_text()
+	premium_dialog_price_lbl.text = dlg_fp
 	premium_dialog_price_lbl.add_theme_font_override("font", custom_font)
-	premium_dialog_price_lbl.add_theme_font_size_override("font_size", 24)
-	premium_dialog_price_lbl.add_theme_color_override("font_color", Color8(255, 232, 148))
-	_apply_text_outline(premium_dialog_price_lbl, 2, Color8(0, 0, 0, 230))
+	premium_dialog_price_lbl.add_theme_font_size_override("font_size", 32)
+	premium_dialog_price_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_apply_text_outline(premium_dialog_price_lbl, 2, Color8(0, 0, 0, 235))
 	premium_dialog_price_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dlg_price_pill.add_child(premium_dialog_price_lbl)
+	premium_dialog_price_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dlg_price_row.add_child(premium_dialog_price_lbl)
+
+	var dlg_cc_chip = PanelContainer.new()
+	dlg_cc_chip.visible = (dlg_cc_str != "" and not (dlg_cc_str in dlg_fp))
+	dlg_cc_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var dcc_style = StyleBoxFlat.new()
+	var dcc_bg = active_theme.accent.darkened(0.32)
+	dcc_style.bg_color = Color(dcc_bg.r, dcc_bg.g, dcc_bg.b, 0.88)
+	dcc_style.corner_radius_top_left = 7; dcc_style.corner_radius_top_right = 7
+	dcc_style.corner_radius_bottom_left = 7; dcc_style.corner_radius_bottom_right = 7
+	dcc_style.border_width_left = 1; dcc_style.border_width_right = 1
+	dcc_style.border_width_top = 1; dcc_style.border_width_bottom = 1
+	dcc_style.border_color = active_theme.accent.lightened(0.22)
+	dcc_style.content_margin_left = 9; dcc_style.content_margin_right = 9
+	dcc_style.content_margin_top = 2; dcc_style.content_margin_bottom = 2
+	dlg_cc_chip.add_theme_stylebox_override("panel", dcc_style)
+	dlg_price_row.add_child(dlg_cc_chip)
+
+	premium_dialog_currency_lbl = Label.new()
+	premium_dialog_currency_lbl.text = dlg_cc_str
+	premium_dialog_currency_lbl.add_theme_font_override("font", custom_font)
+	premium_dialog_currency_lbl.add_theme_font_size_override("font_size", 18)
+	premium_dialog_currency_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_apply_text_outline(premium_dialog_currency_lbl, 2, Color8(0, 0, 0, 215))
+	premium_dialog_currency_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	premium_dialog_currency_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dlg_cc_chip.add_child(premium_dialog_currency_lbl)
+
+	var dlg_onetime_lbl = Label.new()
+	dlg_onetime_lbl.text = _get_elite_club_onetime_note()
+	dlg_onetime_lbl.add_theme_font_override("font", custom_font)
+	dlg_onetime_lbl.add_theme_font_size_override("font_size", 18)
+	dlg_onetime_lbl.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98, 0.72))
+	_apply_text_outline(dlg_onetime_lbl, 2, Color8(0, 0, 0, 205))
+	dlg_onetime_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dlg_vbox.add_child(dlg_onetime_lbl)
 
 	var dlg_desc = Label.new()
 	dlg_desc.text = desc_dict.get(lang, desc_dict["TR"])
@@ -8057,7 +8340,11 @@ func _ensure_menu_top_banner():
 		vip_top_bar.visible = false
 	
 	_ensure_house_ad_bar()
-	
+
+	if not Global.ADS_ENABLED:
+		_set_house_ad_visible(true)
+		return
+
 	var admob_node = Global.get_admob()
 	if not admob_node:
 		_set_house_ad_visible(true)
@@ -8485,6 +8772,8 @@ func _set_house_ad_visible(_is_vis: bool = true):
 		house_ad_bar.visible = (not Global.is_premium)
 
 func _request_rewarded_ad():
+	if not Global.ADS_ENABLED:
+		return
 	if is_rewarded_loading: return
 	var admob_node = Global.get_admob()
 	if admob_node and admob_node.has_method("load_rewarded_ad"):
@@ -8499,7 +8788,45 @@ var reward_earned_for_session: int = -1
 var wheel_on_reward_callback: Callable = Callable()
 var current_wheel_status_callback: Callable = Callable()
 
+func _claim_free_gift_reward():
+	Global.play_click()
+	if not Global.is_free_gift_ready():
+		var cd = int(ceil(Global.get_free_gift_cooldown_left()))
+		var mins = cd / 60
+		var secs = cd % 60
+		var fmt = LANG.get(Global.current_lang, LANG["ENG"]).get("AD_COOLDOWN_WAIT", "Lütfen bekle: %02d:%02d")
+		_show_toast(fmt % [mins, secs])
+		return
+
+	var earned = Global.claim_free_gift_coins()
+	if earned <= 0:
+		return
+
+	_refresh_shop_tab()
+	_update_start_button_display()
+
+	var title_txt = "HEDİYE JETON!"
+	var bal_prefix = "Güncel Bakiye: "
+	if Global.current_lang == "ENG":
+		title_txt = "FREE GIFT!"
+		bal_prefix = "Current Balance: "
+	elif Global.current_lang == "ESP":
+		title_txt = "¡REGALO GRATIS!"
+		bal_prefix = "Saldo Actual: "
+	elif Global.current_lang == "POR":
+		title_txt = "PRESENTE GRÁTIS!"
+		bal_prefix = "Saldo Atual: "
+	elif Global.current_lang == "ITA":
+		title_txt = "REGALO GRATIS!"
+		bal_prefix = "Saldo Attuale: "
+
+	var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
+	_show_prize_dialog(title_txt, "+" + str(earned) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
+
 func _show_admob_rewarded():
+	if not Global.ADS_ENABLED:
+		_claim_free_gift_reward()
+		return
 	Global.play_click()
 
 	if not Global.is_rewarded_ad_ready():
@@ -8731,6 +9058,8 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	_request_rewarded_ad()
 
 func _setup_admob():
+	if not Global.ADS_ENABLED:
+		return
 	var admob_node = Global.get_admob()
 	if not admob_node: return
 	
@@ -9299,22 +9628,62 @@ func _open_lucky_wheel():
 			spin_btn.add_theme_color_override("font_color", Color.WHITE)
 		elif ad_avail:
 			var left_ads = 3 - Global.lucky_wheel_ad_spins_used
-			var ad_spins_lbl = LANG.get(Global.current_lang, LANG["ENG"]).get("REMAINING_AD_SPINS", "Kalan Reklamlı Çevirme")
-			status_lbl.text = ad_spins_lbl + ": " + str(left_ads) + " / 3"
-			status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
-			
-			var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
-			if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
-			elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
-			elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
-			elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
-			timer_lbl.text = next_spin_prefix + time_str
-			timer_lbl.add_theme_color_override("font_color", Color.WHITE)
-			
-			spin_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_AD", "REKLAM İZLE & ÇEVİR")
-			spin_btn.disabled = false
-			apply_3d_style_to_button(spin_btn, active_theme.accent, active_theme.accent.darkened(0.35), 16, 4.5, 30, 10)
-			spin_btn.add_theme_color_override("font_color", Color.WHITE)
+			if Global.ADS_ENABLED:
+				var ad_spins_lbl = LANG.get(Global.current_lang, LANG["ENG"]).get("REMAINING_AD_SPINS", "Kalan Reklamlı Çevirme")
+				status_lbl.text = ad_spins_lbl + ": " + str(left_ads) + " / 3"
+				status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
+				
+				var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
+				if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
+				elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
+				elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
+				elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
+				timer_lbl.text = next_spin_prefix + time_str
+				timer_lbl.add_theme_color_override("font_color", Color.WHITE)
+				
+				spin_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_AD", "REKLAM İZLE & ÇEVİR")
+				spin_btn.disabled = false
+				apply_3d_style_to_button(spin_btn, active_theme.accent, active_theme.accent.darkened(0.35), 16, 4.5, 30, 10)
+				spin_btn.add_theme_color_override("font_color", Color.WHITE)
+			else:
+				var extra_lbl = "Kalan Ekstra Hak"
+				if Global.current_lang == "ENG": extra_lbl = "Remaining Free Spins"
+				elif Global.current_lang == "ESP": extra_lbl = "Giros Extra Restantes"
+				elif Global.current_lang == "POR": extra_lbl = "Rodadas Extra Restantes"
+				elif Global.current_lang == "ITA": extra_lbl = "Giri Extra Rimasti"
+				status_lbl.text = extra_lbl + ": " + str(left_ads) + " / 3"
+				status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
+
+				if Global.is_wheel_extra_spin_ready():
+					var ready_extra_txt = "Ekstra ücretsiz çevirme hazır!"
+					if Global.current_lang == "ENG": ready_extra_txt = "Extra free spin is ready!"
+					elif Global.current_lang == "ESP": ready_extra_txt = "¡Giro gratis extra listo!"
+					elif Global.current_lang == "POR": ready_extra_txt = "Rodada grátis extra pronta!"
+					elif Global.current_lang == "ITA": ready_extra_txt = "Giro gratis extra pronto!"
+					timer_lbl.text = ready_extra_txt
+					timer_lbl.add_theme_color_override("font_color", Color8(120, 255, 140))
+
+					spin_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_FREE", "ÜCRETSİZ ÇEVİR")
+					spin_btn.disabled = false
+					apply_3d_style_to_button(spin_btn, Color8(40, 155, 75), Color8(20, 90, 40), 16, 4.5, 30, 10)
+					spin_btn.add_theme_color_override("font_color", Color.WHITE)
+				else:
+					var cd_sec = int(ceil(Global.get_wheel_extra_cooldown_left()))
+					var cd_m = cd_sec / 60
+					var cd_s = cd_sec % 60
+					var cd_str = "%02d:%02d" % [cd_m, cd_s]
+					var next_extra_prefix = "Sonraki Çevirme: "
+					if Global.current_lang == "ENG": next_extra_prefix = "Next Spin in: "
+					elif Global.current_lang == "ESP": next_extra_prefix = "Próximo giro en: "
+					elif Global.current_lang == "POR": next_extra_prefix = "Próxima rodada em: "
+					elif Global.current_lang == "ITA": next_extra_prefix = "Prossimo giro tra: "
+					timer_lbl.text = next_extra_prefix + cd_str
+					timer_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
+
+					spin_btn.text = cd_str
+					spin_btn.disabled = true
+					apply_3d_style_to_button(spin_btn, active_theme.bg_top.lightened(0.05), active_theme.bg_bottom.darkened(0.35), 16, 4.5, 30, 10)
+					spin_btn.add_theme_color_override("font_color", Color8(210, 220, 230))
 		else:
 			status_lbl.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_NO_SPINS", "Bugünkü hakların bitti! Yarın tekrar gel.")
 			status_lbl.add_theme_color_override("font_color", Color.WHITE)
@@ -9367,7 +9736,11 @@ func _open_lucky_wheel():
 		if not is_ad:
 			Global.lucky_wheel_free_spins_used = 1
 		else:
-			Global.lucky_wheel_pending_ad_spins = 0
+			if Global.ADS_ENABLED:
+				Global.lucky_wheel_pending_ad_spins = 0
+			else:
+				Global.lucky_wheel_ad_spins_used += 1
+		Global.lucky_wheel_last_spin_time = Time.get_unix_time_from_system()
 		Global.save_progression()
 			
 		var res = Global.spin_lucky_wheel()
@@ -9444,26 +9817,32 @@ func _open_lucky_wheel():
 		elif pending_ad:
 			perform_spin.call(true)
 		elif ad_avail:
-			var started = _show_admob_rewarded_for_wheel(func():
-				if not is_instance_valid(overlay): return
-				Global.lucky_wheel_pending_ad_spins = 1
-				Global.lucky_wheel_ad_spins_used += 1
-				Global.save_progression()
-				spin_btn.disabled = false
-				close_btn.disabled = false
-				update_wheel_status.call()
-				var earned_txt = "Tebrikler! 1 Çevirme Hakkı Kazandın!"
-				if Global.current_lang == "ENG": earned_txt = "Congratulations! You earned 1 Spin Ticket!"
-				elif Global.current_lang == "ESP": earned_txt = "¡Enhorabuena! ¡Ganaste 1 Tirada!"
-				elif Global.current_lang == "POR": earned_txt = "Parabéns! Ganhaste 1 Rodada!"
-				elif Global.current_lang == "ITA": earned_txt = "Congratulazioni! Hai vinto 1 Giro!"
-				_show_toast(earned_txt)
-			)
-			if started:
-				spin_btn.disabled = true
-				close_btn.disabled = true
+			if not Global.ADS_ENABLED:
+				if Global.is_wheel_extra_spin_ready():
+					perform_spin.call(true)
+				else:
+					update_wheel_status.call()
 			else:
-				update_wheel_status.call()
+				var started = _show_admob_rewarded_for_wheel(func():
+					if not is_instance_valid(overlay): return
+					Global.lucky_wheel_pending_ad_spins = 1
+					Global.lucky_wheel_ad_spins_used += 1
+					Global.save_progression()
+					spin_btn.disabled = false
+					close_btn.disabled = false
+					update_wheel_status.call()
+					var earned_txt = "Tebrikler! 1 Çevirme Hakkı Kazandın!"
+					if Global.current_lang == "ENG": earned_txt = "Congratulations! You earned 1 Spin Ticket!"
+					elif Global.current_lang == "ESP": earned_txt = "¡Enhorabuena! ¡Ganaste 1 Tirada!"
+					elif Global.current_lang == "POR": earned_txt = "Parabéns! Ganhaste 1 Rodada!"
+					elif Global.current_lang == "ITA": earned_txt = "Congratulazioni! Hai vinto 1 Giro!"
+					_show_toast(earned_txt)
+				)
+				if started:
+					spin_btn.disabled = true
+					close_btn.disabled = true
+				else:
+					update_wheel_status.call()
 		else:
 			overlay.queue_free()
 	)

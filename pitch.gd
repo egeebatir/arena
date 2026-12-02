@@ -44,6 +44,9 @@ var is_paused: bool = false # DURUM DEĞIŞKENI
 var restart_btn: Button
 var main_ui_layer: CanvasLayer
 var match_banner_ad_id: String = ""
+var post_match_reward_panel: PanelContainer = null
+var post_match_reward_shown: bool = false
+var pending_match_reward: Dictionary = {}
 
 var t1_yellow_box: Control
 var t1_red_box: Control
@@ -498,7 +501,7 @@ func _get_match_banner_ad_unit(admob_node: Node) -> String:
 	return "ca-app-pub-7323450546679743/4717442614"
 
 func _request_match_bottom_banner():
-	if Global.is_premium: return
+	if not Global.ADS_ENABLED or Global.is_premium: return
 	var admob_node = Global.get_admob()
 	if not admob_node: return
 	
@@ -1248,6 +1251,11 @@ func _reset_match_for_replay():
 	start_delay_timer = int(0.5 * FPS_TARGET)
 	update_card_ui()
 	restart_btn.visible = false
+	post_match_reward_shown = false
+	pending_match_reward = {}
+	if is_instance_valid(post_match_reward_panel):
+		post_match_reward_panel.queue_free()
+		post_match_reward_panel = null
 
 func _roll_half_penalty(half_num: int):
 	penalty_used_this_half = false
@@ -1518,7 +1526,14 @@ func _physics_process(delta):
 			_report_match_to_server()
 			if Global.favorite_team != "":
 				Global.sync_web_leaderboard()
+			if not Global.is_automation_mode:
+				pending_match_reward = Global.award_post_match_coins(score1, score2)
+				post_match_reward_shown = false
 					
+		if not Global.is_automation_mode and not post_match_reward_shown and not pending_match_reward.is_empty() and end_match_timer > int(0.85 * FPS_TARGET):
+			post_match_reward_shown = true
+			_show_post_match_coin_reward(pending_match_reward)
+
 		if end_match_timer > 2.0 * FPS_TARGET and not restart_btn.visible:
 			restart_btn.visible = true
 			
@@ -2015,3 +2030,226 @@ func _report_match_to_server():
 	var err = http.request(url, headers, HTTPClient.METHOD_POST, body)
 	if err != OK and is_instance_valid(http):
 		http.queue_free()
+
+func _show_post_match_coin_reward(reward_data: Dictionary):
+	if not is_instance_valid(main_ui_layer) or reward_data.is_empty():
+		return
+	if is_instance_valid(post_match_reward_panel):
+		post_match_reward_panel.queue_free()
+		post_match_reward_panel = null
+
+	var custom_font = preload("res://Teko-Bold.ttf")
+	var lang = Global.current_lang
+	var curr_name = "Jeton"
+	var header_txt = "MAÇ ÖDÜLÜ"
+	var lbl_match = "Maç Oynama"
+	var lbl_goals = "Goller (%d×5)"
+	var lbl_fav = "Favori Takım Galibiyeti"
+	var lbl_total = "TOPLAM"
+	if lang == "ENG":
+		curr_name = "Coins"
+		header_txt = "MATCH REWARD"
+		lbl_match = "Match Played"
+		lbl_goals = "Goals (%d×5)"
+		lbl_fav = "Favorite Team Win"
+		lbl_total = "TOTAL"
+	elif lang == "ESP":
+		curr_name = "Monedas"
+		header_txt = "PREMIO DEL PARTIDO"
+		lbl_match = "Partido Jugado"
+		lbl_goals = "Goles (%d×5)"
+		lbl_fav = "Victoria Equipo Favorito"
+		lbl_total = "TOTAL"
+	elif lang == "POR":
+		curr_name = "Moedas"
+		header_txt = "PRÉMIO DA PARTIDA"
+		lbl_match = "Partida Jogada"
+		lbl_goals = "Gols (%d×5)"
+		lbl_fav = "Vitória Time Favorito"
+		lbl_total = "TOTAL"
+	elif lang == "ITA":
+		curr_name = "Monete"
+		header_txt = "PREMIO PARTITA"
+		lbl_match = "Partita Giocata"
+		lbl_goals = "Gol (%d×5)"
+		lbl_fav = "Vittoria Squadra Preferita"
+		lbl_total = "TOTALE"
+
+	var rows_data: Array = []
+	var base_c = int(reward_data.get("base", 5))
+	rows_data.append({"label": lbl_match, "coins": base_c, "color": Color.WHITE})
+
+	var g_count = int(reward_data.get("goals_count", 0))
+	var g_coins = int(reward_data.get("goals_coins", 0))
+	if g_count > 0 and g_coins > 0:
+		rows_data.append({"label": lbl_goals % g_count, "coins": g_coins, "color": Color8(130, 255, 170)})
+
+	if bool(reward_data.get("fav_win", false)):
+		var f_coins = int(reward_data.get("fav_coins", 10))
+		rows_data.append({"label": lbl_fav, "coins": f_coins, "color": Color8(255, 225, 95)})
+
+	var total_c = int(reward_data.get("total", base_c))
+
+	var panel = PanelContainer.new()
+	panel.name = "PostMatchRewardPanel"
+	var p_sb = StyleBoxFlat.new()
+	var bg_col = active_theme.bg_bottom.darkened(0.32)
+	bg_col.a = 0.94
+	p_sb.bg_color = bg_col
+	p_sb.corner_radius_top_left = 18; p_sb.corner_radius_top_right = 18
+	p_sb.corner_radius_bottom_left = 18; p_sb.corner_radius_bottom_right = 18
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 4
+	p_sb.border_color = active_theme.accent.lightened(0.15)
+	p_sb.shadow_color = Color8(0, 0, 0, 175)
+	p_sb.shadow_size = 20
+	p_sb.shadow_offset = Vector2(0, 6)
+	p_sb.content_margin_left = 18; p_sb.content_margin_right = 18
+	p_sb.content_margin_top = 12; p_sb.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", p_sb)
+
+	var vp_size = get_viewport_rect().size
+	var card_w = minf(336.0, vp_size.x - 44.0)
+	panel.custom_minimum_size = Vector2(card_w, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(vbox)
+
+	# Header
+	var hdr_hbox = HBoxContainer.new()
+	hdr_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr_hbox.add_theme_constant_override("separation", 8)
+	hdr_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hdr_icon = TextureRect.new()
+	hdr_icon.texture = preload("res://jeton_icon.svg")
+	hdr_icon.custom_minimum_size = Vector2(22, 22)
+	hdr_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hdr_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hdr_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hdr_hbox.add_child(hdr_icon)
+
+	var hdr_lbl = Label.new()
+	hdr_lbl.text = header_txt
+	hdr_lbl.add_theme_font_override("font", custom_font)
+	hdr_lbl.add_theme_font_size_override("font_size", 24)
+	hdr_lbl.add_theme_color_override("font_color", Color8(255, 220, 80))
+	hdr_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	hdr_lbl.add_theme_constant_override("outline_size", 3)
+	hdr_hbox.add_child(hdr_lbl)
+	vbox.add_child(hdr_hbox)
+
+	var row_nodes: Array = []
+	for r_item in rows_data:
+		var r_hb = HBoxContainer.new()
+		r_hb.add_theme_constant_override("separation", 8)
+		r_hb.modulate.a = 0.0
+		r_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var name_l = Label.new()
+		name_l.text = String(r_item["label"])
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_l.add_theme_font_override("font", custom_font)
+		name_l.add_theme_font_size_override("font_size", 21)
+		name_l.add_theme_color_override("font_color", r_item["color"])
+		name_l.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 180))
+		name_l.add_theme_constant_override("shadow_offset_y", 1)
+		r_hb.add_child(name_l)
+
+		var val_l = Label.new()
+		val_l.text = "+" + str(int(r_item["coins"]))
+		val_l.add_theme_font_override("font", custom_font)
+		val_l.add_theme_font_size_override("font_size", 23)
+		val_l.add_theme_color_override("font_color", Color8(255, 225, 70))
+		val_l.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+		val_l.add_theme_constant_override("outline_size", 3)
+		r_hb.add_child(val_l)
+
+		var mini_coin = TextureRect.new()
+		mini_coin.texture = preload("res://jeton_icon.svg")
+		mini_coin.custom_minimum_size = Vector2(18, 18)
+		mini_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mini_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		mini_coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r_hb.add_child(mini_coin)
+
+		vbox.add_child(r_hb)
+		row_nodes.append({"node": r_hb, "coins": int(r_item["coins"])})
+
+	var sep = ColorRect.new()
+	sep.custom_minimum_size = Vector2(0, 2)
+	sep.color = active_theme.accent
+	sep.color.a = 0.45
+	sep.modulate.a = 0.0
+	vbox.add_child(sep)
+
+	var total_hb = HBoxContainer.new()
+	total_hb.add_theme_constant_override("separation", 8)
+	total_hb.modulate.a = 0.0
+	total_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var tot_title = Label.new()
+	tot_title.text = lbl_total
+	tot_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tot_title.add_theme_font_override("font", custom_font)
+	tot_title.add_theme_font_size_override("font_size", 24)
+	tot_title.add_theme_color_override("font_color", Color.WHITE)
+	tot_title.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	tot_title.add_theme_constant_override("outline_size", 3)
+	total_hb.add_child(tot_title)
+
+	var tot_val_lbl = Label.new()
+	tot_val_lbl.text = "+0 " + curr_name
+	tot_val_lbl.add_theme_font_override("font", custom_font)
+	tot_val_lbl.add_theme_font_size_override("font_size", 27)
+	tot_val_lbl.add_theme_color_override("font_color", Color8(110, 255, 145))
+	tot_val_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 235))
+	tot_val_lbl.add_theme_constant_override("outline_size", 4)
+	total_hb.add_child(tot_val_lbl)
+	vbox.add_child(total_hb)
+
+	main_ui_layer.add_child(panel)
+	post_match_reward_panel = panel
+
+	# Position neatly centered above restart_btn with zero overlap
+	var est_h = 88.0 + float(rows_data.size()) * 32.0
+	var target_y = clampf(restart_btn.position.y - est_h - 22.0, CENTER.y - ARENA_RADIUS * 0.35, vp_size.y - est_h - 140.0)
+	panel.position = Vector2((vp_size.x - card_w) * 0.5, target_y + 18.0)
+	panel.modulate.a = 0.0
+
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(panel, "position:y", target_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var running_total: int = 0
+	var seq_tw = create_tween()
+	seq_tw.tween_interval(0.24)
+	for i in range(row_nodes.size()):
+		var rn = row_nodes[i]["node"]
+		var add_amt = int(row_nodes[i]["coins"])
+		var prev_tot = running_total
+		running_total += add_amt
+		var target_tot = running_total
+		var step_i = i
+		seq_tw.tween_callback(func():
+			if not is_instance_valid(rn): return
+			Global.play_coin_tick(step_i)
+		)
+		seq_tw.tween_property(rn, "modulate:a", 1.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if i == 0:
+			seq_tw.parallel().tween_property(sep, "modulate:a", 1.0, 0.20)
+			seq_tw.parallel().tween_property(total_hb, "modulate:a", 1.0, 0.20)
+		seq_tw.tween_method(func(val: float):
+			if is_instance_valid(tot_val_lbl):
+				tot_val_lbl.text = "+" + str(int(round(val))) + " " + curr_name
+		, float(prev_tot), float(target_tot), 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		seq_tw.tween_interval(0.10)
+
+	seq_tw.tween_callback(func():
+		if is_instance_valid(tot_val_lbl):
+			tot_val_lbl.text = "+" + str(total_c) + " " + curr_name
+			Global.play_reward_collect()
+	)

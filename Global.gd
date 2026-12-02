@@ -6,6 +6,8 @@ var click_player: AudioStreamPlayer
 var goal_music_player: AudioStreamPlayer
 var wheel_tick_players: Array[AudioStreamPlayer] = []
 var wheel_tick_idx: int = 0
+var coin_tick_players: Array[AudioStreamPlayer] = []
+var coin_tick_idx: int = 0
 var prize_win_player: AudioStreamPlayer
 var reward_collect_player: AudioStreamPlayer
 var shop_buy_player: AudioStreamPlayer
@@ -54,10 +56,20 @@ var match_duration = 1 # 0 = Kısa (24s), 1 = Normal (36s), 2 = Uzun (48s)
 var match_history: Array = [] # [{home, away, home_score, away_score}]
 var is_automation_mode = false
 
+# --- FEATURE FLAGS (REVERSIBLE AD SUSPENSION & LAUNCH PROMO) ---
+# Set ADS_ENABLED = true and UNLIMITED_MATCHES_PROMO = false when AdMob suspension ends.
+const ADS_ENABLED: bool = false
+const UNLIMITED_MATCHES_PROMO: bool = true
+
 # --- PROGRESSION & ADS ---
 var ad_credits: int = 0
 var last_rewarded_ad_time: float = 0.0
 const REWARDED_AD_COOLDOWN_SEC: float = 60.0 # 1 minute (60s): optimal AdMob fill-rate/eCPM buffer & player-friendly UX
+var last_free_gift_time: float = 0.0
+const FREE_GIFT_COOLDOWN_SEC: float = 300.0 # 5 minutes cooldown for ad-free +50 coin gift (no daily cap)
+const FREE_GIFT_COIN_AMOUNT: int = 50
+const WHEEL_EXTRA_COOLDOWN_SEC: float = 1800.0 # 30 minutes cooldown between the 3 extra free wheel spins
+var lucky_wheel_last_spin_time: float = 0.0
 
 func get_rewarded_ad_cooldown_left() -> float:
 	var now = Time.get_unix_time_from_system()
@@ -68,6 +80,57 @@ func get_rewarded_ad_cooldown_left() -> float:
 
 func is_rewarded_ad_ready() -> bool:
 	return get_rewarded_ad_cooldown_left() <= 0.0
+
+func get_free_gift_cooldown_left() -> float:
+	var now = Time.get_unix_time_from_system()
+	var elapsed = now - last_free_gift_time
+	if elapsed < FREE_GIFT_COOLDOWN_SEC:
+		return max(0.0, FREE_GIFT_COOLDOWN_SEC - elapsed)
+	return 0.0
+
+func is_free_gift_ready() -> bool:
+	return get_free_gift_cooldown_left() <= 0.0
+
+func claim_free_gift_coins() -> int:
+	if not is_free_gift_ready():
+		return 0
+	ad_credits += FREE_GIFT_COIN_AMOUNT
+	last_free_gift_time = Time.get_unix_time_from_system()
+	save_progression()
+	return FREE_GIFT_COIN_AMOUNT
+
+func get_wheel_extra_cooldown_left() -> float:
+	if lucky_wheel_last_spin_time <= 0.0:
+		return 0.0
+	var now = Time.get_unix_time_from_system()
+	var elapsed = now - lucky_wheel_last_spin_time
+	if elapsed < WHEEL_EXTRA_COOLDOWN_SEC:
+		return max(0.0, WHEEL_EXTRA_COOLDOWN_SEC - elapsed)
+	return 0.0
+
+func is_wheel_extra_spin_ready() -> bool:
+	return get_wheel_extra_cooldown_left() <= 0.0
+
+func award_post_match_coins(home_score: int, away_score: int) -> Dictionary:
+	var base_coins: int = 5
+	var total_goals: int = max(0, home_score + away_score)
+	var goal_coins: int = total_goals * 5
+	var fav_won: bool = false
+	if favorite_team != "":
+		if (is_team_match(home_team_name, favorite_team) and home_score > away_score) or (is_team_match(away_team_name, favorite_team) and away_score > home_score):
+			fav_won = true
+	var fav_coins: int = 10 if fav_won else 0
+	var total_earned: int = base_coins + goal_coins + fav_coins
+	ad_credits += total_earned
+	save_progression()
+	return {
+		"base": base_coins,
+		"goals_count": total_goals,
+		"goals_coins": goal_coins,
+		"fav_win": fav_won,
+		"fav_coins": fav_coins,
+		"total": total_earned
+	}
 
 const BALL_SKINS: Array = ["default", "gold", "neon", "chrome", "lava", "ice", "obsidian"]
 var unlocked_ball_skins: Array = ["default"]
@@ -94,8 +157,8 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.1.8"
-const CURRENT_VERSION_CODE: int = 39
+const CURRENT_GAME_VERSION: String = "1.1.9"
+const CURRENT_VERSION_CODE: int = 40
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol"
 var last_tutorial_version: String = ""
@@ -119,7 +182,7 @@ const DAILY_FREE_MATCH_LIMIT: int = 5
 const MATCH_TOKEN_COST: int = 50
 
 func has_match_right() -> bool:
-	if is_premium:
+	if is_premium or UNLIMITED_MATCHES_PROMO:
 		return true
 	check_daily_reset()
 	if daily_free_matches_used < DAILY_FREE_MATCH_LIMIT:
@@ -127,13 +190,13 @@ func has_match_right() -> bool:
 	return ad_credits >= MATCH_TOKEN_COST
 
 func get_remaining_free_matches() -> int:
-	if is_premium:
+	if is_premium or UNLIMITED_MATCHES_PROMO:
 		return 999
 	check_daily_reset()
 	return max(0, DAILY_FREE_MATCH_LIMIT - daily_free_matches_used)
 
 func consume_match_right() -> bool:
-	if is_premium:
+	if is_premium or UNLIMITED_MATCHES_PROMO:
 		return true
 	check_daily_reset()
 	if daily_free_matches_used < DAILY_FREE_MATCH_LIMIT:
@@ -152,32 +215,188 @@ const EUROZONE_REGIONS := [
 	"SI", "SK", "SM", "VA"
 ]
 
+# Live Google Play Console regional pricing table for 'premium_unlock' (buy-elite-club, 174 regions).
+# Authoritative source when Google Play Billing is offline or on PC/Web; overridden on Android as soon
+# as BillingClient.query_product_details_response returns the user's live Google Play Store account price.
 const REGION_FALLBACK_PRICES := {
-	"TR": {"formatted": "₺49,99", "currency": "TRY"},
-	"GB": {"formatted": "£0.89", "currency": "GBP"},
-	"BR": {"formatted": "R$ 4,90", "currency": "BRL"},
-	"MX": {"formatted": "MX$19.00", "currency": "MXN"},
-	"CA": {"formatted": "CA$1.39", "currency": "CAD"},
-	"AU": {"formatted": "A$1.49", "currency": "AUD"},
-	"NZ": {"formatted": "NZ$1.69", "currency": "NZD"},
-	"JP": {"formatted": "¥150", "currency": "JPY"},
-	"IN": {"formatted": "₹89.00", "currency": "INR"},
-	"PL": {"formatted": "4,99 zł", "currency": "PLN"},
-	"CZ": {"formatted": "25,00 Kč", "currency": "CZK"},
-	"SE": {"formatted": "11,00 kr", "currency": "SEK"},
-	"NO": {"formatted": "11,00 kr", "currency": "NOK"},
-	"DK": {"formatted": "7,50 kr", "currency": "DKK"},
-	"CH": {"formatted": "CHF 1.00", "currency": "CHF"},
-	"LI": {"formatted": "CHF 1.00", "currency": "CHF"},
-	"SA": {"formatted": "SAR 3.99", "currency": "SAR"},
-	"AE": {"formatted": "AED 3.99", "currency": "AED"},
-	"RO": {"formatted": "4,99 lei", "currency": "RON"},
-	"HU": {"formatted": "399 Ft", "currency": "HUF"},
-	"KR": {"formatted": "1,400 KRW", "currency": "KRW"},
-	"RU": {"formatted": "99 RUB", "currency": "RUB"},
-	"UA": {"formatted": "40 UAH", "currency": "UAH"},
+	"AE": {"formatted": "3.79 AED", "currency": "AED", "micros": 3790000},
+	"AG": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"AL": {"formatted": "$1.19", "currency": "USD", "micros": 1190000},
+	"AM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"AO": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"AR": {"formatted": "1,100 ARS", "currency": "ARS", "micros": 1100000000},
+	"AT": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"AU": {"formatted": "A$1.59", "currency": "AUD", "micros": 1590000},
+	"AW": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"AZ": {"formatted": "1.69 AZN", "currency": "AZN", "micros": 1690000},
+	"BA": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"BD": {"formatted": "150 BDT", "currency": "BDT", "micros": 150000000},
+	"BE": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"BF": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"BG": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"BH": {"formatted": "$1.09", "currency": "USD", "micros": 1090000},
+	"BJ": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"BM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"BO": {"formatted": "11.99 BOB", "currency": "BOB", "micros": 11990000},
+	"BR": {"formatted": "R$ 5,49", "currency": "BRL", "micros": 5490000},
+	"BS": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"BW": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"BY": {"formatted": "$1.19", "currency": "USD", "micros": 1190000},
+	"BZ": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"CA": {"formatted": "CA$1.39", "currency": "CAD", "micros": 1390000},
+	"CD": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"CF": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"CG": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"CH": {"formatted": "0.80 CHF", "currency": "CHF", "micros": 800000},
+	"CI": {"formatted": "700.00 XOF", "currency": "XOF", "micros": 700000000},
+	"CL": {"formatted": "1,200 CLP", "currency": "CLP", "micros": 1200000000},
+	"CM": {"formatted": "700.00 XAF", "currency": "XAF", "micros": 700000000},
+	"CO": {"formatted": "3,500 COP", "currency": "COP", "micros": 3500000000},
+	"CR": {"formatted": "440.00 CRC", "currency": "CRC", "micros": 440000000},
+	"CV": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"CY": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"CZ": {"formatted": "26,99 Kč", "currency": "CZK", "micros": 26990000},
+	"DE": {"formatted": "€0,99", "currency": "EUR", "micros": 990000},
+	"DJ": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"DK": {"formatted": "8,00 kr", "currency": "DKK", "micros": 8000000},
+	"DM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"DO": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"DZ": {"formatted": "125.00 DZD", "currency": "DZD", "micros": 125000000},
+	"EC": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"EE": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"EG": {"formatted": "59.99 EGP", "currency": "EGP", "micros": 59990000},
+	"ER": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"ES": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"ET": {"formatted": "150.00 ETB", "currency": "ETB", "micros": 150000000},
+	"FI": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"FJ": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"FM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"FR": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"GA": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"GB": {"formatted": "£0.89", "currency": "GBP", "micros": 890000},
+	"GD": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"GE": {"formatted": "3.00 GEL", "currency": "GEL", "micros": 3000000},
+	"GH": {"formatted": "15.00 GHS", "currency": "GHS", "micros": 15000000},
+	"GI": {"formatted": "£0.79", "currency": "GBP", "micros": 790000},
+	"GM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"GN": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"GR": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"GT": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"GW": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"HK": {"formatted": "HK$8.00", "currency": "HKD", "micros": 8000000},
+	"HN": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"HR": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"HT": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"HU": {"formatted": "419 Ft", "currency": "HUF", "micros": 419000000},
+	"ID": {"formatted": "18,000 IDR", "currency": "IDR", "micros": 18000000000},
+	"IE": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"IL": {"formatted": "3.20 ILS", "currency": "ILS", "micros": 3200000},
+	"IN": {"formatted": "₹110.00", "currency": "INR", "micros": 110000000},
+	"IQ": {"formatted": "1500.00 IQD", "currency": "IQD", "micros": 1500000000},
+	"IS": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"IT": {"formatted": "€0,99", "currency": "EUR", "micros": 990000},
+	"JM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"JO": {"formatted": "0.70 JOD", "currency": "JOD", "micros": 700000},
+	"JP": {"formatted": "¥170", "currency": "JPY", "micros": 170000000},
+	"KE": {"formatted": "100.00 KES", "currency": "KES", "micros": 100000000},
+	"KG": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KH": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KN": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KR": {"formatted": "1,500 KRW", "currency": "KRW", "micros": 1500000000},
+	"KW": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KY": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"KZ": {"formatted": "490 KZT", "currency": "KZT", "micros": 490000000},
+	"LA": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"LB": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"LC": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"LI": {"formatted": "0.90 CHF", "currency": "CHF", "micros": 900000},
+	"LK": {"formatted": "325.00 LKR", "currency": "LKR", "micros": 325000000},
+	"LR": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"LT": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"LU": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"LV": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"LY": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"MA": {"formatted": "11.99 MAD", "currency": "MAD", "micros": 11990000},
+	"MC": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"MD": {"formatted": "$1.19", "currency": "USD", "micros": 1190000},
+	"MK": {"formatted": "$1.19", "currency": "USD", "micros": 1190000},
+	"ML": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"MM": {"formatted": "2000.00 MMK", "currency": "MMK", "micros": 2000000000},
+	"MN": {"formatted": "3570.00 MNT", "currency": "MNT", "micros": 3570000000},
+	"MO": {"formatted": "7.99 MOP", "currency": "MOP", "micros": 7990000},
+	"MT": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"MU": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"MV": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"MX": {"formatted": "MX$21.00", "currency": "MXN", "micros": 21000000},
+	"MY": {"formatted": "4.49 MYR", "currency": "MYR", "micros": 4490000},
+	"MZ": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"NA": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"NE": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"NG": {"formatted": "1,430 NGN", "currency": "NGN", "micros": 1430000000},
+	"NI": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"NL": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"NO": {"formatted": "12,00 kr", "currency": "NOK", "micros": 12000000},
+	"NP": {"formatted": "$1.09", "currency": "USD", "micros": 1090000},
+	"NZ": {"formatted": "NZ$2.09", "currency": "NZD", "micros": 2090000},
+	"OM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"PA": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"PE": {"formatted": "3.39 PEN", "currency": "PEN", "micros": 3390000},
+	"PG": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"PH": {"formatted": "71.00 PHP", "currency": "PHP", "micros": 71000000},
+	"PK": {"formatted": "270 PKR", "currency": "PKR", "micros": 270000000},
+	"PL": {"formatted": "4,89 zł", "currency": "PLN", "micros": 4890000},
+	"PT": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"PY": {"formatted": "5000.00 PYG", "currency": "PYG", "micros": 5000000000},
+	"QA": {"formatted": "3.50 QAR", "currency": "QAR", "micros": 3500000},
+	"RO": {"formatted": "5,99 lei", "currency": "RON", "micros": 5990000},
+	"RS": {"formatted": "149.00 RSD", "currency": "RSD", "micros": 149000000},
+	"RU": {"formatted": "85,00 RUB", "currency": "RUB", "micros": 85000000},
+	"RW": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SA": {"formatted": "4.29 SAR", "currency": "SAR", "micros": 4290000},
+	"SB": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SC": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SE": {"formatted": "12,00 kr", "currency": "SEK", "micros": 12000000},
+	"SG": {"formatted": "S$1.48", "currency": "SGD", "micros": 1480000},
+	"SI": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"SK": {"formatted": "€1,09", "currency": "EUR", "micros": 1090000},
+	"SL": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SM": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"SN": {"formatted": "700.00 XOF", "currency": "XOF", "micros": 700000000},
+	"SO": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SR": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"SV": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TC": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TD": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TG": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"TH": {"formatted": "36.00 THB", "currency": "THB", "micros": 36000000},
+	"TJ": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TN": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TO": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TR": {"formatted": "₺49,99", "currency": "TRY", "micros": 49990000},
+	"TT": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"TW": {"formatted": "NT$35", "currency": "TWD", "micros": 35000000},
+	"TZ": {"formatted": "2600.00 TZS", "currency": "TZS", "micros": 2600000000},
+	"UA": {"formatted": "54,99 UAH", "currency": "UAH", "micros": 54990000},
+	"UG": {"formatted": "$1.19", "currency": "USD", "micros": 1190000},
+	"US": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"UY": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"UZ": {"formatted": "13330.00 UZS", "currency": "UZS", "micros": 13330000000},
+	"VA": {"formatted": "€0,89", "currency": "EUR", "micros": 890000},
+	"VE": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"VG": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"VN": {"formatted": "25,000 VND", "currency": "VND", "micros": 25000000000},
+	"VU": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"WS": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"YE": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"ZA": {"formatted": "R 18.99", "currency": "ZAR", "micros": 18990000},
+	"ZM": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
+	"ZW": {"formatted": "$0.99", "currency": "USD", "micros": 990000},
 }
 
+# Teko-Bold.ttf & Teko-SemiBold.ttf now carry proper metrics for ₺, $, €, £, ¥, ₹, zł, Kč, kr, Ft.
+# Only strip currency glyphs that are genuinely absent from Teko's cmap and fall back to ISO code.
 const UNSUPPORTED_FONT_CURRENCY_CHARS := "฿₦₩₪₫₱₴₽лв"
 
 func resolve_region_from_locale(locale_str: String, tz_name: String = "") -> String:
@@ -223,17 +442,22 @@ func resolve_region_from_locale(locale_str: String, tz_name: String = "") -> Str
 func get_player_region_code() -> String:
 	var tz_info = Time.get_time_zone_from_system()
 	var tz_name = str(tz_info.get("name", "")) if tz_info is Dictionary else ""
-	return resolve_region_from_locale(OS.get_locale(), tz_name)
+	var tz_bias = int(tz_info.get("bias", 0)) if tz_info is Dictionary else 0
+	var rc = resolve_region_from_locale(OS.get_locale(), tz_name)
+	# Windows Turkey Standard Time often reports localized/non-IANA tz names with UTC+3 (bias 180) and en_US OS UI
+	if rc == "US" and tz_bias == 180 and current_lang == "TR":
+		return "TR"
+	return rc
 
 func get_region_fallback_price_info(region_code: String) -> Dictionary:
 	var rc = region_code.strip_edges().to_upper()
 	if REGION_FALLBACK_PRICES.has(rc):
 		return REGION_FALLBACK_PRICES[rc]
 	if rc in EUROZONE_REGIONS:
-		return {"formatted": "€0,99", "currency": "EUR"}
-	return {"formatted": "$0.99", "currency": "USD"}
+		return {"formatted": "€0,99", "currency": "EUR", "micros": 990000}
+	return {"formatted": "$0.99", "currency": "USD", "micros": 990000}
 
-func set_play_billing_price(formatted_price: String, currency_code: String = "", amount_micros: int = 0) -> void:
+func set_play_billing_price(formatted_price: String, currency_code: String = "", amount_micros: int = 0, persist: bool = true) -> void:
 	var fp = formatted_price.strip_edges()
 	var cc = currency_code.strip_edges().to_upper()
 	if fp == "" and amount_micros <= 0:
@@ -245,12 +469,18 @@ func set_play_billing_price(formatted_price: String, currency_code: String = "",
 	premium_price_currency_code = cc
 	premium_price_amount_micros = amount_micros
 	premium_price_source_region = get_player_region_code()
-	save_progression()
+	if persist and Engine.has_singleton("GodotGooglePlayBilling"):
+		save_progression(false)
 
 func _sanitize_price_for_font(raw_price: String, currency_code: String) -> String:
 	var s = raw_price.strip_edges()
 	if s == "":
 		return ""
+	# Normalize non-breaking / narrow spaces from Google Play ICU price formatting into standard spaces
+	s = s.replace("\u00A0", " ").replace("\u202F", " ").replace("\u2009", " ").replace("\u2007", " ")
+	# Strip bidi isolate/directional marks that ICU may inject around currency symbols
+	for mark in ["\u200E", "\u200F", "\u202A", "\u202B", "\u202C", "\u2066", "\u2067", "\u2068", "\u2069"]:
+		s = s.replace(mark, "")
 	var has_unsupported = false
 	var cleaned = ""
 	for i in range(s.length()):
@@ -259,12 +489,27 @@ func _sanitize_price_for_font(raw_price: String, currency_code: String) -> Strin
 			has_unsupported = true
 		else:
 			cleaned += ch
-	if has_unsupported and currency_code != "":
-		cleaned = cleaned.strip_edges()
-		if not cleaned.ends_with(currency_code) and not cleaned.begins_with(currency_code):
-			return (cleaned + " " + currency_code).strip_edges()
+	cleaned = cleaned.strip_edges()
+	while "  " in cleaned:
+		cleaned = cleaned.replace("  ", " ")
+	var cc = currency_code.strip_edges().to_upper()
+	if has_unsupported and cc != "":
+		if not cleaned.ends_with(cc) and not cleaned.begins_with(cc):
+			return (cleaned + " " + cc).strip_edges()
 		return cleaned
-	return s
+	return cleaned
+
+func get_premium_price_amount_only() -> String:
+	var fp = get_formatted_premium_price()
+	var cc = get_premium_currency_code().strip_edges().to_upper()
+	if cc == "":
+		return fp
+	var amt = fp.strip_edges()
+	if amt.ends_with(" " + cc):
+		amt = amt.substr(0, amt.length() - cc.length() - 1).strip_edges()
+	elif amt.begins_with(cc + " "):
+		amt = amt.substr(cc.length() + 1).strip_edges()
+	return amt if amt != "" else fp
 
 func get_premium_currency_code() -> String:
 	if premium_price_currency_code != "":
@@ -273,12 +518,13 @@ func get_premium_currency_code() -> String:
 	return str(info.get("currency", "USD"))
 
 func get_formatted_premium_price() -> String:
-	# Strictly region-bound (Google Play Billing product details first, then OS/device region fallback).
-	# Never alter price or currency based on Global.current_lang.
+	# Strictly region-bound (Google Play Billing product details first, then Play Console 174-region table).
 	if premium_price_formatted != "":
-		return _sanitize_price_for_font(premium_price_formatted, premium_price_currency_code)
+		return _sanitize_price_for_font(premium_price_formatted, get_premium_currency_code())
 	var info = get_region_fallback_price_info(get_player_region_code())
-	return str(info.get("formatted", "$0.99"))
+	var fb_price = str(info.get("formatted", "$0.99"))
+	var fb_cc = str(info.get("currency", "USD"))
+	return _sanitize_price_for_font(fb_price, fb_cc)
 
 func is_skin_unlocked(skin_id: String) -> bool:
 	return is_premium or (skin_id in unlocked_ball_skins)
@@ -811,11 +1057,15 @@ func submit_score(score: int):
 var admob_instance: Node = null
 
 func get_admob() -> Node:
+	if not ADS_ENABLED:
+		return null
 	if not admob_instance or not is_instance_valid(admob_instance):
 		return init_admob()
 	return admob_instance
 
 func init_admob() -> Node:
+	if not ADS_ENABLED:
+		return null
 	if not Engine.has_singleton("PoingGodotAdMob") and not Engine.has_singleton("AdmobPlugin") and not (OS.get_name() in ["Android", "iOS"]):
 		return null
 	if admob_instance and is_instance_valid(admob_instance):
@@ -851,7 +1101,7 @@ func _on_admob_initialized(_status):
 		preload_interstitial_ad()
 
 func preload_interstitial_ad():
-	if is_premium: return
+	if not ADS_ENABLED or is_premium: return
 	var admob_node = get_admob()
 	if admob_node and admob_node.has_method("load_interstitial_ad"):
 		if admob_node.has_method("is_interstitial_ad_loaded") and admob_node.is_interstitial_ad_loaded():
@@ -880,7 +1130,7 @@ func _on_interstitial_failed_to_show(_ad_info = null, _error_data = null):
 	preload_interstitial_ad()
 
 func show_interstitial_ad(on_complete: Callable = Callable()):
-	if is_premium:
+	if not ADS_ENABLED or is_premium:
 		if on_complete.is_valid():
 			on_complete.call()
 		return
@@ -945,7 +1195,7 @@ func remove_all_banners():
 const HATS = {
 	"player_mask": {
 		"id": "player_mask",
-		"price": 1000,
+		"price": 1200,
 		"texture_path": "res://hat_player_mask.png",
 		"name": {
 			"TR": "Futbolcu Maskesi",
@@ -957,7 +1207,7 @@ const HATS = {
 	},
 	"viking_helmet": {
 		"id": "viking_helmet",
-		"price": 1000,
+		"price": 1250,
 		"texture_path": "res://hat_viking.png",
 		"name": {
 			"TR": "Viking Miğferi",
@@ -969,7 +1219,7 @@ const HATS = {
 	},
 	"magic_hat": {
 		"id": "magic_hat",
-		"price": 750,
+		"price": 1000,
 		"texture_path": "res://hat_magic.png",
 		"name": {
 			"TR": "Büyücü Şapkası",
@@ -981,7 +1231,7 @@ const HATS = {
 	},
 	"kings_crown": {
 		"id": "kings_crown",
-		"price": 500,
+		"price": 700,
 		"texture_path": "res://hat_kings_crown.png",
 		"name": {
 			"TR": "Kral Tacı",
@@ -1546,6 +1796,13 @@ func _ready():
 		add_child(wt)
 		wheel_tick_players.append(wt)
 
+	var coin_stream = _build_coin_tick_stream()
+	for _i in range(4):
+		var ct = AudioStreamPlayer.new()
+		ct.stream = coin_stream
+		add_child(ct)
+		coin_tick_players.append(ct)
+
 	prize_win_player = AudioStreamPlayer.new()
 	prize_win_player.stream = preload("res://prize_win.ogg")
 	add_child(prize_win_player)
@@ -1635,11 +1892,47 @@ func _update_sfx_volumes():
 	var sfx_v = vol_settings.get("sfx", 0.75)
 	for wt in wheel_tick_players:
 		_apply_player_linear_vol(wt, get_sfx_linear_volume(master_vol, sfx_v, 0.75))
+	for ct in coin_tick_players:
+		_apply_player_linear_vol(ct, get_sfx_linear_volume(master_vol, sfx_v, 0.85))
 	_apply_player_linear_vol(prize_win_player, get_sfx_linear_volume(master_vol, sfx_v, 0.90))
 	_apply_player_linear_vol(reward_collect_player, get_sfx_linear_volume(master_vol, sfx_v, 0.92))
 	_apply_player_linear_vol(shop_buy_player, get_sfx_linear_volume(master_vol, sfx_v, 0.85))
 	_apply_player_linear_vol(ui_error_player, get_sfx_linear_volume(master_vol, sfx_v, 0.80))
 	_apply_player_linear_vol(tab_whoosh_player, get_sfx_linear_volume(master_vol, sfx_v, 0.55))
+
+func _build_coin_tick_stream() -> AudioStreamWAV:
+	var sample_rate: int = 22050
+	var duration: float = 0.085
+	var num_samples: int = int(sample_rate * duration)
+	var data := PackedByteArray()
+	data.resize(num_samples * 2)
+	for i in range(num_samples):
+		var t = float(i) / float(sample_rate)
+		var env = exp(-t * 36.0)
+		var attack = minf(1.0, t / 0.004)
+		var tone = sin(TAU * 1568.0 * t) * 0.55 + sin(TAU * 2349.3 * t) * 0.32 + sin(TAU * 3136.0 * t) * 0.13
+		var sample_val = int(clampf(tone * env * attack * 0.72, -1.0, 1.0) * 32767.0)
+		data[i * 2] = sample_val & 0xFF
+		data[i * 2 + 1] = (sample_val >> 8) & 0xFF
+	var wav = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sample_rate
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+func play_coin_tick(step_index: int = 0):
+	if coin_tick_players.is_empty():
+		return
+	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), 0.85)
+	if target_vol <= 0.01:
+		return
+	var ct = coin_tick_players[coin_tick_idx]
+	coin_tick_idx = (coin_tick_idx + 1) % coin_tick_players.size()
+	if is_instance_valid(ct):
+		ct.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
+		ct.pitch_scale = clampf(1.0 + float(step_index) * 0.065, 0.95, 1.48)
+		ct.play()
 
 func play_wheel_tick(speed_ratio: float = 0.5):
 	if wheel_tick_players.is_empty():
@@ -1881,6 +2174,8 @@ func save_progression(sync_cloud: bool = true):
 		var data = {
 			"ad_credits": ad_credits,
 			"last_rewarded_ad_time": last_rewarded_ad_time,
+			"last_free_gift_time": last_free_gift_time,
+			"lucky_wheel_last_spin_time": lucky_wheel_last_spin_time,
 			"unlocked_ball_skins": unlocked_ball_skins,
 			"equipped_ball_skin": equipped_ball_skin,
 			"unlocked_hats": unlocked_hats,
@@ -1959,6 +2254,8 @@ func load_progression():
 		if data_to_load is Dictionary:
 			if data_to_load.has("ad_credits"): ad_credits = int(data_to_load["ad_credits"])
 			if data_to_load.has("last_rewarded_ad_time"): last_rewarded_ad_time = float(data_to_load["last_rewarded_ad_time"])
+			if data_to_load.has("last_free_gift_time"): last_free_gift_time = float(data_to_load["last_free_gift_time"])
+			if data_to_load.has("lucky_wheel_last_spin_time"): lucky_wheel_last_spin_time = float(data_to_load["lucky_wheel_last_spin_time"])
 			if data_to_load.has("unlocked_ball_skins"): unlocked_ball_skins = data_to_load["unlocked_ball_skins"]
 			if data_to_load.has("equipped_ball_skin"): equipped_ball_skin = data_to_load["equipped_ball_skin"]
 			if data_to_load.has("unlocked_hats"): unlocked_hats = data_to_load["unlocked_hats"]
@@ -2001,9 +2298,13 @@ func load_progression():
 			if data_to_load.has("match_duration"): match_duration = int(data_to_load["match_duration"])
 			if data_to_load.has("last_tutorial_version"): last_tutorial_version = str(data_to_load["last_tutorial_version"])
 			var saved_price_region = str(data_to_load.get("premium_price_source_region", "")).strip_edges().to_upper()
-			if saved_price_region != "" and saved_price_region == get_player_region_code():
+			var saved_cc = str(data_to_load.get("premium_price_currency_code", "")).strip_edges().to_upper()
+			var expected_cc = str(get_region_fallback_price_info(saved_price_region).get("currency", "")).to_upper()
+			# Only trust cached Play Billing prices on Android devices where GodotGooglePlayBilling exists
+			# and the cached currency aligns with the saved region (rejects any stale PC/test values).
+			if Engine.has_singleton("GodotGooglePlayBilling") and saved_price_region != "" and saved_price_region == get_player_region_code() and (expected_cc == "" or saved_cc == expected_cc):
 				premium_price_formatted = str(data_to_load.get("premium_price_formatted", ""))
-				premium_price_currency_code = str(data_to_load.get("premium_price_currency_code", ""))
+				premium_price_currency_code = saved_cc
 				premium_price_amount_micros = int(data_to_load.get("premium_price_amount_micros", 0))
 				premium_price_source_region = saved_price_region
 		check_daily_reset()
@@ -2018,6 +2319,7 @@ func check_daily_reset():
 		lucky_wheel_free_spins_used = 0
 		lucky_wheel_ad_spins_used = 0
 		lucky_wheel_pending_ad_spins = 0
+		lucky_wheel_last_spin_time = 0.0
 		generate_daily_quests()
 		save_progression()
 	elif daily_quests.is_empty():

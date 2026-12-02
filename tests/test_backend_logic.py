@@ -480,6 +480,66 @@ def test_v118_cloud_restore_and_stats_empty_svg():
     print("PASS: Stats empty state links to Team Selection, uses clean thematic SVGs & contains ZERO emojis!")
     return True
 
+def test_random_team_sync_and_elite_price_collision_fix():
+    from fontTools.ttLib import TTFont
+    print("\n--- Testing Random Team League/Scroll Sync, Live Play Console Prices & Modern Elite Club CTA ---")
+    with open("Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+    with open("main_menu.gd", "r", encoding="utf-8") as f:
+        m_content = f.read()
+
+    # 1. Verify Teko-Bold.ttf & Teko-SemiBold.ttf have fixed non-zero advance width for U+20BA ('₺')
+    for fn in ["Teko-Bold.ttf", "Teko-SemiBold.ttf"]:
+        tt = TTFont(fn)
+        gname = tt.getBestCmap().get(0x20BA)
+        adv, lsb = tt["hmtx"][gname]
+        if adv < 400 or lsb < 0:
+            print(f"FAIL: {fn} U+20BA ('₺') still has broken metrics: adv={adv}, lsb={lsb}")
+            return False
+    print("PASS: Teko-Bold.ttf & Teko-SemiBold.ttf U+20BA ('₺') glyph advance widths fixed (zero overlap)!")
+
+    # 2. Verify live Google Play Console 174-region pricing table in Global.gd
+    if '"TR": {"formatted": "₺49,99", "currency": "TRY", "micros": 49990000}' not in g_content:
+        print("FAIL: Global.gd missing live Play Console TR price (₺49,99 / 49990000 micros)!")
+        return False
+    if '"US": {"formatted": "$0.99", "currency": "USD", "micros": 990000}' not in g_content:
+        print("FAIL: Global.gd missing live Play Console US price ($0.99)!")
+        return False
+    if 'Engine.has_singleton("GodotGooglePlayBilling")' not in g_content:
+        print("FAIL: Global.gd missing Android Play Billing persistence guard against PC test cache poisoning!")
+        return False
+    print("PASS: Global.gd synced with live 174-region Google Play Console prices & cache-poisoning guard!")
+
+    # 3. Verify Elite Club clean icon (no crown_badge box), muted perks text, and integrated modern CTA
+    elite_sec = m_content.split("# --- 3. ELİT KULÜP SHOWCASE BANNER")[1].split("# --- 4. SECTION A:")[0]
+    if "crown_badge" in elite_sec or "perks_flow" in elite_sec:
+        print("FAIL: Elite Club section still contains boxy icon background or boxy perk chips!")
+        return False
+    for tok in ["ElitePerksMutedLabel", "EliteBuyButton", "EliteCtaVerbLabel", "ElitePriceBadgeStrip", "ElitePriceAmountLabel", "EliteCurrencyCodeLabel"]:
+        if tok not in elite_sec:
+            print(f"FAIL: Elite Club section missing modern CTA component: {tok}")
+            return False
+    print("PASS: Elite Club card uses bare icon, subtle muted perks line, and theme-harmonized integrated price CTA!")
+
+    # 4. Verify Random selection syncs league dropdowns and scrolls independent columns
+    req_random_sync = [
+        "var home_scroll: ScrollContainer",
+        "var away_scroll: ScrollContainer",
+        "func _sync_league_dropdown_to_team(",
+        "func _scroll_team_lists_to_selected(",
+        'btn.set_meta("team_key", team)',
+    ]
+    for tok in req_random_sync:
+        if tok not in m_content:
+            print(f"FAIL: main_menu.gd missing random team league/scroll sync symbol: {tok}")
+            return False
+    rand_fn = m_content.split("func _on_single_random_pressed():")[1].split("\nfunc ")[0]
+    if "_sync_league_dropdown_to_team" not in rand_fn or "_scroll_team_lists_to_selected" not in rand_fn:
+        print("FAIL: _on_single_random_pressed() does not sync league dropdowns and scroll to selected teams!")
+        return False
+    print("PASS: Random team button syncs Home/Away league filters and scrolls each column to its selected team!")
+    return True
+
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
     r2 = test_main_menu_lang()
@@ -492,7 +552,8 @@ if __name__ == "__main__":
     r9 = test_v114_ui_and_ad_rules()
     r10 = test_closed_beta_updates()
     r11 = test_v118_cloud_restore_and_stats_empty_svg()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11:
+    r12 = test_random_team_sync_and_elite_price_collision_fix()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

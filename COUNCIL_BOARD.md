@@ -1,6 +1,6 @@
 # 🏛️ BOL GOL FUTBOL: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-11-26* | *Durum: v1.1.8 (Build 39) — Google Play Games Bulut Kayıt & İstatistik Geri Yükleme, Satın Alımları Geri Yükle Durum Makinesi, Hesap Değiştirme, İstatistik Ekranı Favori Takım Bağlantısı & Tematik Vektörel SVG İkonlar*
+> *Son Güncelleme: 2026-12-02* | *Durum: v1.1.9 (Build 40) — İlk 1 Ay Reklamsız & Sınırsız Maç Lansman Güncellemesi, 5dk Hediye (+50 Jeton), 30dk Cooldown Şans Çarkı (1+3), Animasyonlu Maç Sonu Jeton Ödülleri & Mağaza Fiyat Revizyonu (Detaylar: `CLOSED_TEST_CHANGELOG.md`)*
 
 ---
 
@@ -464,6 +464,29 @@
 - [x] **İstatistik Ekranı Boş Durum Yönlendirmesi & Tematik SVG İkonlar (`main_menu.gd`, `fav_shield_icon.svg`, `soccer_ball_icon.svg`):**
   - Favori takım yokken kart ve *"FAVORİ TAKIM SEÇ"* butonu doğrudan Takım Seçimi sekmesine (`_switch_tab(1)`) bağlandı ve *"Favorim Yap"* butonlarına görsel vurgu animasyonu eklendi; başlık 5 dilde `STATS_FAV_EMPTY_TITLE` olarak düzeltildi.
   - Boş durumdaki karikatürize/emoji tarzı görseller ve UI emojileri tamamen kaldırıldı; diğer arayüz ikonlarıyla uyumlu sade beyaz çizgisel `fav_shield_icon.svg` ve yenilenen `soccer_ball_icon.svg` entegre edildi.
+- [x] **Rastgele Takım Lig/Kategori Senkronizasyonu, Bağımsız Sütun Kaydırma, Teko `₺` Glif Onarımı & Modern Elit Kulüp Tasarımı (`Global.gd`, `main_menu.gd`, `Teko-Bold.ttf`, `Teko-SemiBold.ttf`):**
+  - **Rastgele Seçim Lig & Liste Senkronizasyonu:** Tek bir ortak `ScrollContainer` yerine Ev Sahibi ve Deplasman listeleri iki bağımsız `ScrollContainer` (`home_scroll`, `away_scroll`, `SCROLL_MODE_SHOW_NEVER`) yapısına ayrıldı. *"RASTGELE"* butonuna basıldığında (veya ilk açılışta / *VS* taraf değiştirmede) her iki takımın üstteki lig/kategori açılır menüsü kendi ligine (`USA`, `NATIONAL`, `TURKEY`, vb.) otomatik eşitlenir, arama kutusu sıfırlanır ve her sütun seçilen takım butonuna yumuşakça kaydırılıp vurgulanır.
+  - **Teko Font `₺` (`U+20BA`) Glif Onarımı & 174 Bölge Canlı Google Play Console Fiyat Senkronizasyonu:** `Teko-Bold.ttf` (`adv=0 -> 535`) ve `Teko-SemiBold.ttf` (`adv=100 -> 485`) yazı tiplerindeki sıfır ilerleme genişlikli `₺` karakter metriği onarılıp Godot `.fontdata` önbelleği yeniden derlendi; artık `₺49,99` ilk rakamın üstüne binmeden jilet gibi çiziliyor. Google Play Developer API (`monetization.onetimeproducts`) üzerinden çekilen gerçek 174 ülke/bölge fiyatı (`TR: ₺49,99`, `US: $0.99`, `GB: £0.89`, `FR/PT/NL: €1,09`, `DE/IT: €0,99`, `ES: €0,89`, `BR: R$ 5,49` vb.) `Global.gd` içine işlendi ve Android dışı PC test fiyatlarının `user://progression.json` içine yazılması engellendi.
+  - **Modern Mobil Oyun Stili Elit Kulüp Vitrin Kartı:** Elit Kulüp kalkan ikonunun arkasındaki kutu kaldırılarak yalın tema aksan renginde bırakıldı; alt kısımdaki avantaj etiketleri (*Reklamsız • Tüm Kozmetikler • Sınırsız Maç*) kutusuz, hafif soluk ikincil bilgi satırına dönüştürüldü; sağdaki uyumsuz siyah/sarı ayrı fiyat kutusu kaldırılıp modern mobil oyunlardaki (*Brawl Stars / Clash Royale / FC Mobile*) gibi aktif tema aksan rengiyle uyumlu tek parça 3D dokunsal `SATIN AL` + gömülü cam şerit (`₺49,99 TRY`) yapısına kavuşturuldu.
+
+### 2026-11-26: 7/24 YouTube Canlı Yayın Altyapısı, Kota Koruma, Etkileşimli Oylama & `futbol_live` v1.1.8 Senkronizasyonu (`v2.1.0-live`)
+- [x] **24 Saat YouTube Data API v3 Kota Koruma & Akıllı Hız Freni (`youtube_metrics_worker.py`, `youtube_chat_poster.py`, `run_live_bot.py`):**
+  - `YouTubeMetricsWorker` varsayılan döngüsü `40s / 1500 kota`'dan **`100s / 2500 kota`** değerine çıkarıldı (~`1734 kota/24s` tüketim, izleyici `0` iken adaptif `1.5x` max `180s` yavaşlama ile 24 saat kesintisiz yayın güvenliği); beğeni artış eşiği (`min_like_delta = 1`) korundu.
+  - `YouTubeChatPoster` sohbet duyuru aralığı `240s / 3000`'dan **`600s / 4500`** düzeyine çekildi, izleyici/mesaj aktivitesi yokken otopromo atlandı ve anlık izleyici yanıtları için **`800 kota`** emniyet rezervi + rate-limit kuyruğu eklendi.
+- [x] **Anlık Sohbet Geri Bildirimi, `!1`/`!2` Taraftar Desteği & Kalıcı Çapraz Tanıtım (`youtube_listener.py`, `tiktok_listener.py`, `team_parser.py`, `live_cross_promoter.py`, `live_metadata_manager.py`):**
+  - `!mac` komutlarına geçici hata/onay/kuyruk sırası (`VIP` / `Normal` sıra #, geçersiz takım uyarısı, ikiz/cooldown uyarısı) anlık chat yanıtı ve SuperChat/Üyelik teşekkürleri eklendi; yayın açılışında eski sohbet mesajlarını tekrar saymayı önleyen başlangıç zaman damgası koruması eklendi.
+  - `Super Chat / hediye hızlandırma (enable_gift_boost)` bilinçli olarak kapalı (`false`) bırakılarak yerine sıfır kotalı maç içi **`!1` / `!2` / `!ev` / `!dep`** canlı taraftar oylaması (`QueueManager` <-> `live_hub.php` <-> Godot HUD & `/canli/`) entegre edildi.
+  - `LiveMetadataManager`: Canlı başlık sadeleştirilip interactive `!mac gs fb` odaklı güncellendi; `generate_live_thumbnail_tr()` karmaşık 6 logolu sarı şerit yerine temiz, sade ve 7/24 etkileşimli yayını vurgulayan `1280x720` görsel tasarımına geçirildi.
+  - `LiveCrossPromoter`: Shorts sabit yorum bağlantısı geçici `watch?v=...` yerine kalıcı kanal canlı linki olan `https://www.youtube.com/@EB_Studyoo/live` adresine çevrildi ve yeniden başlatmalarda mükerrer yorumu önleyen **7 günlük hedef video soğuma süresi (`cross_promo_history.json`)** eklendi.
+- [x] **Godot `futbol_live` v1.1.8 Güncellemesi & Canlı Runner Sertleştirmesi (`live_stream_runner.gd`, `Global.gd`, `pitch.gd`, `main_menu.gd`):**
+  - Ana `futbol` projesi v1.1.7 (`PENALTI BONUSU`, 5 dilli `NATIONAL_NAMES`, yenilenen armalar, `reward_collect.ogg`) ve v1.1.8 (`fav_shield_icon.svg`, `soccer_ball_icon.svg`, bağımsız `home_scroll`/`away_scroll`, `_sync_league_dropdown_to_team`, Teko `₺` font onarımı, Elit Kulüp kartı) %100 Pro / sıfır reklam / sıfır Play Games / 232 takım izolasyonu korunarak `futbol_live` projesine aktarıldı (`test_live_f4_suite.tscn` **140/140 PASS**).
+  - Telefon runner'ından `live_hub.php`'ye **8 sn'de bir `role="phone"` heartbeat** gönderimi bağlandı; `obsidian` top kaplaması `BALL_SKINS`'e eklendi, `brand_title_lbl` 5 sn / 6.5 sn CTA ezilme çakışması giderildi, `squads_live.json` & `Global.get_team_display_name()` ile temiz/yerel takım adları (`Galatasaray`, `GERMANY` vb.) entegre edildi ve HTTP `401` / `NO SECRET` hata teşhisi HUD'a bağlandı.
+- [x] **Çift Yönlü Hub & Web `/canli/` / `/canli-yonetim/` Yükseltmesi (`live_hub.php`, `canli/index.html`, `canli-yonetim/index.html`, `i18n-home.js`):**
+  - `heartbeat` (`bot`) cevabına `vip_queue`, `normal_queue`, `current_match` ve `fan_votes` eklenerek Python <-> Web Hub çift yönlü 15 sn koruma pencereli senkronizasyon kuruldu.
+  - `/canli/` sayfasına tıklamayla yüklenen (on-demand CWV korumalı) `youtube-nocookie.com` canlı yayın oynatıcı cephesi, canlı `!1`/`!2` taraftar oylama çubuğu, gerçek zamanlı gol akışı (`recent_events`), arka plan sekmesi (`document.hidden`) yoklama duraklatması ve 5 dilli (`TR, ENG, ESP, POR, ITA`) `i18n-home.js` anahtarları eklendi.
+  - `futbol_automation`, `webfutbol` ve `bolgol-live-youtube` / `bolgol-live-tiktok` ikiz depoları `v2.1.0-live` olarak eşitlendi.
+
+
 
 
 
