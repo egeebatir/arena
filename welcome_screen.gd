@@ -13,6 +13,8 @@ var connecting_dots_timer: float = 0.0
 var connecting_dots_count: int = 0
 
 var splash_overlay: Control
+var splash_logo_rect: TextureRect = null
+var splash_vbox: VBoxContainer = null
 var is_intro_active: bool = true
 var intro_tween: Tween = null
 
@@ -65,8 +67,8 @@ var LANG = {
 	},
 	"ENG": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STUDIO  •  ebstudyo.com",
-		"STUDIO_NAME": "EB STUDIO",
+		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTS",
 		"PLAY_NOW": "PLAY NOW",
 		"GUEST": "PLAY AS GUEST",
@@ -83,8 +85,8 @@ var LANG = {
 	},
 	"ESP": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STUDIO  •  ebstudyo.com",
-		"STUDIO_NAME": "EB STUDIO",
+		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTA",
 		"PLAY_NOW": "JUGAR AHORA",
 		"GUEST": "JUGAR COMO INVITADO",
@@ -101,8 +103,8 @@ var LANG = {
 	},
 	"POR": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STUDIO  •  ebstudyo.com",
-		"STUDIO_NAME": "EB STUDIO",
+		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "APRESENTA",
 		"PLAY_NOW": "JOGAR AGORA",
 		"GUEST": "JOGAR COMO CONVIDADO",
@@ -119,8 +121,8 @@ var LANG = {
 	},
 	"ITA": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STUDIO  •  ebstudyo.com",
-		"STUDIO_NAME": "EB STUDIO",
+		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTA",
 		"PLAY_NOW": "GIOCA ORA",
 		"GUEST": "GIOCA COME OSPITE",
@@ -160,10 +162,6 @@ func _ready():
 	# 1. Load Main Game Logo (v2.1)
 	if ResourceLoader.exists("res://game_logo.png"):
 		var res = load("res://game_logo.png")
-		if res is Texture2D:
-			logo_texture = res
-	if not logo_texture and ResourceLoader.exists("res://Bol Gol Futbol logo 2.1.jpg"):
-		var res = load("res://Bol Gol Futbol logo 2.1.jpg")
 		if res is Texture2D:
 			logo_texture = res
 	if not logo_texture and FileAccess.file_exists("res://game_logo.png"):
@@ -365,7 +363,7 @@ func _build_ui():
 	lang_btn = Button.new()
 	lang_btn.text = " " + LANG_DISPLAY.get(Global.current_lang, "TR")
 	if ResourceLoader.exists("res://languageicon.svg"):
-		lang_btn.icon = load("res://languageicon.svg")
+		lang_btn.icon = preload("res://languageicon.svg")
 		lang_btn.expand_icon = true
 		lang_btn.add_theme_constant_override("icon_max_width", 22)
 		lang_btn.add_theme_constant_override("h_separation", 8)
@@ -654,7 +652,7 @@ func _build_ui():
 	var gp_icon = TextureRect.new()
 	gp_icon.name = "GPIcon"
 	if ResourceLoader.exists("res://google_play_logo.svg"):
-		gp_icon.texture = load("res://google_play_logo.svg")
+		gp_icon.texture = preload("res://google_play_logo.svg")
 	gp_icon.custom_minimum_size = Vector2(24, 24)
 	gp_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	gp_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -770,11 +768,10 @@ func _build_splash_overlay():
 			_skip_splash()
 	)
 	
-	# Dark cinematic backdrop harmonized with active theme
+	# Official EB Stüdyo Obsidian Indigo (#121022) full-screen backdrop
 	var splash_bg = ColorRect.new()
 	splash_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	splash_bg.color = bg_bottom.darkened(0.55)
-	splash_bg.color.a = 1.0
+	splash_bg.color = Color8(18, 16, 34, 255)
 	splash_bg.mouse_filter = Control.MOUSE_FILTER_PASS
 	splash_overlay.add_child(splash_bg)
 	
@@ -784,29 +781,29 @@ func _build_splash_overlay():
 	splash_center.mouse_filter = Control.MOUSE_FILTER_PASS
 	splash_overlay.add_child(splash_center)
 	
-	var splash_vbox = VBoxContainer.new()
+	splash_vbox = VBoxContainer.new()
 	splash_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	splash_vbox.add_theme_constant_override("separation", 16)
+	splash_vbox.add_theme_constant_override("separation", 18)
 	splash_vbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	splash_center.add_child(splash_vbox)
 	
-	# Studio Logo / Icon
+	# Studio Logo / Icon (lightweight transparent monogram animated with subtle grow)
 	if studio_texture:
-		var studio_icon_rect = TextureRect.new()
-		studio_icon_rect.texture = studio_texture
-		studio_icon_rect.custom_minimum_size = Vector2(120, 120)
-		studio_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		studio_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		studio_icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		studio_icon_rect.mouse_filter = Control.MOUSE_FILTER_PASS
-		splash_vbox.add_child(studio_icon_rect)
+		splash_logo_rect = TextureRect.new()
+		splash_logo_rect.texture = studio_texture
+		splash_logo_rect.custom_minimum_size = Vector2(180, 180)
+		splash_logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		splash_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		splash_logo_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		splash_logo_rect.mouse_filter = Control.MOUSE_FILTER_PASS
+		splash_vbox.add_child(splash_logo_rect)
 	
-	# Studio Title
+	# Studio Title (Baby Blue #BCE2FF)
 	var studio_title = Label.new()
 	studio_title.text = LANG.get(Global.current_lang, LANG["ENG"])["STUDIO_NAME"]
 	studio_title.add_theme_font_override("font", custom_font)
-	studio_title.add_theme_font_size_override("font_size", 44)
-	studio_title.add_theme_color_override("font_color", Color.WHITE)
+	studio_title.add_theme_font_size_override("font_size", 46)
+	studio_title.add_theme_color_override("font_color", Color8(188, 226, 255, 255))
 	studio_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	studio_title.mouse_filter = Control.MOUSE_FILTER_PASS
 	splash_vbox.add_child(studio_title)
@@ -816,7 +813,7 @@ func _build_splash_overlay():
 	studio_sub.text = LANG.get(Global.current_lang, LANG["ENG"])["PRESENTS"]
 	studio_sub.add_theme_font_override("font", custom_font)
 	studio_sub.add_theme_font_size_override("font_size", 22)
-	studio_sub.add_theme_color_override("font_color", Color.WHITE)
+	studio_sub.add_theme_color_override("font_color", Color(0.737, 0.886, 1.0, 0.72))
 	studio_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	studio_sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	splash_vbox.add_child(studio_sub)
@@ -826,7 +823,7 @@ func _build_splash_overlay():
 	skip_hint.text = LANG.get(Global.current_lang, LANG["ENG"]).get("SKIP_HINT", "Geçmek için dokunun")
 	skip_hint.add_theme_font_override("font", custom_font)
 	skip_hint.add_theme_font_size_override("font_size", 18)
-	skip_hint.add_theme_color_override("font_color", Color.WHITE)
+	skip_hint.add_theme_color_override("font_color", Color(0.737, 0.886, 1.0, 0.45))
 	skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	skip_hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	skip_hint.offset_top = -48
@@ -844,14 +841,20 @@ func _start_intro_sequence():
 	
 	intro_tween = create_tween()
 	
-	# Phase 1: Studio Splash Display (Fade In & Soft Scale)
-	splash_overlay.modulate.a = 0.0
-	splash_overlay.scale = Vector2(0.95, 0.95)
-	splash_overlay.pivot_offset = get_viewport_rect().size / 2.0
+	# Phase 1: Full-screen Obsidian Indigo stays pinned; only logo & content smoothly fade and grow
+	splash_overlay.modulate.a = 1.0
+	splash_overlay.scale = Vector2.ONE
+	if is_instance_valid(splash_vbox):
+		splash_vbox.modulate.a = 0.0
+	if is_instance_valid(splash_logo_rect):
+		splash_logo_rect.pivot_offset = splash_logo_rect.size * 0.5
+		splash_logo_rect.scale = Vector2(0.84, 0.84)
 	
-	intro_tween.tween_property(splash_overlay, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	intro_tween.parallel().tween_property(splash_overlay, "scale", Vector2.ONE, 0.5)
-	intro_tween.tween_interval(1.1)
+	if is_instance_valid(splash_vbox):
+		intro_tween.tween_property(splash_vbox, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(splash_logo_rect):
+		intro_tween.parallel().tween_property(splash_logo_rect, "scale", Vector2(1.05, 1.05), 1.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	intro_tween.tween_interval(0.15)
 	
 	# Phase 2: Fade Out Studio Splash
 	intro_tween.tween_property(splash_overlay, "modulate:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -1029,7 +1032,7 @@ func _show_auth_toast(msg: String, is_success: bool):
 
 	if is_success and ResourceLoader.exists("res://checkmark_icon.svg"):
 		var ic = TextureRect.new()
-		ic.texture = load("res://checkmark_icon.svg")
+		ic.texture = preload("res://checkmark_icon.svg")
 		ic.custom_minimum_size = Vector2(24, 24)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
