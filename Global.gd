@@ -160,16 +160,36 @@ var favorite_team_goals_scored: int = 0
 const CURRENT_GAME_VERSION: String = "1.1.9"
 const CURRENT_VERSION_CODE: int = 40
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
+const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
+const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
+const REMOTE_CACHE_DIR: String = "user://remote_cache"
 const PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol"
 var last_tutorial_version: String = ""
 
 signal update_available_detected(version_name: String, store_url: String)
+signal remote_cosmetics_updated()
+signal remote_games_updated()
+signal remote_asset_downloaded(asset_key: String)
+
 var update_check_started: bool = false
 var update_available: bool = false
 var latest_remote_version_name: String = ""
 var latest_remote_version_code: int = 0
 var latest_store_url: String = PLAY_STORE_URL
 var update_notice_dismissed_this_session: bool = false
+
+var _remote_cosmetics_fetch_started: bool = false
+var _remote_games_fetch_started: bool = false
+var remote_cosmetics_loaded: bool = false
+var remote_games_loaded: bool = false
+var dynamic_skins_catalog: Array = []
+var dynamic_hats_catalog: Array = []
+var dynamic_hats_map: Dictionary = {}
+var remote_games_catalog: Array = []
+var remote_studio_url: String = "https://www.ebstudyo.com/"
+var _remote_texture_cache: Dictionary = {}
+var _remote_downloads_in_flight: Dictionary = {}
+static var remote_skin_styles: Dictionary = {}
 
 # --- DAILY QUESTS, LUCKY WHEEL & MATCH ECONOMY ---
 var daily_date: String = ""
@@ -1760,6 +1780,7 @@ func _ready():
 	
 	# Load persisted audio & progression settings BEFORE initializing or playing audio
 	load_progression()
+	init_remote_catalogs()
 	
 	bg_music_player = AudioStreamPlayer.new()
 	bg_music_player.stream = preload("res://main_menu.mp3")
@@ -1779,7 +1800,7 @@ func _ready():
 	
 	goal_music_player = AudioStreamPlayer.new()
 	var g_stream = null
-	for path in ["res://goal1.wav", "res://goal1.ogg", "res://goal1.mp3", "res://goal1.m4a"]:
+	for path in ["res://goal1.ogg", "res://goal1.wav", "res://goal1.mp3", "res://goal1.m4a"]:
 		if ResourceLoader.exists(path):
 			g_stream = load(path)
 			if g_stream != null:
@@ -2085,6 +2106,381 @@ func _process_update_check_response(result: int, response_code: int, body: Packe
 		update_available_detected.emit(latest_remote_version_name, latest_store_url)
 		return true
 	return false
+
+# ======================================================
+# REMOTE COSMETICS & STUDIO GAMES CATALOG (ebstudyo.com/api/)
+# ======================================================
+func _sanitize_cache_id(raw_id: String) -> String:
+	var out = ""
+	for i in range(raw_id.length()):
+		var ch = raw_id.substr(i, 1)
+		var code = ch.unicode_at(0)
+		if (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or ch == "_" or ch == "-":
+			out += ch.to_lower()
+	return out if out != "" else "item"
+
+func _ensure_remote_cache_subdir(subdir: String) -> String:
+	var dir_path = REMOTE_CACHE_DIR + ("/" + subdir if subdir != "" else "")
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	return dir_path
+
+func _default_skins_catalog() -> Array:
+	return [
+		{"id": "default", "name_key": "SKIN_CLASSIC", "price": 0, "border_color": "#FFFFFF"},
+		{"id": "gold", "name_key": "SKIN_GOLD", "price": 200, "border_color": "#FFBE00"},
+		{"id": "neon", "name_key": "SKIN_NEON", "price": 400, "border_color": "#5AFF32"},
+		{"id": "chrome", "name_key": "SKIN_CHROME", "price": 500, "border_color": "#FFFFFF"},
+		{"id": "lava", "name_key": "SKIN_LAVA", "price": 600, "border_color": "#FF5014"},
+		{"id": "ice", "name_key": "SKIN_ICE", "price": 600, "border_color": "#64E6FF"},
+		{"id": "obsidian", "name_key": "SKIN_OBSIDIAN", "price": 700, "border_color": "#8C3CDC"}
+	]
+
+func _default_hats_catalog() -> Array:
+	return [
+		{"id": "none", "name_key": "HAT_NONE", "price": 0, "texture_path": ""},
+		{"id": "kings_crown", "name_key": "HAT_KINGS_CROWN", "price": 700, "texture_path": "res://hat_kings_crown.png", "name": HATS["kings_crown"]["name"]},
+		{"id": "queens_crown", "name_key": "HAT_QUEENS_CROWN", "price": 500, "texture_path": "res://hat_queens_crown.png", "name": HATS["queens_crown"]["name"]},
+		{"id": "player_mask", "name_key": "HAT_PLAYER_MASK", "price": 1200, "texture_path": "res://hat_player_mask.png", "preview_w": 45.0, "preview_h": 32.0, "preview_y_overlap": 17.0, "ball_w": 62.0, "ball_h": 44.0, "ball_y_overlap": 20.0, "menu_w_scale": 1.10, "menu_h_scale": 0.78, "menu_y_overlap": 0.44, "name": HATS["player_mask"]["name"]},
+		{"id": "viking_helmet", "name_key": "HAT_VIKING", "price": 1250, "texture_path": "res://hat_viking.png", "preview_w": 52.0, "preview_h": 36.0, "preview_y_overlap": 6.0, "ball_w": 78.0, "ball_h": 52.0, "ball_y_overlap": 15.0, "menu_w_scale": 1.55, "menu_h_scale": 1.02, "menu_y_overlap": 0.34, "name": HATS["viking_helmet"]["name"]},
+		{"id": "magic_hat", "name_key": "HAT_MAGIC", "price": 1000, "texture_path": "res://hat_magic.png", "preview_w": 42.0, "preview_h": 30.0, "preview_y_overlap": 6.0, "ball_w": 50.0, "ball_h": 42.0, "ball_y_overlap": 12.0, "menu_w_scale": 1.08, "menu_h_scale": 0.75, "menu_y_overlap": 0.26, "name": HATS["magic_hat"]["name"]}
+	]
+
+func _default_games_catalog() -> Array:
+	return [
+		{
+			"id": "bol_gol_futbol",
+			"package_name": "com.ebstudyo.bolgol",
+			"status": "live",
+			"accent_color": "#10B981",
+			"icon_res": "res://icon.png",
+			"icon_url": "https://www.ebstudyo.com/assets/favicon-192.png",
+			"store_url": PLAY_STORE_URL,
+			"web_url": "https://www.ebstudyo.com/bol-gol-futbol/",
+			"title": {"TR": "Bol Gol Futbol", "ENG": "Bol Gol Football", "ESP": "Bol Gol Fútbol", "POR": "Bol Gol Futebol", "ITA": "Bol Gol Calcio"},
+			"subtitle": {
+				"TR": "232 kulüp, 46 milli takım ve 2D elastik fizik motoruyla hızlı arcade futbol.",
+				"ENG": "Fast 2D elastic-physics arcade football with 232 clubs and 46 national teams.",
+				"ESP": "Fútbol arcade rápido con física elástica 2D, 232 clubes y 46 selecciones.",
+				"POR": "Futebol arcade rápido com física elástica 2D, 232 clubes e 46 seleções.",
+				"ITA": "Calcio arcade veloce con fisica elastica 2D, 232 club e 46 nazionali."
+			},
+			"badge": {"TR": "OYNUYORSUN", "ENG": "PLAYING NOW", "ESP": "JUGANDO", "POR": "JOGANDO", "ITA": "IN GIOCO"}
+		},
+		{
+			"id": "eb_studyo_portal",
+			"package_name": "",
+			"status": "web",
+			"accent_color": "#BCE2FF",
+			"icon_res": "res://eb studio 2.png",
+			"icon_url": "https://www.ebstudyo.com/assets/logo-512.png",
+			"store_url": "",
+			"web_url": "https://www.ebstudyo.com/",
+			"title": {"TR": "EB Stüdyo Web & Canlı Arena", "ENG": "EB Stüdyo Web & Live Arena", "ESP": "EB Stüdyo Web y Arena en Vivo", "POR": "EB Stüdyo Web e Arena ao Vivo", "ITA": "EB Stüdyo Web e Arena Live"},
+			"subtitle": {
+				"TR": "Küresel liderlik tablosu, derbi simülatörü, canlı yayın kuyruğu ve yeni oyun duyuruları.",
+				"ENG": "Global leaderboard, derby simulator, live stream match queue and upcoming game drops.",
+				"ESP": "Clasificación global, simulador de derbis, cola en vivo y próximos lanzamientos.",
+				"POR": "Ranking global, simulador de clássicos, fila ao vivo e próximos lançamentos.",
+				"ITA": "Classifica globale, simulatore derby, coda live e prossimi giochi in arrivo."
+			},
+			"badge": {"TR": "EBSTUDYO.COM", "ENG": "EBSTUDYO.COM", "ESP": "EBSTUDYO.COM", "POR": "EBSTUDYO.COM", "ITA": "EBSTUDYO.COM"}
+		}
+	]
+
+func init_remote_catalogs():
+	dynamic_skins_catalog = _default_skins_catalog()
+	dynamic_hats_catalog = _default_hats_catalog()
+	_rebuild_dynamic_hats_map()
+	remote_games_catalog = _default_games_catalog()
+
+	# Load cached catalogs synchronously for instant offline availability
+	var cosm_cache = REMOTE_CACHE_DIR + "/cosmetics.json"
+	if FileAccess.file_exists(cosm_cache):
+		var f = FileAccess.open(cosm_cache, FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			f.close()
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_apply_remote_cosmetics_payload(parsed, false)
+
+	var games_cache = REMOTE_CACHE_DIR + "/games.json"
+	if FileAccess.file_exists(games_cache):
+		var gf = FileAccess.open(games_cache, FileAccess.READ)
+		if gf:
+			var gparsed = JSON.parse_string(gf.get_as_text())
+			gf.close()
+			if typeof(gparsed) == TYPE_DICTIONARY:
+				_apply_remote_games_payload(gparsed, false)
+
+func _rebuild_dynamic_hats_map():
+	dynamic_hats_map.clear()
+	for k in HATS.keys():
+		dynamic_hats_map[k] = HATS[k].duplicate(true)
+	for entry in dynamic_hats_catalog:
+		if typeof(entry) == TYPE_DICTIONARY:
+			var hid = str(entry.get("id", ""))
+			if hid != "" and hid != "none":
+				dynamic_hats_map[hid] = entry
+
+func get_hat_config(hat_id: String) -> Dictionary:
+	if dynamic_hats_map.has(hat_id):
+		return dynamic_hats_map[hat_id]
+	if HATS.has(hat_id):
+		return HATS[hat_id]
+	return {}
+
+func get_localized_catalog_text(entry: Dictionary, field: String, fallback: String = "") -> String:
+	var val = entry.get(field, null)
+	if typeof(val) == TYPE_DICTIONARY:
+		if val.has(current_lang) and str(val[current_lang]).strip_edges() != "":
+			return str(val[current_lang])
+		if val.has("ENG") and str(val["ENG"]).strip_edges() != "":
+			return str(val["ENG"])
+		if val.has("TR") and str(val["TR"]).strip_edges() != "":
+			return str(val["TR"])
+	elif typeof(val) == TYPE_STRING and val.strip_edges() != "":
+		return val
+	return fallback
+
+func get_hat_texture(hat_id: String) -> Texture2D:
+	if hat_id == "" or hat_id == "none":
+		return null
+	var cfg = get_hat_config(hat_id)
+	if cfg.is_empty():
+		return null
+	var local_path = str(cfg.get("texture_path", ""))
+	if local_path != "" and local_path.begins_with("res://") and ResourceLoader.exists(local_path):
+		if _remote_texture_cache.has(local_path):
+			return _remote_texture_cache[local_path]
+		var res = load(local_path)
+		if res is Texture2D:
+			_remote_texture_cache[local_path] = res
+			return res
+	var url = str(cfg.get("texture_url", "")).strip_edges()
+	if url.begins_with("https://"):
+		return get_remote_image_texture("hats", hat_id, url)
+	return null
+
+func get_remote_image_texture(cache_subdir: String, item_id: String, url: String) -> Texture2D:
+	var safe_id = _sanitize_cache_id(item_id)
+	var cache_key = cache_subdir + "/" + safe_id
+	if _remote_texture_cache.has(cache_key) and _remote_texture_cache[cache_key] != null:
+		return _remote_texture_cache[cache_key]
+
+	var cache_file = REMOTE_CACHE_DIR + "/" + cache_subdir + "/" + safe_id + ".img"
+	if FileAccess.file_exists(cache_file):
+		var f = FileAccess.open(cache_file, FileAccess.READ)
+		if f:
+			var buf = f.get_buffer(f.get_length())
+			f.close()
+			var tex = _decode_image_buffer(buf)
+			if tex:
+				_remote_texture_cache[cache_key] = tex
+				return tex
+
+	if url.begins_with("https://") and OS.get_name() != "Web":
+		_queue_remote_image_download(cache_subdir, safe_id, url)
+	return null
+
+func _decode_image_buffer(buf: PackedByteArray) -> Texture2D:
+	if buf.size() < 12 or buf.size() > 2 * 1024 * 1024:
+		return null
+	var img = Image.new()
+	var err = ERR_FILE_UNRECOGNIZED
+	if buf[0] == 0x89 and buf[1] == 0x50 and buf[2] == 0x4E and buf[3] == 0x47:
+		err = img.load_png_from_buffer(buf)
+	elif buf[0] == 0xFF and buf[1] == 0xD8:
+		err = img.load_jpg_from_buffer(buf)
+	elif buf[0] == 0x52 and buf[1] == 0x49 and buf[2] == 0x46 and buf[3] == 0x46:
+		err = img.load_webp_from_buffer(buf)
+	if err == OK and not img.is_empty():
+		return ImageTexture.create_from_image(img)
+	return null
+
+func _queue_remote_image_download(cache_subdir: String, safe_id: String, url: String):
+	var cache_key = cache_subdir + "/" + safe_id
+	if _remote_downloads_in_flight.has(cache_key):
+		return
+	_remote_downloads_in_flight[cache_key] = true
+	var http = HTTPRequest.new()
+	http.timeout = 6.0
+	http.body_size_limit = 2 * 1024 * 1024
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		_remote_downloads_in_flight.erase(cache_key)
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200 and body.size() >= 12:
+			var tex = _decode_image_buffer(body)
+			if tex:
+				_ensure_remote_cache_subdir(cache_subdir)
+				var save_path = REMOTE_CACHE_DIR + "/" + cache_subdir + "/" + safe_id + ".img"
+				var out_f = FileAccess.open(save_path, FileAccess.WRITE)
+				if out_f:
+					out_f.store_buffer(body)
+					out_f.close()
+				_remote_texture_cache[cache_key] = tex
+				remote_asset_downloaded.emit(cache_key)
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var err = http.request(url, PackedStringArray(["User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION]))
+	if err != OK:
+		_remote_downloads_in_flight.erase(cache_key)
+		if is_instance_valid(http):
+			http.queue_free()
+
+func fetch_remote_cosmetics(force: bool = false):
+	if (not force and _remote_cosmetics_fetch_started) or OS.get_name() == "Web":
+		return
+	_remote_cosmetics_fetch_started = true
+	var http = HTTPRequest.new()
+	http.timeout = 5.0
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+			var text = body.get_string_from_utf8()
+			var parsed = JSON.parse_string(text)
+			if typeof(parsed) == TYPE_DICTIONARY and int(parsed.get("schema_version", 0)) >= 1:
+				_ensure_remote_cache_subdir("")
+				var f = FileAccess.open(REMOTE_CACHE_DIR + "/cosmetics.json", FileAccess.WRITE)
+				if f:
+					f.store_string(text)
+					f.close()
+				_apply_remote_cosmetics_payload(parsed, true)
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var err = http.request(COSMETICS_CATALOG_URL, PackedStringArray(["Accept: application/json", "User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION]))
+	if err != OK and is_instance_valid(http):
+		http.queue_free()
+
+func _apply_remote_cosmetics_payload(parsed: Dictionary, emit_update: bool):
+	var defaults_skins = _default_skins_catalog()
+	var default_skin_by_id: Dictionary = {}
+	for ds in defaults_skins:
+		default_skin_by_id[ds["id"]] = ds
+
+	var incoming_skins = parsed.get("skins", [])
+	if typeof(incoming_skins) == TYPE_ARRAY and incoming_skins.size() > 0:
+		var merged_skins: Array = []
+		var seen_skins: Dictionary = {}
+		for raw_s in incoming_skins:
+			if typeof(raw_s) != TYPE_DICTIONARY:
+				continue
+			if bool(raw_s.get("hidden", false)):
+				continue
+			var sid = str(raw_s.get("id", "")).strip_edges()
+			if sid == "" or seen_skins.has(sid):
+				continue
+			seen_skins[sid] = true
+			var base: Dictionary = default_skin_by_id.get(sid, {}).duplicate(true)
+			for k in raw_s.keys():
+				base[k] = raw_s[k]
+			base["id"] = sid
+			base["price"] = max(0, int(base.get("price", 500)))
+			if not base.has("border_color"):
+				base["border_color"] = str(base.get("primary", "#FFFFFF"))
+			if base.has("style"):
+				remote_skin_styles[sid] = {
+					"style": str(base.get("style", "aura")),
+					"primary": Color(str(base.get("primary", "#00E676"))),
+					"secondary": Color(str(base.get("secondary", "#FFFFFF"))),
+					"glow": Color(str(base.get("glow", base.get("primary", "#00E676")))),
+					"spark": Color(str(base.get("spark", "#FFFFFF")))
+				}
+			merged_skins.append(base)
+		# Guarantee classic ball is always present
+		if not seen_skins.has("default"):
+			merged_skins.push_front(defaults_skins[0])
+		dynamic_skins_catalog = merged_skins
+
+	var defaults_hats = _default_hats_catalog()
+	var default_hat_by_id: Dictionary = {}
+	for dh in defaults_hats:
+		default_hat_by_id[dh["id"]] = dh
+
+	var incoming_hats = parsed.get("hats", [])
+	if typeof(incoming_hats) == TYPE_ARRAY and incoming_hats.size() > 0:
+		var merged_hats: Array = [defaults_hats[0]]  # "none" always first
+		var seen_hats: Dictionary = {"none": true}
+		for raw_h in incoming_hats:
+			if typeof(raw_h) != TYPE_DICTIONARY:
+				continue
+			if bool(raw_h.get("hidden", false)):
+				continue
+			var hid = str(raw_h.get("id", "")).strip_edges()
+			if hid == "" or seen_hats.has(hid):
+				continue
+			seen_hats[hid] = true
+			var base_h: Dictionary = default_hat_by_id.get(hid, {}).duplicate(true)
+			for k in raw_h.keys():
+				base_h[k] = raw_h[k]
+			base_h["id"] = hid
+			base_h["price"] = max(0, int(base_h.get("price", 500)))
+			merged_hats.append(base_h)
+			var t_url = str(base_h.get("texture_url", "")).strip_edges()
+			if t_url.begins_with("https://") and OS.get_name() != "Web":
+				get_remote_image_texture("hats", hid, t_url)
+		dynamic_hats_catalog = merged_hats
+		_rebuild_dynamic_hats_map()
+
+	remote_cosmetics_loaded = true
+	if emit_update:
+		remote_cosmetics_updated.emit()
+
+func fetch_remote_games(force: bool = false):
+	if (not force and _remote_games_fetch_started) or OS.get_name() == "Web":
+		return
+	_remote_games_fetch_started = true
+	var http = HTTPRequest.new()
+	http.timeout = 5.0
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+			var text = body.get_string_from_utf8()
+			var parsed = JSON.parse_string(text)
+			if typeof(parsed) == TYPE_DICTIONARY and int(parsed.get("schema_version", 0)) >= 1:
+				_ensure_remote_cache_subdir("")
+				var f = FileAccess.open(REMOTE_CACHE_DIR + "/games.json", FileAccess.WRITE)
+				if f:
+					f.store_string(text)
+					f.close()
+				_apply_remote_games_payload(parsed, true)
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var err = http.request(GAMES_CATALOG_URL, PackedStringArray(["Accept: application/json", "User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION]))
+	if err != OK and is_instance_valid(http):
+		http.queue_free()
+
+func _apply_remote_games_payload(parsed: Dictionary, emit_update: bool):
+	var s_url = str(parsed.get("studio_url", "")).strip_edges()
+	if s_url.begins_with("https://"):
+		remote_studio_url = s_url
+	var incoming_games = parsed.get("games", [])
+	if typeof(incoming_games) == TYPE_ARRAY and incoming_games.size() > 0:
+		var clean_games: Array = []
+		for raw_g in incoming_games:
+			if typeof(raw_g) != TYPE_DICTIONARY:
+				continue
+			if bool(raw_g.get("hidden", false)):
+				continue
+			var gid = str(raw_g.get("id", "")).strip_edges()
+			if gid == "":
+				continue
+			var gcopy = raw_g.duplicate(true)
+			if gid == "bol_gol_futbol" and not gcopy.has("icon_res"):
+				gcopy["icon_res"] = "res://icon.png"
+			elif gid == "eb_studyo_portal" and not gcopy.has("icon_res"):
+				gcopy["icon_res"] = "res://eb studio 2.png"
+			clean_games.append(gcopy)
+			var i_url = str(gcopy.get("icon_url", "")).strip_edges()
+			if i_url.begins_with("https://") and OS.get_name() != "Web":
+				get_remote_image_texture("games", gid, i_url)
+		if clean_games.size() > 0:
+			remote_games_catalog = clean_games
+	remote_games_loaded = true
+	if emit_update:
+		remote_games_updated.emit()
 
 # ======================================================
 # STATS PERSISTENCE  (user://stats.json)
@@ -3054,6 +3450,47 @@ static func draw_ball_skin(canvas: CanvasItem, center: Vector2, radius: float, s
 				var od = r * (1.05 + 0.08 * sin(time * 2.8 + i))
 				var op = c + Vector2(cos(oa), sin(oa)) * od
 				canvas.draw_circle(op, 2.2 * scale, Color8(190, 100, 255, 220))
+
+		_:
+			if remote_skin_styles.has(skin_id):
+				var cfg: Dictionary = remote_skin_styles[skin_id]
+				var st_name: String = str(cfg.get("style", "aura"))
+				var p_col: Color = cfg.get("primary", Color(0.0, 0.9, 0.5))
+				var s_col: Color = cfg.get("secondary", Color.WHITE)
+				var g_col: Color = cfg.get("glow", p_col)
+				var sp_col: Color = cfg.get("spark", Color.WHITE)
+				var pulse = 0.5 + 0.5 * sin(time * 3.6)
+
+				# Base glowing exterior aura + crisp rim
+				canvas.draw_arc(c, r + (5.2 + 2.4 * pulse) * scale, 0, TAU, 48, Color(g_col.r, g_col.g, g_col.b, 0.16), 5.0 * scale, true)
+				canvas.draw_arc(c, r + (2.6 + 1.2 * pulse) * scale, 0, TAU, 48, Color(g_col.r, g_col.g, g_col.b, 0.32), 3.4 * scale, true)
+				canvas.draw_arc(c, r - 1.2 * scale, 0, TAU, 64, Color(p_col.r, p_col.g, p_col.b, 0.95), 4.2 * scale, true)
+				canvas.draw_arc(c, r - 2.8 * scale, 0, TAU, 64, Color(s_col.r, s_col.g, s_col.b, 0.72 + 0.22 * pulse), 1.6 * scale, true)
+
+				if st_name == "orbit":
+					for i in range(5):
+						var ea = i * (TAU / 5.0) + time * (1.2 + i * 0.25)
+						var ed = r * (1.05 + 0.10 * sin(time * 3.0 + i))
+						var ep = c + Vector2(cos(ea), sin(ea)) * ed
+						canvas.draw_circle(ep, 3.2 * scale, Color(g_col.r, g_col.g, g_col.b, 0.38))
+						canvas.draw_circle(ep, 1.8 * scale, Color(sp_col.r, sp_col.g, sp_col.b, 0.92))
+				elif st_name == "crystal":
+					for i in range(6):
+						var a_sp = i * (TAU / 6.0) + time * 0.25
+						var p_base = c + Vector2(cos(a_sp), sin(a_sp)) * (r - 1.0 * scale)
+						var p_tip = c + Vector2(cos(a_sp), sin(a_sp)) * (r + (4.5 + 1.8 * sin(time * 3.0 + i)) * scale)
+						canvas.draw_line(p_base, p_tip, Color(s_col.r, s_col.g, s_col.b, 0.85), 1.5 * scale, true)
+				else:
+					# "aura" / "metallic" specular glint
+					var gl_pos = c + Vector2(-r * 0.72, -r * 0.72)
+					var gl_rot = time * 0.9
+					var gl_len = (7.5 + 2.0 * sin(time * 4.0)) * scale
+					for i in range(2):
+						var dv = Vector2(cos(gl_rot + i * PI * 0.5), sin(gl_rot + i * PI * 0.5))
+						canvas.draw_line(gl_pos - dv * gl_len, gl_pos + dv * gl_len, Color(sp_col.r, sp_col.g, sp_col.b, 0.92), 1.4 * scale, true)
+					canvas.draw_circle(gl_pos, 2.2 * scale, sp_col)
+			else:
+				canvas.draw_arc(c, r - 1.5 * scale, 0, TAU, 64, Color.WHITE, 1.2 * scale, true)
 
 # ======================================================
 # GLOBAL SMOOTH TRANSITION & LOADING OVERLAY

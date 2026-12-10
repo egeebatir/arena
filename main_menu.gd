@@ -1,6 +1,19 @@
 extends Control
 
 var custom_font = preload("res://Teko-Bold.ttf")
+const TEX_RANDOM_SHUFFLE = preload("res://random_shuffle_icon.svg")
+const TEX_MATCH_TICKET = preload("res://match_ticket_icon.svg")
+const TEX_MATCH_START_ARROW = preload("res://match_start_arrow.svg")
+const TEX_GOOGLE_PLAY = preload("res://google_play_logo.svg")
+const TEX_VIDEO = preload("res://video.svg")
+const TEX_WHEEL = preload("res://wheel_icon.svg")
+const TEX_SHOPPING_CART = preload("res://shoppingcarticon.svg")
+const TEX_JETON = preload("res://jeton_icon.svg")
+const TEX_HOURGLASS = preload("res://hourglass_icon.svg")
+const TEX_CHECKMARK = preload("res://checkmark_icon.svg")
+const TEX_QUEST = preload("res://quest_icon.svg")
+var _hat_tex_cache: Dictionary = {}
+var our_games_overlay: Control = null
 var billing
 var premium_purchase_option_id: String = ""
 var premium_offer_id: String = ""
@@ -122,7 +135,13 @@ var LANG = {
 		"HOUSE_AD_WEB_TITLE": "CANLI SIRALAMA: EBSTUDYO.COM",
 		"HOUSE_AD_WEB_DESC": "Küresel liderlik tablosunu ve turnuva rekorlarını webden takip et!",
 		"UPDATE_BANNER_FMT": "Yeni sürüm (v%s) yayında! Güncellemeyi indir.",
-		"UPDATE_BTN": "GÜNCELLE"
+		"UPDATE_BTN": "GÜNCELLE",
+		"OUR_GAMES_BTN": "Tüm Oyunlarımız",
+		"OUR_GAMES_TITLE": "TÜM OYUNLARIMIZ",
+		"OUR_GAMES_SUBTITLE": "EB Stüdyo tarafından geliştirilen oyunlar ve projeler",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
+		"OUR_GAMES_OPEN_WEB": "WEB'DE AÇ ↗",
+		"OUR_GAMES_COMING_SOON": "YAKINDA"
 	},
 	"ENG": {
 		"TUTORIAL_TITLE_1": "WELCOME!",
@@ -228,7 +247,13 @@ var LANG = {
 		"HOUSE_AD_WEB_TITLE": "LIVE LEADERBOARD: EBSTUDYO.COM",
 		"HOUSE_AD_WEB_DESC": "Check global live rankings and tournament records online!",
 		"UPDATE_BANNER_FMT": "New update (v%s) is live!",
-		"UPDATE_BTN": "UPDATE"
+		"UPDATE_BTN": "UPDATE",
+		"OUR_GAMES_BTN": "Our Games",
+		"OUR_GAMES_TITLE": "OUR GAMES",
+		"OUR_GAMES_SUBTITLE": "Games and projects crafted by EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
+		"OUR_GAMES_OPEN_WEB": "OPEN WEB ↗",
+		"OUR_GAMES_COMING_SOON": "COMING SOON"
 	},
 	"ESP": {
 		"TUTORIAL_TITLE_1": "¡BIENVENIDO!",
@@ -334,7 +359,13 @@ var LANG = {
 		"HOUSE_AD_WEB_TITLE": "CLASIFICACIÓN EN VIVO: EBSTUDYO.COM",
 		"HOUSE_AD_WEB_DESC": "¡Sigue los récords mundiales y tablas de clasificación en la web!",
 		"UPDATE_BANNER_FMT": "¡Nueva versión (v%s) disponible!",
-		"UPDATE_BTN": "ACTUALIZAR"
+		"UPDATE_BTN": "ACTUALIZAR",
+		"OUR_GAMES_BTN": "Nuestros Juegos",
+		"OUR_GAMES_TITLE": "NUESTROS JUEGOS",
+		"OUR_GAMES_SUBTITLE": "Juegos y proyectos creados por EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
+		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
+		"OUR_GAMES_COMING_SOON": "PRÓXIMAMENTE"
 	},
 	"POR": {
 		"TUTORIAL_TITLE_1": "BEM-VINDO!",
@@ -440,7 +471,13 @@ var LANG = {
 		"HOUSE_AD_WEB_TITLE": "CLASSIFICAÇÃO ONLINE: EBSTUDYO.COM",
 		"HOUSE_AD_WEB_DESC": "Acompanhe recordes mundiais e tabelas em tempo real na web!",
 		"UPDATE_BANNER_FMT": "Nova versão (v%s) disponível!",
-		"UPDATE_BTN": "ATUALIZAR"
+		"UPDATE_BTN": "ATUALIZAR",
+		"OUR_GAMES_BTN": "Nossos Jogos",
+		"OUR_GAMES_TITLE": "NOSSOS JOGOS",
+		"OUR_GAMES_SUBTITLE": "Jogos e projetos criados pelo EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
+		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
+		"OUR_GAMES_COMING_SOON": "EM BREVE"
 	},
 	"ITA": {
 		"TUTORIAL_TITLE_1": "BENVENUTO!",
@@ -546,7 +583,13 @@ var LANG = {
 		"HOUSE_AD_WEB_TITLE": "CLASSIFICA WEB LIVE: EBSTUDYO.COM",
 		"HOUSE_AD_WEB_DESC": "Guarda i record mondiali e le classifiche globali in diretta sul web!",
 		"UPDATE_BANNER_FMT": "Nuova versione (v%s) disponibile!",
-		"UPDATE_BTN": "AGGIORNA"
+		"UPDATE_BTN": "AGGIORNA",
+		"OUR_GAMES_BTN": "I Nostri Giochi",
+		"OUR_GAMES_TITLE": "I NOSTRI GIOCHI",
+		"OUR_GAMES_SUBTITLE": "Giochi e progetti creati da EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
+		"OUR_GAMES_OPEN_WEB": "APRI WEB ↗",
+		"OUR_GAMES_COMING_SOON": "PRESTO"
 	}
 }
 
@@ -1278,7 +1321,7 @@ func _ready():
 	var rand_icon_rect = TextureRect.new()
 	rand_icon_rect.name = "RandomIcon"
 	if ResourceLoader.exists("res://random_shuffle_icon.svg"):
-		rand_icon_rect.texture = load("res://random_shuffle_icon.svg")
+		rand_icon_rect.texture = TEX_RANDOM_SHUFFLE
 	rand_icon_rect.custom_minimum_size = Vector2(22, 22)
 	rand_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rand_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1378,7 +1421,7 @@ func _ready():
 	match_fee_icon = TextureRect.new()
 	match_fee_icon.name = "MatchFeeIcon"
 	if ResourceLoader.exists("res://match_ticket_icon.svg"):
-		match_fee_icon.texture = load("res://match_ticket_icon.svg")
+		match_fee_icon.texture = TEX_MATCH_TICKET
 	else:
 		match_fee_icon.texture = preload("res://jeton_icon.svg")
 	match_fee_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1500,7 +1543,7 @@ func _ready():
 	var start_arrow_icon = TextureRect.new()
 	start_arrow_icon.name = "ButtonArrowIcon"
 	if ResourceLoader.exists("res://match_start_arrow.svg"):
-		start_arrow_icon.texture = load("res://match_start_arrow.svg")
+		start_arrow_icon.texture = TEX_MATCH_START_ARROW
 	start_arrow_icon.custom_minimum_size = Vector2(26, 26) if is_tablet else Vector2(28, 28)
 	start_arrow_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	start_arrow_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1578,7 +1621,15 @@ func _ready():
 
 	if not Global.update_available_detected.is_connected(_on_update_available_detected):
 		Global.update_available_detected.connect(_on_update_available_detected)
+	if not Global.remote_cosmetics_updated.is_connected(_on_remote_cosmetics_updated):
+		Global.remote_cosmetics_updated.connect(_on_remote_cosmetics_updated)
+	if not Global.remote_games_updated.is_connected(_on_remote_games_updated):
+		Global.remote_games_updated.connect(_on_remote_games_updated)
+	if not Global.remote_asset_downloaded.is_connected(_on_remote_asset_downloaded):
+		Global.remote_asset_downloaded.connect(_on_remote_asset_downloaded)
 	Global.check_for_app_update()
+	Global.fetch_remote_cosmetics()
+	Global.fetch_remote_games()
 	if Global.update_available and not Global.update_notice_dismissed_this_session:
 		call_deferred("_show_update_notice_banner", Global.latest_remote_version_name, Global.latest_store_url)
 
@@ -2368,6 +2419,7 @@ func _toggle_burger_menu():
 		{"icon": "res://quest_icon.svg", "key": "DAILY_QUESTS_BTN", "fallback": "Günlük Görevler", "action": _open_daily_quests},
 		{"icon": "res://wheel_icon.svg", "key": "LUCKY_WHEEL_BTN", "fallback": "Şans Çarkı", "action": _open_lucky_wheel},
 		{"icon": "res://trophy_icon.svg", "key": "LEADERBOARD_BTN", "fallback": "Liderlik Tablosu", "action": _open_leaderboard},
+		{"icon": "res://our_games_icon.svg", "key": "OUR_GAMES_BTN", "fallback": "Tüm Oyunlarımız", "action": _open_our_games},
 		{"icon": "res://info_icon.svg", "key": "TUTORIAL_MENU_ITEM", "fallback": "Rehber", "action": _open_tutorial_from_menu}
 	]
 	
@@ -2637,7 +2689,7 @@ func setup_settings_overlay():
 	var ach_icon = TextureRect.new()
 	ach_icon.name = "AchIcon"
 	if ResourceLoader.exists("res://google_play_logo.svg"):
-		ach_icon.texture = load("res://google_play_logo.svg")
+		ach_icon.texture = TEX_GOOGLE_PLAY
 	ach_icon.custom_minimum_size = Vector2(26, 26)
 	ach_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ach_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -3952,14 +4004,14 @@ func draw_ball_preview(ctrl: Control, is_home: bool = true, team_name_override: 
 	ctrl.draw_arc(center, radius - 1.9, -0.80 * PI, -0.20 * PI, 24, Color(1, 1, 1, 0.28), 1.0, true)
 
 	# Draw favorite team crown cosmetic on top of ball preview
-	if team_name == Global.favorite_team and Global.equipped_hat != "none" and Global.HATS.has(Global.equipped_hat):
-		var hat_path = Global.HATS[Global.equipped_hat]["texture_path"]
-		if ResourceLoader.exists(hat_path):
-			var h_tex = load(hat_path)
-			if h_tex:
-				var hw = radius * 1.08
-				var hh = radius * 0.75
-				var y_overlap = radius * 0.26
+	if team_name == Global.favorite_team and Global.equipped_hat != "none":
+		var h_tex = Global.get_hat_texture(Global.equipped_hat)
+		if h_tex:
+			var h_cfg = Global.get_hat_config(Global.equipped_hat)
+			var hw = radius * float(h_cfg.get("menu_w_scale", 1.08))
+			var hh = radius * float(h_cfg.get("menu_h_scale", 0.75))
+			var y_overlap = radius * float(h_cfg.get("menu_y_overlap", 0.26))
+			if not h_cfg.has("menu_w_scale"):
 				if Global.equipped_hat == "viking_helmet":
 					hw = radius * 1.55
 					hh = radius * 1.02
@@ -3968,8 +4020,19 @@ func draw_ball_preview(ctrl: Control, is_home: bool = true, team_name_override: 
 					hw = radius * 1.10
 					hh = radius * 0.78
 					y_overlap = radius * 0.44
-				var hr = Rect2(center.x - hw / 2.0, center.y - radius - hh + y_overlap, hw, hh)
-				ctrl.draw_texture_rect(h_tex, hr, false)
+			var hr = Rect2(center.x - hw / 2.0, center.y - radius - hh + y_overlap, hw, hh)
+			ctrl.draw_texture_rect(h_tex, hr, false)
+
+func _get_hat_texture(hat_path: String) -> Texture2D:
+	if _hat_tex_cache.has(hat_path):
+		return _hat_tex_cache[hat_path]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(hat_path):
+		var loaded = load(hat_path)
+		if loaded is Texture2D:
+			tex = loaded
+	_hat_tex_cache[hat_path] = tex
+	return tex
 
 func get_badge_texture(team_or_short: String) -> Texture2D:
 	if Global.TEAMS.has(team_or_short):
@@ -4648,7 +4711,7 @@ func _update_start_button_display():
 		if is_instance_valid(match_fee_icon):
 			match_fee_icon.visible = true
 			if ResourceLoader.exists("res://match_ticket_icon.svg"):
-				match_fee_icon.texture = load("res://match_ticket_icon.svg")
+				match_fee_icon.texture = TEX_MATCH_TICKET
 			else:
 				match_fee_icon.texture = null
 			match_fee_icon.modulate = Color8(110, 255, 160)
@@ -4676,7 +4739,7 @@ func _update_start_button_display():
 			if is_instance_valid(match_fee_icon):
 				match_fee_icon.visible = true
 				if ResourceLoader.exists("res://match_ticket_icon.svg"):
-					match_fee_icon.texture = load("res://match_ticket_icon.svg")
+					match_fee_icon.texture = TEX_MATCH_TICKET
 				else:
 					match_fee_icon.texture = null
 				match_fee_icon.modulate = Color8(110, 255, 160)
@@ -4849,7 +4912,7 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ITA": ad_txt = "GUARDA VIDEO (+50 MONETE)"
 	ad_btn.text = ad_txt
 	if ResourceLoader.exists("res://video.svg"):
-		ad_btn.icon = load("res://video.svg")
+		ad_btn.icon = TEX_VIDEO
 		ad_btn.expand_icon = true
 		ad_btn.add_theme_constant_override("icon_max_width", 26)
 		ad_btn.add_theme_constant_override("h_separation", 10)
@@ -4873,7 +4936,7 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ITA": wheel_txt = "RUOTA DELLA FORTUNA"
 	wheel_btn.text = wheel_txt
 	if ResourceLoader.exists("res://wheel_icon.svg"):
-		wheel_btn.icon = load("res://wheel_icon.svg")
+		wheel_btn.icon = TEX_WHEEL
 		wheel_btn.expand_icon = true
 		wheel_btn.add_theme_constant_override("icon_max_width", 24)
 		wheel_btn.add_theme_constant_override("h_separation", 10)
@@ -4897,7 +4960,7 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ITA": shop_txt = "VAI AL NEGOZIO"
 	shop_btn.text = shop_txt
 	if ResourceLoader.exists("res://shoppingcarticon.svg"):
-		shop_btn.icon = load("res://shoppingcarticon.svg")
+		shop_btn.icon = TEX_SHOPPING_CART
 		shop_btn.expand_icon = true
 		shop_btn.add_theme_constant_override("icon_max_width", 22)
 		shop_btn.add_theme_constant_override("h_separation", 10)
@@ -6609,7 +6672,7 @@ func _build_shop_tab() -> Control:
 	elif Global.current_lang == "POR": gift_btn_txt = "PRESENTE GRÁTIS (+50 Moedas)"
 	elif Global.current_lang == "ITA": gift_btn_txt = "REGALO GRATIS (+50 Monete)"
 	ad_btn.text = LANG[Global.current_lang]["SHOP_WATCH_AD"] if Global.ADS_ENABLED else gift_btn_txt
-	ad_btn.icon = load("res://video.svg") if Global.ADS_ENABLED else preload("res://jeton_icon.svg")
+	ad_btn.icon = TEX_VIDEO if Global.ADS_ENABLED else TEX_JETON
 	ad_btn.expand_icon = true
 	ad_btn.add_theme_constant_override("icon_max_width", int(clamp(round(26.0 * ui_s), 22, 34)))
 	ad_btn.add_theme_constant_override("h_separation", 8)
@@ -6636,9 +6699,9 @@ func _build_shop_tab() -> Control:
 	else:
 		ad_btn.pressed.connect(_claim_free_gift_reward)
 
-	var hourglass_tex = load("res://hourglass_icon.svg")
-	var video_tex = load("res://video.svg")
-	var gift_coin_tex = preload("res://jeton_icon.svg")
+	var hourglass_tex = TEX_HOURGLASS
+	var video_tex = TEX_VIDEO
+	var gift_coin_tex = TEX_JETON
 	var update_btn_display = func():
 		if not is_instance_valid(ad_btn): return
 		if Global.ADS_ENABLED:
@@ -6807,7 +6870,7 @@ func _build_shop_tab() -> Control:
 			buy_btn.text = " " + LANG[Global.current_lang].get("PRO_ACTIVE", "ELİT AKTİF")
 			buy_btn.pressed.connect(_show_elite_perks_popup)
 		if ResourceLoader.exists("res://checkmark_icon.svg"):
-			buy_btn.icon = load("res://checkmark_icon.svg")
+			buy_btn.icon = TEX_CHECKMARK
 			buy_btn.expand_icon = true
 			buy_btn.add_theme_constant_override("icon_max_width", 18)
 			buy_btn.add_theme_constant_override("h_separation", 6)
@@ -7010,12 +7073,26 @@ func _build_shop_tab() -> Control:
 		{"id": "ice", "name_key": "SKIN_ICE", "price": 600, "color": Color8(100,230,255)},
 		{"id": "obsidian", "name_key": "SKIN_OBSIDIAN", "price": 700, "color": Color8(140, 60, 220)}
 	]
+	var active_skins: Array = []
+	if Global.dynamic_skins_catalog.size() > 0:
+		for raw_s in Global.dynamic_skins_catalog:
+			var s_entry = raw_s.duplicate(true)
+			var col_val = s_entry.get("border_color", "#FFFFFF")
+			s_entry["color"] = col_val if col_val is Color else Color(str(col_val))
+			active_skins.append(s_entry)
+	else:
+		active_skins = ball_skin_names
 
-	for skin_data in ball_skin_names:
+	for skin_data in active_skins:
 		var s_id = skin_data["id"]
-		var s_name_key = skin_data["name_key"]
-		var price = skin_data["price"]
-		var bcolor = skin_data["color"]
+		var s_name_key = str(skin_data.get("name_key", ""))
+		var s_display_name = Global.get_localized_catalog_text(skin_data, "name", "")
+		if s_display_name == "" and s_name_key != "":
+			s_display_name = LANG[Global.current_lang].get(s_name_key, s_id.capitalize())
+		elif s_display_name == "":
+			s_display_name = s_id.capitalize()
+		var price = int(skin_data.get("price", 0))
+		var bcolor: Color = skin_data.get("color", Color.WHITE)
 
 		var card = PanelContainer.new()
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -7051,8 +7128,16 @@ func _build_shop_tab() -> Control:
 		)
 		card_vbox.add_child(ball_preview)
 
-		var name_lbl = create_label_node(s_name_key, Color.WHITE, card_name_fs)
-		ui_labels[ui_labels.size() - 1]["on_bg"] = false
+		var name_lbl: Label
+		if s_name_key != "" and LANG[Global.current_lang].has(s_name_key):
+			name_lbl = create_label_node(s_name_key, Color.WHITE, card_name_fs)
+			ui_labels[ui_labels.size() - 1]["on_bg"] = false
+		else:
+			name_lbl = Label.new()
+			name_lbl.text = s_display_name
+			name_lbl.add_theme_font_override("font", custom_font)
+			name_lbl.add_theme_font_size_override("font_size", card_name_fs)
+			name_lbl.add_theme_color_override("font_color", Color.WHITE)
 		_apply_text_outline(name_lbl, 3, Color8(0, 0, 0, 230))
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -7086,7 +7171,7 @@ func _build_shop_tab() -> Control:
 		else:
 			action_btn.text = " " + str(price)
 			if ResourceLoader.exists("res://jeton_icon.svg"):
-				action_btn.icon = load("res://jeton_icon.svg")
+				action_btn.icon = TEX_JETON
 				action_btn.expand_icon = true
 				action_btn.add_theme_constant_override("icon_max_width", 20)
 				action_btn.add_theme_constant_override("h_separation", 6)
@@ -7103,7 +7188,7 @@ func _build_shop_tab() -> Control:
 					if Global.unlocked_ball_skins.size() >= 3:
 						Global.unlock_achievement("COLLECTOR")
 					_refresh_shop_tab()
-					_show_toast(LANG[Global.current_lang][s_name_key] + " " + LANG[Global.current_lang]["SHOP_EQUIPPED"] + "!")
+					_show_toast(s_display_name + " " + LANG[Global.current_lang]["SHOP_EQUIPPED"] + "!")
 				else:
 					Global.play_ui_error()
 					_show_toast(LANG[Global.current_lang].get("NEED_MORE_COINS", "Yetersiz Jeton!"))
@@ -7179,12 +7264,23 @@ func _build_shop_tab() -> Control:
 		{"id": "viking_helmet", "name_key": "HAT_VIKING", "price": 1250, "icon": preload("res://hat_viking.png")},
 		{"id": "magic_hat", "name_key": "HAT_MAGIC", "price": 1000, "icon": preload("res://hat_magic.png")}
 	]
+	var builtin_hat_icons: Dictionary = {}
+	for bh in hat_list:
+		builtin_hat_icons[bh["id"]] = bh["icon"]
+	var active_hats: Array = Global.dynamic_hats_catalog if Global.dynamic_hats_catalog.size() > 0 else hat_list
 
-	for h_data in hat_list:
-		var h_id = h_data["id"]
-		var h_name_key = h_data["name_key"]
-		var h_price = h_data["price"]
-		var h_icon = h_data["icon"]
+	for h_data in active_hats:
+		var h_id = str(h_data["id"])
+		var h_name_key = str(h_data.get("name_key", ""))
+		var h_display_name = Global.get_localized_catalog_text(h_data, "name", "")
+		if h_display_name == "" and h_name_key != "":
+			h_display_name = LANG[Global.current_lang].get(h_name_key, h_id.capitalize())
+		elif h_display_name == "":
+			h_display_name = h_id.capitalize()
+		var h_price = int(h_data.get("price", 0))
+		var h_icon: Texture2D = builtin_hat_icons.get(h_id, null)
+		if h_icon == null and h_id != "none":
+			h_icon = Global.get_hat_texture(h_id)
 
 		var card = PanelContainer.new()
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -7211,26 +7307,39 @@ func _build_shop_tab() -> Control:
 		preview_box.mouse_filter = Control.MOUSE_FILTER_PASS
 		preview_box.custom_minimum_size = Vector2(prev_sz, prev_sz)
 		preview_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var h_cfg_ref = h_data
 		preview_box.draw.connect(func():
 			var sc = float(prev_sz) / 76.0
 			var c = Vector2(preview_box.size.x / 2.0, preview_box.size.y / 2.0 + 5.0 * sc)
 			var r = 25.0 * sc
 			preview_box.draw_circle(c, r, Color.WHITE)
 			preview_box.draw_arc(c, r, 0, TAU, 32, active_theme.accent, 2.0, true)
-			if h_icon != null:
-				var cr_w = (52.0 if h_id == "viking_helmet" else (45.0 if h_id == "player_mask" else 42.0)) * sc
-				var cr_h = (36.0 if h_id == "viking_helmet" else (32.0 if h_id == "player_mask" else 30.0)) * sc
-				var y_ov = (17.0 if h_id == "player_mask" else 6.0) * sc
+			var live_icon = h_icon if h_icon != null else (Global.get_hat_texture(h_id) if h_id != "none" else null)
+			if live_icon != null:
+				var def_w = 52.0 if h_id == "viking_helmet" else (45.0 if h_id == "player_mask" else 42.0)
+				var def_h = 36.0 if h_id == "viking_helmet" else (32.0 if h_id == "player_mask" else 30.0)
+				var def_ov = 17.0 if h_id == "player_mask" else 6.0
+				var cr_w = float(h_cfg_ref.get("preview_w", def_w)) * sc
+				var cr_h = float(h_cfg_ref.get("preview_h", def_h)) * sc
+				var y_ov = float(h_cfg_ref.get("preview_y_overlap", def_ov)) * sc
 				var cr_rect = Rect2(c.x - cr_w / 2.0, c.y - r - cr_h + y_ov, cr_w, cr_h)
-				preview_box.draw_texture_rect(h_icon, cr_rect, false)
-			else:
+				preview_box.draw_texture_rect(live_icon, cr_rect, false)
+			elif h_id == "none":
 				var x_d = 9.0 * sc
 				preview_box.draw_line(Vector2(c.x - x_d, c.y - x_d), Vector2(c.x + x_d, c.y + x_d), Color8(220, 50, 50), 2.5)
 		)
 		card_vbox.add_child(preview_box)
 
-		var name_lbl = create_label_node(h_name_key, Color.WHITE, card_name_fs)
-		ui_labels[ui_labels.size() - 1]["on_bg"] = false
+		var name_lbl: Label
+		if h_name_key != "" and LANG[Global.current_lang].has(h_name_key):
+			name_lbl = create_label_node(h_name_key, Color.WHITE, card_name_fs)
+			ui_labels[ui_labels.size() - 1]["on_bg"] = false
+		else:
+			name_lbl = Label.new()
+			name_lbl.text = h_display_name
+			name_lbl.add_theme_font_override("font", custom_font)
+			name_lbl.add_theme_font_size_override("font_size", card_name_fs)
+			name_lbl.add_theme_color_override("font_color", Color.WHITE)
 		_apply_text_outline(name_lbl, 3, Color8(0, 0, 0, 230))
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -7265,7 +7374,7 @@ func _build_shop_tab() -> Control:
 		else:
 			action_btn.text = " " + str(h_price)
 			if ResourceLoader.exists("res://jeton_icon.svg"):
-				action_btn.icon = load("res://jeton_icon.svg")
+				action_btn.icon = TEX_JETON
 				action_btn.expand_icon = true
 				action_btn.add_theme_constant_override("icon_max_width", 20)
 				action_btn.add_theme_constant_override("h_separation", 6)
@@ -7281,7 +7390,7 @@ func _build_shop_tab() -> Control:
 					Global.play_shop_buy()
 					Global.unlock_achievement("ROYALTY")
 					_refresh_shop_tab()
-					_show_toast(LANG[Global.current_lang][h_name_key] + " " + LANG[Global.current_lang]["SHOP_EQUIPPED"] + "!")
+					_show_toast(h_display_name + " " + LANG[Global.current_lang]["SHOP_EQUIPPED"] + "!")
 				else:
 					Global.play_ui_error()
 					_show_toast(LANG[Global.current_lang].get("NEED_MORE_COINS", "Yetersiz Jeton!"))
@@ -7331,7 +7440,7 @@ func _build_shop_tab() -> Control:
 
 	if ResourceLoader.exists("res://quest_icon.svg"):
 		var q_ic = TextureRect.new()
-		q_ic.texture = load("res://quest_icon.svg")
+		q_ic.texture = TEX_QUEST
 		var q_ic_sz = int(clamp(round(24.0 * ui_s), 20, 32))
 		q_ic.custom_minimum_size = Vector2(q_ic_sz, q_ic_sz)
 		q_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -7472,7 +7581,7 @@ func _build_shop_tab() -> Control:
 		if is_claimed:
 			claim_btn.text = " " + LANG.get(Global.current_lang, LANG["ENG"]).get("QUEST_CLAIMED", "ALINDI")
 			if ResourceLoader.exists("res://checkmark_icon.svg"):
-				claim_btn.icon = load("res://checkmark_icon.svg")
+				claim_btn.icon = TEX_CHECKMARK
 				claim_btn.expand_icon = true
 				claim_btn.add_theme_constant_override("icon_max_width", 16)
 				claim_btn.add_theme_constant_override("h_separation", 6)
@@ -9103,9 +9212,304 @@ func _connect_admob_signals(admob_node: Node):
 	if not admob_node.is_connected("banner_ad_failed_to_load", Callable(self, "_on_banner_failed_to_load")):
 		admob_node.connect("banner_ad_failed_to_load", Callable(self, "_on_banner_failed_to_load"))
 
+func _on_remote_cosmetics_updated():
+	if current_tab == 2:
+		call_deferred("_refresh_shop_tab")
+	if is_instance_valid(home_preview):
+		home_preview.queue_redraw()
+	if is_instance_valid(away_preview):
+		away_preview.queue_redraw()
+
+func _on_remote_games_updated():
+	if is_instance_valid(our_games_overlay):
+		call_deferred("_open_our_games")
+
+func _on_remote_asset_downloaded(asset_key: String):
+	if asset_key.begins_with("hats/"):
+		if current_tab == 2:
+			call_deferred("_refresh_shop_tab")
+		if is_instance_valid(home_preview):
+			home_preview.queue_redraw()
+		if is_instance_valid(away_preview):
+			away_preview.queue_redraw()
+	elif asset_key.begins_with("games/") and is_instance_valid(our_games_overlay):
+		call_deferred("_open_our_games")
+
+func _open_our_games():
+	if is_instance_valid(our_games_overlay):
+		our_games_overlay.queue_free()
+		our_games_overlay = null
+
+	Global.fetch_remote_games(false)
+	var lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
+	var vp = get_viewport_rect().size
+	var modal_w = clamp(vp.x * 0.90, 360.0, 560.0)
+	var modal_h = clamp(vp.y * 0.72, 420.0, 740.0)
+
+	our_games_overlay = Control.new()
+	our_games_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	our_games_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(our_games_overlay)
+
+	var dim = ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.72)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			if is_instance_valid(our_games_overlay):
+				our_games_overlay.queue_free()
+				our_games_overlay = null
+	)
+	our_games_overlay.add_child(dim)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	our_games_overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(modal_w, modal_h)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var ps = StyleBoxFlat.new()
+	var bg_col = active_theme.bg_bottom.darkened(0.24)
+	ps.bg_color = Color(bg_col.r, bg_col.g, bg_col.b, 0.98)
+	ps.corner_radius_top_left = 24; ps.corner_radius_top_right = 24
+	ps.corner_radius_bottom_left = 24; ps.corner_radius_bottom_right = 24
+	ps.border_width_left = 2; ps.border_width_right = 2
+	ps.border_width_top = 2; ps.border_width_bottom = 4
+	ps.border_color = active_theme.accent
+	ps.shadow_color = Color8(0, 0, 0, 200)
+	ps.shadow_size = 28
+	ps.content_margin_left = 20; ps.content_margin_right = 20
+	ps.content_margin_top = 20; ps.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", ps)
+	center.add_child(panel)
+
+	var root_vb = VBoxContainer.new()
+	root_vb.add_theme_constant_override("separation", 14)
+	panel.add_child(root_vb)
+
+	# Header
+	var header_hb = HBoxContainer.new()
+	header_hb.add_theme_constant_override("separation", 12)
+	root_vb.add_child(header_hb)
+
+	var title_vb = VBoxContainer.new()
+	title_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_vb.add_theme_constant_override("separation", 2)
+	header_hb.add_child(title_vb)
+
+	var title_lbl = Label.new()
+	title_lbl.text = lang_dict.get("OUR_GAMES_TITLE", "OUR GAMES")
+	title_lbl.add_theme_font_override("font", custom_font)
+	title_lbl.add_theme_font_size_override("font_size", 36)
+	title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_apply_text_outline(title_lbl, 3, Color8(0, 0, 0, 230))
+	title_vb.add_child(title_lbl)
+
+	var sub_lbl = Label.new()
+	sub_lbl.text = lang_dict.get("OUR_GAMES_SUBTITLE", "Games and projects crafted by EB Stüdyo")
+	sub_lbl.add_theme_font_override("font", custom_font)
+	sub_lbl.add_theme_font_size_override("font_size", 20)
+	sub_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96, 0.88))
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_vb.add_child(sub_lbl)
+
+	var close_btn = Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(52, 52)
+	close_btn.add_theme_font_override("font", custom_font)
+	close_btn.add_theme_font_size_override("font_size", 28)
+	close_btn.add_theme_color_override("font_color", Color.WHITE)
+	apply_3d_style_to_button(close_btn, active_theme.bg_bottom.darkened(0.36), active_theme.bg_bottom.darkened(0.54), 14, 3.0, 8, 4)
+	close_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(our_games_overlay):
+			our_games_overlay.queue_free()
+			our_games_overlay = null
+	)
+	header_hb.add_child(close_btn)
+
+	# Scrollable Games List (SCROLL_MODE_SHOW_NEVER for mobile ergonomics)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	root_vb.add_child(scroll)
+
+	var list_vb = VBoxContainer.new()
+	list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_vb.add_theme_constant_override("separation", 14)
+	scroll.add_child(list_vb)
+
+	var games_arr: Array = Global.remote_games_catalog if Global.remote_games_catalog.size() > 0 else Global._default_games_catalog()
+	for g in games_arr:
+		if typeof(g) != TYPE_DICTIONARY:
+			continue
+		var g_id = str(g.get("id", "game"))
+		var g_title = Global.get_localized_catalog_text(g, "title", g_id.capitalize())
+		var g_sub = Global.get_localized_catalog_text(g, "subtitle", "")
+		var g_badge = Global.get_localized_catalog_text(g, "badge", "")
+		var g_status = str(g.get("status", "live"))
+		var g_store = str(g.get("store_url", "")).strip_edges()
+		var g_web = str(g.get("web_url", "")).strip_edges()
+		var g_accent = Color(str(g.get("accent_color", "#10B981")))
+
+		var card = PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cs = StyleBoxFlat.new()
+		cs.bg_color = active_theme.bg_bottom.darkened(0.34)
+		cs.corner_radius_top_left = 18; cs.corner_radius_top_right = 18
+		cs.corner_radius_bottom_left = 18; cs.corner_radius_bottom_right = 18
+		cs.border_width_left = 2; cs.border_width_right = 2
+		cs.border_width_top = 2; cs.border_width_bottom = 4
+		cs.border_color = g_accent.darkened(0.15)
+		cs.content_margin_left = 14; cs.content_margin_right = 14
+		cs.content_margin_top = 14; cs.content_margin_bottom = 14
+		card.add_theme_stylebox_override("panel", cs)
+		list_vb.add_child(card)
+
+		var card_vb = VBoxContainer.new()
+		card_vb.add_theme_constant_override("separation", 10)
+		card.add_child(card_vb)
+
+		var top_hb = HBoxContainer.new()
+		top_hb.add_theme_constant_override("separation", 14)
+		card_vb.add_child(top_hb)
+
+		var icon_frame = PanelContainer.new()
+		icon_frame.custom_minimum_size = Vector2(72, 72)
+		var ifs = StyleBoxFlat.new()
+		ifs.bg_color = active_theme.bg_bottom.darkened(0.45)
+		ifs.corner_radius_top_left = 14; ifs.corner_radius_top_right = 14
+		ifs.corner_radius_bottom_left = 14; ifs.corner_radius_bottom_right = 14
+		ifs.border_width_left = 2; ifs.border_width_right = 2
+		ifs.border_width_top = 2; ifs.border_width_bottom = 2
+		ifs.border_color = g_accent
+		ifs.content_margin_left = 4; ifs.content_margin_right = 4
+		ifs.content_margin_top = 4; ifs.content_margin_bottom = 4
+		icon_frame.add_theme_stylebox_override("panel", ifs)
+		top_hb.add_child(icon_frame)
+
+		var icon_rect = TextureRect.new()
+		icon_rect.custom_minimum_size = Vector2(64, 64)
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var icon_tex: Texture2D = null
+		var i_url = str(g.get("icon_url", "")).strip_edges()
+		if i_url.begins_with("https://"):
+			icon_tex = Global.get_remote_image_texture("games", g_id, i_url)
+		if icon_tex == null:
+			var i_res = str(g.get("icon_res", ""))
+			if i_res != "" and ResourceLoader.exists(i_res):
+				var loaded = load(i_res)
+				if loaded is Texture2D:
+					icon_tex = loaded
+		if icon_tex:
+			icon_rect.texture = icon_tex
+		icon_frame.add_child(icon_rect)
+
+		var info_vb = VBoxContainer.new()
+		info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vb.add_theme_constant_override("separation", 4)
+		top_hb.add_child(info_vb)
+
+		var name_hb = HBoxContainer.new()
+		name_hb.add_theme_constant_override("separation", 8)
+		info_vb.add_child(name_hb)
+
+		var name_lbl = Label.new()
+		name_lbl.text = g_title
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.add_theme_font_override("font", custom_font)
+		name_lbl.add_theme_font_size_override("font_size", 28)
+		name_lbl.add_theme_color_override("font_color", Color.WHITE)
+		_apply_text_outline(name_lbl, 2, Color8(0, 0, 0, 220))
+		name_hb.add_child(name_lbl)
+
+		if g_badge != "":
+			var badge_panel = PanelContainer.new()
+			var bs = StyleBoxFlat.new()
+			bs.bg_color = g_accent.darkened(0.35)
+			bs.corner_radius_top_left = 8; bs.corner_radius_top_right = 8
+			bs.corner_radius_bottom_left = 8; bs.corner_radius_bottom_right = 8
+			bs.content_margin_left = 8; bs.content_margin_right = 8
+			bs.content_margin_top = 2; bs.content_margin_bottom = 2
+			badge_panel.add_theme_stylebox_override("panel", bs)
+			var blbl = Label.new()
+			blbl.text = g_badge
+			blbl.add_theme_font_override("font", custom_font)
+			blbl.add_theme_font_size_override("font_size", 17)
+			blbl.add_theme_color_override("font_color", Color.WHITE)
+			badge_panel.add_child(blbl)
+			name_hb.add_child(badge_panel)
+
+		var desc_lbl = Label.new()
+		desc_lbl.text = g_sub
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.add_theme_font_override("font", custom_font)
+		desc_lbl.add_theme_font_size_override("font_size", 20)
+		desc_lbl.add_theme_color_override("font_color", Color(0.86, 0.91, 0.96, 0.90))
+		info_vb.add_child(desc_lbl)
+
+		# Action buttons row (>= 48dp touch height, generous width for 5 languages)
+		var btn_hb = HBoxContainer.new()
+		btn_hb.add_theme_constant_override("separation", 10)
+		card_vb.add_child(btn_hb)
+
+		if g_status == "coming_soon":
+			var soon_btn = Button.new()
+			soon_btn.text = lang_dict.get("OUR_GAMES_COMING_SOON", "COMING SOON")
+			soon_btn.disabled = true
+			soon_btn.custom_minimum_size = Vector2(180, 50)
+			soon_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			soon_btn.add_theme_font_override("font", custom_font)
+			soon_btn.add_theme_font_size_override("font_size", 22)
+			apply_3d_style_to_button(soon_btn, active_theme.bg_bottom.darkened(0.42), active_theme.bg_bottom.darkened(0.52), 12, 2.0, 10, 4)
+			btn_hb.add_child(soon_btn)
+		else:
+			if g_store.begins_with("https://"):
+				var gp_btn = Button.new()
+				gp_btn.text = lang_dict.get("OUR_GAMES_PLAY_STORE", "GOOGLE PLAY ↗")
+				gp_btn.custom_minimum_size = Vector2(180, 52)
+				gp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				gp_btn.add_theme_font_override("font", custom_font)
+				gp_btn.add_theme_font_size_override("font_size", 22)
+				gp_btn.add_theme_color_override("font_color", Color.WHITE)
+				_apply_text_outline(gp_btn, 2, Color8(0, 0, 0, 220))
+				apply_3d_style_to_button(gp_btn, g_accent.darkened(0.12), g_accent.darkened(0.42), 12, 3.0, 12, 6)
+				gp_btn.pressed.connect(func():
+					Global.play_click()
+					OS.shell_open(g_store)
+				)
+				btn_hb.add_child(gp_btn)
+			if g_web.begins_with("https://"):
+				var web_btn = Button.new()
+				web_btn.text = lang_dict.get("OUR_GAMES_OPEN_WEB", "OPEN WEB ↗")
+				web_btn.custom_minimum_size = Vector2(160, 52)
+				web_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				web_btn.add_theme_font_override("font", custom_font)
+				web_btn.add_theme_font_size_override("font_size", 22)
+				web_btn.add_theme_color_override("font_color", Color.WHITE)
+				_apply_text_outline(web_btn, 2, Color8(0, 0, 0, 220))
+				apply_3d_style_to_button(web_btn, active_theme.bg_top.lightened(0.10), active_theme.bg_bottom.darkened(0.30), 12, 3.0, 12, 6)
+				web_btn.pressed.connect(func():
+					Global.play_click()
+					OS.shell_open(g_web)
+				)
+				btn_hb.add_child(web_btn)
+
 func _exit_tree():
 	if Global.update_available_detected.is_connected(_on_update_available_detected):
 		Global.update_available_detected.disconnect(_on_update_available_detected)
+	if Global.remote_cosmetics_updated.is_connected(_on_remote_cosmetics_updated):
+		Global.remote_cosmetics_updated.disconnect(_on_remote_cosmetics_updated)
+	if Global.remote_games_updated.is_connected(_on_remote_games_updated):
+		Global.remote_games_updated.disconnect(_on_remote_games_updated)
+	if Global.remote_asset_downloaded.is_connected(_on_remote_asset_downloaded):
+		Global.remote_asset_downloaded.disconnect(_on_remote_asset_downloaded)
 	var admob_node = Global.get_admob()
 	if admob_node:
 		if admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_loaded")):
@@ -9348,7 +9752,7 @@ func _open_daily_quests():
 		if is_claimed:
 			claim_btn.text = " " + LANG.get(Global.current_lang, LANG["ENG"]).get("QUEST_CLAIMED", "ALINDI")
 			if ResourceLoader.exists("res://checkmark_icon.svg"):
-				claim_btn.icon = load("res://checkmark_icon.svg")
+				claim_btn.icon = TEX_CHECKMARK
 				claim_btn.expand_icon = true
 				claim_btn.add_theme_constant_override("icon_max_width", 18)
 				claim_btn.add_theme_constant_override("h_separation", 6)
