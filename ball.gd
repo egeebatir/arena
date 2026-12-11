@@ -42,11 +42,12 @@ func init_ball(team_name: String, center_pos: Vector2, _r_limit: float, avoid_po
 	is_favorite_team = (current_team_name == Global.favorite_team)
 	
 	hat_texture = null
-	if is_favorite_team and Global.equipped_hat != "none" and Global.HATS.has(Global.equipped_hat):
-		var hat_path = Global.HATS[Global.equipped_hat]["texture_path"]
-		if ResourceLoader.exists(hat_path):
-			hat_texture = load(hat_path)
-		z_index = 6
+	if is_favorite_team and Global.equipped_hat != "none":
+		hat_texture = Global.get_hat_texture(Global.equipped_hat)
+		if hat_texture:
+			z_index = 6
+		else:
+			z_index = 2
 	else:
 		z_index = 2
 	
@@ -244,20 +245,22 @@ func _draw():
 	
 	# Draw crown cosmetic on top of favorite team ball
 	if hat_texture:
-		var hat_w = 46.0
-		var hat_h = 32.0
-		var y_overlap = 10.0
-		if Global.equipped_hat == "viking_helmet":
-			hat_w = 78.0
-			hat_h = 52.0
-			y_overlap = 18.0
-		elif Global.equipped_hat == "magic_hat":
-			hat_w = 50.0
-			hat_h = 42.0
-			y_overlap = 12.0
-		elif Global.equipped_hat == "player_mask":
-			hat_w = 62.0
-			hat_h = 44.0
-			y_overlap = 25.0
+		var h_cfg = Global.get_hat_config(Global.equipped_hat)
+		var hat_w = float(h_cfg.get("ball_w", 46.0))
+		var hat_h = float(h_cfg.get("ball_h", 32.0))
+		var y_overlap = float(h_cfg.get("ball_y_overlap", 10.0))
+		if not h_cfg.has("ball_w"):
+			if Global.equipped_hat == "viking_helmet":
+				hat_w = 78.0
+				hat_h = 52.0
+				y_overlap = 18.0
+			elif Global.equipped_hat == "magic_hat":
+				hat_w = 50.0
+				hat_h = 42.0
+				y_overlap = 12.0
+			elif Global.equipped_hat == "player_mask":
+				hat_w = 62.0
+				hat_h = 44.0
+				y_overlap = 25.0
 		var hat_rect = Rect2(-hat_w / 2.0, -BALL_RADIUS - hat_h + y_overlap, hat_w, hat_h)
 		draw_texture_rect(hat_texture, hat_rect, false)

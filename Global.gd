@@ -56,26 +56,81 @@ var match_duration = 1 # 0 = Kısa (24s), 1 = Normal (36s), 2 = Uzun (48s)
 var match_history: Array = [] # [{home, away, home_score, away_score}]
 var is_automation_mode = false
 
-# --- FEATURE FLAGS (REVERSIBLE AD SUSPENSION & LAUNCH PROMO) ---
-# Set ADS_ENABLED = true and UNLIMITED_MATCHES_PROMO = false when AdMob suspension ends.
-const ADS_ENABLED: bool = false
-const UNLIMITED_MATCHES_PROMO: bool = true
+# --- FEATURE FLAGS (DYNAMIC REMOTE AD-RECOVERY & LAUNCH PROMO) ---
+const DEFAULT_ADS_ENABLED: bool = false
+const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = true
+const AD_CONFIG_RESUMED_REFRESH_SEC: float = 900.0
+const AD_CONFIG_MIN_VALID_UNIX: int = 1700000000
+
+var ads_enabled: bool = DEFAULT_ADS_ENABLED
+var unlimited_matches_promo: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
+var ad_banner_enabled: bool = true
+var ad_interstitial_enabled: bool = true
+var ad_rewarded_enabled: bool = true
+var ad_auto_enable_after_unix: int = 0
+var promo_end_unix: int = 0
+var min_version_code_for_ads: int = 0
+var _ad_config_fetch_started: bool = false
+var _ad_config_last_fetch_unix: float = 0.0
+var _ad_config_last_ads_state: bool = DEFAULT_ADS_ENABLED
+var _ad_config_last_promo_state: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
 
 # --- PROGRESSION & ADS ---
 var ad_credits: int = 0
 var last_rewarded_ad_time: float = 0.0
 const REWARDED_AD_COOLDOWN_SEC: float = 60.0 # 1 minute (60s): optimal AdMob fill-rate/eCPM buffer & player-friendly UX
+var rewarded_ad_cooldown_sec: float = REWARDED_AD_COOLDOWN_SEC
 var last_free_gift_time: float = 0.0
 const FREE_GIFT_COOLDOWN_SEC: float = 300.0 # 5 minutes cooldown for ad-free +50 coin gift (no daily cap)
+var free_gift_cooldown_sec: float = FREE_GIFT_COOLDOWN_SEC
 const FREE_GIFT_COIN_AMOUNT: int = 50
 const WHEEL_EXTRA_COOLDOWN_SEC: float = 1800.0 # 30 minutes cooldown between the 3 extra free wheel spins
+var wheel_extra_cooldown_sec: float = WHEEL_EXTRA_COOLDOWN_SEC
 var lucky_wheel_last_spin_time: float = 0.0
+
+func _parse_iso_utc_to_unix(iso_str: String) -> int:
+	var clean = iso_str.strip_edges()
+	if clean == "":
+		return 0
+	if clean.ends_with("Z") or clean.ends_with("z"):
+		clean = clean.substr(0, clean.length() - 1)
+	var unix_ts = int(Time.get_unix_time_from_datetime_string(clean))
+	if unix_ts <= AD_CONFIG_MIN_VALID_UNIX:
+		return 0
+	return unix_ts
+
+func is_ads_enabled() -> bool:
+	if OS.get_name() == "Web" or is_automation_mode:
+		return false
+	if min_version_code_for_ads > 0 and CURRENT_VERSION_CODE < min_version_code_for_ads:
+		return false
+	if ads_enabled:
+		return true
+	if ad_auto_enable_after_unix > AD_CONFIG_MIN_VALID_UNIX and int(Time.get_unix_time_from_system()) >= ad_auto_enable_after_unix:
+		return true
+	return false
+
+func is_banner_ads_enabled() -> bool:
+	return is_ads_enabled() and ad_banner_enabled and not is_premium and not is_ad_free
+
+func is_interstitial_ads_enabled() -> bool:
+	return is_ads_enabled() and ad_interstitial_enabled and not is_premium and not is_ad_free
+
+func is_rewarded_ads_enabled() -> bool:
+	return is_ads_enabled() and ad_rewarded_enabled
+
+func is_unlimited_matches_promo_active() -> bool:
+	if not unlimited_matches_promo:
+		return false
+	if promo_end_unix > AD_CONFIG_MIN_VALID_UNIX and int(Time.get_unix_time_from_system()) >= promo_end_unix:
+		return false
+	return true
 
 func get_rewarded_ad_cooldown_left() -> float:
 	var now = Time.get_unix_time_from_system()
 	var elapsed = now - last_rewarded_ad_time
-	if elapsed < REWARDED_AD_COOLDOWN_SEC:
-		return max(0.0, REWARDED_AD_COOLDOWN_SEC - elapsed)
+	if elapsed < rewarded_ad_cooldown_sec:
+		return max(0.0, rewarded_ad_cooldown_sec - elapsed)
 	return 0.0
 
 func is_rewarded_ad_ready() -> bool:
@@ -84,8 +139,8 @@ func is_rewarded_ad_ready() -> bool:
 func get_free_gift_cooldown_left() -> float:
 	var now = Time.get_unix_time_from_system()
 	var elapsed = now - last_free_gift_time
-	if elapsed < FREE_GIFT_COOLDOWN_SEC:
-		return max(0.0, FREE_GIFT_COOLDOWN_SEC - elapsed)
+	if elapsed < free_gift_cooldown_sec:
+		return max(0.0, free_gift_cooldown_sec - elapsed)
 	return 0.0
 
 func is_free_gift_ready() -> bool:
@@ -104,8 +159,8 @@ func get_wheel_extra_cooldown_left() -> float:
 		return 0.0
 	var now = Time.get_unix_time_from_system()
 	var elapsed = now - lucky_wheel_last_spin_time
-	if elapsed < WHEEL_EXTRA_COOLDOWN_SEC:
-		return max(0.0, WHEEL_EXTRA_COOLDOWN_SEC - elapsed)
+	if elapsed < wheel_extra_cooldown_sec:
+		return max(0.0, wheel_extra_cooldown_sec - elapsed)
 	return 0.0
 
 func is_wheel_extra_spin_ready() -> bool:
@@ -146,10 +201,18 @@ var lifetime_matches_played: int = 0
 var interstitial_return_counter: int = 0
 var came_from_completed_match: bool = false
 var is_premium: bool = false
+var is_ad_free: bool = false
+var is_ad_free_iap_owned: bool = false
+const AD_FREE_COIN_COST: int = 10000
+const AD_FREE_PRODUCT_ID: String = "ad_free_unlock"
 var premium_price_formatted: String = ""
 var premium_price_currency_code: String = ""
 var premium_price_amount_micros: int = 0
 var premium_price_source_region: String = ""
+var ad_free_price_formatted: String = ""
+var ad_free_price_currency_code: String = ""
+var ad_free_price_amount_micros: int = 0
+var ad_free_price_source_region: String = ""
 var home_selected: bool = true
 var away_selected: bool = true
 var last_selected_league_home: int = 1
@@ -157,19 +220,34 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.1.9"
-const CURRENT_VERSION_CODE: int = 40
+const CURRENT_GAME_VERSION: String = "1.2.0"
+const CURRENT_VERSION_CODE: int = 41
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
+const AD_CONFIG_URL: String = "https://www.ebstudyo.com/api/ad_config.json"
 const REMOTE_CACHE_DIR: String = "user://remote_cache"
 const PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol"
 var last_tutorial_version: String = ""
+var tutorial_completed: bool = false
+
+const SHARE_REWARD_COINS: int = 500
+const SHARE_REWARD_COOLDOWN_SEC: float = 432000.0 # 5 days (5 * 86400s)
+var last_share_reward_time: float = 0.0
+
+const AUTO_LEADERBOARD_SYNC_INTERVAL_SEC: float = 600.0 # 10 min throttle
+const AUTO_LEADERBOARD_SYNC_EVERY_N_MATCHES: int = 3
+var last_synced_fav_goals: int = -1
+var last_synced_fav_team: String = ""
+var last_auto_leaderboard_sync_ts: float = 0.0
+var _matches_since_leaderboard_sync: int = 0
+var _leaderboard_sync_in_flight: bool = false
 
 signal update_available_detected(version_name: String, store_url: String)
 signal remote_cosmetics_updated()
 signal remote_games_updated()
 signal remote_asset_downloaded(asset_key: String)
+signal ad_config_updated(ads_active: bool, promo_active: bool)
 
 var update_check_started: bool = false
 var update_available: bool = false
@@ -202,7 +280,7 @@ const DAILY_FREE_MATCH_LIMIT: int = 5
 const MATCH_TOKEN_COST: int = 50
 
 func has_match_right() -> bool:
-	if is_premium or UNLIMITED_MATCHES_PROMO:
+	if is_premium or is_unlimited_matches_promo_active():
 		return true
 	check_daily_reset()
 	if daily_free_matches_used < DAILY_FREE_MATCH_LIMIT:
@@ -210,13 +288,13 @@ func has_match_right() -> bool:
 	return ad_credits >= MATCH_TOKEN_COST
 
 func get_remaining_free_matches() -> int:
-	if is_premium or UNLIMITED_MATCHES_PROMO:
+	if is_premium or is_unlimited_matches_promo_active():
 		return 999
 	check_daily_reset()
 	return max(0, DAILY_FREE_MATCH_LIMIT - daily_free_matches_used)
 
 func consume_match_right() -> bool:
-	if is_premium or UNLIMITED_MATCHES_PROMO:
+	if is_premium or is_unlimited_matches_promo_active():
 		return true
 	check_daily_reset()
 	if daily_free_matches_used < DAILY_FREE_MATCH_LIMIT:
@@ -556,6 +634,140 @@ func set_premium(val: bool):
 	is_premium = val
 	save_progression()
 
+func has_no_ads() -> bool:
+	return is_premium or is_ad_free
+
+func set_ad_free(val: bool, from_iap: bool = false):
+	is_ad_free = val
+	if from_iap:
+		is_ad_free_iap_owned = val
+	if val:
+		remove_all_banners()
+	save_progression()
+
+func buy_ad_free_with_coins() -> bool:
+	if has_no_ads():
+		return false
+	if ad_credits < AD_FREE_COIN_COST:
+		return false
+	ad_credits -= AD_FREE_COIN_COST
+	is_ad_free = true
+	remove_all_banners()
+	save_progression(true)
+	return true
+
+func _round_ad_free_psych_price(raw_val: float, elite_val: float, is_integer_currency: bool) -> float:
+	if is_integer_currency:
+		var cand: float = 0.0
+		if raw_val >= 1000.0:
+			cand = max(99.0, floor((raw_val + 50.0) / 100.0) * 100.0 - 1.0)
+		elif raw_val >= 100.0:
+			cand = max(9.0, floor((raw_val + 5.0) / 10.0) * 10.0 - 1.0)
+		else:
+			cand = max(1.0, round(raw_val))
+		if cand >= elite_val and elite_val > 10.0:
+			cand = max(1.0, floor(raw_val))
+		return cand
+	var rounded: float = 0.0
+	if raw_val >= 25.0:
+		# Round to nearest x9.99 (e.g. 49.99 * 0.8 = 39.992 -> 39.99)
+		var base_ten = floor(raw_val / 10.0) * 10.0
+		var opt_low = max(9.99, base_ten - 0.01)
+		var opt_mid = base_ten + 9.99
+		rounded = opt_low if abs(raw_val - opt_low) <= abs(raw_val - opt_mid) else opt_mid
+		if rounded >= elite_val:
+			rounded = opt_low
+	elif raw_val >= 10.0:
+		rounded = floor(raw_val) + 0.99
+		if rounded >= elite_val:
+			rounded = max(0.99, floor(raw_val) - 0.01)
+	else:
+		rounded = max(0.49, floor((raw_val - 0.09) * 10.0 + 0.5) / 10.0 + 0.09)
+		if rounded >= elite_val:
+			rounded = max(0.49, snappedf(elite_val - 0.10, 0.01))
+	return rounded
+
+func _format_price_like_template(amount: float, template_formatted: String, currency_code: String) -> String:
+	var tmpl = template_formatted.strip_edges()
+	var uses_comma_dec = ("," in tmpl) and not ("." in tmpl)
+	# Detect whether template has decimal digits (e.g. .99 or ,99) vs integer currency (1,100 ARS)
+	var has_decimals = false
+	var dec_idx = max(tmpl.rfind("."), tmpl.rfind(","))
+	if dec_idx != -1:
+		var tail = ""
+		for i in range(dec_idx + 1, tmpl.length()):
+			var ch = tmpl.substr(i, 1)
+			if ch >= "0" and ch <= "9":
+				tail += ch
+			else:
+				break
+		if tail.length() == 2:
+			has_decimals = true
+	var num_str = ""
+	if has_decimals:
+		num_str = "%.2f" % amount
+		if uses_comma_dec:
+			num_str = num_str.replace(".", ",")
+	else:
+		num_str = str(int(round(amount)))
+	# Extract prefix & suffix around the first..last digit in template
+	var first_d = -1
+	var last_d = -1
+	for i in range(tmpl.length()):
+		var ch = tmpl.substr(i, 1)
+		if ch >= "0" and ch <= "9":
+			if first_d == -1:
+				first_d = i
+			last_d = i
+	if first_d != -1 and last_d >= first_d:
+		var pref = tmpl.substr(0, first_d)
+		var suff = tmpl.substr(last_d + 1)
+		return (pref + num_str + suff).strip_edges()
+	return ("%s %s" % [num_str, currency_code]).strip_edges()
+
+func get_ad_free_region_fallback_price_info(region_code: String) -> Dictionary:
+	var rc = region_code.strip_edges().to_upper()
+	if rc == "TR":
+		return {"formatted": "₺39,99", "currency": "TRY", "micros": 39990000}
+	var elite_info = get_region_fallback_price_info(rc)
+	var cc = str(elite_info.get("currency", "USD"))
+	var elite_micros = int(elite_info.get("micros", 990000))
+	var elite_val = float(elite_micros) / 1000000.0
+	var raw_val = elite_val * 0.80
+	var tmpl = str(elite_info.get("formatted", "$0.99"))
+	var is_int_curr = not (("." in tmpl and tmpl.length() - tmpl.rfind(".") <= 4) or ("," in tmpl and tmpl.length() - tmpl.rfind(",") <= 4 and elite_val < 100.0))
+	if cc in ["JPY", "KRW", "CLP", "COP", "IDR", "VND", "HUF", "TWD", "ISK", "KZT", "IQD", "ARS", "BDT", "PKR", "LKR", "NGN", "TZS", "UGX", "RWF", "MMK", "KHR", "LAK"]:
+		is_int_curr = true
+	var psych_val = _round_ad_free_psych_price(raw_val, elite_val, is_int_curr)
+	var formatted = _format_price_like_template(psych_val, tmpl, cc)
+	return {"formatted": formatted, "currency": cc, "micros": int(round(psych_val * 1000000.0))}
+
+func set_ad_free_play_billing_price(formatted_price: String, currency_code: String = "", amount_micros: int = 0, persist: bool = true) -> void:
+	var fp = formatted_price.strip_edges()
+	var cc = currency_code.strip_edges().to_upper()
+	if fp == "" and amount_micros <= 0:
+		return
+	if fp == "" and cc != "" and amount_micros > 0:
+		fp = "%.2f %s" % [float(amount_micros) / 1000000.0, cc]
+	ad_free_price_formatted = fp
+	ad_free_price_currency_code = cc
+	ad_free_price_amount_micros = amount_micros
+	ad_free_price_source_region = get_player_region_code()
+	if persist and Engine.has_singleton("GodotGooglePlayBilling"):
+		save_progression(false)
+
+func get_ad_free_currency_code() -> String:
+	if ad_free_price_currency_code != "":
+		return ad_free_price_currency_code
+	var info = get_ad_free_region_fallback_price_info(get_player_region_code())
+	return str(info.get("currency", "USD"))
+
+func get_formatted_ad_free_price() -> String:
+	if ad_free_price_formatted != "":
+		return _sanitize_price_for_font(ad_free_price_formatted, get_ad_free_currency_code())
+	var info = get_ad_free_region_fallback_price_info(get_player_region_code())
+	return _sanitize_price_for_font(str(info.get("formatted", "$0.79")), str(info.get("currency", "USD")))
+
 # --- GOOGLE PLAY GAMES & ACHIEVEMENTS ---
 var play_games_sign_in_client: Node = null
 var play_games_achievements_client: Node = null
@@ -796,6 +1008,9 @@ func build_cloud_save_payload() -> Dictionary:
 		"equipped_hat": equipped_hat,
 		"custom_player_names": custom_player_names,
 		"unlocked_achievements": unlocked_achievements,
+		"is_ad_free": is_ad_free,
+		"last_share_reward_time": last_share_reward_time,
+		"tutorial_completed": tutorial_completed,
 		"updated_at": int(Time.get_unix_time_from_system())
 	}
 
@@ -905,6 +1120,8 @@ func apply_cloud_save_payload(data: Dictionary, force_overwrite: bool = false) -
 	if match_history.size() > 100:
 		match_history = match_history.slice(match_history.size() - 100)
 	lifetime_matches_played = max(max(lifetime_matches_played, cloud_lifetime), match_history.size())
+	if lifetime_matches_played > 0:
+		tutorial_completed = true
 
 	if cloud_fav != "" and (favorite_team == "" or cloud_newer or _pending_account_link_restore):
 		favorite_team = cloud_fav
@@ -942,6 +1159,11 @@ func apply_cloud_save_payload(data: Dictionary, force_overwrite: bool = false) -
 		player_name = str(data["player_name"]).strip_edges()
 
 	favorite_team_goals_scored = max(int(data.get("favorite_team_goals_scored", 0)), recalculate_favorite_team_goals())
+	last_share_reward_time = max(last_share_reward_time, float(data.get("last_share_reward_time", 0.0)))
+	if bool(data.get("is_ad_free", false)):
+		is_ad_free = true
+	if bool(data.get("tutorial_completed", false)):
+		tutorial_completed = true
 	_pending_account_link_restore = false
 
 	save_stats(false)
@@ -1077,14 +1299,14 @@ func submit_score(score: int):
 var admob_instance: Node = null
 
 func get_admob() -> Node:
-	if not ADS_ENABLED:
+	if not is_ads_enabled():
 		return null
 	if not admob_instance or not is_instance_valid(admob_instance):
 		return init_admob()
 	return admob_instance
 
 func init_admob() -> Node:
-	if not ADS_ENABLED:
+	if not is_ads_enabled():
 		return null
 	if not Engine.has_singleton("PoingGodotAdMob") and not Engine.has_singleton("AdmobPlugin") and not (OS.get_name() in ["Android", "iOS"]):
 		return null
@@ -1121,7 +1343,7 @@ func _on_admob_initialized(_status):
 		preload_interstitial_ad()
 
 func preload_interstitial_ad():
-	if not ADS_ENABLED or is_premium: return
+	if not is_interstitial_ads_enabled(): return
 	var admob_node = get_admob()
 	if admob_node and admob_node.has_method("load_interstitial_ad"):
 		if admob_node.has_method("is_interstitial_ad_loaded") and admob_node.is_interstitial_ad_loaded():
@@ -1137,7 +1359,7 @@ func _on_interstitial_failed_to_load(_ad_info = null, error_data = null):
 	print("[Global] Interstitial ad failed to load: ", err_msg)
 	# Retry loading after 10 seconds
 	get_tree().create_timer(10.0).timeout.connect(func():
-		if not is_premium:
+		if is_interstitial_ads_enabled():
 			preload_interstitial_ad()
 	)
 
@@ -1150,7 +1372,7 @@ func _on_interstitial_failed_to_show(_ad_info = null, _error_data = null):
 	preload_interstitial_ad()
 
 func show_interstitial_ad(on_complete: Callable = Callable()):
-	if not ADS_ENABLED or is_premium:
+	if not is_interstitial_ads_enabled():
 		if on_complete.is_valid():
 			on_complete.call()
 		return
@@ -1198,7 +1420,11 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 			on_complete.call()
 
 func remove_all_banners():
-	var admob_node = get_admob()
+	var admob_node: Node = null
+	if admob_instance and is_instance_valid(admob_instance):
+		admob_node = admob_instance
+	elif has_node("Admob"):
+		admob_node = get_node("Admob")
 	if admob_node:
 		if admob_node.has_method("remove_banner_ad"):
 			var active_dict = admob_node.get("_active_banner_ads")
@@ -1387,7 +1613,16 @@ const CLUB_BADGE_MAP = {
 	"PSG": "res://psg1.png",
 	"BAY": "res://bay1.png",
 	"BVB": "res://bvb1.png",
-	"MIA": "res://mia1.png"
+	"MIA": "res://mia1.png",
+	"AMD": "res://amd1.png",
+	"BFK": "res://bfk1.png",
+	"KAS": "res://kas1.png",
+	"ANT": "res://ant1.png",
+	"RIZ": "res://riz1.png",
+	"KON": "res://kon1.png",
+	"GÖZ": "res://goz1.png",
+	"SAM": "res://sam1.png",
+	"AVL": "res://avl1.png"
 }
 
 const NATIONAL_FLAG_MAP = {
@@ -1481,6 +1716,7 @@ var TEAMS = {
 	"GENÇLER FK":     {"colors": [Color8(200, 16, 46), Color8(10, 10, 10)],  "short": "GEN", "league": "TURKEY", "type": "club"},
 	"HATAY FK":       {"colors": [Color8(128, 0, 0), Color8(255, 255, 255)], "short": "HAT", "league": "TURKEY", "type": "club"},
 	"ADANA D. FC":    {"colors": [Color8(0, 0, 255), Color8(173, 216, 230)], "short": "ADS", "league": "TURKEY", "type": "club"},
+	"AMED FK":        {"colors": [Color8(0, 132, 61), Color8(215, 25, 32)],   "short": "AMD", "league": "TURKEY", "type": "club"},
 
 	# --- İNGİLTERE LİGİ ---
 	"N. FOREST":      {"colors": [Color8(229, 30, 42), Color8(255, 255, 255)],"short": "NFO", "league": "ENGLAND", "type": "club"},
@@ -1854,6 +2090,14 @@ func _ready():
 	load_stats()
 	init_google_play_services()
 	init_admob()
+	fetch_remote_ad_config(false)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		_evaluate_ad_config_transition(true)
+		var now_u = Time.get_unix_time_from_system()
+		if now_u - _ad_config_last_fetch_unix >= AD_CONFIG_RESUMED_REFRESH_SEC:
+			fetch_remote_ad_config(true)
 
 
 func is_on_match_pitch() -> bool:
@@ -2044,7 +2288,8 @@ func play_goal_music():
 
 func trigger_vibration(duration_ms: int = 500):
 	if vibration_enabled:
-		Input.vibrate_handheld(duration_ms)
+		var gentle_ms = int(clamp(round(float(duration_ms) * 0.42), 24.0, 130.0))
+		Input.vibrate_handheld(gentle_ms, 0.42)
 
 # ======================================================
 # IN-GAME VERSION UPDATE CHECK
@@ -2211,6 +2456,17 @@ func init_remote_catalogs():
 			gf.close()
 			if typeof(gparsed) == TYPE_DICTIONARY:
 				_apply_remote_games_payload(gparsed, false)
+
+	var ad_cfg_cache = REMOTE_CACHE_DIR + "/ad_config.json"
+	if FileAccess.file_exists(ad_cfg_cache):
+		var af = FileAccess.open(ad_cfg_cache, FileAccess.READ)
+		if af:
+			var aparsed = JSON.parse_string(af.get_as_text())
+			af.close()
+			if typeof(aparsed) == TYPE_DICTIONARY and int(aparsed.get("schema_version", 0)) >= 1:
+				_apply_remote_ad_config(aparsed, false)
+	_ad_config_last_ads_state = is_ads_enabled()
+	_ad_config_last_promo_state = is_unlimited_matches_promo_active()
 
 func _rebuild_dynamic_hats_map():
 	dynamic_hats_map.clear()
@@ -2482,6 +2738,79 @@ func _apply_remote_games_payload(parsed: Dictionary, emit_update: bool):
 	if emit_update:
 		remote_games_updated.emit()
 
+func fetch_remote_ad_config(force: bool = false):
+	if (not force and _ad_config_fetch_started) or OS.get_name() == "Web" or is_automation_mode:
+		return
+	_ad_config_fetch_started = true
+	_ad_config_last_fetch_unix = Time.get_unix_time_from_system()
+	var http = HTTPRequest.new()
+	http.timeout = 4.5
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+			var text = body.get_string_from_utf8()
+			var parsed = JSON.parse_string(text)
+			if typeof(parsed) == TYPE_DICTIONARY and int(parsed.get("schema_version", 0)) >= 1:
+				_ensure_remote_cache_subdir("")
+				var f = FileAccess.open(REMOTE_CACHE_DIR + "/ad_config.json", FileAccess.WRITE)
+				if f:
+					f.store_string(text)
+					f.close()
+				_apply_remote_ad_config(parsed, true)
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var err = http.request(AD_CONFIG_URL, PackedStringArray([
+		"Accept: application/json",
+		"Cache-Control: no-cache",
+		"User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION
+	]))
+	if err != OK and is_instance_valid(http):
+		http.queue_free()
+
+func _apply_remote_ad_config(parsed: Dictionary, emit_update: bool):
+	if parsed.has("ads_enabled"):
+		ads_enabled = bool(parsed["ads_enabled"])
+	if parsed.has("unlimited_matches_promo"):
+		unlimited_matches_promo = bool(parsed["unlimited_matches_promo"])
+	if parsed.has("banner_enabled"):
+		ad_banner_enabled = bool(parsed["banner_enabled"])
+	if parsed.has("interstitial_enabled"):
+		ad_interstitial_enabled = bool(parsed["interstitial_enabled"])
+	if parsed.has("rewarded_enabled"):
+		ad_rewarded_enabled = bool(parsed["rewarded_enabled"])
+	if parsed.has("min_version_code_for_ads"):
+		min_version_code_for_ads = max(0, int(parsed["min_version_code_for_ads"]))
+	if parsed.has("auto_enable_ads_after_utc"):
+		ad_auto_enable_after_unix = _parse_iso_utc_to_unix(str(parsed["auto_enable_ads_after_utc"]))
+	if parsed.has("promo_end_utc"):
+		promo_end_unix = _parse_iso_utc_to_unix(str(parsed["promo_end_utc"]))
+	if parsed.has("free_gift_cooldown_sec"):
+		free_gift_cooldown_sec = clampf(float(parsed["free_gift_cooldown_sec"]), 30.0, 3600.0)
+	if parsed.has("wheel_extra_cooldown_sec"):
+		wheel_extra_cooldown_sec = clampf(float(parsed["wheel_extra_cooldown_sec"]), 60.0, 7200.0)
+	if parsed.has("rewarded_ad_cooldown_sec"):
+		rewarded_ad_cooldown_sec = clampf(float(parsed["rewarded_ad_cooldown_sec"]), 15.0, 600.0)
+	_evaluate_ad_config_transition(emit_update)
+
+func _evaluate_ad_config_transition(emit_update: bool):
+	var new_ads = is_ads_enabled()
+	var new_promo = is_unlimited_matches_promo_active()
+	var prev_ads = _ad_config_last_ads_state
+	var prev_promo = _ad_config_last_promo_state
+	_ad_config_last_ads_state = new_ads
+	_ad_config_last_promo_state = new_promo
+
+	if not emit_update:
+		return
+	if new_ads != prev_ads:
+		if new_ads:
+			init_admob()
+		else:
+			remove_all_banners()
+	if new_ads != prev_ads or new_promo != prev_promo:
+		ad_config_updated.emit(new_ads, new_promo)
+
 # ======================================================
 # STATS PERSISTENCE  (user://stats.json)
 # ======================================================
@@ -2513,11 +2842,54 @@ func load_stats():
 			recalculate_favorite_team_goals()
 
 
+func get_share_reward_remaining_sec() -> float:
+	if last_share_reward_time <= 0.0:
+		return 0.0
+	var now = Time.get_unix_time_from_system()
+	if last_share_reward_time > now + 300.0:
+		return SHARE_REWARD_COOLDOWN_SEC
+	return max(0.0, (last_share_reward_time + SHARE_REWARD_COOLDOWN_SEC) - now)
+
+func can_claim_share_reward() -> bool:
+	return get_share_reward_remaining_sec() <= 0.0
+
+func claim_share_reward() -> int:
+	if not can_claim_share_reward():
+		return 0
+	last_share_reward_time = Time.get_unix_time_from_system()
+	ad_credits += SHARE_REWARD_COINS
+	save_progression(true)
+	return SHARE_REWARD_COINS
+
+func maybe_auto_sync_leaderboard(match_completed: bool = false) -> bool:
+	if is_automation_mode or favorite_team == "" or _leaderboard_sync_in_flight:
+		return false
+	if match_completed:
+		_matches_since_leaderboard_sync += 1
+	var current_goals = recalculate_favorite_team_goals()
+	if current_goals <= 0:
+		return false
+	var is_dirty = (current_goals != last_synced_fav_goals) or (favorite_team != last_synced_fav_team)
+	if not is_dirty:
+		return false
+	var now = Time.get_unix_time_from_system()
+	var due_by_time = (last_auto_leaderboard_sync_ts <= 0.0) or ((now - last_auto_leaderboard_sync_ts) >= AUTO_LEADERBOARD_SYNC_INTERVAL_SEC)
+	var due_by_matches = (last_synced_fav_goals < 0) or (_matches_since_leaderboard_sync >= AUTO_LEADERBOARD_SYNC_EVERY_N_MATCHES)
+	if not (due_by_time or due_by_matches):
+		return false
+	sync_web_leaderboard()
+	return true
+
 func sync_web_leaderboard(custom_player_name: String = "", on_done: Callable = Callable()):
 	if favorite_team == "":
 		if on_done.is_valid():
 			on_done.call(false, 0)
 		return
+	if _leaderboard_sync_in_flight:
+		if on_done.is_valid():
+			on_done.call(false, int(favorite_team_goals_scored))
+		return
+	_leaderboard_sync_in_flight = true
 	recalculate_favorite_team_goals()
 	var p_name = custom_player_name.strip_edges()
 	if p_name == "":
@@ -2534,9 +2906,16 @@ func sync_web_leaderboard(custom_player_name: String = "", on_done: Callable = C
 	http.timeout = 10.0
 	var goals = int(favorite_team_goals_scored)
 	http.request_completed.connect(func(_result, response_code, _headers, _body):
+		_leaderboard_sync_in_flight = false
 		if is_instance_valid(http):
 			http.queue_free()
 		var ok = (response_code == 200)
+		if ok:
+			last_synced_fav_goals = goals
+			last_synced_fav_team = favorite_team
+			last_auto_leaderboard_sync_ts = Time.get_unix_time_from_system()
+			_matches_since_leaderboard_sync = 0
+			save_progression(false)
 		print("[LeaderboardSync] Status=", response_code, " player=", p_name, " team=", favorite_team, " goals=", goals)
 		if on_done.is_valid():
 			on_done.call(ok, goals)
@@ -2554,6 +2933,7 @@ func sync_web_leaderboard(custom_player_name: String = "", on_done: Callable = C
 	})
 	var err = http.request(url, headers, HTTPClient.METHOD_POST, payload)
 	if err != OK:
+		_leaderboard_sync_in_flight = false
 		if is_instance_valid(http):
 			http.queue_free()
 		if on_done.is_valid():
@@ -2584,6 +2964,8 @@ func save_progression(sync_cloud: bool = true):
 			"lifetime_matches_played": lifetime_matches_played,
 			"interstitial_return_counter": interstitial_return_counter,
 			"is_premium": is_premium,
+			"is_ad_free": is_ad_free,
+			"is_ad_free_iap_owned": is_ad_free_iap_owned,
 			"vibration_enabled": vibration_enabled,
 			"home_team_name": home_team_name,
 			"away_team_name": away_team_name,
@@ -2602,13 +2984,22 @@ func save_progression(sync_cloud: bool = true):
 			"master_vol": master_vol,
 			"vol_settings": vol_settings,
 			"current_theme": current_theme,
-			"shake_enabled": shake_enabled,
+			"shake_enabled": true,
 			"match_duration": match_duration,
 			"last_tutorial_version": last_tutorial_version,
+			"tutorial_completed": tutorial_completed,
+			"last_share_reward_time": last_share_reward_time,
+			"last_synced_fav_goals": last_synced_fav_goals,
+			"last_synced_fav_team": last_synced_fav_team,
+			"last_auto_leaderboard_sync_ts": last_auto_leaderboard_sync_ts,
 			"premium_price_formatted": premium_price_formatted,
 			"premium_price_currency_code": premium_price_currency_code,
 			"premium_price_amount_micros": premium_price_amount_micros,
-			"premium_price_source_region": premium_price_source_region
+			"premium_price_source_region": premium_price_source_region,
+			"ad_free_price_formatted": ad_free_price_formatted,
+			"ad_free_price_currency_code": ad_free_price_currency_code,
+			"ad_free_price_amount_micros": ad_free_price_amount_micros,
+			"ad_free_price_source_region": ad_free_price_source_region
 		}
 		var json_str = JSON.stringify(data)
 		var hash_val = generate_save_hash(json_str)
@@ -2667,6 +3058,8 @@ func load_progression():
 				lifetime_matches_played = match_history.size()
 			if data_to_load.has("interstitial_return_counter"): interstitial_return_counter = int(data_to_load["interstitial_return_counter"])
 			if data_to_load.has("is_premium"): is_premium = bool(data_to_load["is_premium"])
+			if data_to_load.has("is_ad_free"): is_ad_free = bool(data_to_load["is_ad_free"])
+			if data_to_load.has("is_ad_free_iap_owned"): is_ad_free_iap_owned = bool(data_to_load["is_ad_free_iap_owned"])
 			if data_to_load.has("vibration_enabled"): vibration_enabled = bool(data_to_load["vibration_enabled"])
 			if data_to_load.has("home_team_name"): home_team_name = data_to_load["home_team_name"]
 			if data_to_load.has("away_team_name"): away_team_name = data_to_load["away_team_name"]
@@ -2690,9 +3083,17 @@ func load_progression():
 				if not vol_settings.has("stadium"): vol_settings["stadium"] = 0.55
 				if not vol_settings.has("music"): vol_settings["music"] = 0.85
 			if data_to_load.has("current_theme"): current_theme = data_to_load["current_theme"]
-			if data_to_load.has("shake_enabled"): shake_enabled = bool(data_to_load["shake_enabled"])
+			shake_enabled = true
 			if data_to_load.has("match_duration"): match_duration = int(data_to_load["match_duration"])
 			if data_to_load.has("last_tutorial_version"): last_tutorial_version = str(data_to_load["last_tutorial_version"])
+			if data_to_load.has("tutorial_completed"):
+				tutorial_completed = bool(data_to_load["tutorial_completed"])
+			if not tutorial_completed and (last_tutorial_version != "" or lifetime_matches_played > 0):
+				tutorial_completed = true
+			if data_to_load.has("last_share_reward_time"): last_share_reward_time = float(data_to_load["last_share_reward_time"])
+			if data_to_load.has("last_synced_fav_goals"): last_synced_fav_goals = int(data_to_load["last_synced_fav_goals"])
+			if data_to_load.has("last_synced_fav_team"): last_synced_fav_team = str(data_to_load["last_synced_fav_team"])
+			if data_to_load.has("last_auto_leaderboard_sync_ts"): last_auto_leaderboard_sync_ts = float(data_to_load["last_auto_leaderboard_sync_ts"])
 			var saved_price_region = str(data_to_load.get("premium_price_source_region", "")).strip_edges().to_upper()
 			var saved_cc = str(data_to_load.get("premium_price_currency_code", "")).strip_edges().to_upper()
 			var expected_cc = str(get_region_fallback_price_info(saved_price_region).get("currency", "")).to_upper()
@@ -2703,6 +3104,14 @@ func load_progression():
 				premium_price_currency_code = saved_cc
 				premium_price_amount_micros = int(data_to_load.get("premium_price_amount_micros", 0))
 				premium_price_source_region = saved_price_region
+			var saved_af_region = str(data_to_load.get("ad_free_price_source_region", "")).strip_edges().to_upper()
+			var saved_af_cc = str(data_to_load.get("ad_free_price_currency_code", "")).strip_edges().to_upper()
+			var expected_af_cc = str(get_ad_free_region_fallback_price_info(saved_af_region).get("currency", "")).to_upper()
+			if Engine.has_singleton("GodotGooglePlayBilling") and saved_af_region != "" and saved_af_region == get_player_region_code() and (expected_af_cc == "" or saved_af_cc == expected_af_cc):
+				ad_free_price_formatted = str(data_to_load.get("ad_free_price_formatted", ""))
+				ad_free_price_currency_code = saved_af_cc
+				ad_free_price_amount_micros = int(data_to_load.get("ad_free_price_amount_micros", 0))
+				ad_free_price_source_region = saved_af_region
 		check_daily_reset()
 		_sync_daily_quests_from_pool()
 

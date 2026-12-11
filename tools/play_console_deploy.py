@@ -3,14 +3,129 @@ Google Play Console & Play Games Services Automation
 Uploads AAB builds to Play Console tracks and syncs Play Games achievements.
 """
 import os
+import re
 import sys
+import time
 import json
+import socket
 import argparse
 import subprocess
 
 PROJECT_DIR = r"c:\Users\egebatir\Documents\futbol"
 PACKAGE_NAME = "com.ebstudyo.bolgol"
 SERVICE_ACCOUNT_KEY_DEFAULT = os.path.join(PROJECT_DIR, "tools", "service_account.json")
+EXPORT_PRESETS_PATH = os.path.join(PROJECT_DIR, "export_presets.cfg")
+
+
+def get_android_version_from_export_presets(presets_path=None):
+    """Read Android version_code and version_name from Godot export_presets.cfg."""
+    path = presets_path or EXPORT_PRESETS_PATH
+    fallback_code, fallback_name = 41, "1.2.0"
+    if not os.path.exists(path):
+        return fallback_code, fallback_name
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read()
+        android_match = re.search(
+            r'\[preset\.(\d+)\]\s+.*?platform="Android"',
+            content,
+            flags=re.DOTALL,
+        )
+        if not android_match:
+            return fallback_code, fallback_name
+        preset_idx = android_match.group(1)
+        options_match = re.search(
+            rf'\[preset\.{preset_idx}\.options\](.*?)(?:\n\[preset\.|\Z)',
+            content,
+            flags=re.DOTALL,
+        )
+        if not options_match:
+            return fallback_code, fallback_name
+        block = options_match.group(1)
+        code_m = re.search(r'^version/code=(\d+)\s*$', block, flags=re.MULTILINE)
+        name_m = re.search(r'^version/name="([^"]+)"\s*$', block, flags=re.MULTILINE)
+        v_code = int(code_m.group(1)) if code_m else fallback_code
+        v_name = name_m.group(1).strip() if name_m else fallback_name
+        return v_code, v_name
+    except Exception:
+        return fallback_code, fallback_name
+
+
+def _detect_image_mime(path: str) -> str:
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".jpg", ".jpeg"):
+        return "image/jpeg"
+    if ext == ".png":
+        return "image/png"
+    if ext == ".webp":
+        return "image/webp"
+    raise ValueError(f"Unsupported image extension '{ext}' for {path}")
+
+
+def _execute_with_retry(request_fn, label: str, max_attempts: int = 3):
+    """Retry transient Play Console API network/5xx errors with exponential backoff."""
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return request_fn().execute()
+        except Exception as e:
+            status = getattr(getattr(e, "resp", None), "status", None)
+            transient = status in (429, 500, 502, 503, 504) or isinstance(
+                e, (TimeoutError, socket.timeout, ConnectionError, OSError)
+            )
+            if not transient or attempt == max_attempts:
+                raise
+            wait_s = 2 ** attempt
+            print(f"  [Retry {attempt}/{max_attempts - 1}] {label} transient error ({e}); retrying in {wait_s}s...")
+            sys.stdout.flush()
+            time.sleep(wait_s)
+
+
+def _commit_edit_with_fallback(service, edit_id: str) -> dict:
+    """Commit a Play Console edit, falling back to changesNotSentForReview=True if review-locked."""
+    try:
+        return service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+    except Exception as e:
+        msg = str(e).lower()
+        if any(
+            kw in msg
+            for kw in (
+                "changesnotsentforreview",
+                "cannot be sent for review",
+                "changes cannot be sent",
+                "managed publishing",
+            )
+        ):
+            print("[Play Console] Review/Managed Publishing lock detected; retrying commit with changesNotSentForReview=True...")
+            return service.edits().commit(
+                packageName=PACKAGE_NAME,
+                editId=edit_id,
+                changesNotSentForReview=True,
+            ).execute()
+        raise
+
+
+def _validate_image_file(path: str, expected_size: tuple, max_bytes: int, label: str, require_rgb: bool = True) -> list:
+    from PIL import Image
+
+    errors = []
+    if not os.path.isfile(path):
+        return [f"[{label}] Missing file: {path}"]
+    size_bytes = os.path.getsize(path)
+    if size_bytes <= 0:
+        return [f"[{label}] Empty file (0 bytes): {path}"]
+    if size_bytes > max_bytes:
+        errors.append(f"[{label}] File too large ({size_bytes:,} B > {max_bytes:,} B limit): {path}")
+    try:
+        with Image.open(path) as im:
+            if im.size != expected_size:
+                errors.append(f"[{label}] Invalid dimensions {im.size}, expected {expected_size}: {path}")
+            if require_rgb and im.mode != "RGB":
+                errors.append(f"[{label}] Invalid color mode '{im.mode}' (must be 24-bit RGB with zero alpha): {path}")
+            if im.format not in ("PNG", "JPEG"):
+                errors.append(f"[{label}] Unsupported image format '{im.format}' (must be PNG or JPEG): {path}")
+    except Exception as e:
+        errors.append(f"[{label}] Failed to decode image ({e}): {path}")
+    return errors
 
 def check_credentials(key_path=None):
     path = key_path or os.environ.get("GOOGLE_PLAY_KEY_FILE", SERVICE_ACCOUNT_KEY_DEFAULT)
@@ -119,7 +234,8 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
                 }
             ]
 
-        rel_name = release_name or f"{version_code} (1.1.9)"
+        _, default_ver_name = get_android_version_from_export_presets()
+        rel_name = release_name or f"{version_code} ({default_ver_name})"
 
         # 3. Assign bundle to each requested track
         for track in tracks:
@@ -143,7 +259,7 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             print(f"[Play Console] Assigned version {version_code} ({rel_name}) to track '{track}' with localized release notes.")
 
         # 4. Commit edit transaction
-        commit_res = service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        commit_res = _commit_edit_with_fallback(service, edit_id)
         print(f"[Play Console] Successfully committed and published to tracks: {tracks}!")
         print(f"[Play Console] Edit Commit ID: {commit_res.get('id', edit_id)}")
         return True
@@ -157,7 +273,11 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             pass
         return False
 
-def update_graphics(icon_path=None, feature_graphic_path=None, screenshots_dir=None, language="tr-TR", key_path=None):
+def update_graphics(icon_path=None, feature_graphic_path=None, screenshots_dir=None, tablet_screenshots_dir=None, language="tr-TR", key_path=None):
+    if not any([icon_path, feature_graphic_path, screenshots_dir, tablet_screenshots_dir]):
+        print("[Play Console] No graphic paths provided (--icon, --feature, --screenshots, or --tablet-screenshots). Aborting.")
+        return False
+
     key = check_credentials(key_path)
     if not key:
         return False
@@ -190,14 +310,13 @@ def update_graphics(icon_path=None, feature_graphic_path=None, screenshots_dir=N
         # 2. Upload icon if specified
         if icon_path and os.path.exists(icon_path):
             print(f"[Play Console] Uploading icon from {icon_path}...")
-            # First clear existing icon
             try:
                 service.edits().images().deleteall(
                     packageName=PACKAGE_NAME, editId=edit_id, language=language, imageType="icon"
                 ).execute()
             except Exception:
                 pass
-            media = MediaFileUpload(icon_path, mimetype="image/png")
+            media = MediaFileUpload(icon_path, mimetype=_detect_image_mime(icon_path))
             service.edits().images().upload(
                 packageName=PACKAGE_NAME, editId=edit_id, language=language, imageType="icon", media_body=media
             ).execute()
@@ -212,7 +331,7 @@ def update_graphics(icon_path=None, feature_graphic_path=None, screenshots_dir=N
                 ).execute()
             except Exception:
                 pass
-            media = MediaFileUpload(feature_graphic_path, mimetype="image/png")
+            media = MediaFileUpload(feature_graphic_path, mimetype=_detect_image_mime(feature_graphic_path))
             service.edits().images().upload(
                 packageName=PACKAGE_NAME, editId=edit_id, language=language, imageType="featureGraphic", media_body=media
             ).execute()
@@ -243,8 +362,34 @@ def update_graphics(icon_path=None, feature_graphic_path=None, screenshots_dir=N
                     ).execute()
                     print(f"  - Uploaded screenshot: {os.path.basename(ss_file)}")
 
+        # 4b. Upload 16:9 landscape screenshots to tenInchScreenshots & sevenInchScreenshots for featuring eligibility
+        if tablet_screenshots_dir and os.path.isdir(tablet_screenshots_dir):
+            tab_files = sorted(
+                [
+                    os.path.join(tablet_screenshots_dir, f)
+                    for f in os.listdir(tablet_screenshots_dir)
+                    if f.lower().endswith((".png", ".jpg", ".jpeg"))
+                ]
+            )[:8]
+            if tab_files:
+                for img_type in ("sevenInchScreenshots", "tenInchScreenshots"):
+                    print(f"[Play Console] Uploading {len(tab_files)} {img_type} from {tablet_screenshots_dir}...")
+                    try:
+                        service.edits().images().deleteall(
+                            packageName=PACKAGE_NAME, editId=edit_id, language=language, imageType=img_type
+                        ).execute()
+                    except Exception:
+                        pass
+                    for tf in tab_files:
+                        mime = "image/jpeg" if tf.lower().endswith((".jpg", ".jpeg")) else "image/png"
+                        media = MediaFileUpload(tf, mimetype=mime)
+                        service.edits().images().upload(
+                            packageName=PACKAGE_NAME, editId=edit_id, language=language, imageType=img_type, media_body=media
+                        ).execute()
+                        print(f"  - Uploaded {img_type}: {os.path.basename(tf)}")
+
         # 5. Commit edit
-        service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        _commit_edit_with_fallback(service, edit_id)
         print("[Play Console] Successfully committed and published graphic changes!")
         return True
     except Exception as e:
@@ -419,7 +564,7 @@ def update_listings(aso_json_path=None, dry_run=False, include_video=False, only
             ).execute()
             print(f"  - Staged listing update for {lang}")
 
-        commit_res = service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        commit_res = _commit_edit_with_fallback(service, edit_id)
         print(f"[Play Console] Committed store listings for {len(locales)} locale(s)! Edit ID: {commit_res.get('id', edit_id)}")
         return True
     except Exception as e:
@@ -492,7 +637,7 @@ def update_screenshots_batch(captioned_root=None, dry_run=False, only_lang=None,
                 ).execute()
             print(f"  - Uploaded {len(ss_files)} phoneScreenshots for {loc}")
 
-        commit_res = service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        commit_res = _commit_edit_with_fallback(service, edit_id)
         print(f"[Play Console] Committed screenshots for {len(locales)} locale(s)! Edit ID: {commit_res.get('id', edit_id)}")
         return True
     except Exception as e:
@@ -504,22 +649,326 @@ def update_screenshots_batch(captioned_root=None, dry_run=False, only_lang=None,
         return False
 
 
+def deploy_storefront_atomic(
+    aso_json_path=None,
+    icons_root=None,
+    feature_root=None,
+    screenshots_root=None,
+    landscape_root=None,
+    dry_run=False,
+    include_video=False,
+    video_locales=None,
+    only_lang=None,
+    key_path=None,
+):
+    """Atomically stage and validate/commit all localized listings and graphics in one edit."""
+    aso_path = aso_json_path or os.path.join(PROJECT_DIR, "store_assets", "aso_listings.json")
+    icons_dir = icons_root or os.path.join(PROJECT_DIR, "store_assets", "icons_localized")
+    features_dir = feature_root or os.path.join(PROJECT_DIR, "store_assets", "feature_graphics_localized")
+    phone_root = screenshots_root or os.path.join(PROJECT_DIR, "store_assets", "screenshots_captioned")
+    tablet_root = landscape_root or os.path.join(PROJECT_DIR, "store_assets", "screenshots_landscape")
+
+    if not os.path.isfile(aso_path):
+        print(f"[Preflight FAILED] ASO JSON file not found: {aso_path}")
+        return False
+
+    with open(aso_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    errors = validate_aso_listings_data(data)
+    locales = data.get("locales", {})
+    if only_lang:
+        wanted = {x.strip() for x in only_lang.split(",") if x.strip()}
+        locales = {k: v for k, v in locales.items() if k in wanted}
+        if not locales:
+            errors.append(f"No matching locales found for --lang '{only_lang}'")
+
+    promo_video_url = data.get("promo_video_url", "").strip()
+    if video_locales:
+        video_target_locales = {x.strip() for x in video_locales.split(",") if x.strip()}
+    elif include_video:
+        video_target_locales = set(locales.keys())
+    else:
+        video_target_locales = set()
+
+    asset_plan = {}
+    landscape_plan = {}
+
+    for loc in locales:
+        icon_file = os.path.join(icons_dir, loc, "icon_512x512.png")
+        errors.extend(
+            _validate_image_file(icon_file, (512, 512), 1024 * 1024, f"{loc}/icon", require_rgb=True)
+        )
+
+        feat_file = os.path.join(features_dir, loc, "feature_graphic_1024x500.png")
+        if not os.path.isfile(feat_file):
+            alt_jpg = os.path.join(features_dir, loc, "feature_graphic_1024x500.jpg")
+            if os.path.isfile(alt_jpg):
+                feat_file = alt_jpg
+        errors.extend(
+            _validate_image_file(feat_file, (1024, 500), 15 * 1024 * 1024, f"{loc}/featureGraphic", require_rgb=True)
+        )
+
+        loc_phone_dir = os.path.join(phone_root, loc)
+        phone_files = []
+        if not os.path.isdir(loc_phone_dir):
+            errors.append(f"[{loc}/phoneScreenshots] Missing directory: {loc_phone_dir}")
+        else:
+            phone_files = sorted(
+                os.path.join(loc_phone_dir, fn)
+                for fn in os.listdir(loc_phone_dir)
+                if fn.lower().endswith((".png", ".jpg", ".jpeg"))
+            )[:8]
+            if len(phone_files) < 2:
+                errors.append(f"[{loc}/phoneScreenshots] Expected 2..8 images, found {len(phone_files)} in {loc_phone_dir}")
+            for pf in phone_files:
+                errors.extend(
+                    _validate_image_file(
+                        pf, (1080, 1920), 8 * 1024 * 1024, f"{loc}/phone/{os.path.basename(pf)}", require_rgb=True
+                    )
+                )
+
+        asset_plan[loc] = {
+            "icon": icon_file,
+            "feature": feat_file,
+            "phone": phone_files,
+        }
+
+    if os.path.isdir(tablet_root):
+        for loc in sorted(os.listdir(tablet_root)):
+            loc_tab_dir = os.path.join(tablet_root, loc)
+            if not os.path.isdir(loc_tab_dir) or loc not in locales:
+                continue
+            tab_files = sorted(
+                os.path.join(loc_tab_dir, fn)
+                for fn in os.listdir(loc_tab_dir)
+                if fn.lower().endswith((".png", ".jpg", ".jpeg"))
+            )[:8]
+            if len(tab_files) < 2:
+                errors.append(f"[{loc}/landscape] Expected 2..8 images, found {len(tab_files)} in {loc_tab_dir}")
+            for tf in tab_files:
+                errors.extend(
+                    _validate_image_file(
+                        tf, (1920, 1080), 8 * 1024 * 1024, f"{loc}/landscape/{os.path.basename(tf)}", require_rgb=True
+                    )
+                )
+            landscape_plan[loc] = tab_files
+
+    if errors:
+        print(f"[Preflight FAILED] Found {len(errors)} validation error(s); aborting BEFORE Play Console API call:")
+        for err in errors:
+            print("  -", err)
+        return False
+
+    total_phone = sum(len(v["phone"]) for v in asset_plan.values())
+    total_landscape = sum(len(v) for v in landscape_plan.values())
+    print(f"[Preflight PASS] Verified {len(locales)} locale(s) locally (100% RGB, exact dimensions, ASO limits):")
+    print(f"  - Icons: {len(locales)}x 512x512 RGB PNG (<= 1 MB)")
+    print(f"  - Feature Graphics: {len(locales)}x 1024x500 RGB")
+    print(f"  - Phone Screenshots: {total_phone}x 1080x1920 RGB across {len(locales)} locales")
+    print(f"  - Landscape 16:9 Slots (7in & 10in): {total_landscape}x 1920x1080 RGB across {list(landscape_plan.keys())}")
+    print(f"  - Promo Video Attached Locales: {sorted(video_target_locales) if video_target_locales else 'NONE (omitted globally)'}")
+
+    key = check_credentials(key_path)
+    if not key:
+        return False
+
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+
+    socket.setdefaulttimeout(300)
+    credentials = service_account.Credentials.from_service_account_file(
+        key, scopes=["https://www.googleapis.com/auth/androidpublisher"]
+    )
+    service = build("androidpublisher", "v3", credentials=credentials)
+
+    edit = service.edits().insert(packageName=PACKAGE_NAME, body={}).execute()
+    edit_id = edit["id"]
+    print(f"[Play Console] Opened single atomic edit transaction: {edit_id}")
+    sys.stdout.flush()
+
+    try:
+        # Step 1: Stage ALL localized store listings FIRST (required before uploading images for new locales)
+        print(f"[Step 1/6] Staging {len(locales)} localized store listings...")
+        for loc, item in locales.items():
+            body = {
+                "language": loc,
+                "title": item["title"].strip(),
+                "shortDescription": item["shortDescription"].strip(),
+                "fullDescription": item["fullDescription"].strip(),
+            }
+            if loc in video_target_locales and promo_video_url:
+                body["video"] = promo_video_url
+            _execute_with_retry(
+                lambda l=loc, b=body: service.edits().listings().update(
+                    packageName=PACKAGE_NAME, editId=edit_id, language=l, body=b
+                ),
+                f"listings.update({loc})",
+            )
+            print(f"  - Staged listing: {loc} (video={'YES' if 'video' in body else 'OMITTED'})")
+        sys.stdout.flush()
+
+        # Step 2: Stage localized icons
+        print(f"[Step 2/6] Uploading {len(locales)} localized 512x512 icons...")
+        for loc in locales:
+            icon_path = asset_plan[loc]["icon"]
+            try:
+                service.edits().images().deleteall(
+                    packageName=PACKAGE_NAME, editId=edit_id, language=loc, imageType="icon"
+                ).execute()
+            except Exception:
+                pass
+            mime = _detect_image_mime(icon_path)
+            _execute_with_retry(
+                lambda l=loc, p=icon_path, m=mime: service.edits().images().upload(
+                    packageName=PACKAGE_NAME,
+                    editId=edit_id,
+                    language=l,
+                    imageType="icon",
+                    media_body=MediaFileUpload(p, mimetype=m),
+                ),
+                f"icon.upload({loc})",
+            )
+            print(f"  - Staged icon: {loc}")
+        sys.stdout.flush()
+
+        # Step 3: Stage localized feature graphics
+        print(f"[Step 3/6] Uploading {len(locales)} localized 1024x500 feature graphics...")
+        for loc in locales:
+            feat_path = asset_plan[loc]["feature"]
+            try:
+                service.edits().images().deleteall(
+                    packageName=PACKAGE_NAME, editId=edit_id, language=loc, imageType="featureGraphic"
+                ).execute()
+            except Exception:
+                pass
+            mime = _detect_image_mime(feat_path)
+            _execute_with_retry(
+                lambda l=loc, p=feat_path, m=mime: service.edits().images().upload(
+                    packageName=PACKAGE_NAME,
+                    editId=edit_id,
+                    language=l,
+                    imageType="featureGraphic",
+                    media_body=MediaFileUpload(p, mimetype=m),
+                ),
+                f"featureGraphic.upload({loc})",
+            )
+            print(f"  - Staged featureGraphic: {loc}")
+        sys.stdout.flush()
+
+        # Step 4: Stage localized phone screenshots
+        print(f"[Step 4/6] Uploading {total_phone} localized phoneScreenshots across {len(locales)} locales...")
+        for loc in locales:
+            try:
+                service.edits().images().deleteall(
+                    packageName=PACKAGE_NAME, editId=edit_id, language=loc, imageType="phoneScreenshots"
+                ).execute()
+            except Exception:
+                pass
+            for pf in asset_plan[loc]["phone"]:
+                mime = _detect_image_mime(pf)
+                _execute_with_retry(
+                    lambda l=loc, p=pf, m=mime: service.edits().images().upload(
+                        packageName=PACKAGE_NAME,
+                        editId=edit_id,
+                        language=l,
+                        imageType="phoneScreenshots",
+                        media_body=MediaFileUpload(p, mimetype=m),
+                    ),
+                    f"phoneScreenshots.upload({loc}/{os.path.basename(pf)})",
+                )
+            print(f"  - Staged {len(asset_plan[loc]['phone'])} phoneScreenshots: {loc}")
+        sys.stdout.flush()
+
+        # Step 5: Stage 16:9 landscape tablet/featuring screenshots
+        if landscape_plan:
+            print(f"[Step 5/6] Uploading 16:9 landscape screenshots for {list(landscape_plan.keys())}...")
+            for loc, tab_files in landscape_plan.items():
+                for slot in ("sevenInchScreenshots", "tenInchScreenshots"):
+                    try:
+                        service.edits().images().deleteall(
+                            packageName=PACKAGE_NAME, editId=edit_id, language=loc, imageType=slot
+                        ).execute()
+                    except Exception:
+                        pass
+                    for tf in tab_files:
+                        mime = _detect_image_mime(tf)
+                        _execute_with_retry(
+                            lambda l=loc, s=slot, p=tf, m=mime: service.edits().images().upload(
+                                packageName=PACKAGE_NAME,
+                                editId=edit_id,
+                                language=l,
+                                imageType=s,
+                                media_body=MediaFileUpload(p, mimetype=m),
+                            ),
+                            f"{slot}.upload({loc}/{os.path.basename(tf)})",
+                        )
+                print(f"  - Staged {len(tab_files)}x sevenInch & tenInchScreenshots: {loc}")
+        else:
+            print("[Step 5/6] No landscape screenshot directories matched target locales; skipping tablet slots.")
+        sys.stdout.flush()
+
+        # Step 6: Server-side validation before commit (or cleanup on dry-run)
+        print("[Step 6/6] Running Google Play Console server-side edits().validate()...")
+        val_res = service.edits().validate(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        print(f"[API VALIDATE PASS] Server-side edit validation succeeded (Edit ID: {val_res.get('id', edit_id)}).")
+
+        if dry_run:
+            service.edits().delete(packageName=PACKAGE_NAME, editId=edit_id).execute()
+            print(f"[Dry Run] Cleanly deleted validated edit {edit_id} without committing.")
+            return True
+
+        commit_res = _commit_edit_with_fallback(service, edit_id)
+        print(f"[Play Console] Atomic storefront commit SUCCEEDED! Edit ID: {commit_res.get('id', edit_id)}")
+        return True
+
+    except Exception as e:
+        print(f"[Play Console Error] Atomic storefront deployment failed: {e}")
+        try:
+            service.edits().delete(packageName=PACKAGE_NAME, editId=edit_id).execute()
+            print(f"[Play Console] Rolled back uncommitted edit transaction: {edit_id}")
+        except Exception:
+            pass
+        return False
+
+
 if __name__ == "__main__":
+    default_v_code, default_v_name = get_android_version_from_export_presets()
     parser = argparse.ArgumentParser(description="Google Play Console Deploy Tool")
-    parser.add_argument("--action", choices=["check", "upload", "update_graphics", "update_screenshots_batch", "update_listings", "fetch_listings", "check_store", "sync_web_version"], default="check")
+    parser.add_argument(
+        "--action",
+        choices=[
+            "check",
+            "upload",
+            "update_graphics",
+            "update_screenshots_batch",
+            "update_listings",
+            "fetch_listings",
+            "check_store",
+            "sync_web_version",
+            "deploy_storefront_atomic",
+        ],
+        default="check",
+    )
     parser.add_argument("--aab", type=str, help="Path to AAB file to upload")
     parser.add_argument("--track", type=str, default="internal,alpha", help="Comma-separated list of tracks (internal, alpha, beta, production)")
-    parser.add_argument("--name", type=str, default=None, help="Release name e.g. '8 (1.0.8)'")
-    parser.add_argument("--version-code", type=int, default=40, help="Version code for sync_web_version")
-    parser.add_argument("--version-name", type=str, default="1.1.9", help="Version name for sync_web_version")
+    parser.add_argument("--name", type=str, default=None, help="Release name e.g. '41 (1.2.0)'")
+    parser.add_argument("--version-code", type=int, default=default_v_code, help="Version code for sync_web_version (defaults to export_presets.cfg)")
+    parser.add_argument("--version-name", type=str, default=default_v_name, help="Version name for sync_web_version (defaults to export_presets.cfg)")
     parser.add_argument("--force", action="store_true", help="Force sync_web_version even if public Play Store listing differs (e.g. approved closed beta)")
-    parser.add_argument("--icon", type=str, default=r"c:\Users\egebatir\Documents\futbol\store_assets\icon_512x512.png")
-    parser.add_argument("--feature", type=str, default=r"c:\Users\egebatir\Documents\futbol\store_assets\feature_graphic_1024x500.png")
+    parser.add_argument("--icon", type=str, default=None, help="Path to 512x512 icon PNG/JPG (explicit opt-in for update_graphics)")
+    parser.add_argument("--feature", type=str, default=None, help="Path to 1024x500 feature graphic PNG/JPG (explicit opt-in for update_graphics)")
     parser.add_argument("--screenshots", type=str, default=None, help="Directory of phoneScreenshots to upload")
+    parser.add_argument("--tablet-screenshots", type=str, default=None, help="Directory of 16:9 landscape screenshots for 7-inch and 10-inch featuring slots")
+    parser.add_argument("--icons-dir", type=str, default=None, help="Root of localized icons (<locale>/icon_512x512.png) for deploy_storefront_atomic")
+    parser.add_argument("--feature-dir", type=str, default=None, help="Root of localized feature graphics (<locale>/feature_graphic_1024x500.png) for deploy_storefront_atomic")
+    parser.add_argument("--landscape-screenshots", type=str, default=None, help="Root of localized 16:9 landscape screenshots (<locale>/*.png) for deploy_storefront_atomic")
     parser.add_argument("--aso-json", type=str, default=r"c:\Users\egebatir\Documents\futbol\store_assets\aso_listings.json", help="Path to ASO localized listings JSON")
     parser.add_argument("--dry-run", action="store_true", help="Validate without committing changes to Play Console")
-    parser.add_argument("--include-video", action="store_true", help="Include promo_video_url when updating store listings")
-    parser.add_argument("--lang", type=str, default=None, help="Locale code (e.g. tr-TR) or comma-separated locales for update_listings")
+    parser.add_argument("--include-video", action="store_true", help="Include promo_video_url across target locales (opt-in; omitted by default)")
+    parser.add_argument("--video-locales", type=str, default=None, help="Comma-separated locales allowed to receive promo_video_url (e.g. tr-TR)")
+    parser.add_argument("--lang", type=str, default=None, help="Locale code (e.g. tr-TR) or comma-separated locales")
     parser.add_argument("--key", type=str, help="Path to Service Account JSON key")
     args = parser.parse_args()
 
@@ -537,6 +986,21 @@ if __name__ == "__main__":
         ok = update_screenshots_batch(captioned_root=args.screenshots, dry_run=args.dry_run, only_lang=args.lang, key_path=args.key)
         if not ok:
             sys.exit(1)
+    elif args.action == "deploy_storefront_atomic":
+        ok = deploy_storefront_atomic(
+            aso_json_path=args.aso_json,
+            icons_root=args.icons_dir,
+            feature_root=args.feature_dir,
+            screenshots_root=args.screenshots,
+            landscape_root=args.landscape_screenshots,
+            dry_run=args.dry_run,
+            include_video=args.include_video,
+            video_locales=args.video_locales,
+            only_lang=args.lang,
+            key_path=args.key,
+        )
+        if not ok:
+            sys.exit(1)
     elif args.action == "sync_web_version":
         sync_web_version(args.version_code, args.version_name, force=args.force)
     elif args.action == "upload":
@@ -546,6 +1010,8 @@ if __name__ == "__main__":
         upload_aab(args.aab, tracks=args.track, release_name=args.name, key_path=args.key)
     elif args.action == "update_graphics":
         target_lang = args.lang or "tr-TR"
-        update_graphics(icon_path=args.icon, feature_graphic_path=args.feature, screenshots_dir=args.screenshots, language=target_lang, key_path=args.key)
+        ok = update_graphics(icon_path=args.icon, feature_graphic_path=args.feature, screenshots_dir=args.screenshots, tablet_screenshots_dir=args.tablet_screenshots, language=target_lang, key_path=args.key)
+        if not ok:
+            sys.exit(1)
 
 

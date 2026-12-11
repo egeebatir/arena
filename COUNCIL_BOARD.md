@@ -1,6 +1,6 @@
 # 🏛️ BOL GOL FUTBOL: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-12-02* | *Durum: v1.1.9 (Build 40) — İlk 1 Ay Reklamsız & Sınırsız Maç Lansman Güncellemesi, 5dk Hediye (+50 Jeton), 30dk Cooldown Şans Çarkı (1+3), Animasyonlu Maç Sonu Jeton Ödülleri & Mağaza Fiyat Revizyonu (Detaylar: `CLOSED_TEST_CHANGELOG.md`)*
+> *Son Güncelleme: 2026-12-08* | *Durum: 🎉 Google Play Üretim Onayı Geldi! v1.1.9 (Build 40 — versiyon yükseltilmeden) 5 Aşamalı Boyut & UI Optimizasyonu Tamamlandı (`~60.27 MB` → **`~33.72 MB`** `arm64` kullanıcı indirmesi, -%44.1; 0 kayıp öğe, 18 arşiv dosyası sağlam, AAB derlemesi PASS)*
 
 ---
 
@@ -50,6 +50,17 @@
 
 8. **📣 Genel Sosyal Medya, Topluluk & Büyüme Direktörü (`social_media_director` — `.agents/council/11_social_media_director.md`):**
    - `EB Stüdyo (TR)`, `EB Studio (EN)`, TikTok ve Instagram Reels genel büyüme, SEO/hashtag otopsisi, topluluk anketleri, canlı yayın programlama ve video otomasyonu optimizasyonunu yönetir.
+
+---
+
+## 📋 EKİP GÖREV DAĞILIMI
+
+### 🎨 CEREN — Tasarım, Görsel, Dil & Web İçerik Sorumlusu
+- **Uygulama İçi İkonlar:** Oyun/uygulama içerisindeki tüm UI ikonları.
+- **Uygulama İçi Dil & Çeviriler:** Uygulamada kullanılan dil metinleri ve çeviriler (TR, EN, ES, PT, IT vb.).
+- **Uygulama İkonu:** Uygulamanın ana mağaza/başlatıcı ikonu.
+- **Uygulama İçi Görseller & Tasarımlar:** Uygulamada kullanılan tüm görseller, armalar, arayüz tasarımları ve grafik varlıklar.
+- **Web Sitesi Bağlantısı & İçerikleri:** Uygulamaların web sitesi bağlantısı (`ebstudyo.com`) ve web sitesindeki tüm görseller, yazılar ve videolar.
 
 ---
 
@@ -485,6 +496,46 @@
   - `heartbeat` (`bot`) cevabına `vip_queue`, `normal_queue`, `current_match` ve `fan_votes` eklenerek Python <-> Web Hub çift yönlü 15 sn koruma pencereli senkronizasyon kuruldu.
   - `/canli/` sayfasına tıklamayla yüklenen (on-demand CWV korumalı) `youtube-nocookie.com` canlı yayın oynatıcı cephesi, canlı `!1`/`!2` taraftar oylama çubuğu, gerçek zamanlı gol akışı (`recent_events`), arka plan sekmesi (`document.hidden`) yoklama duraklatması ve 5 dilli (`TR, ENG, ESP, POR, ITA`) `i18n-home.js` anahtarları eklendi.
   - `futbol_automation`, `webfutbol` ve `bolgol-live-youtube` / `bolgol-live-tiktok` ikiz depoları `v2.1.0-live` olarak eşitlendi.
+
+### 2026-12-11: Çoklu-Ajan Konseyi Ekosistem Lansman Operasyonu (5 Klasman %100 PASS & CANLI YAYIN)
+- [x] **Klasman 1 — Godot 4.6 Sıfır-APK Otomatik Reklam Geri Dönüşü & Bütünlük (`Global.gd`, `main_menu.gd`, `pitch.gd`):**
+  - `https://www.ebstudyo.com/api/ad_config.json` tabanlı canlı uzaktan reklam/promo yönetim motoru (`user://remote_cache/ad_config.json`, `NOTIFICATION_APPLICATION_RESUMED` 15 dk yenileme, isteğe bağlı UTC zamanlayıcı ve `signal ad_config_updated`) entegre edildi.
+  - AdMob reklam hakkı geri açıldığında tek satırlık JSON güncellemesiyle (yeni APK gerekmeden) tüm reklamlar (Üst/Alt Banner, Interstitial, Rewarded) otomatik devreye girer ve geçici olarak değiştirilmiş tüm butonlar (Mağaza 5 dk Hediye -> Video İzle +50, Şans Çarkı 30 dk Ücretsiz Çevirme -> Reklam İzle & Çevir, Sınırsız Maç -> Günlük 5 Ücretsiz + 50 Jeton, Jeton Hapı ve Yetersiz Jeton penceresi) otomatik ana işlevine döner; `is_premium` (Elit Kulüp) kullanıcıları her koşulda %100 reklamsız ve sınırsız kalır.
+  - `remove_all_banners()` teardown hatası, `ad_btn` dinamik yönlendirici (`_on_shop_reward_btn_pressed`), eksik `res://globe_icon.svg` (`res://languageicon.svg` ile onarıldı, sıfır `.svg` değişimi) ve `Global.gd` sürüm senkronu (`1.2.0` / Build `41`) tamamlandı. Godot 4.6.1 headless derleme ve çalışma + 199 anahtarlı 5-dil testi PASS.
+- [x] **Klasman 2 — `ebstudyo.com` Canlı Google Play Geçişi, APK Temizliği & `api/ad_config.json` (CANLI FTP DEPLOY):**
+  - `webfutbol/bolgol-latest.apk` ve `futbol/dist_share/bol_gol_latest.apk` silindi; `bolgol-latest.apk` canlı sunucudan kaldırıldı (HTTP 404 doğrulandı); `api/join_test.php` HTTP 410 olarak emekliye ayrıldı.
+  - 16+ HTML sayfası, `site.js` (`BOLGOL_RELEASE_STAGE = 'production'`), 5 dilli `i18n-home.js` (365/365 anahtar tam, eksik `up_v118`/`up_v119` onarıldı) ve `sitemap.xml` canlı Google Play Store bağlantısına taşındı; 14/14 `.avif` görseli yenilendi; canlı `https://www.ebstudyo.com/api/ad_config.json` (HTTP 200) yayında; canlı `stats.json` (`total_matches: 544`) korundu.
+- [x] **Klasman 3 — 14 Yerelleştirilmiş App İkonu, 14 Öne Çıkan Grafik, 84 Dikey + 6 Yatay Ekran Görüntüsü & Marka Senkronu:**
+  - Mevcut 36 oyun içi `.svg` ikonuna **hiç dokunulmadı**.
+  - Onaylı `generate_bolgol_app_icon.py` (2048px supersampled dairesel arena + `2027` güvenli köşe kaydırması) ile 14 bölgeye özel `512x512` RGB ikon, 14 bölgeye özel `1024x500` RGB Feature Graphic (ortası Play butonu için açık, resmi `EB Stüdyo` amblemli), 84 adet `1080x1920` RGB dikey ekran görüntüsü (debug `ELİT KAPAT` kaldırıldı, Arapça HarfBuzz RTL) ve 6 adet `1920x1080` RGB yatay 16:9 görsel üretilip Android `mipmap-*`, `webfutbol` ve `futbol_automation` arasında dağıtıldı.
+- [x] **Klasman 4 — Sosyal Medya & `futbol_automation` Canlı YouTube TR/EN Güncellemesi:**
+  - Evrensel `EB Stüdyo` marka adı + canlı Google Play bağlantısı tüm otomasyon boru hattına işlendi (0 beta/test/erken erişim kalıntısı, 34/34 unit test PASS).
+  - YouTube Data API v3 ile hem **`@EB_Studyoo` (TR)** hem **`@EB_Studioo` (EN)** kanal açıklamaları/anahtar kelimeleri (9 Aralık Obsidyen İndigo banner korunarak) + en çok izlenen **30 video** (15 TR + 15 EN) canlı Google Play linkiyle güncellendi. `output/social_profile_update_kit.md` ve `output/community_posts_ready.md` (TR+EN) oluşturuldu.
+- [x] **Klasman 5 — Google Play Console Atomik 14-Pazar Canlı Yükleme & Adversarial QA:**
+  - `tools/play_console_deploy.py --action deploy_storefront_atomic` ile tek atomik işlemde (**Commit ID: `15611847180524179043`**) 14 dilde ASO metni + 14 yerelleştirilmiş ikon + 14 yerelleştirilmiş Feature Graphic + 84 dikey + 6 yatay (`7in`/`10in`) ekran görüntüsü canlı Google Play Console'a yüklendi ve canlı `edits().images().list` geri okumasıyla doğrulandı.
+  - Tüm 5 QA paketi (`test_backend_logic.py`, `test_aso_listings.py`, `test_version_integrity.py`, `test_ecosystem_health.py`, `test_visibility_seo_funnel.py`) **%100 PASS**.
+
+### 2026-12-12: Oyun İçi Özellik Güncellemeleri, `AMED FK`, 11 Kompakt Arma & Kaldığımız Yer Notu
+- [x] **Logo Boyut Optimizasyonu (`tools/process_crest.py`):** 128 renkli şeffaf alfa korumalı PNG-8 palet sıkıştırması (`FASTOCTREE`, `compress_level=9`) eklendi; `800x800` RGBA armalar `~540 KB`'tan **`40–87 KB`** bandına indirildi (`futbol_automation/assets/crests/` ile aynalı).
+- [x] **Rehber İlk İndirme Kuralı & Titreşim İyileştirmeleri (`Global.gd`, `main_menu.gd`):**
+  - Rehber sürüm güncellemelerinden ayrıldı; kalıcı `tutorial_completed` bayrağıyla (mevcut oyuncular ve bulut kaydı otomatik göç ettirilerek) yalnızca oyunu ilk defa indirenlerde 1 kez açılır.
+  - Ayarlardaki "Ekran Titreşimi" butonu kaldırıldı (`shake_enabled = true` sabit açık); telefon titreşimi (`trigger_vibration`) `0.42x` süre (`24–130ms`) ve `amplitude = 0.42` ile yumuşatıldı.
+- [x] **Maç Sonu Ödüllü WhatsApp Paylaş Butonu (`pitch.gd`, `Global.gd`, `share_icon.svg`):**
+  - `restart_btn` (`108x108`) ile aynı tasarım/boyutta `ShareRewardButton` hemen sağına, aralarında `34px` boşlukla ekranı yatay ortalayacak şekilde eklendi; altında kompakt `+500` / kalan gün (`5g` / `3d`) rozeti bulunur.
+  - Doğrudan WhatsApp (`whatsapp://send?text=...`, fallback `wa.me`) üzerinden 5 dilli maç skoru + Google Play indirme linki paylaşır. Suistimal koruması: uygulama dışına çıkış + en az `5` sn bekleme dönüşü ve bulut kayıtla eşitlenen **5 günde 1 (`432000` sn) +500 jeton** ödül kilidi.
+- [x] **Mağaza "Reklamsız Oyun" Ürünleri (`Global.gd`, `main_menu.gd`):**
+  - Scrollsuz mağaza düzeni korunarak Elit Kulüp kartının altına kompakt `AdFreeStripCard` eklendi: **`10.000` Jeton** (onay pencereli) + **`₺39,99`** (`ad_free_unlock` IAP — 174 bölgede Elit Kulüp fiyatının ~%80'i, `x9.99` / `.x9` psikolojik yuvarlama + canlı Play Billing override).
+  - `is_ad_free` ile `is_premium` ayrıldı; 5 dilde 6 yeni anahtar (`205/205` eşit anahtar) eklendi. *(Play Console'da `ad_free_unlock` tek seferlik ürününün tanımlanması gerekir.)*
+- [x] **Web Liderlik Tablosuna Otomatik & Optimize Eşitleme (`Global.gd`, `pitch.gd`):**
+  - `maybe_auto_sync_leaderboard()` eklendi: yalnızca favori takımın golü değiştiyse (`dirty`), eşzamanlı istek yoksa ve **3 maçta bir** veya **10 dk aralıkla** arka planda sessizce `ebstudyo.com/api/sync_score.php` ile eşitler.
+- [x] **Yeni Kulüp `AMED FK` + 11 Kompakt Arma (`11 / 39` Tamamlandı) & Arşivleme:**
+  - `Global.gd` içine `AMED FK` (`AMD`, `TURKEY`) eklendi; 11 arma `CLUB_BADGE_MAP` + `.import` optimizasyonuyla entegre edildi: `amd1.png` (`60.9 KB`), `bay1.png` yenileme (`79.7 KB`), `bvb1.png` yenileme (`56.7 KB`), `bfk1.png` v2 (`61.2 KB`), `kas1.png` (`40.6 KB`), `ant1.png` (`86.8 KB`), `riz1.png` (`74.4 KB`), `kon1.png` (`71.6 KB`), `goz1.png` (`67.4 KB`), `sam1.png` (`49.0 KB`), `avl1.png` (`57.9 KB`).
+  - Eski `bay1.png` & `bvb1.png` `.archive/legacy_crests_20261211/` altına; yeni 11 arma `.archive/new_crests_20261211/` altına arşivlendi.
+- [ ] **🔖 KALDIĞIMIZ YER (Arma Üretim Devamı — Kalan `28 / 39` Takım):**
+  - **Tasarım Altın Kuralı:** Zorla hayvan uydurulmaz; önce gerçek armadaki figür / şehrin dünyaca ünlü sembolü, ideal benzerlik sağlanamıyorsa **Barcelona (`bar1.png`) Tekniği** (gerçek armanın yazısız/harfsiz 2D yeniden çizimi) uygulanır. Sefer başına 3 görsel, `tools/process_crest.py` ile `~40-90 KB` `800x800` RGBA.
+  - **Sıradaki Sefer (İngiltere):** `12. TOTTENHAM L. (TOT)`, `13. C. PALACE (CRY)`, `14. WOLVES SC (WOL)`
+  - **Kalan Sıra:** Almanya (`LEVERKUSEN B04`, `LEIPZIG RBL`), İtalya (`ATALANTA ATA`, `ROMA ROM`, `LAZIO LAZ`), İspanya (`SEVILLA SEV`, `C. VIGO CEL`), Dünya (`BENFICA SLB`, `PORTO POR`, `AJAX AJX`, `OLYMPIAKOS OLY`, `KARABAĞ QFK`), Fransa (`MARSILYA MAR`, `LILLE LIL`, `MONACO ASM`, `NICE NIC`, `LENS RCL`), ABD (`LA SC LAF`, `LA GALAKSI LAG`, `NY CITY NYC`, `NY BULLS NYR`), Suudi (`HILAL HIL`, `NASSR NAS`, `AHLI AHL`, `ITTIHAD ITT`).
+
 
 
 

@@ -42,6 +42,14 @@ var pause_btn: Button # YENI DURDURMA BUTONU
 var is_paused: bool = false # DURUM DEĞIŞKENI
 
 var restart_btn: Button
+var share_btn: Button
+var share_badge_panel: PanelContainer = null
+var share_badge_lbl: Label = null
+var share_badge_coin_icon: TextureRect = null
+var pending_share_reward: bool = false
+var share_left_app: bool = false
+var share_leave_ticks_msec: int = 0
+var share_toast_panel: PanelContainer = null
 var main_ui_layer: CanvasLayer
 var match_banner_ad_id: String = ""
 var post_match_reward_panel: PanelContainer = null
@@ -57,6 +65,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		Global.play_click()
 		_toggle_pause()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if pending_share_reward:
+			share_left_app = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if pending_share_reward and share_left_app:
+			_evaluate_pending_share_reward()
 
 const FPS_TARGET = 60
 var FRAMES_PER_SIM_MINUTE = 16.0
@@ -477,8 +491,10 @@ func _ready():
 	ball2.init_ball(Global.away_team_name, CENTER, ARENA_RADIUS, ball1.position)
 	setup_scoreboard()
 	
+	if not Global.ad_config_updated.is_connected(_on_ad_config_updated):
+		Global.ad_config_updated.connect(_on_ad_config_updated)
 	Global.remove_all_banners()
-	if not Global.is_premium:
+	if Global.is_banner_ads_enabled():
 		_request_match_bottom_banner()
 
 var match_banner_retry_count: int = 0
@@ -501,7 +517,7 @@ func _get_match_banner_ad_unit(admob_node: Node) -> String:
 	return "ca-app-pub-7323450546679743/4717442614"
 
 func _request_match_bottom_banner():
-	if not Global.ADS_ENABLED or Global.is_premium: return
+	if not Global.is_banner_ads_enabled(): return
 	var admob_node = Global.get_admob()
 	if not admob_node: return
 	
@@ -515,7 +531,7 @@ func _request_match_bottom_banner():
 		return
 
 	await get_tree().create_timer(0.3).timeout
-	if not is_inside_tree() or Global.is_premium: return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled(): return
 
 	if admob_node.has_signal("banner_ad_loaded"):
 		for conn in admob_node.get_signal_connection_list("banner_ad_loaded"):
@@ -557,14 +573,26 @@ func _request_match_bottom_banner():
 		admob_node.show_banner_ad()
 
 func _on_admob_ready_for_banner(_status = null):
-	if is_inside_tree() and not Global.is_premium:
+	if is_inside_tree() and Global.is_banner_ads_enabled():
 		_request_match_bottom_banner()
 
+func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
+	if not is_inside_tree():
+		return
+	if Global.is_banner_ads_enabled():
+		if match_banner_ad_id == "":
+			_request_match_bottom_banner()
+	else:
+		_clean_match_banner()
+	if Global.is_interstitial_ads_enabled():
+		Global.preload_interstitial_ad()
+
 func _on_banner_ad_loaded(ad_info, _response_info = null):
-	if not is_inside_tree() or Global.is_premium or get_tree().current_scene != self:
-		var admob_node = Global.get_admob()
+	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
+		var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 		if admob_node and ad_info and admob_node.has_method("destroy_banner_ad"):
 			admob_node.destroy_banner_ad(ad_info.get_ad_id())
+		Global.remove_all_banners()
 		return
 	var admob_node = Global.get_admob()
 	match_banner_retry_count = 0
@@ -578,13 +606,13 @@ func _on_banner_ad_failed_to_load(ad_info, error_data):
 	var err_code = error_data.get_code() if error_data and error_data.has_method("get_code") else -1
 	var err_msg = error_data.get_message() if error_data and error_data.has_method("get_message") else ""
 	print("[Pitch] Match bottom banner failed to load. Code: ", err_code, " Msg: ", err_msg)
-	if not is_inside_tree() or Global.is_premium or get_tree().current_scene != self: return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self: return
 	
 	match_banner_retry_count += 1
 	var delay = min(20.0 + float(match_banner_retry_count * 15), 60.0)
 	print("[Pitch] Scheduling match banner retry #", match_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
-	if not is_inside_tree() or Global.is_premium or get_tree().current_scene != self or match_banner_ad_id != "": return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self or match_banner_ad_id != "": return
 	
 	var admob_node = Global.get_admob()
 	if admob_node and admob_node.has_method("create_banner_ad_request") and admob_node.has_method("load_banner_ad"):
@@ -600,7 +628,7 @@ func _on_banner_ad_failed_to_load(ad_info, error_data):
 		admob_node.load_banner_ad(req)
 
 func _clean_match_banner():
-	var admob_node = Global.get_admob()
+	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		if admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_ad_loaded")):
 			admob_node.disconnect("banner_ad_loaded", Callable(self, "_on_banner_ad_loaded"))
@@ -621,6 +649,8 @@ func _clean_match_banner():
 			admob_node.banner_anchor_to_safe_area = false
 
 func _exit_tree():
+	if Global.ad_config_updated.is_connected(_on_ad_config_updated):
+		Global.ad_config_updated.disconnect(_on_ad_config_updated)
 	_clean_match_banner()
 
 func get_readable_outline(c: Color) -> Color:
@@ -971,11 +1001,80 @@ func setup_scoreboard():
 	
 	restart_btn.custom_minimum_size = Vector2(108, 108)
 	var screen_w = get_viewport_rect().size.x
-	restart_btn.position = Vector2((screen_w - 108.0) / 2.0, CENTER.y + ARENA_RADIUS + 115.0)
+	var action_btn_sz = 108.0
+	var action_gap = 34.0
+	var actions_total_w = action_btn_sz * 2.0 + action_gap
+	var actions_left_x = (screen_w - actions_total_w) / 2.0
+	var actions_y = CENTER.y + ARENA_RADIUS + 115.0
+	restart_btn.position = Vector2(actions_left_x, actions_y)
 	
 	restart_btn.visible = false
 	restart_btn.pressed.connect(func(): Global.play_click(); _on_restart_pressed())
 	ui_layer.add_child(restart_btn)
+
+	# --- PAYLAS (WHATSAPP ODULLU) BUTONU (Matches restart_btn design & size, centered pair) ---
+	share_btn = Button.new()
+	share_btn.name = "ShareRewardButton"
+	share_btn.text = ""
+	if ResourceLoader.exists("res://share_icon.svg"):
+		share_btn.icon = load("res://share_icon.svg")
+	share_btn.expand_icon = true
+	share_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	share_btn.add_theme_constant_override("icon_max_width", 52)
+	share_btn.add_theme_font_override("font", custom_font)
+	share_btn.add_theme_font_size_override("font_size", 44)
+	share_btn.add_theme_color_override("font_color", Color.WHITE)
+	share_btn.add_theme_stylebox_override("normal", rest_style.duplicate())
+	share_btn.add_theme_stylebox_override("hover", rest_hover.duplicate())
+	share_btn.add_theme_stylebox_override("pressed", rest_press.duplicate())
+	share_btn.add_theme_stylebox_override("focus", rest_style.duplicate())
+	share_btn.custom_minimum_size = Vector2(108, 108)
+	share_btn.position = Vector2(actions_left_x + action_btn_sz + action_gap, actions_y)
+	share_btn.visible = false
+	share_btn.pressed.connect(func(): Global.play_click(); _on_share_pressed())
+	ui_layer.add_child(share_btn)
+
+	# Compact non-intrusive reward / cooldown pill centered right beneath share_btn
+	share_badge_panel = PanelContainer.new()
+	var sb_pill = StyleBoxFlat.new()
+	sb_pill.bg_color = active_theme.bg_bottom.darkened(0.45)
+	sb_pill.bg_color.a = 0.92
+	sb_pill.corner_radius_top_left = 10; sb_pill.corner_radius_top_right = 10
+	sb_pill.corner_radius_bottom_left = 10; sb_pill.corner_radius_bottom_right = 10
+	sb_pill.border_width_left = 1; sb_pill.border_width_right = 1
+	sb_pill.border_width_top = 1; sb_pill.border_width_bottom = 2
+	sb_pill.border_color = Color8(255, 208, 65, 230)
+	sb_pill.content_margin_left = 8; sb_pill.content_margin_right = 8
+	sb_pill.content_margin_top = 2; sb_pill.content_margin_bottom = 2
+	share_badge_panel.add_theme_stylebox_override("panel", sb_pill)
+	share_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	share_badge_panel.visible = false
+
+	var sb_hb = HBoxContainer.new()
+	sb_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	sb_hb.add_theme_constant_override("separation", 4)
+	sb_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	share_badge_panel.add_child(sb_hb)
+
+	share_badge_coin_icon = TextureRect.new()
+	if ResourceLoader.exists("res://jeton_icon.svg"):
+		share_badge_coin_icon.texture = load("res://jeton_icon.svg")
+	share_badge_coin_icon.custom_minimum_size = Vector2(16, 16)
+	share_badge_coin_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	share_badge_coin_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	share_badge_coin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sb_hb.add_child(share_badge_coin_icon)
+
+	share_badge_lbl = Label.new()
+	share_badge_lbl.add_theme_font_override("font", custom_font)
+	share_badge_lbl.add_theme_font_size_override("font_size", 16)
+	share_badge_lbl.add_theme_color_override("font_color", Color.WHITE)
+	share_badge_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 230))
+	share_badge_lbl.add_theme_constant_override("outline_size", 2)
+	share_badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sb_hb.add_child(share_badge_lbl)
+	ui_layer.add_child(share_badge_panel)
+	_refresh_share_badge()
 
 	# --- COMPACT PENALTY BONUS DISCLAIMER (Positioned between the two curved team badges around pitch) ---
 	penalty_disclaimer_panel = PanelContainer.new()
@@ -1251,6 +1350,12 @@ func _reset_match_for_replay():
 	start_delay_timer = int(0.5 * FPS_TARGET)
 	update_card_ui()
 	restart_btn.visible = false
+	if is_instance_valid(share_btn):
+		share_btn.visible = false
+	if is_instance_valid(share_badge_panel):
+		share_badge_panel.visible = false
+	pending_share_reward = false
+	share_left_app = false
 	post_match_reward_shown = false
 	pending_match_reward = {}
 	if is_instance_valid(post_match_reward_panel):
@@ -1525,7 +1630,7 @@ func _physics_process(delta):
 					
 			_report_match_to_server()
 			if Global.favorite_team != "":
-				Global.sync_web_leaderboard()
+				Global.maybe_auto_sync_leaderboard(true)
 			if not Global.is_automation_mode:
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
 				post_match_reward_shown = false
@@ -1536,6 +1641,11 @@ func _physics_process(delta):
 
 		if end_match_timer > 2.0 * FPS_TARGET and not restart_btn.visible:
 			restart_btn.visible = true
+			if not Global.is_automation_mode and is_instance_valid(share_btn):
+				share_btn.visible = true
+				_refresh_share_badge()
+				if is_instance_valid(share_badge_panel):
+					share_badge_panel.visible = true
 			
 	if run_physics:
 		s1_lbl.text = str(score1)
@@ -2252,4 +2362,148 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 		if is_instance_valid(tot_val_lbl):
 			tot_val_lbl.text = "+" + str(total_c) + " " + curr_name
 			Global.play_reward_collect()
+	)
+
+func _refresh_share_badge():
+	if not is_instance_valid(share_badge_panel) or not is_instance_valid(share_badge_lbl) or not is_instance_valid(share_btn):
+		return
+	var sb = share_badge_panel.get_theme_stylebox("panel")
+	if Global.can_claim_share_reward():
+		share_badge_lbl.text = "+" + str(Global.SHARE_REWARD_COINS)
+		share_badge_lbl.add_theme_color_override("font_color", Color8(255, 232, 120))
+		if is_instance_valid(share_badge_coin_icon):
+			share_badge_coin_icon.visible = true
+		if sb is StyleBoxFlat:
+			sb.border_color = Color8(255, 208, 65, 230)
+	else:
+		var rem_sec = Global.get_share_reward_remaining_sec()
+		var rem_days = max(1, int(ceil(rem_sec / 86400.0)))
+		var day_unit = "g" if Global.current_lang == "TR" else "d"
+		share_badge_lbl.text = str(rem_days) + day_unit
+		share_badge_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 0.96, 0.80))
+		if is_instance_valid(share_badge_coin_icon):
+			share_badge_coin_icon.visible = false
+		if sb is StyleBoxFlat:
+			sb.border_color = active_theme.accent.darkened(0.2)
+	share_badge_panel.reset_size()
+	var pill_w = max(share_badge_panel.get_combined_minimum_size().x, 56.0)
+	share_badge_panel.position = Vector2(
+		share_btn.position.x + (share_btn.custom_minimum_size.x - pill_w) * 0.5,
+		share_btn.position.y + share_btn.custom_minimum_size.y + 8.0
+	)
+
+func _build_whatsapp_share_text() -> String:
+	var h_name = Global.get_team_display_name(Global.home_team_name)
+	var a_name = Global.get_team_display_name(Global.away_team_name)
+	var score_line = "%s %d - %d %s" % [h_name, score1, score2, a_name]
+	var link = Global.PLAY_STORE_URL
+	match Global.current_lang:
+		"ENG":
+			return "Bol Gol Football match result: %s! Try this fast 2D arcade football game: %s" % [score_line, link]
+		"ESP":
+			return "Resultado en Bol Gol Fútbol: %s! Prueba este rápido juego de fútbol arcade: %s" % [score_line, link]
+		"POR":
+			return "Resultado no Bol Gol Futebol: %s! Experimenta este jogo de futebol arcade: %s" % [score_line, link]
+		"ITA":
+			return "Risultato su Bol Gol Calcio: %s! Prova questo gioco di calcio arcade: %s" % [score_line, link]
+		_:
+			return "Bol Gol Futbol maç sonucu: %s! Sen de hemen ücretsiz dene: %s" % [score_line, link]
+
+func _on_share_pressed():
+	var msg = _build_whatsapp_share_text()
+	var encoded = msg.uri_encode()
+	if Global.can_claim_share_reward():
+		pending_share_reward = true
+		share_left_app = false
+		share_leave_ticks_msec = Time.get_ticks_msec()
+	else:
+		pending_share_reward = false
+		var rem_days = max(1, int(ceil(Global.get_share_reward_remaining_sec() / 86400.0)))
+		var cd_msg = "Ödül 5 günde 1 kez verilir (%d gün kaldı)." % rem_days
+		if Global.current_lang == "ENG": cd_msg = "Reward available once every 5 days (%d d left)." % rem_days
+		elif Global.current_lang == "ESP": cd_msg = "Recompensa cada 5 días (faltan %d d)." % rem_days
+		elif Global.current_lang == "POR": cd_msg = "Recompensa a cada 5 dias (faltam %d d)." % rem_days
+		elif Global.current_lang == "ITA": cd_msg = "Premio ogni 5 giorni (%d g rimasti)." % rem_days
+		_show_share_toast(cd_msg, false)
+
+	var wp_url = "whatsapp://send?text=" + encoded
+	var web_wp_url = "https://wa.me/?text=" + encoded
+	var err = OK
+	if OS.get_name() == "Android":
+		err = OS.shell_open(wp_url)
+		if err != OK:
+			err = OS.shell_open(web_wp_url)
+	else:
+		err = OS.shell_open(web_wp_url)
+	if err != OK:
+		pending_share_reward = false
+
+func _evaluate_pending_share_reward():
+	if not pending_share_reward:
+		return
+	var elapsed_sec = float(Time.get_ticks_msec() - share_leave_ticks_msec) / 1000.0
+	pending_share_reward = false
+	share_left_app = false
+	if elapsed_sec >= 5.0 and Global.can_claim_share_reward():
+		var earned = Global.claim_share_reward()
+		if earned > 0:
+			Global.play_reward_collect()
+			_refresh_share_badge()
+			var ok_msg = "+%d Jeton! WhatsApp paylaşım ödülü kazanıldı (5 günde 1)." % earned
+			if Global.current_lang == "ENG": ok_msg = "+%d Coins! WhatsApp share reward claimed (once per 5 days)." % earned
+			elif Global.current_lang == "ESP": ok_msg = "+%d Monedas! Recompensa por compartir en WhatsApp." % earned
+			elif Global.current_lang == "POR": ok_msg = "+%d Moedas! Recompensa por partilha no WhatsApp." % earned
+			elif Global.current_lang == "ITA": ok_msg = "+%d Monete! Premio condivisione WhatsApp ricevuto." % earned
+			_show_share_toast(ok_msg, true)
+	else:
+		var retry_msg = "Ödül için mesajı WhatsApp'ta gönderip oyuna dön!"
+		if Global.current_lang == "ENG": retry_msg = "Send the message on WhatsApp and return for your reward!"
+		elif Global.current_lang == "ESP": retry_msg = "Envía el mensaje en WhatsApp y vuelve para tu premio!"
+		elif Global.current_lang == "POR": retry_msg = "Envia a mensagem no WhatsApp e volta para a recompensa!"
+		elif Global.current_lang == "ITA": retry_msg = "Invia il messaggio su WhatsApp e torna per il premio!"
+		_show_share_toast(retry_msg, false)
+
+func _show_share_toast(msg: String, is_success: bool):
+	if is_instance_valid(share_toast_panel):
+		share_toast_panel.queue_free()
+		share_toast_panel = null
+	if not is_instance_valid(main_ui_layer):
+		return
+	var p = PanelContainer.new()
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = Color8(18, 48, 30, 240) if is_success else active_theme.bg_bottom.darkened(0.45)
+	sb.bg_color.a = 0.95
+	sb.corner_radius_top_left = 14; sb.corner_radius_top_right = 14
+	sb.corner_radius_bottom_left = 14; sb.corner_radius_bottom_right = 14
+	sb.border_width_left = 2; sb.border_width_right = 2
+	sb.border_width_top = 2; sb.border_width_bottom = 3
+	sb.border_color = Color8(110, 255, 145) if is_success else active_theme.accent
+	sb.content_margin_left = 16; sb.content_margin_right = 16
+	sb.content_margin_top = 10; sb.content_margin_bottom = 10
+	p.add_theme_stylebox_override("panel", sb)
+
+	var lbl = Label.new()
+	lbl.text = msg
+	lbl.add_theme_font_override("font", custom_font)
+	lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", Color.WHITE)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	lbl.custom_minimum_size = Vector2(360, 0)
+	p.add_theme_color_override("font_color", Color.WHITE)
+	p.add_child(lbl)
+
+	var vp = get_viewport_rect().size
+	p.position = Vector2((vp.x - 392.0) * 0.5, CENTER.y - ARENA_RADIUS - 72.0)
+	p.modulate.a = 0.0
+	main_ui_layer.add_child(p)
+	share_toast_panel = p
+
+	var tw = create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(3.0)
+	tw.tween_property(p, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(func():
+		if is_instance_valid(p):
+			p.queue_free()
 	)

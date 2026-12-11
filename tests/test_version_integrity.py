@@ -170,6 +170,20 @@ def test_web_and_mobile_version_sync():
     name_val = v_name.group(1)
     print(f"  Mobile Target: Version {name_val} (Code: {code_val})")
 
+    # Verify Global.gd CURRENT_GAME_VERSION and CURRENT_VERSION_CODE match export_presets.cfg
+    global_gd = os.path.join(FUTBOL_DIR, "Global.gd")
+    with open(global_gd, "r", encoding="utf-8") as f:
+        g_content = f.read()
+    g_ver = re.search(r'const CURRENT_GAME_VERSION:\s*String\s*=\s*"([^"]+)"', g_content)
+    g_code = re.search(r'const CURRENT_VERSION_CODE:\s*int\s*=\s*(\d+)', g_content)
+    if not g_ver or not g_code:
+        print("FAIL: Could not extract CURRENT_GAME_VERSION or CURRENT_VERSION_CODE from Global.gd")
+        return False
+    if g_ver.group(1) != name_val or g_code.group(1) != code_val:
+        print(f"FAIL: Global.gd ({g_ver.group(1)} / {g_code.group(1)}) mismatches export_presets.cfg ({name_val} / {code_val})!")
+        return False
+    print(f"  PASS: Global.gd version ({g_ver.group(1)} / code {g_code.group(1)}) matches export_presets.cfg!")
+
     web_index = os.path.join(WEB_DIR, "index.html")
     if os.path.exists(web_index):
         with open(web_index, "r", encoding="utf-8") as f:

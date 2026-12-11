@@ -10,7 +10,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASO_PATH = os.path.join(ROOT, "store_assets", "aso_listings.json")
 
-EXPECTED_LOCALES = {"tr-TR", "en-US", "en-GB", "en-IN", "es-ES", "es-419", "pt-BR", "it-IT"}
+EXPECTED_LOCALES = {
+    "tr-TR", "en-US", "en-GB", "en-IN", "es-ES", "es-419", "pt-BR", "pt-PT",
+    "it-IT", "de-DE", "fr-FR", "id", "ar", "nl-NL"
+}
 
 BANNED_BUZZWORDS = [
     "seamless", "revolutionary", "cutting-edge", "cutting edge", "next-generation",

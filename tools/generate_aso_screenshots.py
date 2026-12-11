@@ -1,28 +1,55 @@
 """
-Captioned Google Play Screenshot Generator (1080x1920, 9:16 Portrait) for 8 Locales.
+Studio-Grade Google Play Promotional Screenshot Generator (EB Stüdyo - Bol Gol Futbol)
 
-Antislop & R-31 Design Decisions:
-- Purpose of Frame: Google Play search results display the first 2-3 portrait screenshots at small thumbnail scale; a high-contrast top headline communicates core mechanics (2D physics, 232 teams, offline play) in <1 second while leading with live match action.
-- Palette (R-25, R-29): Deep stadium slate (#0B1218) header, pure white (#FFFFFF, 18.6:1 contrast) headline, pitch green (#4ADE80, 10.2:1 contrast) subline, subtle 3px (#263645) device frame border. Zero purple/blue gradients, zero glow soup, zero decorative badges.
-- Typography (R-06): Teko-Bold (matches in-game display identity) for short uppercase headline; Segoe UI Semibold/Bold for crisp multilingual subline legibility.
-- Regional Relevance: tr-TR leads with FEN vs GAL derby at Slot #1; global locales lead with PSG vs RMA (#1) and LIV vs RMA (#2).
+Outputs:
+  1. 84 Portrait Screenshots (1080x1920, 24-bit RGB PNG, zero alpha) across ALL 14 Google Play locales:
+     tr-TR, en-US, en-GB, en-IN, es-ES, es-419, pt-BR, pt-PT, it-IT, de-DE, fr-FR, id, ar, nl-NL
+     -> store_assets/screenshots_captioned/<locale>/
+  2. 6 Landscape Featuring Screenshots (1920x1080, 24-bit RGB PNG, zero alpha):
+     tr-TR (3 slots) & en-US (3 slots)
+     -> store_assets/screenshots_landscape/<locale>/
+  3. Clean Refreshed Web Gallery Captures (store-screen-1..4.jpg + responsive .webp)
+     -> webfutbol/assets/
+
+Design Architecture (Anti-Slop, Broadcast Sports Craft):
+  - Rich #10383E -> #0F1834 stadium night floodlight gradient matching the official Bol Gol icon.
+  - Panoramic angled pitch chalk arcs flowing continuously across Slides 1 -> 2 -> 3.
+  - Varied RHYTHM 3 device framing (gentle energetic tilts on hero slides, crisp elevated bezel-less
+    frames with metallic rim + emerald/gold stadium accents, zero boring flat black boxes).
+  - Clean raw screens: crops top 126px debug 'ELITE CLUB MEMBER' strip on menu captures, and replaces
+    global Slot 5 shop debug screen with live Ice Obsidian match action (06_match_bjk_ts_ice.png).
+  - Native Headless Edge / DirectWrite HarfBuzz RTL rendering for Arabic ('ar').
+
+Usage:
+    python tools/generate_aso_screenshots.py
 """
+import math
 import os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+from rtl_text_renderer import render_rtl_text_block
+
 RAW_DIR = os.path.join(ROOT, "store_assets", "screenshots")
-OUT_DIR = os.path.join(ROOT, "store_assets", "screenshots_captioned")
+OUT_PORTRAIT_DIR = os.path.join(ROOT, "store_assets", "screenshots_captioned")
+OUT_LANDSCAPE_DIR = os.path.join(ROOT, "store_assets", "screenshots_landscape")
+EB_HORIZ_LOGO = os.path.join(ROOT, "store_assets", "brand", "eb_studyo", "master", "eb_studyo_horizontal_transparent.png")
+WEBFUTBOL_ASSETS = r"c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol\assets"
 
 CANVAS_W = 1080
 CANVAS_H = 1920
-HEADER_H = 290
 
-BG_TOP = (11, 18, 24)        # #0B1218
-BG_BOTTOM = (16, 26, 35)     # #101A23
-TEXT_WHITE = (255, 255, 255) # #FFFFFF (18.6:1 on #0B1218)
-TEXT_ACCENT = (74, 222, 128) # #4ADE80 (10.2:1 on #0B1218)
-FRAME_BORDER = (46, 66, 84)  # #2E4254
+LAND_W = 1920
+LAND_H = 1080
+
+TEXT_CREAM = (245, 243, 234)   # #F5F3EA (high contrast on #0F1834 / #10383E)
+TEXT_BABY_BLUE = (188, 226, 255)  # #BCE2FF (EB Stüdyo / Bol Gol 2027 signature)
+TEXT_GOLD = (247, 195, 95)     # #F7C35F (Matchday Gold accent)
+TEXT_EMERALD = (74, 222, 128)  # #4ADE80 (Pitch Emerald accent)
 
 FONT_HEADLINE_CANDIDATES = [
     os.path.join(ROOT, "Teko-Bold.ttf"),
@@ -35,89 +62,192 @@ FONT_SUB_CANDIDATES = [
     os.path.join(ROOT, "Teko-SemiBold.ttf"),
 ]
 
-# Slot definitions per locale group: (raw_folder, raw_filename, out_slug)
+# Menu screenshots contain a 126px top VIP/debug bar that we cleanly trim off
+MENU_CROP_FILES = {"01_home_match_setup.png", "02_stats_career.png", "04_lucky_wheel.png"}
+
+# Slot definitions: (raw_folder, raw_filename, out_slug, tilt_deg, accent_rgb, panoramic_idx)
 SLOTS_TR = [
-    ("tr-TR", "05_match_fb_gs_obsidian.png", "01_live_derby_physics.png"),
-    ("tr-TR", "07_match_psg_rma_lava.png", "02_european_giants.png"),
-    ("tr-TR", "01_home_match_setup.png", "03_232_teams_8_leagues.png"),
-    ("tr-TR", "06_match_bjk_ts_ice.png", "04_dynamic_match_events.png"),
-    ("tr-TR", "02_stats_career.png", "05_career_and_leaderboard.png"),
-    ("tr-TR", "04_lucky_wheel.png", "06_daily_rewards_skins.png"),
+    ("tr-TR", "05_match_fb_gs_obsidian.png", "01_live_derby_physics.png", -2.2, (74, 222, 128), 0),
+    ("tr-TR", "07_match_psg_rma_lava.png", "02_european_giants.png", 2.0, (247, 195, 95), 1),
+    ("tr-TR", "01_home_match_setup.png", "03_232_teams_8_leagues.png", 0.0, (188, 226, 255), 2),
+    ("tr-TR", "06_match_bjk_ts_ice.png", "04_dynamic_match_events.png", -1.8, (120, 220, 255), None),
+    ("tr-TR", "02_stats_career.png", "05_career_and_leaderboard.png", 0.0, (247, 195, 95), None),
+    ("tr-TR", "04_lucky_wheel.png", "06_daily_rewards_skins.png", 1.6, (74, 222, 128), None),
 ]
 
+# Global slots: ZERO debug shop screen! Slot 5 showcases crisp Ice Obsidian live arena & custom ball trails!
 SLOTS_GLOBAL = [
-    ("en-IN", "07_match_psg_rma_lava.png", "01_live_match_physics.png"),
-    ("en-IN", "01_home_match_setup.png", "02_232_teams_8_leagues.png"),
-    ("en-IN", "05_match_fb_gs_obsidian.png", "03_intense_derby_sim.png"),
-    ("en-IN", "02_stats_career.png", "04_career_and_leaderboard.png"),
-    ("en-IN", "03_shop_cosmetics.png", "05_custom_balls_crowns.png"),
-    ("en-IN", "04_lucky_wheel.png", "06_daily_wheel_offline.png"),
+    ("en-IN", "07_match_psg_rma_lava.png", "01_live_match_physics.png", -2.2, (247, 195, 95), 0),
+    ("en-IN", "01_home_match_setup.png", "02_232_teams_8_leagues.png", 2.0, (74, 222, 128), 1),
+    ("en-IN", "05_match_fb_gs_obsidian.png", "03_intense_derby_sim.png", 0.0, (188, 226, 255), 2),
+    ("en-IN", "02_stats_career.png", "04_career_and_leaderboard.png", -1.8, (247, 195, 95), None),
+    ("en-IN", "06_match_bjk_ts_ice.png", "05_custom_arenas_skins.png", 0.0, (120, 220, 255), None),
+    ("en-IN", "04_lucky_wheel.png", "06_daily_wheel_offline.png", 1.6, (74, 222, 128), None),
 ]
 
+# All 14 Google Play Store Locales (Short, punchy, thumbnail-legible 2-line headlines + high-contrast sublines)
 CAPTIONS = {
     "tr-TR": [
-        ("GERÇEK 2D FİZİK MOTORU", "36 saniyede bol gollü derbi simülasyonları"),
-        ("AVRUPA VE DÜNYA DEVLERİ", "Şampiyonlar sahnesi cebinde, internetsiz oyna"),
-        ("232 TAKIM VE 46 MİLLİ TAKIM", "8 dünya liginden istediğin eşleşmeyi kur"),
-        ("PENALTI BONUSU VE KARTLAR", "Son dakika geri dönüşleri ve dinamik uzatmalar"),
-        ("KÜRESEL LİDERLİK TABLOSU", "Kaptanını seç, gollerini ebstudyo.com'a taşı"),
-        ("ÖZEL TOPLAR VE ŞANS ÇARKI", "Obsidyen, Lav, Buz topları ve günlük görevler"),
+        ("GERÇEK 2D\nFİZİK MOTORU", "36 saniyede bol gollü derbi simülasyonları"),
+        ("AVRUPA VE\nDÜNYA DEVLERİ", "Şampiyonlar sahnesi cebinde, internetsiz oyna"),
+        ("232 TAKIM VE\n46 MİLLİ TAKIM", "8 dünya liginden istediğin eşleşmeyi kur"),
+        ("PENALTI BONUSU\nVE KARTLAR", "Son dakika geri dönüşleri ve dinamik uzatmalar"),
+        ("KÜRESEL LİDERLİK\nTABLOSU", "Kaptanını seç, gollerini ebstudyo.com'a taşı"),
+        ("ÖZEL TOPLAR VE\nŞANS ÇARKI", "Obsidyen, Lav, Buz arenaları ve günlük görevler"),
     ],
     "en-US": [
-        ("REAL 2D PHYSICS SOCCER", "Unscripted 36-second circular arena matches"),
-        ("232 CLUBS & 46 NATIONS", "Build any matchup across 8 world leagues"),
-        ("HIGH-SCORING DERBY CLASHES", "Cards, rotating goals & 3s Penalty Bonus"),
-        ("GLOBAL CLUB LEADERBOARD", "Name your captain & sync goals at ebstudyo.com"),
-        ("CUSTOM BALLS & CROWNS", "Unlock Lava, Ice, Neon & Obsidian skins"),
-        ("PLAY OFFLINE ANYTIME", "Daily quests, Lucky Wheel & zero Wi-Fi needed"),
+        ("REAL 2D PHYSICS\nSOCCER ARENA", "Unscripted 36-second circular arena matches"),
+        ("232 CLUBS &\n46 NATIONS", "Build any dream matchup across 8 world leagues"),
+        ("HIGH-SCORING\nDERBY CLASHES", "Cards, rotating goals & 3s Penalty Bonus"),
+        ("GLOBAL CLUB\nLEADERBOARD", "Name your captain & sync goals at ebstudyo.com"),
+        ("CUSTOM ARENAS\n& BALL SKINS", "Unlock Lava, Ice, Neon & Obsidian stadium themes"),
+        ("PLAY OFFLINE\nANYTIME", "Daily quests, Lucky Wheel & zero Wi-Fi needed"),
     ],
     "en-GB": [
-        ("REAL 2D PHYSICS FOOTBALL", "Unscripted 36-second circular arena matches"),
-        ("232 CLUBS & 46 NATIONS", "Create any fixture across 8 world leagues"),
-        ("FAST-PACED DERBY DRAMA", "Cards, rotating goals & 3s Penalty Bonus"),
-        ("GLOBAL CLUB LEADERBOARD", "Name your captain & sync goals at ebstudyo.com"),
-        ("CUSTOM BALLS & CROWNS", "Unlock Lava, Ice, Neon & Obsidian designs"),
-        ("PLAY OFFLINE ANYTIME", "Daily quests, Lucky Wheel & no data needed"),
+        ("REAL 2D PHYSICS\nFOOTBALL ARENA", "Unscripted 36-second circular pitch matches"),
+        ("232 CLUBS &\n46 NATIONS", "Create any fixture across 8 world leagues"),
+        ("FAST-PACED\nDERBY DRAMA", "Cards, rotating goals & 3s Penalty Bonus"),
+        ("GLOBAL CLUB\nLEADERBOARD", "Name your captain & sync goals at ebstudyo.com"),
+        ("CUSTOM ARENAS\n& BALL SKINS", "Unlock Lava, Ice, Neon & Obsidian pitch designs"),
+        ("PLAY OFFLINE\nANYTIME", "Daily quests, Lucky Wheel & zero data needed"),
     ],
     "en-IN": [
-        ("REAL 2D PHYSICS FOOTBALL", "Fast 36-second circular arena match simulator"),
-        ("232 CLUBS & 46 NATIONS", "Play dream fixtures across 8 world leagues"),
-        ("UNPREDICTABLE DERBY GOALS", "Cards, rotating goals & 3s Penalty Bonus"),
-        ("GLOBAL FAN LEADERBOARD", "Set your captain & sync goals at ebstudyo.com"),
-        ("UNLOCK BALLS & CROWNS", "Collect Lava, Ice, Gold & Obsidian skins"),
-        ("100% OFFLINE READY", "Lightweight build with Daily Quests & Wheel"),
+        ("REAL 2D PHYSICS\nFOOTBALL SIM", "Fast 36-second circular arena match simulator"),
+        ("232 CLUBS &\n46 NATIONS", "Play dream fixtures across 8 world leagues"),
+        ("UNPREDICTABLE\nDERBY GOALS", "Cards, rotating goals & 3s Penalty Bonus"),
+        ("GLOBAL FAN\nLEADERBOARD", "Set your captain & sync goals at ebstudyo.com"),
+        ("EPIC STADIUM\nTHEMES & SKINS", "Collect Lava, Ice, Gold & Obsidian match arenas"),
+        ("100% OFFLINE\nREADY TO PLAY", "Lightweight build with Daily Quests & Wheel"),
     ],
     "es-ES": [
-        ("FÍSICA 2D EN TIEMPO REAL", "Partidos verticales de 36 s llenos de goles"),
-        ("232 CLUBES Y 46 SELECCIONES", "Crea cualquier clásico en 8 ligas mundiales"),
-        ("REMONTADAS Y BONO PENALTI", "Tarjetas, tiempo añadido y porterías móviles"),
-        ("RANKING MUNDIAL DE CLUBES", "Elige capitán y suma goles en ebstudyo.com"),
-        ("BALONES Y CORONAS ÚNICAS", "Desbloquea Lava, Hielo, Neón y Obsidiana"),
-        ("JUEGA OFFLINE SIN DATOS", "Misiones diarias y Ruleta sin conexión"),
+        ("FÍSICA 2D EN\nTIEMPO REAL", "Partidos verticales de 36 s llenos de goles"),
+        ("232 CLUBES Y\n46 SELECCIONES", "Crea cualquier clásico en 8 ligas mundiales"),
+        ("REMONTADAS Y\nBONO PENALTI", "Tarjetas, tiempo añadido y porterías móviles"),
+        ("RANKING MUNDIAL\nDE CLUBES", "Elige capitán y suma goles en ebstudyo.com"),
+        ("ESTADIOS Y\nBALONES ÚNICOS", "Desbloquea arenas Lava, Hielo, Neón y Obsidiana"),
+        ("JUEGA OFFLINE\nSIN DATOS", "Misiones diarias y Ruleta sin conexión"),
     ],
     "es-419": [
-        ("FÍSICA 2D EN TIEMPO REAL", "Partidos rápidos de 36 s llenos de goles"),
-        ("232 CLUBES Y 46 SELECCIONES", "Arma cualquier clásico en 8 ligas del mundo"),
-        ("REMONTADAS Y BONO DE PENAL", "Tarjetas, alargue dinámico y arcos móviles"),
-        ("RANKING MUNDIAL DE HINCHADAS", "Pon tu nombre de capitán y sube en ebstudyo.com"),
-        ("BALONES Y CORONAS", "Consigue diseños Lava, Hielo, Oro y Obsidiana"),
-        ("JUEGA OFFLINE SIN INTERNET", "Partidas al instante con una sola mano"),
+        ("FÍSICA 2D EN\nTIEMPO REAL", "Partidos rápidos de 36 s llenos de goles"),
+        ("232 CLUBES Y\n46 SELECCIONES", "Arma cualquier clásico en 8 ligas del mundo"),
+        ("REMONTADAS Y\nBONO DE PENAL", "Tarjetas, alargue dinámico y arcos móviles"),
+        ("RANKING MUNDIAL\nDE HINCHADAS", "Pon tu nombre de capitán en ebstudyo.com"),
+        ("ARENAS Y BALONES\nESPECIALES", "Consigue estilos Lava, Hielo, Oro y Obsidiana"),
+        ("JUEGA OFFLINE\nSIN INTERNET", "Partidas al instante con una sola mano"),
     ],
     "pt-BR": [
-        ("FÍSICA 2D EM TEMPO REAL", "Partidas rápidas de 36s cheias de gols"),
-        ("232 CLUBES E 46 SELEÇÕES", "Simule qualquer clássico em 8 ligas mundiais"),
-        ("VIRADAS E BÔNUS DE PÊNALTI", "Cartões, acréscimos e gols em movimento"),
-        ("RANKING MUNDIAL DE TORCIDAS", "Seja o capitão e some gols em ebstudyo.com"),
-        ("BOLAS E COROAS ESPECIAIS", "Desbloqueie Lava, Gelo, Neon e Obsidiana"),
-        ("JOGUE OFFLINE SEM INTERNET", "Missões diárias e Roleta em qualquer lugar"),
+        ("FÍSICA 2D EM\nTEMPO REAL", "Partidas rápidas de 36s cheias de gols"),
+        ("232 CLUBES E\n46 SELEÇÕES", "Simule qualquer clássico em 8 ligas mundiais"),
+        ("VIRADAS E BÔNUS\nDE PÊNALTI", "Cartões, acréscimos e gols em movimento"),
+        ("RANKING MUNDIAL\nDE TORCIDAS", "Seja o capitão e some gols em ebstudyo.com"),
+        ("ARENAS E BOLAS\nESPECIAIS", "Desbloqueie temas Lava, Gelo, Neon e Obsidiana"),
+        ("JOGUE OFFLINE\nSEM INTERNET", "Missões diárias e Roleta em qualquer lugar"),
+    ],
+    "pt-PT": [
+        ("FÍSICA 2D EM\nTEMPO REAL", "Desafios rápidos de 36s repletos de golos"),
+        ("232 CLUBES E\n46 SELEÇÕES", "Cria qualquer dérbi em 8 ligas mundiais"),
+        ("REVIRAVOLTAS E\nBÓNUS PENÁLTI", "Cartões, compensação e balizas giratórias"),
+        ("RANKING MUNDIAL\nDE CLUBES", "Escolhe o capitão e soma golos em ebstudyo.com"),
+        ("ARENAS E BOLAS\nEXCLUSIVAS", "Desbloqueia Lava, Gelo, Néon e Obsidiana"),
+        ("JOGA OFFLINE\nEM QUALQUER LUGAR", "Missões diárias e Roda da Sorte sem Wi-Fi"),
     ],
     "it-IT": [
-        ("FISICA 2D IN TEMPO REALE", "Sfide verticali da 36 secondi ricche di gol"),
-        ("232 CLUB E 46 NAZIONALI", "Crea qualsiasi derby in 8 campionati mondiali"),
-        ("RIMONTE E BONUS RIGORE", "Cartellini, recupero dinamico e porte mobili"),
-        ("CLASSIFICA MONDIALE CLUB", "Scegli il capitano e scala ebstudyo.com"),
-        ("PALLONI E CORONE SPECIALI", "Sblocca Lava, Ghiaccio, Neon e Ossidiana"),
-        ("GIOCA OFFLINE OVUNQUE", "Missioni giornaliere e Ruota senza rete dati"),
+        ("FISICA 2D IN\nTEMPO REALE", "Sfide verticali da 36 secondi ricche di gol"),
+        ("232 CLUB E\n46 NAZIONALI", "Crea qualsiasi derby in 8 campionati mondiali"),
+        ("RIMONTE E\nBONUS RIGORE", "Cartellini, recupero dinamico e porte mobili"),
+        ("CLASSIFICA\nMONDIALE CLUB", "Scegli il capitano e scala ebstudyo.com"),
+        ("ARENE E PALLONI\nSPECIALI", "Sblocca stadi Lava, Ghiaccio, Neon e Ossidiana"),
+        ("GIOCA OFFLINE\nOVUNQUE", "Missioni giornaliere e Ruota senza rete dati"),
+    ],
+    "de-DE": [
+        ("ECHTE 2D-PHYSIK\nFUSSBALL-ARENA", "Spannende 36-Sekunden-Spiele voller Tore"),
+        ("232 KLUBS &\n46 NATIONEN", "Erstelle jedes Derby aus 8 Weltligen"),
+        ("PACKENDE\nDERBY-DRAMATIK", "Karten, Nachspielzeit & Elfmeter-Bonus"),
+        ("WELTWEITE\nKLUB-RANGLISTE", "Wähle deinen Kapitän auf ebstudyo.com"),
+        ("STADION-THEMEN\n& BALL-SKINS", "Lava, Eis, Neon & Obsidian freischalten"),
+        ("100% OFFLINE\nSPIELBAR", "Tägliche Quests & Glücksrad ohne WLAN"),
+    ],
+    "fr-FR": [
+        ("PHYSIQUE 2D EN\nTEMPS RÉEL", "Matchs rapides de 36 s remplis de buts"),
+        ("232 CLUBS ET\n46 NATIONS", "Crée tous les derbys dans 8 ligues mondiales"),
+        ("REMONTADAS ET\nBONUS PENALTY", "Cartons, arrêts de jeu et buts rotatifs"),
+        ("CLASSEMENT\nMONDIAL CLUBS", "Choisis ton capitaine sur ebstudyo.com"),
+        ("ARÈNES ET BALLONS\nUNIQUES", "Débloque Lave, Glace, Néon et Obsidienne"),
+        ("JOUE HORS LIGNE\nPARTOUT", "Missions quotidiennes et Roue sans Wi-Fi"),
+    ],
+    "id": [
+        ("FISIKA 2D NYATA\nARENA SEPAK BOLA", "Laga cepat 36 detik penuh gol tak terduga"),
+        ("232 KLUB &\n46 TIMNAS DUNIA", "Buat laga impian dari 8 liga top dunia"),
+        ("DRAMA DERBY &\nBONUS PENALTI", "Kartu, perpanjangan waktu & gawang berputar"),
+        ("PAPAN PERINGKAT\nKLUB GLOBAL", "Pilih kapten & kumpulkan gol di ebstudyo.com"),
+        ("TEMA ARENA &\nSKIN BOLA KEREN", "Buka arena Lava, Es, Neon & Obsidian"),
+        ("MAIN OFFLINE\nKAPAN SAJA", "Misi harian & Roda Keberuntungan tanpa kuota"),
+    ],
+    "ar": [
+        ("فيزياء 2D حقيقية\nساحة كرة القدم", "مباريات سريعة في 36 ثانية مليئة بالأهداف"),
+        ("232 نادياً\nو46 منتخباً", "اصنع أي ديربي عبر 8 دوريات عالمية"),
+        ("إثارة الديربي\nوركلات الجزاء", "بطاقات ووقت إضافي وأهداف دوارة حماسية"),
+        ("ترتيب الأندية\nالعالمي المباشر", "اختر قائدك وارفع أهدافك على ebstudyo.com"),
+        ("ملاعب وأشكال\nكرات مخصصة", "افتح تصاميم الحمم والجليد والنيون والأوبسيديان"),
+        ("العب بدون إنترنت\nفي أي وقت", "مهام يومية وعجلة الحظ بدون الحاجة للواي فاي"),
+    ],
+    "nl-NL": [
+        ("ECHTE 2D-FYSICA\nVOETBALARENA", "Snelle wedstrijden van 36s vol doelpunten"),
+        ("232 CLUBS &\n46 LANDENTEAMS", "Speel elke derby uit 8 wereldcompetities"),
+        ("SPANNING, KAARTEN\n& PENALTYBONUS", "Blessuretijd, comebacks & draaiend doel"),
+        ("WERELDWIJDE\nCLUBRANGLIJST", "Kies je aanvoerder en scoor op ebstudyo.com"),
+        ("UNIEKE ARENA'S\n& BAL-SKINS", "Ontgrendel Lava, IJs, Neon & Obsidiaan"),
+        ("ALTIJD OFFLINE\nTE SPELEN", "Dagelijkse missies & Rad zonder wifi"),
+    ],
+}
+
+# Landscape Featuring Screenshots (1920x1080 RGB): 3 for tr-TR, 3 for en-US
+LANDSCAPE_SPECS = {
+    "tr-TR": [
+        (
+            "01_landscape_derby_physics.png",
+            "tr-TR", "05_match_fb_gs_obsidian.png", "07_match_psg_rma_lava.png",
+            "GERÇEK 2D FİZİK\nFUTBOL ARENASI",
+            "36 saniyede dinamik derbi simülasyonları, dönen kale ve anlık gol heyecanı",
+            (74, 222, 128),
+        ),
+        (
+            "02_landscape_232_teams.png",
+            "tr-TR", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 KULÜP VE\n46 MİLLİ TAKIM",
+            "Süper Lig, Avrupa devleri ve milli takımlarla istediğin maçı internetsiz kur",
+            (247, 195, 95),
+        ),
+        (
+            "03_landscape_career_rewards.png",
+            "tr-TR", "02_stats_career.png", "04_lucky_wheel.png",
+            "KARİYER, ÇARK VE\nLİDERLİK TABLOSU",
+            "Kaptanını belirle, özel toplar kazan ve kulübünü ebstudyo.com zirvesine taşı",
+            (188, 226, 255),
+        ),
+    ],
+    "en-US": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "REAL 2D PHYSICS\nSOCCER ARENA",
+            "Unscripted 36-second circular arena clashes with rotating goals & penalty drama",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 CLUBS &\n46 NATIONAL TEAMS",
+            "Build any dream rivalry across 8 world leagues and play 100% offline anytime",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "CAREER STATS &\nGLOBAL LEADERBOARD",
+            "Track every match, spin the Daily Lucky Wheel, and sync club goals at ebstudyo.com",
+            (188, 226, 255),
+        ),
     ],
 }
 
@@ -129,104 +259,375 @@ def load_font(candidates, size):
     return ImageFont.load_default()
 
 
-def make_vertical_bg(w, h, top_rgb, bot_rgb):
-    base = Image.new("RGB", (w, h), top_rgb)
-    draw = ImageDraw.Draw(base)
-    for y in range(h):
-        t = y / max(1, h - 1)
-        r = int(top_rgb[0] + (bot_rgb[0] - top_rgb[0]) * t)
-        g = int(top_rgb[1] + (bot_rgb[1] - top_rgb[1]) * t)
-        b = int(top_rgb[2] + (bot_rgb[2] - top_rgb[2]) * t)
-        draw.line([(0, y), (w, y)], fill=(r, g, b))
-    return base
-
-
-def fit_font(draw, text, candidates, start_size, min_size, max_width):
+def fit_multiline_font(draw, lines, candidates, start_size, min_size, max_width):
     size = start_size
     while size >= min_size:
         font = load_font(candidates, size)
-        bbox = draw.textbbox((0, 0), text, font=font)
-        if (bbox[2] - bbox[0]) <= max_width:
+        max_w = max(draw.textbbox((0, 0), ln, font=font)[2] - draw.textbbox((0, 0), ln, font=font)[0] for ln in lines)
+        if max_w <= max_width:
             return font
         size -= 2
     return load_font(candidates, min_size)
 
 
-def rounded_mask(size, radius):
-    mask = Image.new("L", size, 0)
-    d = ImageDraw.Draw(mask)
-    d.rounded_rectangle([0, 0, size[0] - 1, size[1] - 1], radius=radius, fill=255)
-    return mask
+def clean_raw_screenshot(raw_path: str) -> Image.Image:
+    im = Image.open(raw_path).convert("RGBA")
+    fname = os.path.basename(raw_path)
+    if fname in MENU_CROP_FILES and im.height >= 2000:
+        # Remove top 126px debug/VIP banner cleanly so only crisp game UI remains
+        im = im.crop((0, 126, im.width, im.height))
+    return im
 
 
-def render_card(raw_path: str, out_path: str, headline: str, subline: str):
-    canvas = make_vertical_bg(CANVAS_W, CANVAS_H, BG_TOP, BG_BOTTOM)
+def make_stadium_canvas(w: int, h: int, accent_rgb: tuple, panoramic_idx=None) -> Image.Image:
+    """Builds Bol Gol Futbol's signature #10383E -> #0F1834 stadium night floodlight canvas."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    ny = yy / max(1.0, h - 1.0)
+    nx = xx / max(1.0, w - 1.0)
+
+    # Rich vertical stadium depth (#10383E upper floodlight turf -> #0F1834 deep night navy)
+    top_col = np.array([16.0, 56.0, 62.0], dtype=np.float32)
+    bot_col = np.array([15.0, 24.0, 52.0], dtype=np.float32)
+    bg = top_col * (1.0 - ny[:, :, None] ** 0.85) + bot_col * (ny[:, :, None] ** 0.85)
+
+    # Top stadium floodlight beams sweeping diagonally
+    beam1 = np.exp(-(((nx - 0.16) * 0.82 - (ny - 0.04) * 0.52) / 0.28) ** 2) * np.exp(-ny * 1.45)
+    beam2 = np.exp(-(((nx - 0.86) * 0.82 + (ny - 0.04) * 0.52) / 0.28) ** 2) * np.exp(-ny * 1.45)
+    beams = (beam1 + beam2) * 0.34
+    bg[:, :, 0] += beams * (28.0 + accent_rgb[0] * 0.14)
+    bg[:, :, 1] += beams * (72.0 + accent_rgb[1] * 0.16)
+    bg[:, :, 2] += beams * (98.0 + accent_rgb[2] * 0.16)
+
+    # Soft accent stadium glow positioned behind the device center
+    glow = np.exp(-(((nx - 0.50) / 0.56) ** 2 + ((ny - 0.58) / 0.38) ** 2) * 1.65) * 0.24
+    bg[:, :, 0] += glow * accent_rgb[0]
+    bg[:, :, 1] += glow * accent_rgb[1]
+    bg[:, :, 2] += glow * accent_rgb[2]
+
+    # Subtle matte noise to prevent gradient banding
+    bg += np.random.default_rng(1080 + (panoramic_idx or 9)).normal(0.0, 1.3, size=(h, w, 1)).astype(np.float32)
+    canvas = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    # Subtle chalk stadium pitch geometry (continuous panoramic arc across Slides 0 -> 1 -> 2!)
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    chalk = (210, 240, 255, 22)
+    chalk_accent = (*accent_rgb, 36)
+
+    if panoramic_idx is not None and w == CANVAS_W:
+        # Giant continuous circular arena chalk arc spanning 3 slides (3240px total width)
+        # Global center sits at X = 1620 (center of Slide 2), Y = 1240, radius = 1280
+        gx_off = panoramic_idx * w
+        acx = 1620 - gx_off
+        acy = 1260
+        ar = 1220
+        od.ellipse([acx - ar, acy - ar, acx + ar, acy + ar], outline=chalk_accent, width=6)
+        od.ellipse([acx - ar + 46, acy - ar + 46, acx + ar - 46, acy + ar - 46], outline=chalk, width=3)
+        # Midfield horizontal chalk line flowing across all 3 slides
+        od.line([(0, 1260), (w, 1260)], fill=chalk, width=3)
+        # Center circle visible on Slide 2
+        od.ellipse([acx - 240, acy - 240, acx + 240, acy + 240], outline=chalk, width=4)
+    else:
+        # Subtle asymmetric tactical circle & diagonal lines
+        od.ellipse([int(w * 0.12), int(h * 0.34), int(w * 0.88), int(h * 0.34 + w * 0.76)], outline=chalk, width=4)
+        od.line([(0, int(h * 0.62)), (w, int(h * 0.44))], fill=chalk_accent, width=4)
+
+    canvas.alpha_composite(overlay)
+    return canvas
+
+
+def build_bezel_device(raw_img: Image.Image, target_w: int, target_h: int, accent_rgb: tuple, radius: int = 44) -> Image.Image:
+    """Wraps a real game screenshot in a sleek modern bezel-less phone chassis with subtle metallic rim."""
+    bezel = 12
+    fw = target_w + bezel * 2
+    fh = target_h + bezel * 2
+    pad = 54
+    cw, ch = fw + pad * 2, fh + pad * 2
+
+    comp = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+
+    # Deep layered drop shadow + subtle accent rim ambient glow
+    sh = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    sd.rounded_rectangle([pad - 4, pad + 18, pad + fw + 4, pad + fh + 22], radius=radius + bezel, fill=(4, 8, 18, 185))
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=22))
+    comp.alpha_composite(sh)
+
+    rim_glow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(rim_glow).rounded_rectangle(
+        [pad - 3, pad - 3, pad + fw + 3, pad + fh + 3],
+        radius=radius + bezel + 3,
+        outline=(*accent_rgb, 110),
+        width=8,
+    )
+    comp.alpha_composite(rim_glow.filter(ImageFilter.GaussianBlur(radius=10)))
+
+    # Outer metallic rim + obsidian bezel
+    fd = ImageDraw.Draw(comp)
+    fd.rounded_rectangle([pad - 3, pad - 3, pad + fw + 3, pad + fh + 3], radius=radius + bezel + 2, fill=(130, 165, 190, 210))
+    fd.rounded_rectangle([pad, pad, pad + fw, pad + fh], radius=radius + bezel, fill=(10, 16, 28, 255))
+
+    # Supersampled rounded mask for crisp antialiasing
+    ss = 2
+    mask_hi = Image.new("L", (target_w * ss, target_h * ss), 0)
+    ImageDraw.Draw(mask_hi).rounded_rectangle([0, 0, target_w * ss - 1, target_h * ss - 1], radius=radius * ss, fill=255)
+    mask = mask_hi.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    resized = raw_img.resize((target_w, target_h), Image.Resampling.LANCZOS).convert("RGBA")
+    resized.putalpha(mask)
+    comp.alpha_composite(resized, (pad + bezel, pad + bezel))
+
+    # Subtle top-edge screen glass specular line
+    hl = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(hl).rounded_rectangle(
+        [pad + bezel, pad + bezel, pad + bezel + target_w - 1, pad + bezel + target_h - 1],
+        radius=radius,
+        outline=(255, 255, 255, 42),
+        width=2,
+    )
+    comp.alpha_composite(hl)
+    return comp
+
+
+def render_portrait_card(raw_path: str, out_path: str, headline: str, subline: str, locale: str, tilt_deg: float, accent_rgb: tuple, panoramic_idx):
+    canvas = make_stadium_canvas(CANVAS_W, CANVAS_H, accent_rgb, panoramic_idx=panoramic_idx)
     draw = ImageDraw.Draw(canvas)
 
-    max_text_w = CANVAS_W - 100
-    # Use Segoe UI Bold when Turkish dotted capital İ or romance accents need crisp rendering if Teko lacks any glyph,
-    # Note: Teko-Bold supports Latin-Ext, but let's check width cleanly.
-    h_font = fit_font(draw, headline, FONT_HEADLINE_CANDIDATES, start_size=82, min_size=52, max_width=max_text_w)
-    s_font = fit_font(draw, subline, FONT_SUB_CANDIDATES, start_size=36, min_size=26, max_width=max_text_w)
+    header_bottom = 358
+    if locale == "ar":
+        # Native DirectWrite/HarfBuzz RTL rendering via headless Edge
+        h_lines = headline.split("\n")
+        block_lines = []
+        for idx, hl in enumerate(h_lines):
+            block_lines.append({
+                "text": hl,
+                "size": 68,
+                "color": "#F5F3EA" if idx == 0 else "#F7C35F",
+                "weight": 900,
+                "margin_top": 0 if idx == 0 else 4,
+                "line_height": 1.15,
+            })
+        block_lines.append({
+            "text": subline,
+            "size": 34,
+            "color": "#BCE2FF",
+            "weight": 700,
+            "margin_top": 18,
+            "line_height": 1.25,
+        })
+        ar_im = render_rtl_text_block(block_lines, width=980, height=310, align="center")
+        canvas.alpha_composite(ar_im, (50, 34))
+    else:
+        max_w = CANVAS_W - 110
+        h_lines = headline.split("\n")
+        h_font = fit_multiline_font(draw, h_lines, FONT_HEADLINE_CANDIDATES, start_size=98, min_size=62, max_width=max_w)
+        s_font = fit_multiline_font(draw, [subline], FONT_SUB_CANDIDATES, start_size=34, min_size=24, max_width=max_w)
 
-    hb = draw.textbbox((0, 0), headline, font=h_font)
-    hw, hh = hb[2] - hb[0], hb[3] - hb[1]
-    hx = (CANVAS_W - hw) // 2 - hb[0]
-    hy = 56 - hb[1]
-    draw.text((hx, hy), headline, font=h_font, fill=TEXT_WHITE)
+        txt_layer = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
+        td = ImageDraw.Draw(txt_layer)
+        sh_layer = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh_layer)
 
-    sb = draw.textbbox((0, 0), subline, font=s_font)
-    sw, sh = sb[2] - sb[0], sb[3] - sb[1]
-    sx = (CANVAS_W - sw) // 2 - sb[0]
-    sy = 56 + hh + 22 - sb[1]
-    draw.text((sx, sy), subline, font=s_font, fill=TEXT_ACCENT)
+        cur_y = 58
+        for idx, ln in enumerate(h_lines):
+            hb = td.textbbox((0, 0), ln, font=h_font, stroke_width=4)
+            hw, hh = hb[2] - hb[0], hb[3] - hb[1]
+            hx = (CANVAS_W - hw) // 2 - hb[0]
+            hy = cur_y - hb[1]
+            col = (*TEXT_CREAM, 255) if idx == 0 else (*TEXT_GOLD, 255)
+            sd.text((hx, hy + 6), ln, font=h_font, fill=(6, 12, 24, 210), stroke_width=5, stroke_fill=(6, 12, 24, 210))
+            td.text((hx, hy), ln, font=h_font, fill=col, stroke_width=3, stroke_fill=(10, 18, 38, 255))
+            cur_y += hh + 12
 
-    # Place rounded device screenshot cleanly below header with generous bottom breathing room
-    raw = Image.open(raw_path).convert("RGBA")
-    avail_h = CANVAS_H - HEADER_H - 46
-    avail_w = CANVAS_W - 110
+        # Compact gold/emerald accent divider bar
+        bar_w = 136
+        bar_y = cur_y + 10
+        td.rounded_rectangle([(CANVAS_W - bar_w) // 2, bar_y, (CANVAS_W + bar_w) // 2, bar_y + 6], radius=3, fill=(*accent_rgb, 235))
+
+        sb = td.textbbox((0, 0), subline, font=s_font)
+        sw = sb[2] - sb[0]
+        sx = (CANVAS_W - sw) // 2 - sb[0]
+        sy = bar_y + 22 - sb[1]
+        sd.text((sx, sy + 3), subline, font=s_font, fill=(6, 12, 24, 195))
+        td.text((sx, sy), subline, font=s_font, fill=(*TEXT_BABY_BLUE, 255))
+
+        canvas.alpha_composite(sh_layer.filter(ImageFilter.GaussianBlur(radius=6)))
+        canvas.alpha_composite(txt_layer)
+
+    # Clean raw screenshot inside modern bezel-less phone chassis
+    raw = clean_raw_screenshot(raw_path)
+    avail_h = CANVAS_H - header_bottom - 58
+    avail_w = CANVAS_W - (170 if abs(tilt_deg) > 0.1 else 135)
     scale = min(avail_w / raw.width, avail_h / raw.height)
-    target_w = int(round(raw.width * scale))
-    target_h = int(round(raw.height * scale))
-    resized = raw.resize((target_w, target_h), Image.Resampling.LANCZOS)
+    tw = int(round(raw.width * scale))
+    th = int(round(raw.height * scale))
 
-    radius = 34
-    mask = rounded_mask((target_w, target_h), radius)
+    device = build_bezel_device(raw, tw, th, accent_rgb, radius=42)
+    if abs(tilt_deg) > 0.05:
+        device = device.rotate(tilt_deg, resample=Image.Resampling.BICUBIC, expand=True)
 
-    px = (CANVAS_W - target_w) // 2
-    py = HEADER_H + (avail_h - target_h) // 2
-
-    # Single subtle elevation shadow (R-12: hierarchy separation between phone frame and dark slate canvas)
-    shadow = Image.new("RGBA", (target_w + 40, target_h + 40), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    sd.rounded_rectangle([20, 24, 20 + target_w, 24 + target_h], radius=radius, fill=(0, 0, 0, 135))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=12))
-    canvas.paste(shadow.convert("RGB"), (px - 20, py - 16), shadow.split()[3])
-
-    # Subtle 3px device border frame
-    border_box = [px - 3, py - 3, px + target_w + 2, py + target_h + 2]
-    draw.rounded_rectangle(border_box, radius=radius + 3, fill=FRAME_BORDER)
-
-    canvas.paste(resized.convert("RGB"), (px, py), mask)
+    dx = (CANVAS_W - device.width) // 2
+    dy = header_bottom + (CANVAS_H - header_bottom - device.height) // 2 + 8
+    canvas.alpha_composite(device, (dx, dy))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    canvas.save(out_path, format="PNG", optimize=True)
+    out_rgb = canvas.convert("RGB")
+    out_rgb.save(out_path, format="PNG", optimize=True)
+
+
+def render_landscape_card(locale: str, out_path: str, raw_folder: str, fg_file: str, bg_file: str, headline: str, subline: str, accent_rgb: tuple):
+    canvas = make_stadium_canvas(LAND_W, LAND_H, accent_rgb, panoramic_idx=None)
+    draw = ImageDraw.Draw(canvas)
+
+    # Left Broadcast Typography Zone (X: 88..890)
+    left_x = 92
+    eyebrow_font = load_font(FONT_HEADLINE_CANDIDATES, 54)
+    h_lines = headline.split("\n")
+    h_font = fit_multiline_font(draw, h_lines, FONT_HEADLINE_CANDIDATES, start_size=124, min_size=82, max_width=810)
+    s_font = load_font(FONT_SUB_CANDIDATES, 34)
+
+    txt = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt)
+    sh = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+
+    # Brand eyebrow wordmark (plain typography, NO AI pill badge)
+    td.text((left_x, 152), "BOL GOL FUTBOL", font=eyebrow_font, fill=(*accent_rgb, 255))
+
+    cur_y = 228
+    for idx, ln in enumerate(h_lines):
+        hb = td.textbbox((0, 0), ln, font=h_font, stroke_width=4)
+        hh = hb[3] - hb[1]
+        hy = cur_y - hb[1]
+        col = (*TEXT_CREAM, 255) if idx == 0 else (*TEXT_GOLD, 255)
+        sd.text((left_x, hy + 8), ln, font=h_font, fill=(6, 12, 24, 210), stroke_width=6, stroke_fill=(6, 12, 24, 210))
+        td.text((left_x, hy), ln, font=h_font, fill=col, stroke_width=4, stroke_fill=(10, 18, 38, 255))
+        cur_y += hh + 14
+
+    # Accent divider bar
+    bar_y = cur_y + 18
+    td.rounded_rectangle([left_x, bar_y, left_x + 190, bar_y + 7], radius=3, fill=(*accent_rgb, 240))
+
+    # Wrapped subline cleanly under bar (max width 760px)
+    words = subline.split()
+    wrapped = []
+    line = ""
+    for w in words:
+        test = (line + " " + w).strip()
+        if td.textbbox((0, 0), test, font=s_font)[2] <= 760:
+            line = test
+        else:
+            wrapped.append(line)
+            line = w
+    if line:
+        wrapped.append(line)
+
+    sy = bar_y + 34
+    for wln in wrapped:
+        sd.text((left_x, sy + 3), wln, font=s_font, fill=(6, 12, 24, 195))
+        td.text((left_x, sy), wln, font=s_font, fill=(*TEXT_BABY_BLUE, 255))
+        sy += 48
+
+    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=8)))
+    canvas.alpha_composite(txt)
+
+    # Official transparent EB Stüdyo seal bottom-left
+    if os.path.exists(EB_HORIZ_LOGO):
+        eb = Image.open(EB_HORIZ_LOGO).convert("RGBA")
+        bbox = eb.getbbox()
+        if bbox:
+            eb = eb.crop(bbox)
+        ew = 275
+        eh = int(round(eb.height * (ew / eb.width)))
+        eb = eb.resize((ew, eh), Image.Resampling.LANCZOS)
+        canvas.alpha_composite(eb, (left_x, LAND_H - eh - 74))
+
+    # Right Dual-Device Showcase Zone (X: 930..1865)
+    raw_bg = clean_raw_screenshot(os.path.join(RAW_DIR, raw_folder, bg_file))
+    raw_fg = clean_raw_screenshot(os.path.join(RAW_DIR, raw_folder, fg_file))
+
+    bg_dev = build_bezel_device(raw_bg, 382, int(round(382 * (raw_bg.height / raw_bg.width))), (188, 226, 255), radius=34)
+    bg_dev = bg_dev.rotate(-6.5, resample=Image.Resampling.BICUBIC, expand=True)
+
+    fg_dev = build_bezel_device(raw_fg, 442, int(round(442 * (raw_fg.height / raw_fg.width))), accent_rgb, radius=38)
+    fg_dev = fg_dev.rotate(3.5, resample=Image.Resampling.BICUBIC, expand=True)
+
+    # Compose back device slightly right-down, front hero device crisp left-center of right zone
+    canvas.alpha_composite(bg_dev, (1330, 128))
+    canvas.alpha_composite(fg_dev, (955, 42))
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    canvas.convert("RGB").save(out_path, format="PNG", optimize=True)
+
+
+def refresh_webfutbol_screens():
+    if not os.path.isdir(WEBFUTBOL_ASSETS):
+        return
+    # 4 clean high-res current tr-TR gameplay/menu screens for webfutbol carousel
+    picks = [
+        ("store-screen-1", os.path.join(RAW_DIR, "tr-TR", "05_match_fb_gs_obsidian.png")),
+        ("store-screen-2", os.path.join(RAW_DIR, "tr-TR", "01_home_match_setup.png")),
+        ("store-screen-3", os.path.join(RAW_DIR, "tr-TR", "07_match_psg_rma_lava.png")),
+        ("store-screen-4", os.path.join(RAW_DIR, "tr-TR", "02_stats_career.png")),
+    ]
+    for slug, src in picks:
+        if not os.path.exists(src):
+            continue
+        im = clean_raw_screenshot(src).convert("RGB")
+        # Maintain crisp portrait ratio (450x960 / 360x768 / 240x512 matching existing srcset widths)
+        for w, h in [(450, 960), (360, 768), (240, 512)]:
+            # Center-crop to exact target aspect ratio so zero stretching
+            src_ratio = im.width / im.height
+            tgt_ratio = w / h
+            if src_ratio > tgt_ratio:
+                nw = int(round(im.height * tgt_ratio))
+                x0 = (im.width - nw) // 2
+                cropped = im.crop((x0, 0, x0 + nw, im.height))
+            else:
+                nh = int(round(im.width / tgt_ratio))
+                y0 = (im.height - nh) // 2
+                cropped = im.crop((0, y0, im.width, y0 + nh))
+            res = cropped.resize((w, h), Image.Resampling.LANCZOS)
+            res.save(os.path.join(WEBFUTBOL_ASSETS, f"{slug}-{w}w.webp"), "WEBP", quality=88, method=6)
+            if w == 450:
+                res.save(os.path.join(WEBFUTBOL_ASSETS, f"{slug}.jpg"), "JPEG", quality=90, optimize=True)
+    print(f"[SYNC] Refreshed webfutbol store-screen-1..4 (.jpg + responsive .webp) in {WEBFUTBOL_ASSETS}")
 
 
 def generate_all():
-    total = 0
+    p_count = 0
     for locale, caption_list in CAPTIONS.items():
         slots = SLOTS_TR if locale == "tr-TR" else SLOTS_GLOBAL
         assert len(slots) == len(caption_list), f"Slot mismatch for {locale}"
-        for idx, (src_folder, src_file, out_name) in enumerate(slots):
+        # Clean obsolete slug filenames if any (e.g. old 05_custom_balls_crowns.png)
+        loc_dir = os.path.join(OUT_PORTRAIT_DIR, locale)
+        os.makedirs(loc_dir, exist_ok=True)
+        expected_names = {s[2] for s in slots}
+        for existing in os.listdir(loc_dir):
+            if existing.endswith(".png") and existing not in expected_names:
+                os.remove(os.path.join(loc_dir, existing))
+
+        for idx, (src_folder, src_file, out_name, tilt_deg, accent_rgb, pan_idx) in enumerate(slots):
             raw_path = os.path.join(RAW_DIR, src_folder, src_file)
             if not os.path.exists(raw_path):
                 raise FileNotFoundError(f"Missing raw screenshot: {raw_path}")
-            out_path = os.path.join(OUT_DIR, locale, out_name)
+            out_path = os.path.join(loc_dir, out_name)
             headline, subline = caption_list[idx]
-            render_card(raw_path, out_path, headline, subline)
-            total += 1
-    print(f"[PASS] Generated {total} captioned 1080x1920 screenshots across {len(CAPTIONS)} locales in {OUT_DIR}")
+            render_portrait_card(raw_path, out_path, headline, subline, locale, tilt_deg, accent_rgb, pan_idx)
+            p_count += 1
+        print(f"[{locale:6s}] Rendered 6 portrait 1080x1920 RGB screenshots -> {loc_dir}")
+
+    l_count = 0
+    for locale, specs in LANDSCAPE_SPECS.items():
+        loc_dir = os.path.join(OUT_LANDSCAPE_DIR, locale)
+        for out_name, raw_folder, fg_file, bg_file, headline, subline, accent_rgb in specs:
+            out_path = os.path.join(loc_dir, out_name)
+            render_landscape_card(locale, out_path, raw_folder, fg_file, bg_file, headline, subline, accent_rgb)
+            l_count += 1
+        print(f"[{locale:6s}] Rendered {len(specs)} landscape 1920x1080 RGB screenshots -> {loc_dir}")
+
+    refresh_webfutbol_screens()
+    print(f"[PASS] Generated {p_count} portrait (14x6) + {l_count} landscape (2x3) RGB screenshots.")
 
 
 if __name__ == "__main__":

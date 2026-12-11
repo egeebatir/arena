@@ -540,6 +540,116 @@ def test_random_team_sync_and_elite_price_collision_fix():
     print("PASS: Random team button syncs Home/Away league filters and scrolls each column to its selected team!")
     return True
 
+def test_remote_ad_recovery_and_button_restoration():
+    print("\n--- Testing Zero-APK Remote Ad-Recovery, Button Restoration & Integrity ---")
+    with open(r"c:\Users\egebatir\Documents\futbol\Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+    with open(r"c:\Users\egebatir\Documents\futbol\main_menu.gd", "r", encoding="utf-8") as f:
+        m_content = f.read()
+    with open(r"c:\Users\egebatir\Documents\futbol\pitch.gd", "r", encoding="utf-8") as f:
+        p_content = f.read()
+
+    # 1. Global.gd remote ad config constants, getters, cache, UTC parsing, resume refresh
+    req_global = [
+        'const AD_CONFIG_URL: String = "https://www.ebstudyo.com/api/ad_config.json"',
+        "const DEFAULT_ADS_ENABLED: bool = false",
+        "const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = true",
+        "signal ad_config_updated(ads_active: bool, promo_active: bool)",
+        "func _parse_iso_utc_to_unix(iso_str: String) -> int:",
+        "func is_ads_enabled() -> bool:",
+        "func is_banner_ads_enabled() -> bool:",
+        "func is_interstitial_ads_enabled() -> bool:",
+        "func is_rewarded_ads_enabled() -> bool:",
+        "func is_unlimited_matches_promo_active() -> bool:",
+        "min_version_code_for_ads > 0 and CURRENT_VERSION_CODE < min_version_code_for_ads",
+        'REMOTE_CACHE_DIR + "/ad_config.json"',
+        "func fetch_remote_ad_config(force: bool = false):",
+        '"Cache-Control: no-cache"',
+        "NOTIFICATION_APPLICATION_RESUMED",
+    ]
+    for tok in req_global:
+        if tok not in g_content:
+            print(f"FAIL: Global.gd missing remote ad-recovery symbol: {tok}")
+            return False
+
+    # 2. Ensure compile-time ADS_ENABLED / UNLIMITED_MATCHES_PROMO are fully replaced
+    for fname, content in [("Global.gd", g_content), ("main_menu.gd", m_content), ("pitch.gd", p_content)]:
+        if "const ADS_ENABLED" in content or "const UNLIMITED_MATCHES_PROMO" in content:
+            print(f"FAIL: {fname} still declares compile-time ADS_ENABLED/UNLIMITED_MATCHES_PROMO!")
+            return False
+        if "Global.ADS_ENABLED" in content or "Global.UNLIMITED_MATCHES_PROMO" in content:
+            print(f"FAIL: {fname} still references legacy Global.ADS_ENABLED/UNLIMITED_MATCHES_PROMO!")
+            return False
+
+    # 3. Verify is_premium 100% ad-free invariant & unlimited matches invariant
+    if "return is_ads_enabled() and ad_banner_enabled and not is_premium" not in g_content:
+        print("FAIL: is_banner_ads_enabled() missing not is_premium guard!")
+        return False
+    if "return is_ads_enabled() and ad_interstitial_enabled and not is_premium" not in g_content:
+        print("FAIL: is_interstitial_ads_enabled() missing not is_premium guard!")
+        return False
+    if g_content.count("if is_premium or is_unlimited_matches_promo_active():") < 3:
+        print("FAIL: Match right helpers do not preserve is_premium or is_unlimited_matches_promo_active()!")
+        return False
+
+    # 4. Verify remove_all_banners() inspects admob_instance directly (not get_admob())
+    rm_fn = g_content.split("func remove_all_banners():")[1].split("\n\n")[0]
+    if "get_admob()" in rm_fn or "admob_instance" not in rm_fn:
+        print("FAIL: remove_all_banners() must inspect admob_instance directly instead of get_admob()!")
+        return False
+
+    # 5. Verify init_remote_catalogs() runs BEFORE init_admob() in Global._ready()
+    ready_fn = g_content.split("func _ready():")[1].split("\nfunc ")[0]
+    if ready_fn.find("init_remote_catalogs()") == -1 or ready_fn.find("init_admob()") == -1:
+        print("FAIL: Global._ready() missing init_remote_catalogs() or init_admob()!")
+        return False
+    if ready_fn.find("init_remote_catalogs()") > ready_fn.find("init_admob()"):
+        print("FAIL: init_remote_catalogs() must run BEFORE init_admob() in Global._ready()!")
+        return False
+    if "fetch_remote_ad_config(false)" not in ready_fn:
+        print("FAIL: Global._ready() does not call fetch_remote_ad_config(false)!")
+        return False
+    print("PASS: Global.gd remote ad-recovery, UTC expiry, min_version_code, resume refresh & is_premium invariants verified!")
+
+    # 6. main_menu.gd unified shop reward dispatcher, live config refresh, Lucky Wheel safety & globe_icon fix
+    req_menu = [
+        "func _on_shop_reward_btn_pressed():",
+        "ad_btn.pressed.connect(_on_shop_reward_btn_pressed)",
+        "Global.ad_config_updated.connect(_on_ad_config_updated)",
+        "Global.ad_config_updated.disconnect(_on_ad_config_updated)",
+        "func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):",
+        "var current_shop_reward_btn_refresh: Callable = Callable()",
+        "elif Global.lucky_wheel_pending_ad_spins > 0:",
+        'icon_path = "res://languageicon.svg"',
+    ]
+    for tok in req_menu:
+        if tok not in m_content:
+            print(f"FAIL: main_menu.gd missing ad-recovery or integrity requirement: {tok}")
+            return False
+    if "globe_icon.svg" in m_content:
+        print("FAIL: main_menu.gd still references missing res://globe_icon.svg!")
+        return False
+    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL"]:
+        if m_content.count(f'"{lang_key}":') < 5:
+            print(f"FAIL: main_menu.gd missing 5-language LANG key: {lang_key}")
+            return False
+    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 5-lang keys & globe icon fix verified!")
+
+    # 7. pitch.gd live banner config reaction & direct admob_instance cleanup
+    req_pitch = [
+        "Global.ad_config_updated.connect(_on_ad_config_updated)",
+        "Global.ad_config_updated.disconnect(_on_ad_config_updated)",
+        "func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):",
+        "if not Global.is_banner_ads_enabled(): return",
+        "Global.admob_instance",
+    ]
+    for tok in req_pitch:
+        if tok not in p_content:
+            print(f"FAIL: pitch.gd missing ad-recovery symbol: {tok}")
+            return False
+    print("PASS: pitch.gd live banner ad-config listener & direct teardown verified!")
+    return True
+
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
     r2 = test_main_menu_lang()
@@ -553,7 +663,8 @@ if __name__ == "__main__":
     r10 = test_closed_beta_updates()
     r11 = test_v118_cloud_restore_and_stats_empty_svg()
     r12 = test_random_team_sync_and_elite_price_collision_fix()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12:
+    r13 = test_remote_ad_recovery_and_button_restoration()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

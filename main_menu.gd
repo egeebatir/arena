@@ -17,6 +17,8 @@ var our_games_overlay: Control = null
 var billing
 var premium_purchase_option_id: String = ""
 var premium_offer_id: String = ""
+var ad_free_purchase_option_id: String = ""
+var ad_free_offer_id: String = ""
 var premium_dialog_price_lbl: Label = null
 var premium_dialog_currency_lbl: Label = null
 var _pending_manual_restore: bool = false
@@ -87,6 +89,8 @@ var LANG = {
 		"PRIVACY_POLICY": "Gizlilik Politikası", "PRIVACY_TITLE": "GİZLİLİK POLİTİKASI",
 		"RESTORE_CHECK": "Satın alımlar kontrol ediliyor...", "RESTORE_SUCCESS": "Satın alımlar geri yüklendi!",
 		"RESTORE_NONE": "Bu hesapta aktif satın alım bulunamadı.", "RESTORE_UNAVAILABLE": "Google Play Mağaza bağlantısı kurulamadı. Lütfen internetinizi kontrol edin.",
+		"AD_FREE_TITLE": "REKLAMSIZ OYUN", "AD_FREE_DESC": "Banner ve geçiş reklamlarını kalıcı kaldır", "AD_FREE_ACTIVE": "REKLAMSIZ AKTİF",
+		"AD_FREE_CONFIRM_COINS": "10.000 Jeton karşılığında reklamları kalıcı olarak kaldırmak istiyor musun?", "AD_FREE_UNLOCKED_TOAST": "Reklamsız Oyun kalıcı olarak açıldı!", "AD_FREE_NOT_ENOUGH_COINS": "Yetersiz Jeton! (10.000 Jeton gerekli)",
 		"CLOUD_RESTORED_TOAST": "Google Play istatistiklerin ve kayıtların geri yüklendi!", "CONNECT_GOOGLE_PLAY_BTN": "Google Play ile Bağlan",
 		"STATS_FAV_EMPTY_TITLE": "FAVORİ TAKIMINI BELİRLE",
 		"EXIT_CONFIRM": "Çıkmak istediğinize emin misiniz?", "EXIT_TITLE": "ÇIKIŞ", "SEC_ACCOUNT": "HESAP & GİZLİLİK", "SWITCH_ACCOUNT_BTN": "Hesap Değiştir",
@@ -141,7 +145,13 @@ var LANG = {
 		"OUR_GAMES_SUBTITLE": "EB Stüdyo tarafından geliştirilen oyunlar ve projeler",
 		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
 		"OUR_GAMES_OPEN_WEB": "WEB'DE AÇ ↗",
-		"OUR_GAMES_COMING_SOON": "YAKINDA"
+		"OUR_GAMES_COMING_SOON": "YAKINDA",
+		"SHOP_FREE_GIFT": "HEDİYE AL (+50 Jeton)",
+		"FREE_GIFT_TITLE": "HEDİYE JETON!",
+		"WHEEL_EXTRA_REMAINING": "Kalan Ekstra Hak",
+		"WHEEL_EXTRA_READY": "Ekstra ücretsiz çevirme hazır!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Sonraki Çevirme: ",
+		"UNLIMITED_MATCHES_LABEL": "SINIRSIZ MAÇ"
 	},
 	"ENG": {
 		"TUTORIAL_TITLE_1": "WELCOME!",
@@ -199,6 +209,8 @@ var LANG = {
 		"PRIVACY_POLICY": "Privacy Policy", "PRIVACY_TITLE": "PRIVACY POLICY",
 		"RESTORE_CHECK": "Checking purchases...", "RESTORE_SUCCESS": "Purchases restored!",
 		"RESTORE_NONE": "No active purchases found on this account.", "RESTORE_UNAVAILABLE": "Could not connect to Google Play Store. Please check your connection.",
+		"AD_FREE_TITLE": "AD-FREE GAME", "AD_FREE_DESC": "Remove banner & interstitial ads forever", "AD_FREE_ACTIVE": "AD-FREE ACTIVE",
+		"AD_FREE_CONFIRM_COINS": "Spend 10,000 Coins to permanently remove banner and interstitial ads?", "AD_FREE_UNLOCKED_TOAST": "Ad-Free Game permanently unlocked!", "AD_FREE_NOT_ENOUGH_COINS": "Not enough coins! (10,000 Coins needed)",
 		"CLOUD_RESTORED_TOAST": "Your Google Play stats and progress have been restored!", "CONNECT_GOOGLE_PLAY_BTN": "Sign in with Google Play",
 		"STATS_FAV_EMPTY_TITLE": "SET YOUR FAVORITE TEAM",
 		"EXIT_CONFIRM": "Are you sure you want to exit?", "EXIT_TITLE": "EXIT", "SEC_ACCOUNT": "ACCOUNT & PRIVACY", "SWITCH_ACCOUNT_BTN": "Switch Account",
@@ -253,7 +265,13 @@ var LANG = {
 		"OUR_GAMES_SUBTITLE": "Games and projects crafted by EB Stüdyo",
 		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
 		"OUR_GAMES_OPEN_WEB": "OPEN WEB ↗",
-		"OUR_GAMES_COMING_SOON": "COMING SOON"
+		"OUR_GAMES_COMING_SOON": "COMING SOON",
+		"SHOP_FREE_GIFT": "FREE GIFT (+50 Coins)",
+		"FREE_GIFT_TITLE": "FREE GIFT!",
+		"WHEEL_EXTRA_REMAINING": "Remaining Free Spins",
+		"WHEEL_EXTRA_READY": "Extra free spin is ready!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Next Spin in: ",
+		"UNLIMITED_MATCHES_LABEL": "UNLIMITED MATCHES"
 	},
 	"ESP": {
 		"TUTORIAL_TITLE_1": "¡BIENVENIDO!",
@@ -311,6 +329,8 @@ var LANG = {
 		"PRIVACY_POLICY": "Política de Privacidad", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDAD",
 		"RESTORE_CHECK": "Comprobando compras...", "RESTORE_SUCCESS": "¡Compras restauradas!",
 		"RESTORE_NONE": "No se encontraron compras activas en esta cuenta.", "RESTORE_UNAVAILABLE": "No se pudo conectar a Google Play Store. Comprueba tu conexión.",
+		"AD_FREE_TITLE": "JUEGO SIN ANUNCIOS", "AD_FREE_DESC": "Elimina banners e intersticiales para siempre", "AD_FREE_ACTIVE": "SIN ANUNCIOS",
+		"AD_FREE_CONFIRM_COINS": "¿Usar 10.000 Monedas para eliminar anuncios permanentemente?", "AD_FREE_UNLOCKED_TOAST": "¡Juego Sin Anuncios desbloqueado!", "AD_FREE_NOT_ENOUGH_COINS": "¡Monedas insuficientes! (Se requieren 10.000)",
 		"CLOUD_RESTORED_TOAST": "¡Tus estadísticas y progreso de Google Play se han restaurado!", "CONNECT_GOOGLE_PLAY_BTN": "Conectar con Google Play",
 		"STATS_FAV_EMPTY_TITLE": "ELIGE TU EQUIPO FAVORITO",
 		"EXIT_CONFIRM": "¿Estás seguro de que quieres salir?", "EXIT_TITLE": "SALIR", "SEC_ACCOUNT": "CUENTA Y PRIVACIDAD", "SWITCH_ACCOUNT_BTN": "Cambiar Cuenta",
@@ -365,7 +385,13 @@ var LANG = {
 		"OUR_GAMES_SUBTITLE": "Juegos y proyectos creados por EB Stüdyo",
 		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
 		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
-		"OUR_GAMES_COMING_SOON": "PRÓXIMAMENTE"
+		"OUR_GAMES_COMING_SOON": "PRÓXIMAMENTE",
+		"SHOP_FREE_GIFT": "REGALO GRATIS (+50 Monedas)",
+		"FREE_GIFT_TITLE": "¡REGALO GRATIS!",
+		"WHEEL_EXTRA_REMAINING": "Giros Extra Restantes",
+		"WHEEL_EXTRA_READY": "¡Giro gratis extra listo!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Próximo giro en: ",
+		"UNLIMITED_MATCHES_LABEL": "PARTIDOS ILIMITADOS"
 	},
 	"POR": {
 		"TUTORIAL_TITLE_1": "BEM-VINDO!",
@@ -423,6 +449,8 @@ var LANG = {
 		"PRIVACY_POLICY": "Política de Privacidade", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDADE",
 		"RESTORE_CHECK": "A verificar compras...", "RESTORE_SUCCESS": "Compras restauradas!",
 		"RESTORE_NONE": "Nenhuma compra ativa encontrada nesta conta.", "RESTORE_UNAVAILABLE": "Não foi possível ligar à Google Play Store. Verifique a sua ligação.",
+		"AD_FREE_TITLE": "JOGO SEM ANÚNCIOS", "AD_FREE_DESC": "Remove banners e intersticiais para sempre", "AD_FREE_ACTIVE": "SEM ANÚNCIOS",
+		"AD_FREE_CONFIRM_COINS": "Usar 10.000 Moedas para remover anúncios permanentemente?", "AD_FREE_UNLOCKED_TOAST": "Jogo Sem Anúncios desbloqueado!", "AD_FREE_NOT_ENOUGH_COINS": "Moedas insuficientes! (10.000 necessárias)",
 		"CLOUD_RESTORED_TOAST": "As suas estatísticas e progresso do Google Play foram restaurados!", "CONNECT_GOOGLE_PLAY_BTN": "Ligar ao Google Play",
 		"STATS_FAV_EMPTY_TITLE": "ESCOLHA A SUA EQUIPA FAVORITA",
 		"EXIT_CONFIRM": "Tem certeza de que deseja sair?", "EXIT_TITLE": "SAIR", "SEC_ACCOUNT": "CONTA E PRIVACIDADE", "SWITCH_ACCOUNT_BTN": "Trocar Conta",
@@ -477,7 +505,13 @@ var LANG = {
 		"OUR_GAMES_SUBTITLE": "Jogos e projetos criados pelo EB Stüdyo",
 		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
 		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
-		"OUR_GAMES_COMING_SOON": "EM BREVE"
+		"OUR_GAMES_COMING_SOON": "EM BREVE",
+		"SHOP_FREE_GIFT": "PRESENTE GRÁTIS (+50 Moedas)",
+		"FREE_GIFT_TITLE": "PRESENTE GRÁTIS!",
+		"WHEEL_EXTRA_REMAINING": "Rodadas Extra Restantes",
+		"WHEEL_EXTRA_READY": "Rodada grátis extra pronta!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Próxima rodada em: ",
+		"UNLIMITED_MATCHES_LABEL": "PARTIDAS ILIMITADAS"
 	},
 	"ITA": {
 		"TUTORIAL_TITLE_1": "BENVENUTO!",
@@ -535,6 +569,8 @@ var LANG = {
 		"PRIVACY_POLICY": "Informativa sulla Privacy", "PRIVACY_TITLE": "INFORMATIVA SULLA PRIVACY",
 		"RESTORE_CHECK": "Verifica acquisti...", "RESTORE_SUCCESS": "Acquisti ripristinati!",
 		"RESTORE_NONE": "Nessun acquisto attivo trovato su questo account.", "RESTORE_UNAVAILABLE": "Impossibile connettersi a Google Play Store. Controlla la connessione.",
+		"AD_FREE_TITLE": "GIOCO SENZA PUBBLICITÀ", "AD_FREE_DESC": "Rimuovi banner e interstitial per sempre", "AD_FREE_ACTIVE": "SENZA PUBBLICITÀ",
+		"AD_FREE_CONFIRM_COINS": "Usare 10.000 Monete per rimuovere gli annunci per sempre?", "AD_FREE_UNLOCKED_TOAST": "Gioco Senza Pubblicità sbloccato!", "AD_FREE_NOT_ENOUGH_COINS": "Monete insufficienti! (Servono 10.000)",
 		"CLOUD_RESTORED_TOAST": "Statistiche e progressi di Google Play ripristinati!", "CONNECT_GOOGLE_PLAY_BTN": "Accedi con Google Play",
 		"STATS_FAV_EMPTY_TITLE": "SCEGLI LA TUA SQUADRA PREFERITA",
 		"EXIT_CONFIRM": "Sei sicuro di voler uscire?", "EXIT_TITLE": "ESCI", "SEC_ACCOUNT": "ACCOUNT E PRIVACY", "SWITCH_ACCOUNT_BTN": "Cambia Account",
@@ -589,7 +625,13 @@ var LANG = {
 		"OUR_GAMES_SUBTITLE": "Giochi e progetti creati da EB Stüdyo",
 		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
 		"OUR_GAMES_OPEN_WEB": "APRI WEB ↗",
-		"OUR_GAMES_COMING_SOON": "PRESTO"
+		"OUR_GAMES_COMING_SOON": "PRESTO",
+		"SHOP_FREE_GIFT": "REGALO GRATIS (+50 Monete)",
+		"FREE_GIFT_TITLE": "REGALO GRATIS!",
+		"WHEEL_EXTRA_REMAINING": "Giri Extra Rimasti",
+		"WHEEL_EXTRA_READY": "Giro gratis extra pronto!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Prossimo giro tra: ",
+		"UNLIMITED_MATCHES_LABEL": "PARTITE ILLIMITATE"
 	}
 }
 
@@ -1627,9 +1669,12 @@ func _ready():
 		Global.remote_games_updated.connect(_on_remote_games_updated)
 	if not Global.remote_asset_downloaded.is_connected(_on_remote_asset_downloaded):
 		Global.remote_asset_downloaded.connect(_on_remote_asset_downloaded)
+	if not Global.ad_config_updated.is_connected(_on_ad_config_updated):
+		Global.ad_config_updated.connect(_on_ad_config_updated)
 	Global.check_for_app_update()
 	Global.fetch_remote_cosmetics()
 	Global.fetch_remote_games()
+	Global.fetch_remote_ad_config(false)
 	if Global.update_available and not Global.update_notice_dismissed_this_session:
 		call_deferred("_show_update_notice_banner", Global.latest_remote_version_name, Global.latest_store_url)
 
@@ -1772,7 +1817,7 @@ func show_google_play_prompt():
 func _on_billing_connected():
 	print("Billing connected!")
 	if billing:
-		billing.query_product_details(PackedStringArray(["premium_unlock"]), BillingClient.ProductType.INAPP)
+		billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
 		billing.query_purchases(BillingClient.ProductType.INAPP)
 
 func _safe_billing_str(val) -> String:
@@ -1911,10 +1956,13 @@ func _on_billing_query_product_details_response(response: Dictionary):
 			if not (p is Dictionary):
 				continue
 			var p_id = p.get("productId", p.get("product_id", ""))
-			if p_id == "premium_unlock":
+			if p_id == "premium_unlock" or p_id == Global.AD_FREE_PRODUCT_ID:
+				var is_ad_free_sku = (p_id == Global.AD_FREE_PRODUCT_ID)
 				var price_str = ""
 				var currency_code = ""
 				var amount_micros: int = 0
+				var opt_id = ""
+				var off_id = ""
 				if p.has("one_time_purchase_offer_details_list"):
 					var ot_list = p.get("one_time_purchase_offer_details_list")
 					if ot_list is Array and ot_list.size() > 0:
@@ -1932,8 +1980,8 @@ func _on_billing_query_product_details_response(response: Dictionary):
 							price_str = _safe_billing_str(chosen_offer.get("formatted_price", chosen_offer.get("formattedPrice", "")))
 							currency_code = _safe_billing_str(chosen_offer.get("price_currency_code", chosen_offer.get("priceCurrencyCode", "")))
 							amount_micros = int(chosen_offer.get("price_amount_micros", chosen_offer.get("priceAmountMicros", 0)))
-							premium_purchase_option_id = _safe_billing_str(chosen_offer.get("purchase_option_id", chosen_offer.get("purchaseOptionId", "")))
-							premium_offer_id = _safe_billing_str(chosen_offer.get("offer_id", chosen_offer.get("offerId", "")))
+							opt_id = _safe_billing_str(chosen_offer.get("purchase_option_id", chosen_offer.get("purchaseOptionId", "")))
+							off_id = _safe_billing_str(chosen_offer.get("offer_id", chosen_offer.get("offerId", "")))
 				if price_str == "":
 					if p.has("formattedPrice") or p.has("formatted_price"):
 						price_str = _safe_billing_str(p.get("formattedPrice", p.get("formatted_price", "")))
@@ -1951,24 +1999,33 @@ func _on_billing_query_product_details_response(response: Dictionary):
 							price_str = _safe_billing_str(ot.get("formattedPrice", ot.get("formatted_price", "")))
 							currency_code = _safe_billing_str(ot.get("priceCurrencyCode", ot.get("price_currency_code", "")))
 							amount_micros = int(ot.get("priceAmountMicros", ot.get("price_amount_micros", 0)))
-							if premium_purchase_option_id == "":
-								premium_purchase_option_id = _safe_billing_str(ot.get("purchase_option_id", ""))
-								premium_offer_id = _safe_billing_str(ot.get("offer_id", ""))
-				
-				if price_str != "" or amount_micros > 0:
-					Global.set_play_billing_price(price_str, currency_code, amount_micros)
-					print("[Billing] Loaded dynamic regional price: ", Global.get_formatted_premium_price(), " currency=", currency_code, " option_id=", premium_purchase_option_id, " offer_id='", premium_offer_id, "'")
-					if is_instance_valid(premium_dialog_price_lbl):
-						premium_dialog_price_lbl.text = Global.get_formatted_premium_price()
-					if is_instance_valid(premium_dialog_currency_lbl):
-						var dlg_cc = Global.get_premium_currency_code()
-						var dlg_fp = Global.get_formatted_premium_price()
-						var show_cc = (dlg_cc != "" and not (dlg_cc in dlg_fp))
-						premium_dialog_currency_lbl.text = dlg_cc
-						if is_instance_valid(premium_dialog_currency_lbl.get_parent()):
-							premium_dialog_currency_lbl.get_parent().visible = show_cc
-					update_theme_visuals()
-					_refresh_shop_tab()
+							if opt_id == "":
+								opt_id = _safe_billing_str(ot.get("purchase_option_id", ""))
+								off_id = _safe_billing_str(ot.get("offer_id", ""))
+				if is_ad_free_sku:
+					ad_free_purchase_option_id = opt_id
+					ad_free_offer_id = off_id
+					if price_str != "" or amount_micros > 0:
+						Global.set_ad_free_play_billing_price(price_str, currency_code, amount_micros)
+						print("[Billing] Loaded dynamic ad-free regional price: ", Global.get_formatted_ad_free_price(), " currency=", currency_code)
+						_refresh_shop_tab()
+				else:
+					premium_purchase_option_id = opt_id
+					premium_offer_id = off_id
+					if price_str != "" or amount_micros > 0:
+						Global.set_play_billing_price(price_str, currency_code, amount_micros)
+						print("[Billing] Loaded dynamic regional price: ", Global.get_formatted_premium_price(), " currency=", currency_code, " option_id=", premium_purchase_option_id, " offer_id='", premium_offer_id, "'")
+						if is_instance_valid(premium_dialog_price_lbl):
+							premium_dialog_price_lbl.text = Global.get_formatted_premium_price()
+						if is_instance_valid(premium_dialog_currency_lbl):
+							var dlg_cc = Global.get_premium_currency_code()
+							var dlg_fp = Global.get_formatted_premium_price()
+							var show_cc = (dlg_cc != "" and not (dlg_cc in dlg_fp))
+							premium_dialog_currency_lbl.text = dlg_cc
+							if is_instance_valid(premium_dialog_currency_lbl.get_parent()):
+								premium_dialog_currency_lbl.get_parent().visible = show_cc
+						update_theme_visuals()
+						_refresh_shop_tab()
 	else:
 		print("Product details query returned code: ", response_code, " msg: ", response.get("debug_message", ""))
 
@@ -2006,6 +2063,7 @@ func _on_billing_purchases_updated(purchases, is_authoritative_query: bool = fal
 
 	var found_purchased_premium := false
 	var found_pending_premium := false
+	var found_purchased_ad_free := false
 	for purchase in purchase_list:
 		if not (purchase is Dictionary):
 			continue
@@ -2024,14 +2082,27 @@ func _on_billing_purchases_updated(purchases, is_authoritative_query: bool = fal
 				found_pending_premium = true
 				var pending_msg = "Ödemeniz Google Play onayı bekliyor." if Global.current_lang == "TR" else "Payment is pending Google Play confirmation."
 				_show_toast(pending_msg)
+		if Global.AD_FREE_PRODUCT_ID in product_ids:
+			var af_state = int(purchase.get("purchase_state", 0))
+			var af_ack = bool(purchase.get("is_acknowledged", false))
+			var af_token = _safe_billing_str(purchase.get("purchase_token", purchase.get("token", "")))
+			if af_state == BillingClient.PurchaseState.PURCHASED:
+				found_purchased_ad_free = true
+				_activate_ad_free_entitlement(not is_manual_restore, true)
+				if not af_ack and af_token != "" and billing:
+					billing.acknowledge_purchase(af_token)
+			elif af_state == BillingClient.PurchaseState.PENDING:
+				found_pending_premium = true
+				var pending_msg = "Ödemeniz Google Play onayı bekliyor." if Global.current_lang == "TR" else "Payment is pending Google Play confirmation."
+				_show_toast(pending_msg)
 
-	if is_manual_restore and found_purchased_premium:
+	if is_manual_restore and (found_purchased_premium or found_purchased_ad_free):
 		Global.play_reward_collect()
 		_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("RESTORE_SUCCESS", "Satın alımlar geri yüklendi!"))
 
 	if is_authoritative_query and not found_purchased_premium and not found_pending_premium:
 		_revoke_premium_entitlement()
-		if is_manual_restore:
+		if not found_purchased_ad_free and is_manual_restore:
 			Global.play_ui_error()
 			_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("RESTORE_NONE", "Bu hesapta aktif satın alım bulunamadı."))
 
@@ -2607,7 +2678,6 @@ func setup_settings_overlay():
 	game_vbox.add_theme_constant_override("separation", 30)
 	scroll_vbox.add_child(game_vbox)
 	add_magnetic_slider_to_vbox(game_vbox, "SPEED", "LBL_SPEED", temp_settings["match_duration"])
-	add_centered_toggle_to_vbox(game_vbox, "SHAKE", "LBL_SHAKE", temp_settings["shake_enabled"])
 	add_centered_toggle_to_vbox(game_vbox, "VIBRATION", "LBL_VIBRATION", temp_settings.get("vibration_enabled", true))
 	
 	# SECTION 3: SES
@@ -4700,7 +4770,7 @@ func _update_start_button_display():
 		elif Global.current_lang == "POR": vip_txt = "PARTIDAS ILIMITADAS"
 		elif Global.current_lang == "ITA": vip_txt = "PARTITE ILLIMITATE"
 		match_fee_lbl.text = vip_txt
-	elif Global.UNLIMITED_MATCHES_PROMO:
+	elif Global.is_unlimited_matches_promo_active():
 		if is_instance_valid(match_fee_chip): match_fee_chip.visible = false
 		if is_instance_valid(match_fee_divider): match_fee_divider.visible = false
 		sb.bg_color = Color8(12, 40, 24, 232)
@@ -4720,12 +4790,7 @@ func _update_start_button_display():
 			match_fee_dots.visible = false
 		match_fee_lbl.add_theme_color_override("font_color", Color.WHITE)
 		match_fee_lbl.add_theme_font_size_override("font_size", 18 if is_tablet else 19)
-		var promo_txt = "SINIRSIZ MAÇ"
-		if Global.current_lang == "ENG": promo_txt = "UNLIMITED MATCHES"
-		elif Global.current_lang == "ESP": promo_txt = "PARTIDOS ILIMITADOS"
-		elif Global.current_lang == "POR": promo_txt = "PARTIDAS ILIMITADAS"
-		elif Global.current_lang == "ITA": promo_txt = "PARTITE ILLIMITATE"
-		match_fee_lbl.text = promo_txt
+		match_fee_lbl.text = LANG.get(Global.current_lang, LANG["ENG"]).get("UNLIMITED_MATCHES_LABEL", "SINIRSIZ MAÇ")
 	else:
 		if is_instance_valid(match_fee_chip): match_fee_chip.visible = false
 		if is_instance_valid(match_fee_divider): match_fee_divider.visible = false
@@ -4905,26 +4970,29 @@ func _show_insufficient_tokens_dialog():
 	vbox.add_child(btn_vbox)
 	
 	var ad_btn = Button.new()
-	var ad_txt = "VİDEO İZLE (+50 JETON)"
-	if Global.current_lang == "ENG": ad_txt = "WATCH VIDEO (+50 COINS)"
-	elif Global.current_lang == "ESP": ad_txt = "VER VIDEO (+50 MONEDAS)"
-	elif Global.current_lang == "POR": ad_txt = "ASSISTIR VÍDEO (+50 MOEDAS)"
-	elif Global.current_lang == "ITA": ad_txt = "GUARDA VIDEO (+50 MONETE)"
-	ad_btn.text = ad_txt
-	if ResourceLoader.exists("res://video.svg"):
-		ad_btn.icon = TEX_VIDEO
-		ad_btn.expand_icon = true
-		ad_btn.add_theme_constant_override("icon_max_width", 26)
-		ad_btn.add_theme_constant_override("h_separation", 10)
+	var lang_dict_ins = LANG.get(Global.current_lang, LANG["ENG"])
+	if Global.is_rewarded_ads_enabled():
+		ad_btn.text = lang_dict_ins.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)").to_upper()
+		if ResourceLoader.exists("res://video.svg"):
+			ad_btn.icon = TEX_VIDEO
+			ad_btn.expand_icon = true
+			ad_btn.add_theme_constant_override("icon_max_width", 26)
+			ad_btn.add_theme_constant_override("h_separation", 10)
+	else:
+		ad_btn.text = lang_dict_ins.get("SHOP_FREE_GIFT", "HEDİYE AL (+50 Jeton)").to_upper()
+		if ResourceLoader.exists("res://jeton_icon.svg"):
+			ad_btn.icon = TEX_JETON
+			ad_btn.expand_icon = true
+			ad_btn.add_theme_constant_override("icon_max_width", 26)
+			ad_btn.add_theme_constant_override("h_separation", 10)
 	ad_btn.custom_minimum_size = Vector2(0, 56)
 	ad_btn.add_theme_font_override("font", custom_font)
 	ad_btn.add_theme_font_size_override("font_size", 28)
 	ad_btn.add_theme_color_override("font_color", Color.WHITE)
 	apply_3d_style_to_button(ad_btn, Color8(34, 197, 94), Color8(20, 130, 60), 14, 4)
 	ad_btn.pressed.connect(func():
-		Global.play_click()
 		overlay.queue_free()
-		_show_admob_rewarded()
+		_on_shop_reward_btn_pressed()
 	)
 	btn_vbox.add_child(ad_btn)
 	
@@ -6561,7 +6629,7 @@ func _build_shop_tab() -> Control:
 	cred_btn.add_theme_stylebox_override("pressed", cp_pressed)
 	cred_btn.add_theme_stylebox_override("focus", cp_style)
 	cred_btn.pressed.connect(func():
-		if Global.ADS_ENABLED:
+		if Global.is_rewarded_ads_enabled():
 			_show_admob_rewarded()
 		else:
 			Global.play_click()
@@ -6666,18 +6734,13 @@ func _build_shop_tab() -> Control:
 	vbox.add_child(rewards_hbox)
 
 	var ad_btn = Button.new()
-	var gift_btn_txt = "HEDİYE AL (+50 Jeton)"
-	if Global.current_lang == "ENG": gift_btn_txt = "FREE GIFT (+50 Coins)"
-	elif Global.current_lang == "ESP": gift_btn_txt = "REGALO GRATIS (+50 Monedas)"
-	elif Global.current_lang == "POR": gift_btn_txt = "PRESENTE GRÁTIS (+50 Moedas)"
-	elif Global.current_lang == "ITA": gift_btn_txt = "REGALO GRATIS (+50 Monete)"
-	ad_btn.text = LANG[Global.current_lang]["SHOP_WATCH_AD"] if Global.ADS_ENABLED else gift_btn_txt
-	ad_btn.icon = TEX_VIDEO if Global.ADS_ENABLED else TEX_JETON
+	var shop_lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
+	var rewarded_active = Global.is_rewarded_ads_enabled()
+	ad_btn.text = shop_lang_dict.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)") if rewarded_active else shop_lang_dict.get("SHOP_FREE_GIFT", "HEDİYE AL (+50 Jeton)")
+	ad_btn.icon = TEX_VIDEO if rewarded_active else TEX_JETON
 	ad_btn.expand_icon = true
 	ad_btn.add_theme_constant_override("icon_max_width", int(clamp(round(26.0 * ui_s), 22, 34)))
 	ad_btn.add_theme_constant_override("h_separation", 8)
-	if Global.ADS_ENABLED:
-		ui_labels.append({"node": ad_btn, "key": "SHOP_WATCH_AD", "type": "button"})
 	ad_btn.add_theme_font_override("font", custom_font)
 	ad_btn.add_theme_font_size_override("font_size", int(clamp(round(22.0 * ui_s), 19, 28)))
 	ad_btn.add_theme_color_override("font_color", Color.WHITE)
@@ -6694,19 +6757,17 @@ func _build_shop_tab() -> Control:
 		ad_norm_sb.border_color = active_theme.accent.lightened(0.28)
 	ad_btn.custom_minimum_size = Vector2(200, reward_btn_h)
 	ad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if Global.ADS_ENABLED:
-		ad_btn.pressed.connect(_show_admob_rewarded)
-	else:
-		ad_btn.pressed.connect(_claim_free_gift_reward)
+	ad_btn.pressed.connect(_on_shop_reward_btn_pressed)
 
 	var hourglass_tex = TEX_HOURGLASS
 	var video_tex = TEX_VIDEO
 	var gift_coin_tex = TEX_JETON
 	var update_btn_display = func():
 		if not is_instance_valid(ad_btn): return
-		if Global.ADS_ENABLED:
+		var cur_lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
+		if Global.is_rewarded_ads_enabled():
 			if not Global.is_rewarded_ad_ready():
-				var cd = int(Global.get_rewarded_ad_cooldown_left())
+				var cd = int(ceil(Global.get_rewarded_ad_cooldown_left()))
 				var mins = cd / 60
 				var secs = cd % 60
 				ad_btn.icon = hourglass_tex
@@ -6714,7 +6775,7 @@ func _build_shop_tab() -> Control:
 				ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
 			else:
 				ad_btn.icon = video_tex
-				ad_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)")
+				ad_btn.text = cur_lang_dict.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)")
 				ad_btn.modulate = Color.WHITE
 		else:
 			if not Global.is_free_gift_ready():
@@ -6725,13 +6786,8 @@ func _build_shop_tab() -> Control:
 				ad_btn.text = "%02d:%02d" % [mins, secs]
 				ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
 			else:
-				var ready_gift_txt = "HEDİYE AL (+50 Jeton)"
-				if Global.current_lang == "ENG": ready_gift_txt = "FREE GIFT (+50 Coins)"
-				elif Global.current_lang == "ESP": ready_gift_txt = "REGALO GRATIS (+50 Monedas)"
-				elif Global.current_lang == "POR": ready_gift_txt = "PRESENTE GRÁTIS (+50 Moedas)"
-				elif Global.current_lang == "ITA": ready_gift_txt = "REGALO GRATIS (+50 Monete)"
 				ad_btn.icon = gift_coin_tex
-				ad_btn.text = ready_gift_txt
+				ad_btn.text = cur_lang_dict.get("SHOP_FREE_GIFT", "HEDİYE AL (+50 Jeton)")
 				ad_btn.modulate = Color.WHITE
 
 	var update_ad_btn_timer = Timer.new()
@@ -6739,6 +6795,10 @@ func _build_shop_tab() -> Control:
 	update_ad_btn_timer.autostart = true
 	update_ad_btn_timer.timeout.connect(update_btn_display)
 	ad_btn.add_child(update_ad_btn_timer)
+	current_shop_reward_btn_refresh = update_btn_display
+	ad_btn.tree_exiting.connect(func():
+		current_shop_reward_btn_refresh = Callable()
+	)
 	update_btn_display.call()
 
 	rewards_hbox.add_child(ad_btn)
@@ -6994,6 +7054,109 @@ func _build_shop_tab() -> Control:
 	rest_shop_btn.add_theme_stylebox_override("focus", rest_shop_style)
 	rest_shop_btn.pressed.connect(_on_restore_purchases_pressed)
 	prem_right_vb.add_child(rest_shop_btn)
+
+	# --- 3B. COMPACT AD-FREE GAME STRIP (10,000 Coins OR Regional ~80% IAP, fits scroll-free) ---
+	var af_card = PanelContainer.new()
+	af_card.name = "AdFreeStripCard"
+	var af_style = StyleBoxFlat.new()
+	var af_bg = active_theme.bg_bottom.darkened(0.24)
+	af_style.bg_color = Color(af_bg.r, af_bg.g, af_bg.b, 0.94)
+	af_style.corner_radius_top_left = 14; af_style.corner_radius_top_right = 14
+	af_style.corner_radius_bottom_left = 14; af_style.corner_radius_bottom_right = 14
+	af_style.border_width_left = 2; af_style.border_width_right = 2
+	af_style.border_width_top = 2; af_style.border_width_bottom = 3
+	af_style.border_color = active_theme.accent.darkened(0.18)
+	af_style.content_margin_left = 12; af_style.content_margin_right = 12
+	af_style.content_margin_top = int(clamp(round(6.0 * ui_s), 5, 9))
+	af_style.content_margin_bottom = int(clamp(round(6.0 * ui_s), 5, 9))
+	af_card.add_theme_stylebox_override("panel", af_style)
+	af_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_child(af_card)
+
+	var af_hb = HBoxContainer.new()
+	af_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	af_hb.add_theme_constant_override("separation", 10)
+	af_card.add_child(af_hb)
+
+	var af_left_vb = VBoxContainer.new()
+	af_left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	af_left_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	af_left_vb.add_theme_constant_override("separation", 1)
+	af_hb.add_child(af_left_vb)
+
+	var af_title_lbl = Label.new()
+	af_title_lbl.text = LANG[Global.current_lang].get("AD_FREE_TITLE", "REKLAMSIZ OYUN")
+	af_title_lbl.add_theme_font_override("font", custom_font)
+	af_title_lbl.add_theme_font_size_override("font_size", int(clamp(round(20.0 * ui_s), 17, 25)))
+	af_title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_apply_text_outline(af_title_lbl, 2, Color8(0, 0, 0, 225))
+	ui_labels.append({"node": af_title_lbl, "key": "AD_FREE_TITLE", "type": "label"})
+	af_left_vb.add_child(af_title_lbl)
+
+	var af_desc_lbl = Label.new()
+	af_desc_lbl.text = LANG[Global.current_lang].get("AD_FREE_DESC", "Banner ve geçiş reklamlarını kalıcı kaldır")
+	af_desc_lbl.add_theme_font_override("font", custom_font)
+	af_desc_lbl.add_theme_font_size_override("font_size", int(clamp(round(13.5 * ui_s), 12, 17)))
+	af_desc_lbl.add_theme_color_override("font_color", Color(0.90, 0.95, 1.0, 0.80))
+	af_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	ui_labels.append({"node": af_desc_lbl, "key": "AD_FREE_DESC", "type": "label"})
+	af_left_vb.add_child(af_desc_lbl)
+
+	var af_btn_h = int(clamp(round(48.0 * ui_s), 48, 54))
+	if Global.has_no_ads():
+		var af_active_btn = Button.new()
+		af_active_btn.name = "AdFreeActiveBadge"
+		af_active_btn.text = " " + LANG[Global.current_lang].get("AD_FREE_ACTIVE", "REKLAMSIZ AKTİF")
+		if ResourceLoader.exists("res://checkmark_icon.svg"):
+			af_active_btn.icon = TEX_CHECKMARK
+			af_active_btn.expand_icon = true
+			af_active_btn.add_theme_constant_override("icon_max_width", 16)
+		af_active_btn.disabled = true
+		apply_3d_style_to_button(af_active_btn, Color8(34, 140, 60, 230), Color8(18, 75, 30), 12, 3, 12, 6)
+		af_active_btn.add_theme_font_override("font", custom_font)
+		af_active_btn.add_theme_font_size_override("font_size", int(clamp(round(17.0 * ui_s), 15, 21)))
+		af_active_btn.add_theme_color_override("font_color", Color.WHITE)
+		af_active_btn.add_theme_color_override("font_disabled_color", Color.WHITE)
+		_apply_text_outline(af_active_btn, 2, Color8(0, 0, 0, 220))
+		af_active_btn.custom_minimum_size = Vector2(int(clamp(round(160.0 * ui_s), 146, 196)), af_btn_h)
+		af_hb.add_child(af_active_btn)
+	else:
+		var af_btns_hb = HBoxContainer.new()
+		af_btns_hb.alignment = BoxContainer.ALIGNMENT_END
+		af_btns_hb.add_theme_constant_override("separation", 8)
+		af_hb.add_child(af_btns_hb)
+
+		var af_coin_btn = Button.new()
+		af_coin_btn.name = "AdFreeCoinBuyButton"
+		af_coin_btn.text = " 10.000"
+		if ResourceLoader.exists("res://jeton_icon.svg"):
+			af_coin_btn.icon = load("res://jeton_icon.svg")
+			af_coin_btn.expand_icon = true
+			af_coin_btn.add_theme_constant_override("icon_max_width", 18)
+			af_coin_btn.add_theme_constant_override("h_separation", 4)
+		var can_afford_af = Global.ad_credits >= Global.AD_FREE_COIN_COST
+		var af_c_bg = Color8(210, 145, 22) if can_afford_af else active_theme.bg_bottom.darkened(0.08)
+		var af_c_bd = Color8(135, 88, 10) if can_afford_af else active_theme.bg_bottom.darkened(0.42)
+		apply_3d_style_to_button(af_coin_btn, af_c_bg, af_c_bd, 12, 3, 10, 6)
+		af_coin_btn.add_theme_font_override("font", custom_font)
+		af_coin_btn.add_theme_font_size_override("font_size", int(clamp(round(18.0 * ui_s), 16, 22)))
+		af_coin_btn.add_theme_color_override("font_color", Color.WHITE)
+		_apply_text_outline(af_coin_btn, 2, Color8(0, 0, 0, 230))
+		af_coin_btn.custom_minimum_size = Vector2(int(clamp(round(108.0 * ui_s), 96, 128)), af_btn_h)
+		af_coin_btn.pressed.connect(_on_buy_ad_free_coins_pressed)
+		af_btns_hb.add_child(af_coin_btn)
+
+		var af_iap_btn = Button.new()
+		af_iap_btn.name = "AdFreeIapBuyButton"
+		af_iap_btn.text = Global.get_formatted_ad_free_price()
+		apply_3d_style_to_button(af_iap_btn, active_theme.accent.darkened(0.10), active_theme.accent.darkened(0.45), 12, 3, 10, 6)
+		af_iap_btn.add_theme_font_override("font", custom_font)
+		af_iap_btn.add_theme_font_size_override("font_size", int(clamp(round(18.0 * ui_s), 16, 22)))
+		af_iap_btn.add_theme_color_override("font_color", Color.WHITE)
+		_apply_text_outline(af_iap_btn, 2, Color8(0, 0, 0, 230))
+		af_iap_btn.custom_minimum_size = Vector2(int(clamp(round(108.0 * ui_s), 96, 128)), af_btn_h)
+		af_iap_btn.pressed.connect(_on_buy_ad_free_iap_pressed)
+		af_btns_hb.add_child(af_iap_btn)
 
 	# --- 4. SECTION A: BALL SKINS CAROUSEL ---
 	var card_w = int(clamp(round(148.0 * ui_s), 136, 178))
@@ -7626,6 +7789,132 @@ func _format_daily_date_ddmmyy(d_str: String) -> String:
 		return "%s/%s/%s" % [parts[2], parts[1], yy]
 	return d_str
 
+func _activate_ad_free_entitlement(show_feedback: bool = true, from_iap: bool = false):
+	var was_ad_free = Global.has_no_ads()
+	Global.set_ad_free(true, from_iap)
+	if is_instance_valid(house_ad_bar):
+		house_ad_bar.visible = not Global.has_no_ads()
+	_refresh_shop_tab()
+	if show_feedback and not was_ad_free:
+		Global.play_prize_win()
+		_show_toast(LANG[Global.current_lang].get("AD_FREE_UNLOCKED_TOAST", "Reklamsız Oyun kalıcı olarak açıldı!"))
+
+func _on_buy_ad_free_coins_pressed():
+	Global.play_click()
+	if Global.has_no_ads():
+		return
+	if Global.ad_credits < Global.AD_FREE_COIN_COST:
+		Global.play_ui_error()
+		_show_toast(LANG[Global.current_lang].get("AD_FREE_NOT_ENOUGH_COINS", "Yetersiz Jeton! (10.000 Jeton gerekli)"))
+		return
+	var overlay = ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.72)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 140
+	add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = active_theme.bg_bottom.darkened(0.22)
+	sb.corner_radius_top_left = 18; sb.corner_radius_top_right = 18
+	sb.corner_radius_bottom_left = 18; sb.corner_radius_bottom_right = 18
+	sb.border_width_left = 2; sb.border_width_right = 2
+	sb.border_width_top = 2; sb.border_width_bottom = 4
+	sb.border_color = active_theme.accent
+	sb.content_margin_left = 22; sb.content_margin_right = 22
+	sb.content_margin_top = 20; sb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.custom_minimum_size = Vector2(360, 0)
+	center.add_child(panel)
+
+	var vb = VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 16)
+	panel.add_child(vb)
+
+	var title_lbl = Label.new()
+	title_lbl.text = LANG[Global.current_lang].get("AD_FREE_TITLE", "REKLAMSIZ OYUN")
+	title_lbl.add_theme_font_override("font", custom_font)
+	title_lbl.add_theme_font_size_override("font_size", 28)
+	title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title_lbl)
+
+	var msg_lbl = Label.new()
+	msg_lbl.text = LANG[Global.current_lang].get("AD_FREE_CONFIRM_COINS", "10.000 Jeton karşılığında reklamları kalıcı olarak kaldırmak istiyor musun?")
+	msg_lbl.add_theme_font_override("font", custom_font)
+	msg_lbl.add_theme_font_size_override("font_size", 20)
+	msg_lbl.add_theme_color_override("font_color", Color.WHITE)
+	msg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	vb.add_child(msg_lbl)
+
+	var hb = HBoxContainer.new()
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 14)
+	vb.add_child(hb)
+
+	var cancel_btn = Button.new()
+	cancel_btn.text = LANG[Global.current_lang].get("CANCEL", "İPTAL")
+	apply_3d_style_to_button(cancel_btn, Color8(70, 78, 92), Color8(40, 46, 56), 12, 3, 18, 10)
+	cancel_btn.add_theme_font_override("font", custom_font)
+	cancel_btn.add_theme_font_size_override("font_size", 20)
+	cancel_btn.add_theme_color_override("font_color", Color.WHITE)
+	cancel_btn.custom_minimum_size = Vector2(130, 50)
+	cancel_btn.pressed.connect(func(): Global.play_click(); overlay.queue_free())
+	hb.add_child(cancel_btn)
+
+	var ok_btn = Button.new()
+	ok_btn.text = "10.000"
+	if ResourceLoader.exists("res://jeton_icon.svg"):
+		ok_btn.icon = load("res://jeton_icon.svg")
+		ok_btn.expand_icon = true
+		ok_btn.add_theme_constant_override("icon_max_width", 18)
+	apply_3d_style_to_button(ok_btn, Color8(38, 155, 72), Color8(20, 90, 40), 12, 3, 18, 10)
+	ok_btn.add_theme_font_override("font", custom_font)
+	ok_btn.add_theme_font_size_override("font_size", 20)
+	ok_btn.add_theme_color_override("font_color", Color.WHITE)
+	ok_btn.custom_minimum_size = Vector2(140, 50)
+	ok_btn.pressed.connect(func():
+		overlay.queue_free()
+		if Global.buy_ad_free_with_coins():
+			_activate_ad_free_entitlement(true, false)
+	)
+	hb.add_child(ok_btn)
+
+func _on_buy_ad_free_iap_pressed():
+	Global.play_click()
+	if Global.has_no_ads():
+		return
+	if billing:
+		if not billing.is_ready():
+			_show_toast(LANG[Global.current_lang].get("AD_PREPARING", "Lütfen birkaç saniye sonra tekrar deneyin..."))
+			billing.start_connection()
+			return
+		if ad_free_purchase_option_id == "":
+			billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
+		var response = billing.purchase(Global.AD_FREE_PRODUCT_ID, _safe_billing_str(ad_free_purchase_option_id), _safe_billing_str(ad_free_offer_id))
+		var r_code = response.get("response_code", -1)
+		if r_code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED:
+			_activate_ad_free_entitlement(true, true)
+			billing.query_purchases(BillingClient.ProductType.INAPP)
+		elif r_code != BillingClient.BillingResponseCode.OK and r_code != -1:
+			var err_msg = "Google Play Bağlantı Hatası (%d)" % r_code
+			if r_code == BillingClient.BillingResponseCode.ITEM_UNAVAILABLE:
+				err_msg = "Ürün Play Store'da henüz aktif değil veya test hesabı değil."
+			elif r_code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE:
+				err_msg = "Google Play Faturalandırma hizmeti kullanılamıyor."
+			elif r_code == BillingClient.BillingResponseCode.DEVELOPER_ERROR:
+				err_msg = "Play Console ürün yapılandırması bekleniyor."
+			_show_toast(err_msg)
+			billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
+	else:
+		_activate_ad_free_entitlement(true, true)
+
 func _on_buy_premium_pressed():
 	var bg_overlay = ColorRect.new()
 	bg_overlay.color = Color(0, 0, 0, 0.75)
@@ -7948,7 +8237,11 @@ func _update_shop_notification():
 			break
 	if Global.lucky_wheel_free_spins_used < 1: has_notif = true
 	if Global.lucky_wheel_pending_ad_spins > 0: has_notif = true
-	if Global.lucky_wheel_ad_spins_used < 3: has_notif = true
+	if Global.is_rewarded_ads_enabled():
+		if Global.lucky_wheel_ad_spins_used < 3: has_notif = true
+	else:
+		if (Global.lucky_wheel_ad_spins_used < 3 and Global.is_wheel_extra_spin_ready()) or Global.is_free_gift_ready():
+			has_notif = true
 	shop_notification_dot.visible = has_notif
 
 func _refresh_shop_tab():
@@ -8416,7 +8709,7 @@ func _show_toast(msg: String):
 	fade_tween.tween_callback(center.queue_free)
 
 func _get_menu_banner_id() -> String:
-	var admob_node = Global.get_admob()
+	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		if not admob_node.is_real:
 			if OS.has_feature("ios"):
@@ -8435,12 +8728,7 @@ func _get_menu_banner_id() -> String:
 func _ensure_menu_top_banner():
 	if Global.is_premium:
 		_set_house_ad_visible(false)
-		var admob_node = Global.get_admob()
-		if admob_node:
-			if admob_node.has_method("remove_banner_ad"):
-				admob_node.remove_banner_ad()
-			elif admob_node.has_method("hide_banner_ad"):
-				admob_node.hide_banner_ad()
+		Global.remove_all_banners()
 		menu_banner_ad_id = ""
 		_ensure_vip_top_bar()
 		return
@@ -8450,7 +8738,7 @@ func _ensure_menu_top_banner():
 	
 	_ensure_house_ad_bar()
 
-	if not Global.ADS_ENABLED:
+	if not Global.is_banner_ads_enabled():
 		_set_house_ad_visible(true)
 		return
 
@@ -8845,7 +9133,7 @@ func _update_house_ad_content():
 			house_ad_title_lbl.text = lang_data.get("HOUSE_AD_PRO_TITLE", "ELİT KULÜP AYRICALIKLARI")
 			house_ad_desc_lbl.text = lang_data.get("HOUSE_AD_PRO_DESC", "Reklamsız deneyim, tüm özel toplar, taçlar ve sınırsız maç hakkı!")
 		6:
-			icon_path = "res://globe_icon.svg"
+			icon_path = "res://languageicon.svg"
 			house_ad_title_lbl.text = lang_data.get("HOUSE_AD_WEB_TITLE", "CANLI SIRALAMA: EBSTUDYO.COM")
 			house_ad_desc_lbl.text = lang_data.get("HOUSE_AD_WEB_DESC", "Küresel liderlik tablosunu ve turnuva rekorlarını webden takip et!")
 	if is_instance_valid(house_ad_icon_rect) and ResourceLoader.exists(icon_path):
@@ -8881,7 +9169,7 @@ func _set_house_ad_visible(_is_vis: bool = true):
 		house_ad_bar.visible = (not Global.is_premium)
 
 func _request_rewarded_ad():
-	if not Global.ADS_ENABLED:
+	if not Global.is_rewarded_ads_enabled():
 		return
 	if is_rewarded_loading: return
 	var admob_node = Global.get_admob()
@@ -8896,6 +9184,13 @@ var reward_session_token: int = 0
 var reward_earned_for_session: int = -1
 var wheel_on_reward_callback: Callable = Callable()
 var current_wheel_status_callback: Callable = Callable()
+var current_shop_reward_btn_refresh: Callable = Callable()
+
+func _on_shop_reward_btn_pressed():
+	if Global.is_rewarded_ads_enabled():
+		_show_admob_rewarded()
+	else:
+		_claim_free_gift_reward()
 
 func _claim_free_gift_reward():
 	Global.play_click()
@@ -8914,26 +9209,23 @@ func _claim_free_gift_reward():
 	_refresh_shop_tab()
 	_update_start_button_display()
 
-	var title_txt = "HEDİYE JETON!"
+	var lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
+	var title_txt = lang_dict.get("FREE_GIFT_TITLE", "HEDİYE JETON!")
 	var bal_prefix = "Güncel Bakiye: "
 	if Global.current_lang == "ENG":
-		title_txt = "FREE GIFT!"
 		bal_prefix = "Current Balance: "
 	elif Global.current_lang == "ESP":
-		title_txt = "¡REGALO GRATIS!"
 		bal_prefix = "Saldo Actual: "
 	elif Global.current_lang == "POR":
-		title_txt = "PRESENTE GRÁTIS!"
 		bal_prefix = "Saldo Atual: "
 	elif Global.current_lang == "ITA":
-		title_txt = "REGALO GRATIS!"
 		bal_prefix = "Saldo Attuale: "
 
-	var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
+	var curr_name = lang_dict.get("CURRENCY", "Jeton")
 	_show_prize_dialog(title_txt, "+" + str(earned) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
 
 func _show_admob_rewarded():
-	if not Global.ADS_ENABLED:
+	if not Global.is_rewarded_ads_enabled():
 		_claim_free_gift_reward()
 		return
 	Global.play_click()
@@ -9167,7 +9459,7 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	_request_rewarded_ad()
 
 func _setup_admob():
-	if not Global.ADS_ENABLED:
+	if not Global.is_ads_enabled():
 		return
 	var admob_node = Global.get_admob()
 	if not admob_node: return
@@ -9182,18 +9474,45 @@ func _setup_admob():
 	_request_rewarded_ad()
 	Global.preload_interstitial_ad()
 	
-	if not Global.is_premium:
+	if Global.is_banner_ads_enabled():
 		_ensure_menu_top_banner()
 
 func _on_admob_initialized(_status = null):
-	var admob_node = Global.get_admob()
+	if not Global.is_ads_enabled():
+		return
+	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		_connect_admob_signals(admob_node)
 		_request_rewarded_ad()
 		Global.preload_interstitial_ad()
-		if not Global.is_premium:
+		if Global.is_banner_ads_enabled():
 			_ensure_menu_top_banner()
 	_update_shop_notification()
+
+func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
+	if not is_inside_tree():
+		return
+	if Global.is_ads_enabled():
+		_setup_admob()
+		if not Global.is_banner_ads_enabled():
+			Global.remove_all_banners()
+			menu_banner_ad_id = ""
+			is_banner_loading = false
+			_ensure_menu_top_banner()
+	else:
+		Global.remove_all_banners()
+		menu_banner_ad_id = ""
+		is_banner_loading = false
+		is_rewarded_loading = false
+		_ensure_menu_top_banner()
+	_update_start_button_display()
+	_update_shop_notification()
+	if current_shop_reward_btn_refresh.is_valid():
+		current_shop_reward_btn_refresh.call()
+	if current_wheel_status_callback.is_valid():
+		current_wheel_status_callback.call()
+	if current_tab == 2:
+		call_deferred("_refresh_shop_tab")
 
 func _connect_admob_signals(admob_node: Node):
 	if not admob_node: return
@@ -9510,7 +9829,9 @@ func _exit_tree():
 		Global.remote_games_updated.disconnect(_on_remote_games_updated)
 	if Global.remote_asset_downloaded.is_connected(_on_remote_asset_downloaded):
 		Global.remote_asset_downloaded.disconnect(_on_remote_asset_downloaded)
-	var admob_node = Global.get_admob()
+	if Global.ad_config_updated.is_connected(_on_ad_config_updated):
+		Global.ad_config_updated.disconnect(_on_ad_config_updated)
+	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		if admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_loaded")):
 			admob_node.disconnect("banner_ad_loaded", Callable(self, "_on_banner_loaded"))
@@ -9557,7 +9878,10 @@ func _on_rewarded_failed_to_show(_ad_info = null, _error_data = null):
 func _on_banner_loaded(ad_info, _response_info = null):
 	is_banner_loading = false
 	menu_banner_retry_count = 0
-	if not is_inside_tree() or Global.is_premium: return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled():
+		Global.remove_all_banners()
+		menu_banner_ad_id = ""
+		return
 	if get_tree().current_scene != self: return
 	
 	var ad_id = ad_info.get_ad_id() if ad_info else ""
@@ -9602,7 +9926,7 @@ func _on_banner_failed_to_load(ad_info, error_data):
 	var err_code = error_data.get_code() if error_data and error_data.has_method("get_code") else -1
 	var err_msg = error_data.get_message() if error_data and error_data.has_method("get_message") else ""
 	print("[AdMob] Unified Menu Banner failed to load. Code: ", err_code, " Message: ", err_msg)
-	if not is_inside_tree() or Global.is_premium: return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled(): return
 	
 	_set_house_ad_visible(true)
 	
@@ -9610,7 +9934,7 @@ func _on_banner_failed_to_load(ad_info, error_data):
 	var delay = min(15.0 + float(menu_banner_retry_count * 10), 45.0)
 	print("[AdMob] Scheduling menu banner retry #", menu_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
-	if is_inside_tree() and not Global.is_premium and menu_banner_ad_id == "":
+	if is_inside_tree() and Global.is_banner_ads_enabled() and menu_banner_ad_id == "":
 		print("[AdMob] Retrying Unified Menu Banner now...")
 		_ensure_menu_top_banner()
 
@@ -9619,7 +9943,7 @@ func _on_rewarded_failed_to_load(ad_info, error_data):
 	print("[AdMob] Rewarded ad failed to load. Code: ", error_data.get_code(), " Message: ", error_data.get_message())
 	# Backoff retry
 	await get_tree().create_timer(10.0).timeout
-	if not Global.is_premium:
+	if is_inside_tree() and Global.is_rewarded_ads_enabled():
 		_request_rewarded_ad()
 
 # ======================================================
@@ -10032,8 +10356,9 @@ func _open_lucky_wheel():
 			spin_btn.add_theme_color_override("font_color", Color.WHITE)
 		elif ad_avail:
 			var left_ads = 3 - Global.lucky_wheel_ad_spins_used
-			if Global.ADS_ENABLED:
-				var ad_spins_lbl = LANG.get(Global.current_lang, LANG["ENG"]).get("REMAINING_AD_SPINS", "Kalan Reklamlı Çevirme")
+			var wheel_lang = LANG.get(Global.current_lang, LANG["ENG"])
+			if Global.is_rewarded_ads_enabled():
+				var ad_spins_lbl = wheel_lang.get("REMAINING_AD_SPINS", "Kalan Reklamlı Çevirme")
 				status_lbl.text = ad_spins_lbl + ": " + str(left_ads) + " / 3"
 				status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
 				
@@ -10045,29 +10370,20 @@ func _open_lucky_wheel():
 				timer_lbl.text = next_spin_prefix + time_str
 				timer_lbl.add_theme_color_override("font_color", Color.WHITE)
 				
-				spin_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_AD", "REKLAM İZLE & ÇEVİR")
+				spin_btn.text = wheel_lang.get("LUCKY_WHEEL_AD", "REKLAM İZLE & ÇEVİR")
 				spin_btn.disabled = false
 				apply_3d_style_to_button(spin_btn, active_theme.accent, active_theme.accent.darkened(0.35), 16, 4.5, 30, 10)
 				spin_btn.add_theme_color_override("font_color", Color.WHITE)
 			else:
-				var extra_lbl = "Kalan Ekstra Hak"
-				if Global.current_lang == "ENG": extra_lbl = "Remaining Free Spins"
-				elif Global.current_lang == "ESP": extra_lbl = "Giros Extra Restantes"
-				elif Global.current_lang == "POR": extra_lbl = "Rodadas Extra Restantes"
-				elif Global.current_lang == "ITA": extra_lbl = "Giri Extra Rimasti"
+				var extra_lbl = wheel_lang.get("WHEEL_EXTRA_REMAINING", "Kalan Ekstra Hak")
 				status_lbl.text = extra_lbl + ": " + str(left_ads) + " / 3"
 				status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
 
 				if Global.is_wheel_extra_spin_ready():
-					var ready_extra_txt = "Ekstra ücretsiz çevirme hazır!"
-					if Global.current_lang == "ENG": ready_extra_txt = "Extra free spin is ready!"
-					elif Global.current_lang == "ESP": ready_extra_txt = "¡Giro gratis extra listo!"
-					elif Global.current_lang == "POR": ready_extra_txt = "Rodada grátis extra pronta!"
-					elif Global.current_lang == "ITA": ready_extra_txt = "Giro gratis extra pronto!"
-					timer_lbl.text = ready_extra_txt
+					timer_lbl.text = wheel_lang.get("WHEEL_EXTRA_READY", "Ekstra ücretsiz çevirme hazır!")
 					timer_lbl.add_theme_color_override("font_color", Color8(120, 255, 140))
 
-					spin_btn.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_FREE", "ÜCRETSİZ ÇEVİR")
+					spin_btn.text = wheel_lang.get("LUCKY_WHEEL_FREE", "ÜCRETSİZ ÇEVİR")
 					spin_btn.disabled = false
 					apply_3d_style_to_button(spin_btn, Color8(40, 155, 75), Color8(20, 90, 40), 16, 4.5, 30, 10)
 					spin_btn.add_theme_color_override("font_color", Color.WHITE)
@@ -10076,11 +10392,7 @@ func _open_lucky_wheel():
 					var cd_m = cd_sec / 60
 					var cd_s = cd_sec % 60
 					var cd_str = "%02d:%02d" % [cd_m, cd_s]
-					var next_extra_prefix = "Sonraki Çevirme: "
-					if Global.current_lang == "ENG": next_extra_prefix = "Next Spin in: "
-					elif Global.current_lang == "ESP": next_extra_prefix = "Próximo giro en: "
-					elif Global.current_lang == "POR": next_extra_prefix = "Próxima rodada em: "
-					elif Global.current_lang == "ITA": next_extra_prefix = "Prossimo giro tra: "
+					var next_extra_prefix = wheel_lang.get("WHEEL_NEXT_SPIN_PREFIX", "Sonraki Çevirme: ")
 					timer_lbl.text = next_extra_prefix + cd_str
 					timer_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
 
@@ -10139,11 +10451,10 @@ func _open_lucky_wheel():
 		
 		if not is_ad:
 			Global.lucky_wheel_free_spins_used = 1
+		elif Global.lucky_wheel_pending_ad_spins > 0:
+			Global.lucky_wheel_pending_ad_spins = 0
 		else:
-			if Global.ADS_ENABLED:
-				Global.lucky_wheel_pending_ad_spins = 0
-			else:
-				Global.lucky_wheel_ad_spins_used += 1
+			Global.lucky_wheel_ad_spins_used += 1
 		Global.lucky_wheel_last_spin_time = Time.get_unix_time_from_system()
 		Global.save_progression()
 			
@@ -10221,7 +10532,7 @@ func _open_lucky_wheel():
 		elif pending_ad:
 			perform_spin.call(true)
 		elif ad_avail:
-			if not Global.ADS_ENABLED:
+			if not Global.is_rewarded_ads_enabled():
 				if Global.is_wheel_extra_spin_ready():
 					perform_spin.call(true)
 				else:
@@ -10506,7 +10817,7 @@ func _sync_score_to_web(p_name: String, _team: String, _goals: int):
 # ======================================================
 
 func _check_and_start_tutorial():
-	if Global.last_tutorial_version != Global.CURRENT_GAME_VERSION:
+	if not Global.tutorial_completed:
 		var t = get_tree().create_timer(0.4)
 		t.timeout.connect(func():
 			if not is_instance_valid(self): return
@@ -10766,6 +11077,7 @@ func _finish_tutorial():
 	overlay_ref.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Global.play_click()
 	Global.last_tutorial_version = Global.CURRENT_GAME_VERSION
+	Global.tutorial_completed = true
 	Global.save_progression()
 	var tw = create_tween()
 	tw.tween_property(overlay_ref, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
