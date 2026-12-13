@@ -781,7 +781,7 @@ def _check_scheduled_tasks() -> list:
         if res.returncode != 0:
             return []
         matches = []
-        pattern = re.compile(r"(eb[_\-\s]?studio|bol[_\-\s]?gol|futbol|dashdog)", re.IGNORECASE)
+        pattern = re.compile(r"(eb[_\-\s]?stud(?:io|yo)|bol[_\-\s]?gol|futbol|dashdog)", re.IGNORECASE)
         for line in res.stdout.splitlines():
             if pattern.search(line):
                 matches.append(line.strip())
