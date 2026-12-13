@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13",
+  "ecosystem": {
+    "studio_name": "EB Stüdyo",
+    "website": "https://www.ebstudyo.com",
+    "archive_root": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives",
+    "archive_manifest_path": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\archive_manifest.json",
+    "web_repo_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+    "automation_repo_path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
+    "live_repo_path": "c:\\Users\\egebatir\\Documents\\futbol_live",
+    "council_boards": [
+      "c:\\Users\\egebatir\\Documents\\futbol\\COUNCIL_BOARD.md",
+      "c:\\Users\\egebatir\\Documents\\COUNCIL_BOARD.md"
+    ],
+    "archive_targets": [
+      {
+        "id": "futbol",
+        "source_dir": "c:\\Users\\egebatir\\Documents\\futbol",
+        "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\futbol",
+        "extensions": [".aab", ".apk", ".idsig"],
+        "zip_prefixes": ["bol_gol", "bol gol", "futbol"],
+        "exclude_names": ["achievements_import.zip"],
+        "recursive": false
+      },
+      {
+        "id": "futbol_build",
+        "source_dir": "c:\\Users\\egebatir\\Documents\\futbol\\build",
+        "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\futbol\\build",
+        "extensions": [".aab", ".apk", ".idsig"],
+        "zip_prefixes": ["bol_gol", "bol gol", "futbol"],
+        "exclude_names": ["bol_gol_futbol_debug.apk", ".gdignore"],
+        "recursive": false
+      },
+      {
+        "id": "futbol_live",
+        "source_dir": "c:\\Users\\egebatir\\Documents\\futbol_live",
+        "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\futbol_live",
+        "extensions": [".aab", ".apk", ".idsig"],
+        "zip_prefixes": ["bol_gol", "bol gol", "futbol"],
+        "exclude_names": [],
+        "recursive": false
+      }
+    ]
+  },
+  "apps": {
+    "bol_gol_futbol": {
+      "id": "bol_gol_futbol",
+      "display_name": "Bol Gol Futbol",
+      "package_name": "com.ebstudyo.bolgol",
+      "engine": "Godot 4.6",
+      "repo_path": "c:\\Users\\egebatir\\Documents\\futbol",
+      "branch": "master",
+      "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\futbol",
+      "live_mirror_path": "c:\\Users\\egebatir\\Documents\\futbol_live",
+      "version_files": [
+        {
+          "path": "c:\\Users\\egebatir\\Documents\\futbol\\export_presets.cfg",
+          "type": "godot_export_presets",
+          "scope": "android"
+        },
+        {
+          "path": "c:\\Users\\egebatir\\Documents\\futbol\\Global.gd",
+          "type": "gdscript_constants",
+          "scope": "android"
+        },
+        {
+          "path": "c:\\Users\\egebatir\\Documents\\futbol\\tools\\play_console_deploy.py",
+          "type": "python_fallback_tuple",
+          "scope": "android"
+        }
+      ],
+      "web_propagation": {
+        "web_repo_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "games_json_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\games.json",
+        "games_json_id": "bol_gol_futbol",
+        "version_json_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\version.json",
+        "llms_files": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms.txt",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms-full.txt"
+        ],
+        "html_version_pages": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\bol-gol-futbol\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\oyunlar\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html"
+        ],
+        "changelog_page": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html",
+        "sitemap_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\tools\\refresh_sitemap.py",
+        "deploy_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\deploy.py",
+        "product_url": "https://www.ebstudyo.com/bol-gol-futbol/",
+        "live_verify_urls": [
+          "https://www.ebstudyo.com/api/version.json",
+          "https://www.ebstudyo.com/api/games.json",
+          "https://www.ebstudyo.com/bol-gol-futbol/",
+          "https://www.ebstudyo.com/llms.txt"
+        ]
+      },
+      "play_store": {
+        "deploy_script": "c:\\Users\\egebatir\\Documents\\futbol\\tools\\play_console_deploy.py",
+        "deploy_adapter": "bol_gol_play_console",
+        "aso_listings_path": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\aso_listings.json",
+        "default_track": "internal,alpha",
+        "store_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol"
+      },
+      "social": {
+        "channels": [
+          "YouTube @EB_Studyoo (TR)",
+          "YouTube @EB_Studioo (EN)",
+          "Instagram @eb_studyo",
+          "TikTok @eb_studyo"
+        ],
+        "hashtags": [
+          "#BolGolFutbol",
+          "#EBStudyo",
+          "#MobilFutbol",
+          "#FootballGame",
+          "#IndieGame",
+          "#GodotEngine"
+        ],
+        "cta_keyword": "GOL",
+        "social_sync_script": "c:\\Users\\egebatir\\Documents\\futbol_automation\\scripts\\sync_release_to_social.py",
+        "release_kit_dir": "c:\\Users\\egebatir\\Documents\\futbol_automation\\output\\releases"
+      },
+      "qa_commands": [
+        {
+          "name": "futbol/test_backend_logic",
+          "cmd": ["{python}", "tests/test_backend_logic.py"],
+          "cwd": "c:\\Users\\egebatir\\Documents\\futbol"
+        },
+        {
+          "name": "futbol/test_version_integrity",
+          "cmd": ["{python}", "tests/test_version_integrity.py"],
+          "cwd": "c:\\Users\\egebatir\\Documents\\futbol"
+        },
+        {
+          "name": "futbol/test_ecosystem_health",
+          "cmd": ["{python}", "tests/test_ecosystem_health.py"],
+          "cwd": "c:\\Users\\egebatir\\Documents\\futbol"
+        },
+        {
+          "name": "futbol/test_aso_listings",
+          "cmd": ["{python}", "tests/test_aso_listings.py"],
+          "cwd": "c:\\Users\\egebatir\\Documents\\futbol"
+        }
+      ]
+    },
+    "dashdog": {
+      "id": "dashdog",
+      "display_name": "DashDog",
+      "package_name": "com.ebstudyo.dashdog",
+      "engine": "Android Kotlin/Compose + .NET 8 PC Bridge",
+      "repo_path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor",
+      "branch": "main",
+      "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\dashdog",
+      "version_files": [
+        {
+          "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\android-app\\app\\build.gradle.kts",
+          "type": "gradle_kts",
+          "scope": "android"
+        },
+        {
+          "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\version_manifest.json",
+          "type": "json_dashdog_manifest",
+          "scope": "android"
+        },
+        {
+          "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\scripts\\publish_play.py",
+          "type": "python_dashdog_publish",
+          "scope": "android"
+        },
+        {
+          "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\web-hub\\api\\v1\\companion\\latest.json",
+          "type": "json_pc_bridge_latest",
+          "scope": "bridge"
+        }
+      ],
+      "web_propagation": {
+        "web_repo_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "games_json_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\games.json",
+        "games_json_id": "dashdog",
+        "version_json_path": null,
+        "llms_files": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms.txt",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms-full.txt"
+        ],
+        "html_version_pages": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\dashdog\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\oyunlar\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html"
+        ],
+        "changelog_page": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html",
+        "sitemap_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\tools\\refresh_sitemap.py",
+        "deploy_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\deploy.py",
+        "product_url": "https://www.ebstudyo.com/dashdog/",
+        "live_verify_urls": [
+          "https://www.ebstudyo.com/api/games.json",
+          "https://www.ebstudyo.com/dashdog/",
+          "https://www.ebstudyo.com/llms.txt"
+        ]
+      },
+      "play_store": {
+        "deploy_script": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\scripts\\publish_play.py",
+        "deploy_adapter": "dashdog_play_publish",
+        "aso_listings_path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor\\docs\\LAUNCH_PROMOTION_KIT.md",
+        "default_track": "internal",
+        "store_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.dashdog"
+      },
+      "social": {
+        "channels": [
+          "YouTube @EB_Studyoo (TR)",
+          "YouTube @EB_Studioo (EN)",
+          "Instagram @eb_studyo",
+          "TikTok @dashdog_sim",
+          "TikTok @eb_studyo"
+        ],
+        "hashtags": [
+          "#DashDog",
+          "#SimRacing",
+          "#ETS2",
+          "#AssettoCorsa",
+          "#SimTelemetry",
+          "#EBStudyo"
+        ],
+        "cta_keyword": "DASHDOG",
+        "social_sync_script": "c:\\Users\\egebatir\\Documents\\futbol_automation\\scripts\\sync_release_to_social.py",
+        "release_kit_dir": "c:\\Users\\egebatir\\Documents\\futbol_automation\\output\\releases"
+      },
+      "qa_commands": [
+        {
+          "name": "dashdog/verify_dashdog_release",
+          "cmd": ["{python}", "scripts/verify_dashdog_release.py"],
+          "cwd": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor"
+        }
+      ]
+    },
+    "_template_new_app": {
+      "id": "app_3_slug",
+      "display_name": "New App Display Name",
+      "package_name": "com.ebstudyo.app3",
+      "engine": "Godot 4.6 | Android Kotlin/Compose | Flutter",
+      "repo_path": "c:\\Users\\egebatir\\Documents\\app_3_repo",
+      "branch": "main",
+      "archive_dir": "c:\\Users\\egebatir\\Documents\\BOL GOL FUTBOL YEDEK\\release_archives\\app_3_slug",
+      "version_files": [
+        {
+          "path": "c:\\Users\\egebatir\\Documents\\app_3_repo\\version_manifest.json",
+          "type": "json_generic_version",
+          "scope": "android"
+        }
+      ],
+      "web_propagation": {
+        "web_repo_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "games_json_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\games.json",
+        "games_json_id": "app_3_slug",
+        "version_json_path": null,
+        "llms_files": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms.txt",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\llms-full.txt"
+        ],
+        "html_version_pages": [
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\oyunlar\\index.html",
+          "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html"
+        ],
+        "changelog_page": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\guncellemeler\\index.html",
+        "sitemap_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\tools\\refresh_sitemap.py",
+        "deploy_script": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\deploy.py",
+        "product_url": "https://www.ebstudyo.com/oyunlar/",
+        "live_verify_urls": [
+          "https://www.ebstudyo.com/api/games.json",
+          "https://www.ebstudyo.com/oyunlar/",
+          "https://www.ebstudyo.com/llms.txt"
+        ]
+      },
+      "play_store": {
+        "deploy_script": "c:\\Users\\egebatir\\Documents\\app_3_repo\\scripts\\publish_play.py",
+        "deploy_adapter": "generic_play_publish",
+        "aso_listings_path": "c:\\Users\\egebatir\\Documents\\app_3_repo\\store_assets\\aso_listings.json",
+        "default_track": "internal",
+        "store_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.app3"
+      },
+      "social": {
+        "channels": [
+          "YouTube @EB_Studyoo (TR)",
+          "YouTube @EB_Studioo (EN)",
+          "Instagram @eb_studyo",
+          "TikTok @eb_studyo"
+        ],
+        "hashtags": [
+          "#EBStudyo",
+          "#IndieApp",
+          "#Android"
+        ],
+        "cta_keyword": "APP3",
+        "social_sync_script": "c:\\Users\\egebatir\\Documents\\futbol_automation\\scripts\\sync_release_to_social.py",
+        "release_kit_dir": "c:\\Users\\egebatir\\Documents\\futbol_automation\\output\\releases"
+      },
+      "qa_commands": [
+        {
+          "name": "app3/verify_release",
+          "cmd": ["{python}", "scripts/verify_release.py"],
+          "cwd": "c:\\Users\\egebatir\\Documents\\app_3_repo"
+        }
+      ]
+    }
+  }
+}

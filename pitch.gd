@@ -971,65 +971,94 @@ func setup_scoreboard():
 	intro_t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	intro_vbox.add_child(intro_t2)
 
-	# --- YENIDEN OYNA BUTONU (Enlarged 108x108 & Lowered with extra clearance) ---
+	# --- YENIDEN OYNA & PAYLAS BUTONLARI (Lowered below post-match reward panel, 5-lang tactile pills) ---
+	var lbl_replay = "TEKRAR"
+	var lbl_share = "PAYLAŞ"
+	if Global.current_lang == "ENG":
+		lbl_replay = "REPLAY"; lbl_share = "SHARE"
+	elif Global.current_lang == "ESP":
+		lbl_replay = "REPETIR"; lbl_share = "COMPARTIR"
+	elif Global.current_lang == "POR":
+		lbl_replay = "REPETIR"; lbl_share = "PARTILHAR"
+	elif Global.current_lang == "ITA":
+		lbl_replay = "RIGIOCA"; lbl_share = "CONDIVIDI"
+
 	restart_btn = Button.new()
-	restart_btn.text = ""
+	restart_btn.text = " " + lbl_replay
 	restart_btn.icon = preload("res://replayicon.svg")
 	restart_btn.expand_icon = true
-	restart_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	restart_btn.add_theme_constant_override("icon_max_width", 54)
+	restart_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	restart_btn.add_theme_constant_override("icon_max_width", 28)
+	restart_btn.add_theme_constant_override("h_separation", 8)
 	restart_btn.add_theme_font_override("font", custom_font)
-	restart_btn.add_theme_font_size_override("font_size", 44)
+	restart_btn.add_theme_font_size_override("font_size", 26)
 	restart_btn.add_theme_color_override("font_color", Color.WHITE)
+	restart_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	restart_btn.add_theme_constant_override("outline_size", 3)
 	
 	var rest_style = StyleBoxFlat.new()
 	rest_style.bg_color = active_theme.accent
-	rest_style.corner_radius_top_left = 28; rest_style.corner_radius_top_right = 28
-	rest_style.corner_radius_bottom_left = 28; rest_style.corner_radius_bottom_right = 28
-	rest_style.border_width_bottom = 6; rest_style.border_color = active_theme.accent.darkened(0.35)
-	rest_style.shadow_color = Color8(0, 0, 0, 180)
-	rest_style.shadow_size = 18
+	rest_style.corner_radius_top_left = 20; rest_style.corner_radius_top_right = 20
+	rest_style.corner_radius_bottom_left = 20; rest_style.corner_radius_bottom_right = 20
+	rest_style.border_width_bottom = 5; rest_style.border_color = active_theme.accent.darkened(0.35)
+	rest_style.shadow_color = Color8(0, 0, 0, 175)
+	rest_style.shadow_size = 16
 	rest_style.shadow_offset = Vector2(0, 5)
-	rest_style.content_margin_top = 18; rest_style.content_margin_bottom = 18
-	rest_style.content_margin_left = 22; rest_style.content_margin_right = 22
+	rest_style.content_margin_top = 12; rest_style.content_margin_bottom = 12
+	rest_style.content_margin_left = 18; rest_style.content_margin_right = 18
 	var rest_hover = rest_style.duplicate(); rest_hover.bg_color = active_theme.accent.lightened(0.12)
-	var rest_press = rest_style.duplicate(); rest_press.border_width_bottom = 0; rest_press.content_margin_top = 24
+	var rest_press = rest_style.duplicate(); rest_press.border_width_bottom = 0; rest_press.content_margin_top = 17
 	restart_btn.add_theme_stylebox_override("normal", rest_style)
 	restart_btn.add_theme_stylebox_override("hover", rest_hover)
 	restart_btn.add_theme_stylebox_override("pressed", rest_press)
 	restart_btn.add_theme_stylebox_override("focus", rest_style)
 	
-	restart_btn.custom_minimum_size = Vector2(108, 108)
-	var screen_w = get_viewport_rect().size.x
-	var action_btn_sz = 108.0
-	var action_gap = 34.0
-	var actions_total_w = action_btn_sz * 2.0 + action_gap
+	var vp_rect_sz = get_viewport_rect().size
+	var screen_w = vp_rect_sz.x
+	var screen_h = vp_rect_sz.y
+	var action_btn_w = clampf((screen_w - 64.0) * 0.48, 168.0, 196.0)
+	var action_btn_h = 66.0
+	var action_gap = 18.0
+	var actions_total_w = action_btn_w * 2.0 + action_gap
 	var actions_left_x = (screen_w - actions_total_w) / 2.0
-	var actions_y = CENTER.y + ARENA_RADIUS + 115.0
+	var actions_y = minf(CENTER.y + ARENA_RADIUS + 185.0, screen_h - 178.0)
+	restart_btn.custom_minimum_size = Vector2(action_btn_w, action_btn_h)
+	restart_btn.size = Vector2(action_btn_w, action_btn_h)
 	restart_btn.position = Vector2(actions_left_x, actions_y)
 	
 	restart_btn.visible = false
 	restart_btn.pressed.connect(func(): Global.play_click(); _on_restart_pressed())
 	ui_layer.add_child(restart_btn)
 
-	# --- PAYLAS (WHATSAPP ODULLU) BUTONU (Matches restart_btn design & size, centered pair) ---
+	# --- PAYLAS (NATIVE SYSTEM SHARE SHEET) BUTONU ---
 	share_btn = Button.new()
 	share_btn.name = "ShareRewardButton"
-	share_btn.text = ""
+	share_btn.text = " " + lbl_share
 	if ResourceLoader.exists("res://share_icon.svg"):
 		share_btn.icon = load("res://share_icon.svg")
 	share_btn.expand_icon = true
-	share_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	share_btn.add_theme_constant_override("icon_max_width", 52)
+	share_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	share_btn.add_theme_constant_override("icon_max_width", 26)
+	share_btn.add_theme_constant_override("h_separation", 8)
 	share_btn.add_theme_font_override("font", custom_font)
-	share_btn.add_theme_font_size_override("font_size", 44)
+	share_btn.add_theme_font_size_override("font_size", 26)
 	share_btn.add_theme_color_override("font_color", Color.WHITE)
-	share_btn.add_theme_stylebox_override("normal", rest_style.duplicate())
-	share_btn.add_theme_stylebox_override("hover", rest_hover.duplicate())
-	share_btn.add_theme_stylebox_override("pressed", rest_press.duplicate())
-	share_btn.add_theme_stylebox_override("focus", rest_style.duplicate())
-	share_btn.custom_minimum_size = Vector2(108, 108)
-	share_btn.position = Vector2(actions_left_x + action_btn_sz + action_gap, actions_y)
+	share_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	share_btn.add_theme_constant_override("outline_size", 3)
+	var share_base_col = active_theme.bg_top.lightened(0.14)
+	var share_style = rest_style.duplicate()
+	share_style.bg_color = share_base_col
+	share_style.border_color = active_theme.accent.darkened(0.20)
+	share_style.border_width_left = 2; share_style.border_width_right = 2; share_style.border_width_top = 2
+	var share_hover = share_style.duplicate(); share_hover.bg_color = share_base_col.lightened(0.10)
+	var share_press = share_style.duplicate(); share_press.border_width_bottom = 0; share_press.content_margin_top = 17
+	share_btn.add_theme_stylebox_override("normal", share_style)
+	share_btn.add_theme_stylebox_override("hover", share_hover)
+	share_btn.add_theme_stylebox_override("pressed", share_press)
+	share_btn.add_theme_stylebox_override("focus", share_style)
+	share_btn.custom_minimum_size = Vector2(action_btn_w, action_btn_h)
+	share_btn.size = Vector2(action_btn_w, action_btn_h)
+	share_btn.position = Vector2(actions_left_x + action_btn_w + action_gap, actions_y)
 	share_btn.visible = false
 	share_btn.pressed.connect(func(): Global.play_click(); _on_share_pressed())
 	ui_layer.add_child(share_btn)
@@ -2323,9 +2352,11 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	main_ui_layer.add_child(panel)
 	post_match_reward_panel = panel
 
-	# Position neatly centered above restart_btn with zero overlap
-	var est_h = 88.0 + float(rows_data.size()) * 32.0
-	var target_y = clampf(restart_btn.position.y - est_h - 22.0, CENTER.y - ARENA_RADIUS * 0.35, vp_size.y - est_h - 140.0)
+	# Position neatly centered strictly above restart_btn & share_btn with zero overlap
+	panel.reset_size()
+	var actual_h = maxf(panel.get_combined_minimum_size().y, 118.0 + float(rows_data.size()) * 36.0)
+	var max_allowed_y = restart_btn.position.y - actual_h - 24.0
+	var target_y = clampf(max_allowed_y, 210.0, max_allowed_y)
 	panel.position = Vector2((vp_size.x - card_w) * 0.5, target_y + 18.0)
 	panel.modulate.a = 0.0
 
@@ -2392,7 +2423,7 @@ func _refresh_share_badge():
 		share_btn.position.y + share_btn.custom_minimum_size.y + 8.0
 	)
 
-func _build_whatsapp_share_text() -> String:
+func _build_share_text() -> String:
 	var h_name = Global.get_team_display_name(Global.home_team_name)
 	var a_name = Global.get_team_display_name(Global.away_team_name)
 	var score_line = "%s %d - %d %s" % [h_name, score1, score2, a_name]
@@ -2409,9 +2440,17 @@ func _build_whatsapp_share_text() -> String:
 		_:
 			return "Bol Gol Futbol maç sonucu: %s! Sen de hemen ücretsiz dene: %s" % [score_line, link]
 
+func _get_share_chooser_title() -> String:
+	match Global.current_lang:
+		"ENG": return "Share Match Result"
+		"ESP": return "Compartir Resultado"
+		"POR": return "Partilhar Resultado"
+		"ITA": return "Condividi Risultato"
+		_: return "Maç Sonucunu Paylaş"
+
 func _on_share_pressed():
-	var msg = _build_whatsapp_share_text()
-	var encoded = msg.uri_encode()
+	var msg = _build_share_text()
+	var chooser_title = _get_share_chooser_title()
 	if Global.can_claim_share_reward():
 		pending_share_reward = true
 		share_left_app = false
@@ -2419,23 +2458,37 @@ func _on_share_pressed():
 	else:
 		pending_share_reward = false
 		var rem_days = max(1, int(ceil(Global.get_share_reward_remaining_sec() / 86400.0)))
-		var cd_msg = "Ödül 5 günde 1 kez verilir (%d gün kaldı)." % rem_days
-		if Global.current_lang == "ENG": cd_msg = "Reward available once every 5 days (%d d left)." % rem_days
+		var cd_msg = "Paylaşım ödülü 5 günde 1 kez verilir (%d gün kaldı)." % rem_days
+		if Global.current_lang == "ENG": cd_msg = "Share reward available once every 5 days (%d d left)." % rem_days
 		elif Global.current_lang == "ESP": cd_msg = "Recompensa cada 5 días (faltan %d d)." % rem_days
 		elif Global.current_lang == "POR": cd_msg = "Recompensa a cada 5 dias (faltam %d d)." % rem_days
 		elif Global.current_lang == "ITA": cd_msg = "Premio ogni 5 giorni (%d g rimasti)." % rem_days
 		_show_share_toast(cd_msg, false)
 
-	var wp_url = "whatsapp://send?text=" + encoded
-	var web_wp_url = "https://wa.me/?text=" + encoded
-	var err = OK
+	var launched = false
 	if OS.get_name() == "Android":
-		err = OS.shell_open(wp_url)
-		if err != OK:
-			err = OS.shell_open(web_wp_url)
+		var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+		if godot_app != null:
+			launched = bool(godot_app.shareText(chooser_title, msg))
+		if not launched:
+			DisplayServer.clipboard_set(msg)
+			var cp_msg = "Skor kopyalandı!" if Global.current_lang == "TR" else "Result copied to clipboard!"
+			_show_share_toast(cp_msg, false)
+	elif OS.get_name() == "Web":
+		var safe_t = chooser_title.replace("\\", "\\\\").replace("\"", "\\\"")
+		var safe_m = msg.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+		JavaScriptBridge.eval("if(navigator.share){navigator.share({title:\"%s\",text:\"%s\"}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(\"%s\").catch(function(){});}" % [safe_t, safe_m, safe_m])
+		launched = true
 	else:
-		err = OS.shell_open(web_wp_url)
-	if err != OK:
+		DisplayServer.clipboard_set(msg)
+		var desk_msg = "Maç sonucu panoya kopyalandı!"
+		if Global.current_lang == "ENG": desk_msg = "Match result copied to clipboard!"
+		elif Global.current_lang == "ESP": desk_msg = "¡Resultado copiado al portapapeles!"
+		elif Global.current_lang == "POR": desk_msg = "Resultado copiado para a área de transferência!"
+		elif Global.current_lang == "ITA": desk_msg = "Risultato copiato negli appunti!"
+		_show_share_toast(desk_msg, false)
+		pending_share_reward = false
+	if not launched:
 		pending_share_reward = false
 
 func _evaluate_pending_share_reward():
@@ -2449,18 +2502,18 @@ func _evaluate_pending_share_reward():
 		if earned > 0:
 			Global.play_reward_collect()
 			_refresh_share_badge()
-			var ok_msg = "+%d Jeton! WhatsApp paylaşım ödülü kazanıldı (5 günde 1)." % earned
-			if Global.current_lang == "ENG": ok_msg = "+%d Coins! WhatsApp share reward claimed (once per 5 days)." % earned
-			elif Global.current_lang == "ESP": ok_msg = "+%d Monedas! Recompensa por compartir en WhatsApp." % earned
-			elif Global.current_lang == "POR": ok_msg = "+%d Moedas! Recompensa por partilha no WhatsApp." % earned
-			elif Global.current_lang == "ITA": ok_msg = "+%d Monete! Premio condivisione WhatsApp ricevuto." % earned
+			var ok_msg = "+%d Jeton! Paylaşım ödülü kazanıldı (5 günde 1)." % earned
+			if Global.current_lang == "ENG": ok_msg = "+%d Coins! Share reward claimed (once per 5 days)." % earned
+			elif Global.current_lang == "ESP": ok_msg = "+%d Monedas! Recompensa por compartir recibida." % earned
+			elif Global.current_lang == "POR": ok_msg = "+%d Moedas! Recompensa de partilha recebida." % earned
+			elif Global.current_lang == "ITA": ok_msg = "+%d Monete! Premio condivisione ricevuto." % earned
 			_show_share_toast(ok_msg, true)
 	else:
-		var retry_msg = "Ödül için mesajı WhatsApp'ta gönderip oyuna dön!"
-		if Global.current_lang == "ENG": retry_msg = "Send the message on WhatsApp and return for your reward!"
-		elif Global.current_lang == "ESP": retry_msg = "Envía el mensaje en WhatsApp y vuelve para tu premio!"
-		elif Global.current_lang == "POR": retry_msg = "Envia a mensagem no WhatsApp e volta para a recompensa!"
-		elif Global.current_lang == "ITA": retry_msg = "Invia il messaggio su WhatsApp e torna per il premio!"
+		var retry_msg = "Ödül için sonucu bir uygulamada paylaşıp oyuna dön!"
+		if Global.current_lang == "ENG": retry_msg = "Share the result in any app and return for your reward!"
+		elif Global.current_lang == "ESP": retry_msg = "¡Comparte el resultado en una app y vuelve por tu premio!"
+		elif Global.current_lang == "POR": retry_msg = "Partilha o resultado numa app e volta pela recompensa!"
+		elif Global.current_lang == "ITA": retry_msg = "Condividi il risultato in un'app e torna per il premio!"
 		_show_share_toast(retry_msg, false)
 
 func _show_share_toast(msg: String, is_success: bool):
@@ -2484,13 +2537,12 @@ func _show_share_toast(msg: String, is_success: bool):
 
 	var lbl = Label.new()
 	lbl.text = msg
-	lbl.add_theme_font_override("font", custom_font)
+	lbl.add_theme_font_override("font", preload("res://Teko-Bold.ttf"))
 	lbl.add_theme_font_size_override("font_size", 20)
 	lbl.add_theme_color_override("font_color", Color.WHITE)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	lbl.custom_minimum_size = Vector2(360, 0)
-	p.add_theme_color_override("font_color", Color.WHITE)
 	p.add_child(lbl)
 
 	var vp = get_viewport_rect().size

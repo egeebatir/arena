@@ -19,23 +19,58 @@ var home_team_name = "GALATA FK"
 var away_team_name = "FENER FK"
 var LANG = {
 	"TR": {
-		"GOAL": "GOL!", "HT": "IY", "FT": "MS"
+		"GOAL": "GOL!", "HT": "IY", "FT": "MS",
+		"BILLING_ERR_CONN": "Google Play Bağlantı Hatası (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Ürün Play Store'da henüz aktif değil veya test hesabı değil.",
+		"BILLING_ERR_UNAVAILABLE": "Google Play Faturalandırma hizmeti kullanılamıyor.",
+		"BILLING_ERR_DEV": "Play Console ürün yapılandırması bekleniyor.",
+		"BILLING_PENDING": "Ödemeniz Google Play onayı bekliyor."
 	},
 	"ENG": {
-		"GOAL": "GOAL!", "HT": "HT", "FT": "FT"
+		"GOAL": "GOAL!", "HT": "HT", "FT": "FT",
+		"BILLING_ERR_CONN": "Google Play Connection Error (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Product is not active on Play Store yet or account is not eligible.",
+		"BILLING_ERR_UNAVAILABLE": "Google Play Billing service is unavailable.",
+		"BILLING_ERR_DEV": "Waiting for Play Console product configuration.",
+		"BILLING_PENDING": "Payment is pending Google Play confirmation."
 	},
 	"ESP": {
-		"GOAL": "¡GOL!", "HT": "MT", "FT": "FINAL"
+		"GOAL": "¡GOL!", "HT": "MT", "FT": "FINAL",
+		"BILLING_ERR_CONN": "Error de conexión de Google Play (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "El producto aún no está activo en Play Store o la cuenta no es elegible.",
+		"BILLING_ERR_UNAVAILABLE": "El servicio de facturación de Google Play no está disponible.",
+		"BILLING_ERR_DEV": "Esperando configuración del producto en Play Console.",
+		"BILLING_PENDING": "Tu pago está pendiente de confirmación en Google Play."
 	},
 	"POR": {
-		"GOAL": "GOLO!", "HT": "INT", "FT": "FIM"
+		"GOAL": "GOLO!", "HT": "INT", "FT": "FIM",
+		"BILLING_ERR_CONN": "Erro de ligação do Google Play (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "O produto ainda não está ativo na Play Store ou a conta não é elegível.",
+		"BILLING_ERR_UNAVAILABLE": "O serviço de faturação do Google Play não está disponível.",
+		"BILLING_ERR_DEV": "A aguardar configuração do produto na Play Console.",
+		"BILLING_PENDING": "O seu pagamento aguarda confirmação do Google Play."
 	},
 	"ITA": {
-		"GOAL": "GOL!", "HT": "PT", "FT": "FINALE"
+		"GOAL": "GOL!", "HT": "PT", "FT": "FINALE",
+		"BILLING_ERR_CONN": "Errore di connessione Google Play (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Il prodotto non è ancora attivo sul Play Store o l'account non è idoneo.",
+		"BILLING_ERR_UNAVAILABLE": "Il servizio di fatturazione Google Play non è disponibile.",
+		"BILLING_ERR_DEV": "In attesa della configurazione del prodotto su Play Console.",
+		"BILLING_PENDING": "Il pagamento è in attesa di conferma da Google Play."
 	}
 }
 
-const MENU_MUSIC_GAIN = 0.65
+func get_text(key: String, fallback: String = "") -> String:
+	var lang_dict: Dictionary = LANG.get(current_lang, LANG.get("ENG", {}))
+	if lang_dict.has(key):
+		return str(lang_dict[key])
+	var eng_dict: Dictionary = LANG.get("ENG", {})
+	if eng_dict.has(key):
+		return str(eng_dict[key])
+	return fallback if fallback != "" else key
+
+const MENU_MUSIC_GAIN = 0.78
+const TAB_WHOOSH_SCALE = 0.4675
 var menu_music_tween: Tween = null
 
 # --- NEW SETTINGS & THEMES ---
@@ -120,6 +155,8 @@ func is_rewarded_ads_enabled() -> bool:
 	return is_ads_enabled() and ad_rewarded_enabled
 
 func is_unlimited_matches_promo_active() -> bool:
+	if is_ads_enabled():
+		return false
 	if not unlimited_matches_promo:
 		return false
 	if promo_end_unix > AD_CONFIG_MIN_VALID_UNIX and int(Time.get_unix_time_from_system()) >= promo_end_unix:
@@ -652,6 +689,7 @@ func buy_ad_free_with_coins() -> bool:
 		return false
 	ad_credits -= AD_FREE_COIN_COST
 	is_ad_free = true
+	is_ad_free_iap_owned = false
 	remove_all_banners()
 	save_progression(true)
 	return true
@@ -1622,7 +1660,19 @@ const CLUB_BADGE_MAP = {
 	"KON": "res://kon1.png",
 	"GÖZ": "res://goz1.png",
 	"SAM": "res://sam1.png",
-	"AVL": "res://avl1.png"
+	"AVL": "res://avl1.png",
+	"TOT": "res://tot1.png",
+	"CRY": "res://cry1.png",
+	"WOL": "res://wol1.png",
+	"B04": "res://b041.png",
+	"RBL": "res://rbl1.png",
+	"ATA": "res://ata1.png",
+	"ROM": "res://rom1.png",
+	"LAZ": "res://laz1.png",
+	"SEV": "res://sev1.png",
+	"CEL": "res://cel1.png",
+	"SLB": "res://slb1.png",
+	"POR": "res://fcp1.png"
 }
 
 const NATIONAL_FLAG_MAP = {
@@ -2163,7 +2213,7 @@ func _update_sfx_volumes():
 	_apply_player_linear_vol(reward_collect_player, get_sfx_linear_volume(master_vol, sfx_v, 0.92))
 	_apply_player_linear_vol(shop_buy_player, get_sfx_linear_volume(master_vol, sfx_v, 0.85))
 	_apply_player_linear_vol(ui_error_player, get_sfx_linear_volume(master_vol, sfx_v, 0.80))
-	_apply_player_linear_vol(tab_whoosh_player, get_sfx_linear_volume(master_vol, sfx_v, 0.55))
+	_apply_player_linear_vol(tab_whoosh_player, get_sfx_linear_volume(master_vol, sfx_v, TAB_WHOOSH_SCALE))
 
 func _build_coin_tick_stream() -> AudioStreamWAV:
 	var sample_rate: int = 22050
@@ -2249,7 +2299,7 @@ func play_ui_error():
 	ui_error_player.play()
 
 func play_tab_whoosh():
-	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), 0.55)
+	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), TAB_WHOOSH_SCALE)
 	if target_vol <= 0.01 or not is_instance_valid(tab_whoosh_player):
 		return
 	tab_whoosh_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))

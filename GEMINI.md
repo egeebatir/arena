@@ -1,3 +1,19 @@
+# EB Stüdyo — 2-Month Master Goal (2026-12-13 -> 2027-02-13)
+
+Every agent, subagent, feature, release, video, and web update in this ecosystem MUST serve these concrete 60-day targets:
+1. **3 Live Apps on Google Play Store:** `Bol Gol Futbol` (live) + `DashDog` (launch & scale) + `App #3` (fast-ship validated MVP).
+2. **30,000+ Total Downloads** across all 3 Google Play Store apps (organic multi-locale ASO + Shorts/Reels/TikTok arbitrage + 7/24 live stream + web/portal funnels).
+3. **Locked Social Routine & Critical Engagement:** Daily predictable cadence across **YouTube Shorts (`@EB_Studyoo` TR & `@EB_Studioo` EN), Instagram Reels (`@eb_studyo`), TikTok (`@eb_studyo` / `@dashdog_sim`)** + 7/24 Live Streams + multi-format viral hooks (36s sim, 18s fast-cut goals, Build-in-Public Day X series, DashDog 60Hz cockpit demos, comment-keyword CTAs).
+4. **Web Authority (`ebstudyo.com`):** Multi-app studio positioning (`/oyunlar/`, `/dashdog/`, `/bol-gol-futbol/`), AI-search readiness (`/llms.txt`, `/llms-full.txt`, full JSON-LD), expanding SEO pages, AdSense readiness, and hardened API/data security.
+5. **$100+/Week Revenue** (~$430+/month combined across AdMob, Google Play IAPs, DashDog Pro, Web AdSense, and Live Stream/YouTube monetization).
+6. **Unified Data & Effortless Maintenance:** Central telemetry via `/studio-hub/` and `tools/eb_studio.py` (`eb status`, `eb audit`, `eb snapshot`, `eb backup`).
+
+# AI Engineering Hygiene Guardrails (Mandatory)
+
+1. **Event-Driven Over Polling:** Never introduce unbounded `while(true)` or tight HTTP/UI polling loops in mobile apps or background workers. Use StateFlow/signals/push/CompletableDeferred/throttled lifecycle hooks so idle battery & CPU overhead stays near zero.
+2. **Clean Replacement Over Fallback Bloat:** When refactoring or fixing internal app/code features, replace the broken implementation cleanly instead of stacking `v2` wrappers, dead fallbacks, or debug shortcuts on top of broken code. *(Exception: strictly preserve user-facing save-data/schema migrations so live players never lose progression or purchases.)*
+3. **Atomic Versioning & Clean Repos:** Always bump versions through centralized tooling (`tools/godot_cli.py`, `tools/eb_studio.py`, `version_manifest.json`) and never commit secrets, tokens, or multi-hundred-MB build binaries.
+
 # Android Mobile UI & UX Standards
 
 This workspace enforces modern, high-standard Android UI/UX guidelines:
@@ -23,10 +39,13 @@ This workspace enforces modern, high-standard Android UI/UX guidelines:
 
 # Multi-Agent Council & Ecosystem Governance
 
-This workspace is part of the 3-project Bol Gol Futbol ecosystem:
-1. `futbol` (Mobile Godot 4.6 Game)
-2. `futbol_automation` (Content & Social Media Factory)
-3. `futbol-web` (Web & Landing Page)
+This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
+1. `futbol` (`c:\Users\egebatir\Documents\futbol` — Bol Gol Futbol, Godot 4.6 Mobile/Web Game, live on Google Play)
+2. `DashDog` (`C:\Users\egebatir\Desktop\developer shit\telemonitor` — Android Kotlin/Compose + Windows .NET 8 Sim-Racing Telemetry App)
+3. `App #3` (Upcoming validated 3rd Google Play app toward the 2-Month Master Goal)
+4. `futbol_automation` (`c:\Users\egebatir\Documents\futbol_automation` — Multi-Format Video & Social Media Factory)
+5. `futbol_live` & `bolgol-live-youtube` / `bolgol-live-tiktok` (7/24 Interactive Live Stream Ecosystem)
+6. `webfutbol` (`c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol` — `ebstudyo.com` Studio Portal, WebAssembly, SEO, APIs & `/studio-hub/`)
 
 **Governance Principles:**
 - **Central Blackboard:** Always consult and maintain `COUNCIL_BOARD.md` (at repo root `futbol/COUNCIL_BOARD.md` or `c:\Users\egebatir\Documents\COUNCIL_BOARD.md`) for live task statuses, milestones, and active roadmaps.
@@ -48,7 +67,7 @@ This workspace is part of the 3-project Bol Gol Futbol ecosystem:
 3. **CTA Block Placement & Localization:**
    - Modern glassmorphism `ebstudyo.com` CTA badge must strictly be positioned between the scoreboard bottom (y~215) and arena circle top (y~570) at y = 265..373.
    - Dimensions: Compact width (`badge_w = 660px`) and increased vertical size (`badge_h = 108px`, logo 70px, large fonts 38px/23px) for maximum readability.
-   - **Language Localization:** On English channels (`EB Studio`), CTA badge text is strictly in English (`ebstudyo.com | EARLY ACCESS`, `Play Test Build • Link in Channel`). On Turkish channel (`EB Stüdyo`), it remains in Turkish (`ebstudyo.com | TEST SÜRÜMÜ`, `Erken Erişime Katıl • Link Kanalda`).
+   - **Language Localization:** On English channels (`EB Studio`), CTA badge text is strictly in English (`ebstudyo.com | PLAY FREE`, `Google Play & Web • Link in Bio`). On Turkish channel (`EB Stüdyo`), it remains in Turkish (`ebstudyo.com | ÜCRETSİZ OYNA`, `Google Play & Web • Link Kanalda`).
 
 4. **Dynamic Stoppage / Extra Time:**
    - Never hardcode added time (+1', +2', etc.). Keep extra time dynamic to reflect natural match simulation events and late drama.
@@ -75,9 +94,9 @@ This workspace is part of the 3-project Bol Gol Futbol ecosystem:
    - **Title Length Budgeting (Strictly <= 92 Chars):** Titles must never be truncated on mobile devices or lose the `| BolGol` brand suffix. Clean tournament names (`Champions League` / `UCL` instead of `UEFA Champions League - League Phase - MD2`) and clean internal team strings (`Roma` instead of `ROMA SC`).
    - **Evergreen Search Descriptions & Antislop Compliance:** Descriptions must drive search traffic long after the initial viral window. In addition to the conversion funnel (`https://ebstudyo.com`), include official game metadata (`Bol Gol Futbol`, Godot Engine, Android / Web), 2D elastic physics simulation explanations, featured player lineups, and community discussion prompts. Strictly adhere to antislop R-02 (zero em dashes `—`, zero synthetic buzzwords).
    - **Conversion Funnel in Descriptions (Lead with `ebstudyo.com`):** The primary goal is pulling viewers to the website and Google Play downloads. Every video description MUST strictly lead with:
-     - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com\n📲 Google Play Android Erken Erişim Sürümü Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz deneyin.`
-     - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com\n📲 Google Play Android Beta Access Live!\n🔥 Experience authentic physics-driven football simulation built from scratch on web and Android.`
-     - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com\n📲 ¡Acceso Beta para Android en Google Play ya disponible!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
+     - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com\n📲 Google Play Store'da Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz indirin.`
+     - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com\n📲 Live on Google Play Store!\n🔥 Experience authentic physics-driven football simulation built from scratch on Android and Web.`
+     - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com\n📲 ¡Disponible gratis en Google Play Store!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
    - **YouTube 500-Character Tag Packing (450 - 494 Chars):** YouTube Data API v3 enforces a 500-character limit across all tags and automatically wraps multi-word tags in quotes (`"..."`), adding +2 chars per spaced tag. The publisher and metadata generator must enforce a dual-counter packing algorithm (`yt_tag_len`):
      - Raw comma-joined length must be strictly >= 450 characters.
      - YouTube API total length (including quote penalty) must be strictly <= 494 characters.

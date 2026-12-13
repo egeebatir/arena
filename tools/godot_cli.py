@@ -6,12 +6,16 @@ import os
 import sys
 import subprocess
 import re
+import json
 import argparse
 
 # Default Detected Paths
 GODOT_EXE = r"C:\Users\egebatir\Desktop\developer shit\Godot_v4.6.1-stable_win64.exe\Godot_v4.6.1-stable_win64_console.exe"
 PROJECT_DIR = r"c:\Users\egebatir\Documents\futbol"
 EXPORT_PRESETS_FILE = os.path.join(PROJECT_DIR, "export_presets.cfg")
+GLOBAL_GD_FILE = os.path.join(PROJECT_DIR, "Global.gd")
+PLAY_CONSOLE_DEPLOY_FILE = os.path.join(PROJECT_DIR, "tools", "play_console_deploy.py")
+WEB_VERSION_JSON_FILE = r"c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol\api\version.json"
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "build")
 
 def get_current_version():
@@ -25,7 +29,7 @@ def get_current_version():
     name = name_match.group(1) if name_match else "1.0.0"
     return code, name
 
-def bump_version(new_code=None, new_name=None):
+def bump_version(new_code=None, new_name=None, sync_web=False):
     code, name = get_current_version()
     if new_code is None:
         new_code = code + 1
@@ -37,16 +41,68 @@ def bump_version(new_code=None, new_name=None):
         else:
             new_name = name
 
+    # Prepare all target file contents in memory before writing so updates stay atomic.
+    pending_writes = []
+
     with open(EXPORT_PRESETS_FILE, "r", encoding="utf-8") as f:
-        content = f.read()
+        presets_content = f.read()
+    presets_updated = re.sub(r'version/code=\d+', f'version/code={new_code}', presets_content)
+    presets_updated = re.sub(r'version/name="[^"]+"', f'version/name="{new_name}"', presets_updated)
+    pending_writes.append((EXPORT_PRESETS_FILE, presets_updated))
 
-    content = re.sub(r'version/code=\d+', f'version/code={new_code}', content)
-    content = re.sub(r'version/name="[^"]+"', f'version/name="{new_name}"', content)
+    if os.path.exists(GLOBAL_GD_FILE):
+        with open(GLOBAL_GD_FILE, "r", encoding="utf-8") as f:
+            global_content = f.read()
+        global_updated = re.sub(
+            r'(const CURRENT_GAME_VERSION:\s*String\s*=\s*")[^"]+(")',
+            rf'\g<1>{new_name}\g<2>',
+            global_content,
+        )
+        global_updated = re.sub(
+            r'(const CURRENT_VERSION_CODE:\s*int\s*=\s*)\d+',
+            rf'\g<1>{new_code}',
+            global_updated,
+        )
+        pending_writes.append((GLOBAL_GD_FILE, global_updated))
 
-    with open(EXPORT_PRESETS_FILE, "w", encoding="utf-8") as f:
-        f.write(content)
+    if os.path.exists(PLAY_CONSOLE_DEPLOY_FILE):
+        with open(PLAY_CONSOLE_DEPLOY_FILE, "r", encoding="utf-8") as f:
+            deploy_content = f.read()
+        deploy_updated = re.sub(
+            r'(fallback_code,\s*fallback_name\s*=\s*)\d+,\s*"[^"]+"',
+            rf'\g<1>{new_code}, "{new_name}"',
+            deploy_content,
+        )
+        pending_writes.append((PLAY_CONSOLE_DEPLOY_FILE, deploy_updated))
 
-    print(f"[Version] Updated from code {code} ({name}) to {new_code} ({new_name})")
+    if sync_web and os.path.exists(WEB_VERSION_JSON_FILE):
+        with open(WEB_VERSION_JSON_FILE, "r", encoding="utf-8") as f:
+            web_data = json.load(f)
+        web_data["version_code"] = int(new_code)
+        web_data["version_name"] = str(new_name)
+        pending_writes.append((WEB_VERSION_JSON_FILE, json.dumps(web_data, indent=2) + "\n"))
+
+    for path, updated_text in pending_writes:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(updated_text)
+
+    updated_names = [os.path.basename(p) for p, _ in pending_writes]
+    print(f"[Version] Atomically updated {updated_names}: code {code} ({name}) -> {new_code} ({new_name})")
+
+    if not sync_web and os.path.exists(WEB_VERSION_JSON_FILE):
+        try:
+            with open(WEB_VERSION_JSON_FILE, "r", encoding="utf-8") as f:
+                web_data = json.load(f)
+            w_code = web_data.get("version_code")
+            w_name = web_data.get("version_name")
+            if w_code != new_code or w_name != new_name:
+                print(
+                    f"[Version Notice] webfutbol/api/version.json is at {w_name} ({w_code}). "
+                    f"Pass --sync-web once the Play Store update is live."
+                )
+        except Exception:
+            pass
+
     return new_code, new_name
 
 def validate_project():
@@ -228,6 +284,9 @@ if __name__ == "__main__":
     parser.add_argument("--no-bump", action="store_true", help="Don't increment version code on export")
     parser.add_argument("--debug", action="store_true", help="Export as debug build instead of release")
     parser.add_argument("--preset", type=str, default=None, help="Custom export preset name")
+    parser.add_argument("--code", type=int, default=None, help="Explicit Android version code for --action bump")
+    parser.add_argument("--name", type=str, default=None, help="Explicit semantic version name for --action bump")
+    parser.add_argument("--sync-web", action="store_true", help="Also sync webfutbol/api/version.json during version bump")
     args = parser.parse_args()
 
     if args.action == "version":
@@ -238,7 +297,7 @@ if __name__ == "__main__":
     elif args.action == "test-ads":
         test_ads()
     elif args.action == "bump":
-        bump_version()
+        bump_version(new_code=args.code, new_name=args.name, sync_web=args.sync_web)
     elif args.action == "export-aab":
         export_android(target_type="aab", preset_name=args.preset, bump=not args.no_bump, is_debug=args.debug)
     elif args.action == "export-apk":

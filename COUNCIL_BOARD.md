@@ -1,6 +1,15 @@
-# 🏛️ BOL GOL FUTBOL: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
+# 🏛️ EB STÜDYO: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-12-08* | *Durum: 🎉 Google Play Üretim Onayı Geldi! v1.1.9 (Build 40 — versiyon yükseltilmeden) 5 Aşamalı Boyut & UI Optimizasyonu Tamamlandı (`~60.27 MB` → **`~33.72 MB`** `arm64` kullanıcı indirmesi, -%44.1; 0 kayıp öğe, 18 arşiv dosyası sağlam, AAB derlemesi PASS)*
+> *Son Güncelleme: 2026-12-13* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+
+> [!IMPORTANT]
+> **🎯 2 AYLIK ANA HEDEF BİLDİRİMİ (SON TARİH: 13 ŞUBAT 2027)**
+> 1. **Google Play Store'da 3 Canlı Uygulama:** `Bol Gol Futbol` (Yayında) + `DashDog` (Lansman & Ölçek) + `Uygulama #3` (Hızlı Doğrulanmış MVP).
+> 2. **Toplam 30.000+ İndirme:** Çoklu dil ASO + Shorts/Reels/TikTok format arbitrajı + 7/24 canlı yayın + `ebstudyo.com` / web portalları.
+> 3. **YouTube, Instagram ve TikTok Kritik Etkileşim & Kilitli Günlük Rutin:** Günlük otonom fikstür/video boru hattı, 1.5 sn kanca baskısı, 18 sn Fast-Cut kesitler, Build-in-Public serisi ve DashDog 60Hz kokpit demoları.
+> 4. **Web Sitesi (`ebstudyo.com`) Otorite & Derinlik:** Çoklu-uygulama stüdyo vitrini (`/oyunlar/`, `/dashdog/`), AI arama keşfi (`/llms.txt`, `/llms-full.txt`, tam JSON-LD), genişleyen SEO sayfaları ve tam API güvenliği.
+> 5. **Haftalık $100+ Gelir (~$430+/ay):** Bol Gol AdMob + Elit Kulüp & `ad_free_unlock` IAP + DashDog Pro + Uygulama #3 + Web AdSense & Canlı Yayın gelirleri.
+> 6. **Ortak Veri & Kolay Yönetim:** `/studio-hub/` canlı web veri merkezi + `tools/eb_studio.py` (`eb status / audit / snapshot / backup`) tek komutlu ekosistem yönetimi.
 
 ---
 
@@ -8,10 +17,13 @@
 
 | Proje | Konum / Repo | Odak Alanı | Canlı Durum |
 | :--- | :--- | :--- | :--- |
-| **⚽ Mobil Oyun (futbol)** | `c:\Users\egebatir\Documents\futbol`<br>*(arena.git - master)* | Godot 4.6 GDScript, UI/UX, AdMob, Google Play | ✅ 100% Hazır (v1.1.6 Build 37) |
-| **🎬 Otomasyon (futbol_automation)** | `c:\Users\egebatir\Documents\futbol_automation`<br>*(bolgolfutbolotonom.git - main)* | 9:16 Shorts/Reels Video, AI Metadata, Rastgele Tema & Skin | ✅ 100% Hazır (46 Milli Takım, 232 Takım Eşleşmesi) |
-| **🌐 Web & Landing (webfutbol)** | `c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol`<br>*(webfutbol.git - main / ebstudyo.com)* | Canlı Web Sitesi (HTML5/WASM), On-Demand Yükleme, Kapalı Beta Hunisi & `api/version.json` | ✅ v1.1.6 Hazır |
-| **📱 Google Play Store** | *Console / ASO (com.ebstudyo.bolgol)* | 5 Dil (TR, EN, ES, PT, IT), İkon, Tanıtım, 7+7 Reklamsız SS, Güncelleme Notları | 🟢 v1.1.6 Paketi Yükleniyor (Build 37 — internal & alpha) |
+| **⚽ Mobil Oyun (Bol Gol Futbol)** | `c:\Users\egebatir\Documents\futbol`<br>*(arena.git - master)* | Godot 4.6 GDScript, UI/UX, AdMob, Play Billing, 14-Dil ASO | 🟢 Google Play Üretimde (v1.2.0 Build 41, `ad_config.json` uzaktan reklam hazır) |
+| **🏎️ Telemetri Uygulaması (DashDog)** | `C:\Users\egebatir\Desktop\developer shit\telemonitor`<br>*(dashdog.git - main)* | Android Kotlin/Compose 60Hz HUD + Windows .NET 8 PC Bridge (ETS2/ATS/AC/F1/Forza) | 🟡 v1.2.2 (Build 5) + PC Bridge v1.0.0 — Play Store Lansman & Çoklu-Dil ASO Aşamasında |
+| **🚀 Uygulama #3 (Planlanan)** | *Belirlenecek (Adaylar: Taktik Tahtası / Bol Gol Basket / SimLap)* | Yüksek arama hacimli + hızlı MVP + doğal paylaşım döngüsü | 🔵 Aday Seçimi & 2 Haftalık MVP Başlatma Bekleniyor |
+| **🎬 Otomasyon (futbol_automation)** | `c:\Users\egebatir\Documents\futbol_automation`<br>*(bolgolfutbolotonom.git - main)* | Multi-Format Shorts/Reels/TikTok, Dinamik Kanca, Günlük Rutin | 🟢 197 Bayat Fikstür Kilidi Kaldırılıyor, 1.5s Hook + 18s Fast-Cut + Günlük Rutin Ekleniyor |
+| **📺 7/24 Canlı Yayın (`futbol_live` & Botlar)** | `c:\Users\egebatir\Documents\futbol_live`<br>`bolgol-live-youtube` / `bolgol-live-tiktok` | 7/24 Etkileşimli YouTube & TikTok Canlı Yayın Sistemi | 🟡 v2.1.0-live Aktif (Drift denetleyici & TikTok başlatıcı eklendi; `futbol_live` v1.2.0 eşitlemesi sıradaki hedef) |
+| **🌐 Web & Ortak Veri Merkezi (`webfutbol`)** | `c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol`<br>*(webfutbol.git - main / ebstudyo.com)* | Çoklu-Uygulama Stüdyo Vitrini, `/dashdog/`, `/oyunlar/`, `/llms.txt`, `/studio-hub/`, Güvenlikli API'ler | 🟢 Çoklu-Uygulama & Güvenlik Sertleştirme + Ortak Veri Merkezi Kuruluyor |
+| **🛠️ Ortak Komuta CLI (`eb_studio.py`)** | `c:\Users\egebatir\Documents\futbol\tools\eb_studio.py`<br>*(ve `eb.bat`)* | Tek komutla tüm ekosistem `status`, `audit`, `snapshot`, `backup` ve atomik sürüm yükseltme | 🟢 Yeni Kuruldu |
 
 ---
 
@@ -528,13 +540,34 @@
   - `is_ad_free` ile `is_premium` ayrıldı; 5 dilde 6 yeni anahtar (`205/205` eşit anahtar) eklendi. *(Play Console'da `ad_free_unlock` tek seferlik ürününün tanımlanması gerekir.)*
 - [x] **Web Liderlik Tablosuna Otomatik & Optimize Eşitleme (`Global.gd`, `pitch.gd`):**
   - `maybe_auto_sync_leaderboard()` eklendi: yalnızca favori takımın golü değiştiyse (`dirty`), eşzamanlı istek yoksa ve **3 maçta bir** veya **10 dk aralıkla** arka planda sessizce `ebstudyo.com/api/sync_score.php` ile eşitler.
-- [x] **Yeni Kulüp `AMED FK` + 11 Kompakt Arma (`11 / 39` Tamamlandı) & Arşivleme:**
-  - `Global.gd` içine `AMED FK` (`AMD`, `TURKEY`) eklendi; 11 arma `CLUB_BADGE_MAP` + `.import` optimizasyonuyla entegre edildi: `amd1.png` (`60.9 KB`), `bay1.png` yenileme (`79.7 KB`), `bvb1.png` yenileme (`56.7 KB`), `bfk1.png` v2 (`61.2 KB`), `kas1.png` (`40.6 KB`), `ant1.png` (`86.8 KB`), `riz1.png` (`74.4 KB`), `kon1.png` (`71.6 KB`), `goz1.png` (`67.4 KB`), `sam1.png` (`49.0 KB`), `avl1.png` (`57.9 KB`).
-  - Eski `bay1.png` & `bvb1.png` `.archive/legacy_crests_20261211/` altına; yeni 11 arma `.archive/new_crests_20261211/` altına arşivlendi.
-- [ ] **🔖 KALDIĞIMIZ YER (Arma Üretim Devamı — Kalan `28 / 39` Takım):**
-  - **Tasarım Altın Kuralı:** Zorla hayvan uydurulmaz; önce gerçek armadaki figür / şehrin dünyaca ünlü sembolü, ideal benzerlik sağlanamıyorsa **Barcelona (`bar1.png`) Tekniği** (gerçek armanın yazısız/harfsiz 2D yeniden çizimi) uygulanır. Sefer başına 3 görsel, `tools/process_crest.py` ile `~40-90 KB` `800x800` RGBA.
-  - **Sıradaki Sefer (İngiltere):** `12. TOTTENHAM L. (TOT)`, `13. C. PALACE (CRY)`, `14. WOLVES SC (WOL)`
-  - **Kalan Sıra:** Almanya (`LEVERKUSEN B04`, `LEIPZIG RBL`), İtalya (`ATALANTA ATA`, `ROMA ROM`, `LAZIO LAZ`), İspanya (`SEVILLA SEV`, `C. VIGO CEL`), Dünya (`BENFICA SLB`, `PORTO POR`, `AJAX AJX`, `OLYMPIAKOS OLY`, `KARABAĞ QFK`), Fransa (`MARSILYA MAR`, `LILLE LIL`, `MONACO ASM`, `NICE NIC`, `LENS RCL`), ABD (`LA SC LAF`, `LA GALAKSI LAG`, `NY CITY NYC`, `NY BULLS NYR`), Suudi (`HILAL HIL`, `NASSR NAS`, `AHLI AHL`, `ITTIHAD ITT`).
+- [x] **Yeni Kulüp `AMED FK` + 23 Kompakt Arma (`23 / 39` Tamamlandı) & Arşivleme:**
+  - `Global.gd` içine `AMED FK` (`AMD`, `TURKEY`) eklendi; 23 arma `CLUB_BADGE_MAP` + `.import` optimizasyonuyla entegre edildi ve `.archive/new_crests_20261211/` altına arşivlendi (Türkiye, İngiltere, Almanya, İtalya ve İspanya listeleri **%100 tamamlandı**):
+    - İlk 11 (`8add4b3`): `amd1`, `bay1` (yenileme), `bvb1` (yenileme), `bfk1` (v2), `kas1`, `ant1`, `riz1`, `kon1`, `goz1`, `sam1`, `avl1`.
+    - Yeni 12: `tot1` (`58.6 KB`), `cry1` (`87.6 KB`), `wol1` (`28.2 KB`), `b041` (`69.9 KB`), `rbl1` (`62.7 KB`), `ata1` (`67.1 KB`), `rom1` (`51.9 KB`), `laz1` (`54.9 KB`), `sev1` (`66.7 KB`), `cel1` (`50.7 KB`), `slb1` (`94.5 KB`), `fcp1` (`69.9 KB`, `POR` → `fcp1.png` ile Portekiz bayrağı `por1.png` korundu).
+  - Eski `bay1.png` & `bvb1.png` `.archive/legacy_crests_20261211/` altına arşivlendi.
+- [ ] **🔖 KALDIĞIMIZ YER (Arma Üretim Devamı — Öncelikli 11 Remake/Test + Kalan 16 Takım):**
+  - **Tasarım Altın Kuralı:** Zorla hayvan uydurulmaz; son armalardaki gibi (`cel1`, `slb1`, `fcp1`, `rom1`, `laz1`, `sev1`, `tot1`, `cry1`, `wol1`) yüksek benzerlik oranıyla, yazısız/harfsiz düz 2D vektörel yeniden çizim (**Barcelona Tekniği**). Sefer başına 3 görsel, `tools/process_crest.py` ile `~28-95 KB` `800x800` RGBA. *(Not: `MARSILYA SC (MAR)` için dosya adı `om1.png` kullanılacak ki Fas milli bayrağı `mar1.png` ezilmesin!)*
+  - **🔥 İLK SIRADA — SADECE TEST (Orijinalleri KESİNLİKLE DEĞİŞTİRİLMEYECEK):** `FENER FK (fb1)`, `GALATA FK (gs1)`, `BEŞIKTAŞ FK (bjk1)`, `TRABZON FK (ts1)` → yalnızca `scratch/*_test.png` olarak üretilip kullanıcıya sunulacak, onay olmadan oyun dosyalarının üzerine yazılmayacak!
+  - **🔥 İLK SIRADA — YÜKSEK BENZERLİKLİ REMAKE (7 Takım, eskileri `.archive/` yedeklenerek):** `MIAMI INTER (mia1)`, `R. MADRID (rma1)`, `MÜNIH B. (bay1)`, `DORTMUND SC (bvb1)`, `GÖZTEPE FC (goz1)`, `KONYA FK (kon1)`, `BAŞAKŞEHIR FK (bfk1)`.
+  - **Ardından Kalan 16 Takım:** Dünya (`AJAX A. AJX`, `OLYMPIAKOS SC OLY`, `KARABAĞ SC QFK`), Fransa (`MARSILYA MAR -> om1.png`, `LILLE LIL`, `MONACO ASM`, `NICE NIC`, `LENS RCL`), ABD (`LA SC LAF`, `LA GALAKSI LAG`, `NY CITY NYC`, `NY BULLS NYR`), Suudi (`HILAL HIL`, `NASSR NAS`, `AHLI AHL`, `ITTIHAD ITT`).
+
+### 2026-12-13: 7 Instagram Videosu Adli Analizi, 60 Günlük Master Büyüme Seferi, Ortak Veri Merkezi (`/studio-hub/`), `eb_studio` CLI & Çoklu-Repo Sistem Yükseltmesi (%100 QA PASS)
+- [x] **2 Aylık Master Hedef Yayını (`2026-12-13 -> 2027-02-13`):** `GEMINI.md`, `COUNCIL_BOARD.md`, `futbol_automation/config/goal_2month.json`, `DashDog/version_manifest.json` ve `webfutbol/api/studio_overview.php` genelinde **3 Play Store uygulaması, 30.000+ toplam indirme, YT/IG/TikTok rutin & kritik etkileşim, web otoritesi ve haftalık $100+ gelir** hedefi + Video #1 kaynaklı **Event-Driven Over Polling** & **Clean Replacement Over Fallback Bloat** mühendislik kuralları tescillendi.
+- [x] **Ortak Komuta CLI & Güvenli Yedekleme (`futbol/tools/eb_studio.py` + `eb.bat`):** Tek komutla 6 repoyu denetleyen `status`, `audit`, `snapshot`, `backup` motoru kuruldu; ilk temiz yedek (`BOL GOL FUTBOL YEDEK/ecosystem_snapshots/eb_studio_snapshot_20261213_211606.zip`, `151.9 KB`, 0 sır, 0 ağır binary) alındı. `tools/godot_cli.py` atomik versiyon yükseltme ve `tests/test_ecosystem_health.py` web dizin düzeltmesi tamamlandı.
+- [x] **Bol Gol Futbol Gelir & Faturalandırma Güvenliği (`Global.gd`, `main_menu.gd`):** Release build'de null-billing ile ücretsiz `ad_free`/`premium` açma açığı kapatıldı, 5 dilli faturalandırma hata anahtarları eklendi, `is_ad_free_iap_owned` ile iade iptali jetonla alımlardan izole edildi ve `_pending_ack_skus` çakışma koruması eklendi.
+- [x] **DashDog Optimizasyonu (`telemonitor`):** `DashDogViewModel.kt` sonsuz `while(true)` idle polling döngüleri reaktif `collectLatest` akışına geçirildi, ölü `manualPageOverrideUntilMs` temizlendi, `LanTelemetryTransport.kt` `250ms` handshake polling'i `CompletableDeferred` ile değiştirildi; Free katman **60 Hz** açıldı, `PremiumPaywallScreen.kt` tek-çapalı `Pro Lifetime` dönüşüm tasarımına yenilendi, `BillingEntitlementManager.kt` üstel yeniden bağlanma (exponential backoff) eklendi; Gradle `:core:protocol:test :app:compileDebugKotlin` **BUILD SUCCESSFUL**.
+- [x] **Video Otomasyonu & Günlük Rutin (`futbol_automation` + `bolgol-live-tiktok`):** 197+ bayat geçmiş maçın `--fixture-next`'i kilitleme sorunu tarih filtresiyle çözüldü; gerçek `goal_events`/`scorers`/`is_comeback` verileri `automation_result.json`'a bağlandı; ilk `1.8s` kinetik `hook_title` baskısı ve `18-22s` Fast-Cut kesit modu eklendi; 4-format arbitraj matrisi (`content_formats.json`), `daily_routine.py` (`3.68 GB` güvenli `.avi` temizliği + 6 günlük sosyal slot), `setup_daily_scheduler.ps1 -DryRun`, `TIKTOK_BOT_BASLAT.bat` ve `audit_live_sync.py` doğrulandı (`48/48` test PASS).
+- [x] **`ebstudyo.com` Çoklu-Uygulama, GEO/SEO, Güvenlik Sertleştirme & `/studio-hub/` (`webfutbol`):**
+  - Güvenlik: `.htaccess` & `.data/.htaccess` ile `/.data/`, `/docs/`, `/tools/`, `*.md`, `live_queue.json` engellendi; `live_hub.php` `pending_commands` yetki sızıntısı ve `report_match.php` `pipeline` yetkisiz yazma kapatıldı; `sync_score.php` skor anomali koruması (`0..50000`) eklendi; `robots.txt` & `.github/workflows/deploy.yml` senkronize edildi.
+  - Çoklu-Uygulama & GEO: `/llms.txt`, `/llms-full.txt`, `docs/directory_brief.md`, `/oyunlar/`, `/dashdog/`, güncellenmiş 5-dilli `api/games.json`, `index.html` `FAQPage` JSON-LD, 4 devlog `Article` JSON-LD ve `tools/refresh_sitemap.py` (`51` URL, `0` kırık link) tamamlandı.
+  - Ortak Veri Merkezi: `api/studio_overview.php` + `/studio-hub/index.html` (`X-Live-Secret` & `#key=` hash korumalı 2 aylık KPI takibi, tüm uygulama/canlı yayın/önbellek telemetrisi ve güvenli `ad_config.json` kontrol paneli) oluşturuldu.
+- [x] **Çapraz QA Onayı (2026-12-13 — Dalga 1 & Dalga 2):**
+  - **Canlı Web Yayını (`ebstudyo.com`):** `deploy.py` tamamlandı (`NON_SLOP_GUIDELINES.md` sunucudan silindi), **15/15 canlı HTTP + güvenlik kontrolü PASS** (`/oyunlar/`, `/dashdog/`, `/llms.txt`, `/studio-hub/` HTTP 200; `/.data/`, `live_queue.json`, `docs/`, yetkisiz `studio_overview.php` ve `pending_commands` engelli); `webfutbol/.well-known/assetlinks.json` içine `com.ebstudyo.dashdog` gerçek Play App Signing SHA-256 eklendi.
+  - **Tek Komutlu Çoklu-Uygulama Sürüm & Yayın Motoru (`eb release` / `eb doctor` / `eb archive-builds`):** `config/ecosystem_registry.json` (`bol_gol_futbol`, `dashdog`, `_template_new_app`) + `tools/eb_release.py` (8 aşamalı atomik sürüm, web/API/LLMs/HTML-işaret/sitemap yayılımı, 5-dil Play + sosyal medya kiti, zorunlu QA kapısı, deploy/git etiketi) kuruldu ve dry-run PASS.
+  - **Sıfır Kayıplı Arşivleme & Disk Temizliği:** `44` eski oyun sürümü (`2,757.02 MB / ~2.69 GB`) SHA-256 doğrulamalı olarak `BOL GOL FUTBOL YEDEK/release_archives/` + `archive_manifest.json` altına taşındı (`futbol` kök şişmesi `1331.6 MB -> 0.5 MB`, `futbol_live` `146.7 MB -> 0.0 MB`); `futbol_automation` içinde `3,678.50 MB` (`54/56` işlenmiş eski `.avi`) güvenle temizlenirken `57` final `.mp4` ve `2` işlenmemiş `.avi` korundu.
+  - **Günlük Zamanlayıcı & 30 Günlük Sosyal Medya Motoru:** Windows Görev Zamanlayıcısı `\EBStudyo_Daily_Routine` (her gün `10:00` TRT, UTF-8 log `output/logs/daily_routine.log`) aktif edildi; 30 günlük / 150 slotluk çoklu platform planı (`social_playbook_30d.md`, 0 em-dash) ve `scripts/sync_release_to_social.py` üretildi.
+  - **DashDog 8-Dil Play Store ASO & Gerçek App Links:** Play Console `generatedapks.list` üzerinden gerçek Google Play App Signing SHA-256 (`69:36:0C:...`) çekilip `assetlinks.json` güncellendi (`verify_dashdog_release.py --strict`: 0 uyarı PASS); 8 büyük sim-racing pazarı (`en-US`, `tr-TR`, `de-DE`, `es-ES`, `pt-BR`, `fr-FR`, `it-IT`, `pl-PL`) için ASO metinleri (`aso_listings.json`) + `72` adet RGB ekran görüntüsü/grafiği üretildi (`publish_play.py --dry-run` PASS).
+  - **Tüm QA Paketleri:** `.\eb.bat audit` (`5/5 PASS`), `test_visibility_seo_funnel.py` (`ALL PASS`), `futbol_automation` (`48/48 PASS`), `DashDog` Gradle & `--strict` (`PASS`), 6/6 repo `SAFE` (0 sızan sır).
 
 
 

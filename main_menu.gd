@@ -23,6 +23,7 @@ var premium_dialog_price_lbl: Label = null
 var premium_dialog_currency_lbl: Label = null
 var _pending_manual_restore: bool = false
 var _restore_timeout_token: int = 0
+var _pending_ack_skus: Dictionary = {}
 
 func _apply_text_outline(ctrl: Control, outline_sz: int = 3, outline_col: Color = Color8(0, 0, 0, 235)):
 	if not is_instance_valid(ctrl):
@@ -142,10 +143,13 @@ var LANG = {
 		"UPDATE_BTN": "GÜNCELLE",
 		"OUR_GAMES_BTN": "Tüm Oyunlarımız",
 		"OUR_GAMES_TITLE": "TÜM OYUNLARIMIZ",
-		"OUR_GAMES_SUBTITLE": "EB Stüdyo tarafından geliştirilen oyunlar ve projeler",
-		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
-		"OUR_GAMES_OPEN_WEB": "WEB'DE AÇ ↗",
+		"OUR_GAMES_SUBTITLE": "EB Stüdyo oyun kataloğu",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "OYLA",
+		"OUR_GAMES_OPEN_WEB": "WEB SİTESİ",
 		"OUR_GAMES_COMING_SOON": "YAKINDA",
+		"OUR_GAMES_STUDIO_BTN": "ZİYARET ET",
+		"OUR_GAMES_MORE_SOON": "Yeni EB Stüdyo oyunları yakında burada olacak.",
 		"SHOP_FREE_GIFT": "HEDİYE AL (+50 Jeton)",
 		"FREE_GIFT_TITLE": "HEDİYE JETON!",
 		"WHEEL_EXTRA_REMAINING": "Kalan Ekstra Hak",
@@ -262,10 +266,13 @@ var LANG = {
 		"UPDATE_BTN": "UPDATE",
 		"OUR_GAMES_BTN": "Our Games",
 		"OUR_GAMES_TITLE": "OUR GAMES",
-		"OUR_GAMES_SUBTITLE": "Games and projects crafted by EB Stüdyo",
-		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
-		"OUR_GAMES_OPEN_WEB": "OPEN WEB ↗",
+		"OUR_GAMES_SUBTITLE": "EB Stüdyo game catalog",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "RATE APP",
+		"OUR_GAMES_OPEN_WEB": "WEBSITE",
 		"OUR_GAMES_COMING_SOON": "COMING SOON",
+		"OUR_GAMES_STUDIO_BTN": "VISIT",
+		"OUR_GAMES_MORE_SOON": "More EB Stüdyo games will appear here soon.",
 		"SHOP_FREE_GIFT": "FREE GIFT (+50 Coins)",
 		"FREE_GIFT_TITLE": "FREE GIFT!",
 		"WHEEL_EXTRA_REMAINING": "Remaining Free Spins",
@@ -382,10 +389,13 @@ var LANG = {
 		"UPDATE_BTN": "ACTUALIZAR",
 		"OUR_GAMES_BTN": "Nuestros Juegos",
 		"OUR_GAMES_TITLE": "NUESTROS JUEGOS",
-		"OUR_GAMES_SUBTITLE": "Juegos y proyectos creados por EB Stüdyo",
-		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
-		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
+		"OUR_GAMES_SUBTITLE": "Catálogo de juegos de EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "CALIFICAR",
+		"OUR_GAMES_OPEN_WEB": "SITIO WEB",
 		"OUR_GAMES_COMING_SOON": "PRÓXIMAMENTE",
+		"OUR_GAMES_STUDIO_BTN": "VISITAR",
+		"OUR_GAMES_MORE_SOON": "Pronto verás más juegos de EB Stüdyo aquí.",
 		"SHOP_FREE_GIFT": "REGALO GRATIS (+50 Monedas)",
 		"FREE_GIFT_TITLE": "¡REGALO GRATIS!",
 		"WHEEL_EXTRA_REMAINING": "Giros Extra Restantes",
@@ -502,10 +512,13 @@ var LANG = {
 		"UPDATE_BTN": "ATUALIZAR",
 		"OUR_GAMES_BTN": "Nossos Jogos",
 		"OUR_GAMES_TITLE": "NOSSOS JOGOS",
-		"OUR_GAMES_SUBTITLE": "Jogos e projetos criados pelo EB Stüdyo",
-		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
-		"OUR_GAMES_OPEN_WEB": "ABRIR WEB ↗",
+		"OUR_GAMES_SUBTITLE": "Catálogo de jogos do EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "AVALIAR",
+		"OUR_GAMES_OPEN_WEB": "SITE",
 		"OUR_GAMES_COMING_SOON": "EM BREVE",
+		"OUR_GAMES_STUDIO_BTN": "VISITAR",
+		"OUR_GAMES_MORE_SOON": "Mais jogos do EB Stüdyo aparecerão aqui em breve.",
 		"SHOP_FREE_GIFT": "PRESENTE GRÁTIS (+50 Moedas)",
 		"FREE_GIFT_TITLE": "PRESENTE GRÁTIS!",
 		"WHEEL_EXTRA_REMAINING": "Rodadas Extra Restantes",
@@ -622,10 +635,13 @@ var LANG = {
 		"UPDATE_BTN": "AGGIORNA",
 		"OUR_GAMES_BTN": "I Nostri Giochi",
 		"OUR_GAMES_TITLE": "I NOSTRI GIOCHI",
-		"OUR_GAMES_SUBTITLE": "Giochi e progetti creati da EB Stüdyo",
-		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY ↗",
-		"OUR_GAMES_OPEN_WEB": "APRI WEB ↗",
+		"OUR_GAMES_SUBTITLE": "Catalogo giochi di EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "VALUTA",
+		"OUR_GAMES_OPEN_WEB": "SITO WEB",
 		"OUR_GAMES_COMING_SOON": "PRESTO",
+		"OUR_GAMES_STUDIO_BTN": "VISITA",
+		"OUR_GAMES_MORE_SOON": "Altri giochi di EB Stüdyo arriveranno presto qui.",
 		"SHOP_FREE_GIFT": "REGALO GRATIS (+50 Monete)",
 		"FREE_GIFT_TITLE": "REGALO GRATIS!",
 		"WHEEL_EXTRA_REMAINING": "Giri Extra Rimasti",
@@ -1865,6 +1881,24 @@ func _revoke_premium_entitlement():
 	_update_start_button_display()
 	_refresh_shop_tab()
 
+func _revoke_ad_free_iap_entitlement():
+	if not Global.is_ad_free or not Global.is_ad_free_iap_owned:
+		return
+	Global.set_ad_free(false, true)
+	if not Global.is_premium:
+		_ensure_house_ad_bar()
+		_ensure_menu_top_banner()
+	_refresh_shop_tab()
+
+func _get_billing_error_message(r_code: int) -> String:
+	if r_code == BillingClient.BillingResponseCode.ITEM_UNAVAILABLE:
+		return Global.get_text("BILLING_ERR_ITEM_UNAVAILABLE")
+	if r_code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE:
+		return Global.get_text("BILLING_ERR_UNAVAILABLE")
+	if r_code == BillingClient.BillingResponseCode.DEVELOPER_ERROR:
+		return Global.get_text("BILLING_ERR_DEV")
+	return Global.get_text("BILLING_ERR_CONN") % r_code
+
 func _on_cloud_save_restored():
 	_update_fav_buttons()
 	_update_start_button_display()
@@ -2064,6 +2098,7 @@ func _on_billing_purchases_updated(purchases, is_authoritative_query: bool = fal
 	var found_purchased_premium := false
 	var found_pending_premium := false
 	var found_purchased_ad_free := false
+	var found_pending_ad_free := false
 	for purchase in purchase_list:
 		if not (purchase is Dictionary):
 			continue
@@ -2077,11 +2112,11 @@ func _on_billing_purchases_updated(purchases, is_authoritative_query: bool = fal
 				# Grant entitlement immediately on verified PURCHASED state; acknowledge async to prevent 3-day refund
 				_activate_premium_entitlement(not is_manual_restore)
 				if not p_ack and p_token != "" and billing:
+					_pending_ack_skus[p_token] = "premium_unlock"
 					billing.acknowledge_purchase(p_token)
 			elif p_state == BillingClient.PurchaseState.PENDING:
 				found_pending_premium = true
-				var pending_msg = "Ödemeniz Google Play onayı bekliyor." if Global.current_lang == "TR" else "Payment is pending Google Play confirmation."
-				_show_toast(pending_msg)
+				_show_toast(Global.get_text("BILLING_PENDING"))
 		if Global.AD_FREE_PRODUCT_ID in product_ids:
 			var af_state = int(purchase.get("purchase_state", 0))
 			var af_ack = bool(purchase.get("is_acknowledged", false))
@@ -2090,19 +2125,22 @@ func _on_billing_purchases_updated(purchases, is_authoritative_query: bool = fal
 				found_purchased_ad_free = true
 				_activate_ad_free_entitlement(not is_manual_restore, true)
 				if not af_ack and af_token != "" and billing:
+					_pending_ack_skus[af_token] = Global.AD_FREE_PRODUCT_ID
 					billing.acknowledge_purchase(af_token)
 			elif af_state == BillingClient.PurchaseState.PENDING:
-				found_pending_premium = true
-				var pending_msg = "Ödemeniz Google Play onayı bekliyor." if Global.current_lang == "TR" else "Payment is pending Google Play confirmation."
-				_show_toast(pending_msg)
+				found_pending_ad_free = true
+				_show_toast(Global.get_text("BILLING_PENDING"))
 
 	if is_manual_restore and (found_purchased_premium or found_purchased_ad_free):
 		Global.play_reward_collect()
 		_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("RESTORE_SUCCESS", "Satın alımlar geri yüklendi!"))
 
-	if is_authoritative_query and not found_purchased_premium and not found_pending_premium:
-		_revoke_premium_entitlement()
-		if not found_purchased_ad_free and is_manual_restore:
+	if is_authoritative_query:
+		if not found_purchased_premium and not found_pending_premium:
+			_revoke_premium_entitlement()
+		if not found_purchased_ad_free and not found_pending_ad_free:
+			_revoke_ad_free_iap_entitlement()
+		if is_manual_restore and not found_purchased_premium and not found_pending_premium and not found_purchased_ad_free and not found_pending_ad_free:
 			Global.play_ui_error()
 			_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("RESTORE_NONE", "Bu hesapta aktif satın alım bulunamadı."))
 
@@ -2120,7 +2158,12 @@ func _on_billing_query_purchases_response(query_result):
 
 func _on_billing_purchase_acknowledged(purchase_token):
 	print("Billing purchase acknowledged! Token: ", purchase_token)
-	_activate_premium_entitlement(true)
+	var sku = str(_pending_ack_skus.get(purchase_token, ""))
+	_pending_ack_skus.erase(purchase_token)
+	if sku == "premium_unlock":
+		_activate_premium_entitlement(true)
+	elif sku == Global.AD_FREE_PRODUCT_ID:
+		_activate_ad_free_entitlement(true, true)
 
 func _on_billing_acknowledge_purchase_response(response: Dictionary):
 	var response_code = int(response.get("response_code", -1))
@@ -7789,13 +7832,14 @@ func _format_daily_date_ddmmyy(d_str: String) -> String:
 		return "%s/%s/%s" % [parts[2], parts[1], yy]
 	return d_str
 
-func _activate_ad_free_entitlement(show_feedback: bool = true, from_iap: bool = false):
+func _activate_ad_free_entitlement(show_feedback: bool = true, from_iap: bool = false, force_feedback: bool = false):
 	var was_ad_free = Global.has_no_ads()
 	Global.set_ad_free(true, from_iap)
+	Global.remove_all_banners()
 	if is_instance_valid(house_ad_bar):
 		house_ad_bar.visible = not Global.has_no_ads()
 	_refresh_shop_tab()
-	if show_feedback and not was_ad_free:
+	if show_feedback and (force_feedback or not was_ad_free):
 		Global.play_prize_win()
 		_show_toast(LANG[Global.current_lang].get("AD_FREE_UNLOCKED_TOAST", "Reklamsız Oyun kalıcı olarak açıldı!"))
 
@@ -7882,7 +7926,7 @@ func _on_buy_ad_free_coins_pressed():
 	ok_btn.pressed.connect(func():
 		overlay.queue_free()
 		if Global.buy_ad_free_with_coins():
-			_activate_ad_free_entitlement(true, false)
+			_activate_ad_free_entitlement(true, false, true)
 	)
 	hb.add_child(ok_btn)
 
@@ -7903,17 +7947,14 @@ func _on_buy_ad_free_iap_pressed():
 			_activate_ad_free_entitlement(true, true)
 			billing.query_purchases(BillingClient.ProductType.INAPP)
 		elif r_code != BillingClient.BillingResponseCode.OK and r_code != -1:
-			var err_msg = "Google Play Bağlantı Hatası (%d)" % r_code
-			if r_code == BillingClient.BillingResponseCode.ITEM_UNAVAILABLE:
-				err_msg = "Ürün Play Store'da henüz aktif değil veya test hesabı değil."
-			elif r_code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE:
-				err_msg = "Google Play Faturalandırma hizmeti kullanılamıyor."
-			elif r_code == BillingClient.BillingResponseCode.DEVELOPER_ERROR:
-				err_msg = "Play Console ürün yapılandırması bekleniyor."
-			_show_toast(err_msg)
+			_show_toast(_get_billing_error_message(r_code))
 			billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
 	else:
-		_activate_ad_free_entitlement(true, true)
+		if OS.is_debug_build():
+			_activate_ad_free_entitlement(true, true)
+		else:
+			Global.play_ui_error()
+			_show_toast(Global.get_text("BILLING_ERR_UNAVAILABLE"))
 
 func _on_buy_premium_pressed():
 	var bg_overlay = ColorRect.new()
@@ -8100,22 +8141,15 @@ func _on_buy_premium_pressed():
 				pass
 			elif r_code != -1:
 				print("Billing error response code: ", r_code, " debug: ", response.get("debug_message", ""))
-				var err_msg = "Google Play Bağlantı Hatası (%d)" % r_code
-				if r_code == BillingClient.BillingResponseCode.ITEM_UNAVAILABLE:
-					err_msg = "Ürün Play Store'da henüz aktif değil veya test hesabı değil."
-				elif r_code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE:
-					err_msg = "Google Play Faturalandırma hizmeti kullanılamıyor."
-				elif r_code == BillingClient.BillingResponseCode.DEVELOPER_ERROR:
-					err_msg = "Play Console ürün yapılandırması bekleniyor."
-				_show_toast(err_msg)
+				_show_toast(_get_billing_error_message(r_code))
 				billing.query_product_details(PackedStringArray(["premium_unlock"]), BillingClient.ProductType.INAPP)
 		else:
-			print("Mocking successful premium purchase on PC")
-			Global.is_premium = true
-			Global.save_progression()
-			Global.play_prize_win()
-			_refresh_shop_tab()
-			_show_toast(LANG[Global.current_lang].get("PRO_ACTIVE", "PRO AKTİF!"))
+			if OS.is_debug_build():
+				print("Mocking successful premium purchase in debug build")
+				_activate_premium_entitlement(true)
+			else:
+				Global.play_ui_error()
+				_show_toast(Global.get_text("BILLING_ERR_UNAVAILABLE"))
 	)
 	dlg_hbox.add_child(confirm_btn)
 
@@ -9561,13 +9595,15 @@ func _open_our_games():
 
 	Global.fetch_remote_games(false)
 	var lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
+	var body_font = preload("res://Teko-SemiBold.ttf")
 	var vp = get_viewport_rect().size
-	var modal_w = clamp(vp.x * 0.90, 360.0, 560.0)
-	var modal_h = clamp(vp.y * 0.72, 420.0, 740.0)
+	var modal_w = clamp(vp.x * 0.92, 360.0, 560.0)
+	var modal_h = clamp(vp.y * 0.72, 430.0, 720.0)
 
 	our_games_overlay = Control.new()
 	our_games_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	our_games_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	our_games_overlay.z_index = 120
 	add_child(our_games_overlay)
 
 	var dim = ColorRect.new()
@@ -9576,6 +9612,7 @@ func _open_our_games():
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed:
+			Global.play_click()
 			if is_instance_valid(our_games_overlay):
 				our_games_overlay.queue_free()
 				our_games_overlay = null
@@ -9601,7 +9638,7 @@ func _open_our_games():
 	ps.shadow_color = Color8(0, 0, 0, 200)
 	ps.shadow_size = 28
 	ps.content_margin_left = 20; ps.content_margin_right = 20
-	ps.content_margin_top = 20; ps.content_margin_bottom = 20
+	ps.content_margin_top = 18; ps.content_margin_bottom = 18
 	panel.add_theme_stylebox_override("panel", ps)
 	center.add_child(panel)
 
@@ -9609,39 +9646,61 @@ func _open_our_games():
 	root_vb.add_theme_constant_override("separation", 14)
 	panel.add_child(root_vb)
 
-	# Header
+	# --- HEADER ---
 	var header_hb = HBoxContainer.new()
+	header_hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	header_hb.add_theme_constant_override("separation", 12)
 	root_vb.add_child(header_hb)
 
+	var hdr_badge = PanelContainer.new()
+	hdr_badge.custom_minimum_size = Vector2(48, 48)
+	var hbs = StyleBoxFlat.new()
+	hbs.bg_color = active_theme.accent.darkened(0.18)
+	hbs.corner_radius_top_left = 14; hbs.corner_radius_top_right = 14
+	hbs.corner_radius_bottom_left = 14; hbs.corner_radius_bottom_right = 14
+	hbs.border_width_bottom = 3
+	hbs.border_color = active_theme.accent.darkened(0.45)
+	hbs.content_margin_left = 10; hbs.content_margin_right = 10
+	hbs.content_margin_top = 10; hbs.content_margin_bottom = 10
+	hdr_badge.add_theme_stylebox_override("panel", hbs)
+	var hdr_icon = TextureRect.new()
+	if ResourceLoader.exists("res://our_games_icon.svg"):
+		hdr_icon.texture = load("res://our_games_icon.svg")
+	hdr_icon.custom_minimum_size = Vector2(28, 28)
+	hdr_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hdr_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hdr_badge.add_child(hdr_icon)
+	header_hb.add_child(hdr_badge)
+
 	var title_vb = VBoxContainer.new()
 	title_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_vb.add_theme_constant_override("separation", 2)
+	title_vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_vb.add_theme_constant_override("separation", -2)
 	header_hb.add_child(title_vb)
 
 	var title_lbl = Label.new()
 	title_lbl.text = lang_dict.get("OUR_GAMES_TITLE", "OUR GAMES")
 	title_lbl.add_theme_font_override("font", custom_font)
-	title_lbl.add_theme_font_size_override("font_size", 36)
+	title_lbl.add_theme_font_size_override("font_size", 32)
 	title_lbl.add_theme_color_override("font_color", Color.WHITE)
-	_apply_text_outline(title_lbl, 3, Color8(0, 0, 0, 230))
+	_apply_text_outline(title_lbl, 2, Color8(0, 0, 0, 220))
 	title_vb.add_child(title_lbl)
 
 	var sub_lbl = Label.new()
-	sub_lbl.text = lang_dict.get("OUR_GAMES_SUBTITLE", "Games and projects crafted by EB Stüdyo")
-	sub_lbl.add_theme_font_override("font", custom_font)
-	sub_lbl.add_theme_font_size_override("font_size", 20)
-	sub_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96, 0.88))
+	sub_lbl.text = lang_dict.get("OUR_GAMES_SUBTITLE", "EB Stüdyo game catalog")
+	sub_lbl.add_theme_font_override("font", body_font)
+	sub_lbl.add_theme_font_size_override("font_size", 18)
+	sub_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96, 0.85))
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(sub_lbl)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(52, 52)
+	close_btn.custom_minimum_size = Vector2(48, 48)
 	close_btn.add_theme_font_override("font", custom_font)
-	close_btn.add_theme_font_size_override("font_size", 28)
+	close_btn.add_theme_font_size_override("font_size", 24)
 	close_btn.add_theme_color_override("font_color", Color.WHITE)
-	apply_3d_style_to_button(close_btn, active_theme.bg_bottom.darkened(0.36), active_theme.bg_bottom.darkened(0.54), 14, 3.0, 8, 4)
+	apply_3d_style_to_button(close_btn, active_theme.bg_bottom.darkened(0.36), active_theme.bg_bottom.darkened(0.54), 14, 3.0, 6, 4)
 	close_btn.pressed.connect(func():
 		Global.play_click()
 		if is_instance_valid(our_games_overlay):
@@ -9650,7 +9709,12 @@ func _open_our_games():
 	)
 	header_hb.add_child(close_btn)
 
-	# Scrollable Games List (SCROLL_MODE_SHOW_NEVER for mobile ergonomics)
+	var top_div = ColorRect.new()
+	top_div.custom_minimum_size = Vector2(0, 2)
+	top_div.color = Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.35)
+	root_vb.add_child(top_div)
+
+	# --- SCROLLABLE GAMES CATALOG ---
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -9663,47 +9727,65 @@ func _open_our_games():
 	list_vb.add_theme_constant_override("separation", 14)
 	scroll.add_child(list_vb)
 
-	var games_arr: Array = Global.remote_games_catalog if Global.remote_games_catalog.size() > 0 else Global._default_games_catalog()
-	for g in games_arr:
-		if typeof(g) != TYPE_DICTIONARY:
+	var raw_catalog: Array = Global.remote_games_catalog if Global.remote_games_catalog.size() > 0 else Global._default_games_catalog()
+	var game_entries: Array = []
+	var studio_portal_url: String = Global.remote_studio_url if Global.remote_studio_url != "" else "https://www.ebstudyo.com/"
+	for item in raw_catalog:
+		if typeof(item) != TYPE_DICTIONARY:
 			continue
+		if str(item.get("id", "")) == "eb_studyo_portal":
+			var p_web = str(item.get("web_url", "")).strip_edges()
+			if p_web.begins_with("https://"):
+				studio_portal_url = p_web
+			continue
+		game_entries.append(item)
+
+	var gp_icon_tex: Texture2D = load("res://google_play_logo.svg") if ResourceLoader.exists("res://google_play_logo.svg") else null
+	var web_icon_tex: Texture2D = load("res://web_portal_icon.svg") if ResourceLoader.exists("res://web_portal_icon.svg") else null
+	var soon_icon_tex: Texture2D = load("res://hourglass_icon.svg") if ResourceLoader.exists("res://hourglass_icon.svg") else null
+
+	for g in game_entries:
 		var g_id = str(g.get("id", "game"))
+		var g_pkg = str(g.get("package_name", "")).strip_edges()
+		var is_current_game = (g_id == "bol_gol_futbol" or g_pkg == "com.ebstudyo.bolgol")
 		var g_title = Global.get_localized_catalog_text(g, "title", g_id.capitalize())
 		var g_sub = Global.get_localized_catalog_text(g, "subtitle", "")
 		var g_badge = Global.get_localized_catalog_text(g, "badge", "")
 		var g_status = str(g.get("status", "live"))
 		var g_store = str(g.get("store_url", "")).strip_edges()
 		var g_web = str(g.get("web_url", "")).strip_edges()
-		var g_accent = Color(str(g.get("accent_color", "#10B981")))
+		var g_accent = active_theme.accent if is_current_game else Color(str(g.get("accent_color", "#10B981")))
 
 		var card = PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cs = StyleBoxFlat.new()
-		cs.bg_color = active_theme.bg_bottom.darkened(0.34)
+		cs.bg_color = active_theme.bg_bottom.darkened(0.32)
 		cs.corner_radius_top_left = 18; cs.corner_radius_top_right = 18
 		cs.corner_radius_bottom_left = 18; cs.corner_radius_bottom_right = 18
 		cs.border_width_left = 2; cs.border_width_right = 2
 		cs.border_width_top = 2; cs.border_width_bottom = 4
-		cs.border_color = g_accent.darkened(0.15)
-		cs.content_margin_left = 14; cs.content_margin_right = 14
+		cs.border_color = g_accent.darkened(0.12)
+		cs.content_margin_left = 16; cs.content_margin_right = 16
 		cs.content_margin_top = 14; cs.content_margin_bottom = 14
 		card.add_theme_stylebox_override("panel", cs)
 		list_vb.add_child(card)
 
 		var card_vb = VBoxContainer.new()
-		card_vb.add_theme_constant_override("separation", 10)
+		card_vb.add_theme_constant_override("separation", 12)
 		card.add_child(card_vb)
 
 		var top_hb = HBoxContainer.new()
 		top_hb.add_theme_constant_override("separation", 14)
 		card_vb.add_child(top_hb)
 
+		# Rounded App Icon Frame
 		var icon_frame = PanelContainer.new()
-		icon_frame.custom_minimum_size = Vector2(72, 72)
+		icon_frame.custom_minimum_size = Vector2(76, 76)
+		icon_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var ifs = StyleBoxFlat.new()
-		ifs.bg_color = active_theme.bg_bottom.darkened(0.45)
-		ifs.corner_radius_top_left = 14; ifs.corner_radius_top_right = 14
-		ifs.corner_radius_bottom_left = 14; ifs.corner_radius_bottom_right = 14
+		ifs.bg_color = active_theme.bg_bottom.darkened(0.46)
+		ifs.corner_radius_top_left = 16; ifs.corner_radius_top_right = 16
+		ifs.corner_radius_bottom_left = 16; ifs.corner_radius_bottom_right = 16
 		ifs.border_width_left = 2; ifs.border_width_right = 2
 		ifs.border_width_top = 2; ifs.border_width_bottom = 2
 		ifs.border_color = g_accent
@@ -9713,19 +9795,24 @@ func _open_our_games():
 		top_hb.add_child(icon_frame)
 
 		var icon_rect = TextureRect.new()
-		icon_rect.custom_minimum_size = Vector2(64, 64)
+		icon_rect.custom_minimum_size = Vector2(68, 68)
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var icon_tex: Texture2D = null
-		var i_url = str(g.get("icon_url", "")).strip_edges()
-		if i_url.begins_with("https://"):
-			icon_tex = Global.get_remote_image_texture("games", g_id, i_url)
-		if icon_tex == null:
-			var i_res = str(g.get("icon_res", ""))
-			if i_res != "" and ResourceLoader.exists(i_res):
-				var loaded = load(i_res)
-				if loaded is Texture2D:
-					icon_tex = loaded
+		if is_current_game and ResourceLoader.exists("res://icon.png"):
+			icon_tex = load("res://icon.png")
+		else:
+			var i_url = str(g.get("icon_url", "")).strip_edges()
+			if i_url.begins_with("https://"):
+				icon_tex = Global.get_remote_image_texture("games", g_id, i_url)
+			if icon_tex == null:
+				var i_res = str(g.get("icon_res", ""))
+				if i_res != "" and ResourceLoader.exists(i_res):
+					var loaded = load(i_res)
+					if loaded is Texture2D:
+						icon_tex = loaded
+			if icon_tex == null and ResourceLoader.exists("res://our_games_icon.svg"):
+				icon_tex = load("res://our_games_icon.svg")
 		if icon_tex:
 			icon_rect.texture = icon_tex
 		icon_frame.add_child(icon_rect)
@@ -9750,17 +9837,21 @@ func _open_our_games():
 
 		if g_badge != "":
 			var badge_panel = PanelContainer.new()
+			badge_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var bs = StyleBoxFlat.new()
-			bs.bg_color = g_accent.darkened(0.35)
+			bs.bg_color = g_accent.darkened(0.32)
 			bs.corner_radius_top_left = 8; bs.corner_radius_top_right = 8
 			bs.corner_radius_bottom_left = 8; bs.corner_radius_bottom_right = 8
-			bs.content_margin_left = 8; bs.content_margin_right = 8
+			bs.border_width_left = 1; bs.border_width_right = 1
+			bs.border_width_top = 1; bs.border_width_bottom = 1
+			bs.border_color = g_accent.lightened(0.12)
+			bs.content_margin_left = 9; bs.content_margin_right = 9
 			bs.content_margin_top = 2; bs.content_margin_bottom = 2
 			badge_panel.add_theme_stylebox_override("panel", bs)
 			var blbl = Label.new()
 			blbl.text = g_badge
-			blbl.add_theme_font_override("font", custom_font)
-			blbl.add_theme_font_size_override("font_size", 17)
+			blbl.add_theme_font_override("font", body_font)
+			blbl.add_theme_font_size_override("font_size", 16)
 			blbl.add_theme_color_override("font_color", Color.WHITE)
 			badge_panel.add_child(blbl)
 			name_hb.add_child(badge_panel)
@@ -9768,37 +9859,46 @@ func _open_our_games():
 		var desc_lbl = Label.new()
 		desc_lbl.text = g_sub
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_font_override("font", custom_font)
-		desc_lbl.add_theme_font_size_override("font_size", 20)
-		desc_lbl.add_theme_color_override("font_color", Color(0.86, 0.91, 0.96, 0.90))
+		desc_lbl.add_theme_font_override("font", body_font)
+		desc_lbl.add_theme_font_size_override("font_size", 19)
+		desc_lbl.add_theme_color_override("font_color", Color(0.87, 0.92, 0.97, 0.92))
 		info_vb.add_child(desc_lbl)
 
-		# Action buttons row (>= 48dp touch height, generous width for 5 languages)
+		# Action Buttons Row (48-52px height, crisp vector icons, zero raw arrows)
 		var btn_hb = HBoxContainer.new()
 		btn_hb.add_theme_constant_override("separation", 10)
 		card_vb.add_child(btn_hb)
 
 		if g_status == "coming_soon":
 			var soon_btn = Button.new()
-			soon_btn.text = lang_dict.get("OUR_GAMES_COMING_SOON", "COMING SOON")
+			soon_btn.text = " " + lang_dict.get("OUR_GAMES_COMING_SOON", "COMING SOON")
+			if soon_icon_tex:
+				soon_btn.icon = soon_icon_tex
+				soon_btn.expand_icon = true
+				soon_btn.add_theme_constant_override("icon_max_width", 20)
 			soon_btn.disabled = true
 			soon_btn.custom_minimum_size = Vector2(180, 50)
 			soon_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			soon_btn.add_theme_font_override("font", custom_font)
 			soon_btn.add_theme_font_size_override("font_size", 22)
-			apply_3d_style_to_button(soon_btn, active_theme.bg_bottom.darkened(0.42), active_theme.bg_bottom.darkened(0.52), 12, 2.0, 10, 4)
+			apply_3d_style_to_button(soon_btn, active_theme.bg_bottom.darkened(0.42), active_theme.bg_bottom.darkened(0.52), 14, 2.0, 12, 4)
 			btn_hb.add_child(soon_btn)
 		else:
 			if g_store.begins_with("https://"):
 				var gp_btn = Button.new()
-				gp_btn.text = lang_dict.get("OUR_GAMES_PLAY_STORE", "GOOGLE PLAY ↗")
-				gp_btn.custom_minimum_size = Vector2(180, 52)
+				gp_btn.text = " " + (lang_dict.get("OUR_GAMES_RATE", "RATE APP") if is_current_game else lang_dict.get("OUR_GAMES_PLAY_STORE", "GOOGLE PLAY"))
+				if gp_icon_tex:
+					gp_btn.icon = gp_icon_tex
+					gp_btn.expand_icon = true
+					gp_btn.add_theme_constant_override("icon_max_width", 22)
+					gp_btn.add_theme_constant_override("h_separation", 8)
+				gp_btn.custom_minimum_size = Vector2(150, 52)
 				gp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				gp_btn.add_theme_font_override("font", custom_font)
 				gp_btn.add_theme_font_size_override("font_size", 22)
 				gp_btn.add_theme_color_override("font_color", Color.WHITE)
 				_apply_text_outline(gp_btn, 2, Color8(0, 0, 0, 220))
-				apply_3d_style_to_button(gp_btn, g_accent.darkened(0.12), g_accent.darkened(0.42), 12, 3.0, 12, 6)
+				apply_3d_style_to_button(gp_btn, g_accent.darkened(0.08), g_accent.darkened(0.38), 14, 3.0, 14, 6)
 				gp_btn.pressed.connect(func():
 					Global.play_click()
 					OS.shell_open(g_store)
@@ -9806,19 +9906,111 @@ func _open_our_games():
 				btn_hb.add_child(gp_btn)
 			if g_web.begins_with("https://"):
 				var web_btn = Button.new()
-				web_btn.text = lang_dict.get("OUR_GAMES_OPEN_WEB", "OPEN WEB ↗")
-				web_btn.custom_minimum_size = Vector2(160, 52)
+				web_btn.text = " " + lang_dict.get("OUR_GAMES_OPEN_WEB", "WEBSITE")
+				if web_icon_tex:
+					web_btn.icon = web_icon_tex
+					web_btn.expand_icon = true
+					web_btn.add_theme_constant_override("icon_max_width", 20)
+					web_btn.add_theme_constant_override("h_separation", 8)
+				web_btn.custom_minimum_size = Vector2(140, 52)
 				web_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				web_btn.add_theme_font_override("font", custom_font)
 				web_btn.add_theme_font_size_override("font_size", 22)
 				web_btn.add_theme_color_override("font_color", Color.WHITE)
 				_apply_text_outline(web_btn, 2, Color8(0, 0, 0, 220))
-				apply_3d_style_to_button(web_btn, active_theme.bg_top.lightened(0.10), active_theme.bg_bottom.darkened(0.30), 12, 3.0, 12, 6)
+				apply_3d_style_to_button(web_btn, active_theme.bg_top.lightened(0.10), active_theme.bg_bottom.darkened(0.30), 14, 3.0, 14, 6)
 				web_btn.pressed.connect(func():
 					Global.play_click()
 					OS.shell_open(g_web)
 				)
 				btn_hb.add_child(web_btn)
+
+	if game_entries.size() <= 1:
+		var more_lbl = Label.new()
+		more_lbl.text = lang_dict.get("OUR_GAMES_MORE_SOON", "More EB Stüdyo games will appear here soon.")
+		more_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		more_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		more_lbl.add_theme_font_override("font", body_font)
+		more_lbl.add_theme_font_size_override("font_size", 18)
+		more_lbl.add_theme_color_override("font_color", Color(0.80, 0.87, 0.95, 0.72))
+		list_vb.add_child(more_lbl)
+
+	# --- STUDIO PORTAL FOOTER BAR (ebstudyo.com) ---
+	var foot_div = ColorRect.new()
+	foot_div.custom_minimum_size = Vector2(0, 2)
+	foot_div.color = Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.30)
+	root_vb.add_child(foot_div)
+
+	var studio_bar = PanelContainer.new()
+	studio_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sbs = StyleBoxFlat.new()
+	sbs.bg_color = active_theme.bg_bottom.darkened(0.38)
+	sbs.corner_radius_top_left = 16; sbs.corner_radius_top_right = 16
+	sbs.corner_radius_bottom_left = 16; sbs.corner_radius_bottom_right = 16
+	sbs.border_width_left = 1; sbs.border_width_right = 1
+	sbs.border_width_top = 1; sbs.border_width_bottom = 2
+	sbs.border_color = Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.50)
+	sbs.content_margin_left = 14; sbs.content_margin_right = 14
+	sbs.content_margin_top = 10; sbs.content_margin_bottom = 10
+	studio_bar.add_theme_stylebox_override("panel", sbs)
+	root_vb.add_child(studio_bar)
+
+	var st_hb = HBoxContainer.new()
+	st_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	st_hb.add_theme_constant_override("separation", 12)
+	studio_bar.add_child(st_hb)
+
+	var st_logo = TextureRect.new()
+	if ResourceLoader.exists("res://eb studio 2.png"):
+		st_logo.texture = load("res://eb studio 2.png")
+	st_logo.custom_minimum_size = Vector2(40, 40)
+	st_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	st_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	st_hb.add_child(st_logo)
+
+	var st_vb = VBoxContainer.new()
+	st_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	st_vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	st_vb.add_theme_constant_override("separation", -3)
+	st_hb.add_child(st_vb)
+
+	var st_title = Label.new()
+	st_title.text = "EB Stüdyo"
+	st_title.add_theme_font_override("font", custom_font)
+	st_title.add_theme_font_size_override("font_size", 24)
+	st_title.add_theme_color_override("font_color", Color.WHITE)
+	st_vb.add_child(st_title)
+
+	var st_url = Label.new()
+	st_url.text = "ebstudyo.com"
+	st_url.add_theme_font_override("font", body_font)
+	st_url.add_theme_font_size_override("font_size", 17)
+	st_url.add_theme_color_override("font_color", active_theme.accent.lightened(0.25))
+	st_vb.add_child(st_url)
+
+	var st_btn = Button.new()
+	st_btn.text = " " + lang_dict.get("OUR_GAMES_STUDIO_BTN", "VISIT")
+	if web_icon_tex:
+		st_btn.icon = web_icon_tex
+		st_btn.expand_icon = true
+		st_btn.add_theme_constant_override("icon_max_width", 18)
+		st_btn.add_theme_constant_override("h_separation", 6)
+	st_btn.custom_minimum_size = Vector2(132, 48)
+	st_btn.add_theme_font_override("font", custom_font)
+	st_btn.add_theme_font_size_override("font_size", 21)
+	st_btn.add_theme_color_override("font_color", Color.WHITE)
+	_apply_text_outline(st_btn, 2, Color8(0, 0, 0, 220))
+	apply_3d_style_to_button(st_btn, active_theme.accent.darkened(0.10), active_theme.accent.darkened(0.38), 12, 3.0, 12, 6)
+	st_btn.pressed.connect(func():
+		Global.play_click()
+		OS.shell_open(studio_portal_url)
+	)
+	st_hb.add_child(st_btn)
+
+	# Smooth modal entrance
+	panel.modulate.a = 0.0
+	var tw = create_tween()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _exit_tree():
 	if Global.update_available_detected.is_connected(_on_update_available_detected):

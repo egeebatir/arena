@@ -9,7 +9,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 DOCS_DIR = r"c:\Users\egebatir\Documents"
 FUTBOL_DIR = os.path.join(DOCS_DIR, "futbol")
 AUTO_DIR = os.path.join(DOCS_DIR, "futbol_automation")
-WEB_DIR = os.path.join(DOCS_DIR, "futbol-web")
+WEB_DIR = os.path.join(DOCS_DIR, "Bol Gol Futbol", "webfutbol")
 
 def check_council_board():
     print("--- [1/4] Checking Council Blackboard & Roles ---")
@@ -88,18 +88,18 @@ def check_futbol_automation():
     return True
 
 def check_futbol_web():
-    print("\n--- [4/4] Checking Web & Landing (futbol-web) ---")
-    project_godot = os.path.join(WEB_DIR, "project.godot")
-    if not os.path.exists(project_godot):
-        print("FAIL: futbol-web/project.godot not found!")
-        return False
+    print("\n--- [4/4] Checking Web & Landing (webfutbol) ---")
+    required_files = [
+        ("index.html", os.path.join(WEB_DIR, "index.html")),
+        ("api/version.json", os.path.join(WEB_DIR, "api", "version.json")),
+        ("deploy.py", os.path.join(WEB_DIR, "deploy.py")),
+    ]
+    for label, path in required_files:
+        if not os.path.exists(path):
+            print(f"FAIL: webfutbol/{label} not found at {path}")
+            return False
 
-    export_cfg = os.path.join(WEB_DIR, "export_presets.cfg")
-    if not os.path.exists(export_cfg):
-        print("FAIL: futbol-web/export_presets.cfg not found!")
-        return False
-
-    print("PASS: futbol-web project structure and export configuration verified!")
+    print("PASS: webfutbol live site structure, API version manifest, and deploy script verified!")
     return True
 
 if __name__ == "__main__":
