@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T20:20:00Z",
+  "generated_at_utc": "2026-12-13T20:46:21Z",
   "master_goal": {
     "deadline": "2027-02-13",
     "target_play_store_apps": 3,
@@ -29,46 +29,16 @@
       "exists": true,
       "is_git": true,
       "branch": "master",
-      "dirty_count": 16,
-      "untracked_count": 48,
+      "dirty_count": 0,
+      "untracked_count": 0,
       "version": "1.2.0 (code 41)",
       "tracked_secrets": [],
       "root_binary_bloat": {
-        "count": 31,
-        "bytes": 1396247139,
-        "mb": 1331.57,
+        "count": 1,
+        "bytes": 482078,
+        "mb": 0.46,
         "files": [
-          "achievements_import.zip",
-          "bol gol futbol 12.2.apk",
-          "bol gol futbol 12.2.apk.idsig",
-          "bol gol futbol 12.3.apk",
-          "bol gol futbol 12.3.apk.idsig",
-          "bol gol futbol 12.4.aab",
-          "bol gol futbol 12.4.apk",
-          "bol gol futbol 12.4.apk.idsig",
-          "bol gol futbol release 1.aab",
-          "bol_gol_test.apk",
-          "bol_gol_v119.aab",
-          "bol_gol_v119_optimized.aab",
-          "bol_gol_v1_1_1.aab",
-          "bol_gol_v39_1.1.8.aab",
-          "bol_gol_v4.aab",
-          "bol_gol_v5.aab",
-          "bol_gol_v6.aab",
-          "bol_gol_v7.aab",
-          "bol_gol_v8.aab",
-          "futbol.apk.idsig",
-          "futbol1.2.apk.idsig",
-          "futbol1.3.apk.idsig",
-          "futbol1.4.apk.idsig",
-          "futbol1.5.apk.idsig",
-          "futbol1.6.apk.idsig",
-          "futbol1.7.apk",
-          "futbol1.7.apk.idsig",
-          "futbol1.8.apk",
-          "futbol1.8.apk.idsig",
-          "futbol1.apk",
-          "futbol1.apk.idsig"
+          "achievements_import.zip"
         ]
       }
     },
@@ -79,8 +49,8 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 7,
-      "untracked_count": 2,
+      "dirty_count": 0,
+      "untracked_count": 0,
       "version": "Android 1.2.2 (5) | Bridge 1.0.0",
       "tracked_secrets": [],
       "root_binary_bloat": {
@@ -97,8 +67,8 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 31,
-      "untracked_count": 44,
+      "dirty_count": 0,
+      "untracked_count": 0,
       "version": "queue v4.2",
       "tracked_secrets": [],
       "root_binary_bloat": {
@@ -120,14 +90,10 @@
       "version": "1.1.8 (code 39)",
       "tracked_secrets": [],
       "root_binary_bloat": {
-        "count": 3,
-        "bytes": 153838579,
-        "mb": 146.71,
-        "files": [
-          "bol_gol_live.apk",
-          "bol_gol_live.apk.idsig",
-          "bol_gol_test.apk"
-        ]
+        "count": 0,
+        "bytes": 0,
+        "mb": 0.0,
+        "files": []
       }
     },
     {
@@ -155,8 +121,8 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 79,
-      "untracked_count": 14,
+      "dirty_count": 0,
+      "untracked_count": 0,
       "version": "1.1.9 (code 40)",
       "tracked_secrets": [],
       "root_binary_bloat": {
@@ -170,16 +136,14 @@
   "fixtures": {
     "exists": true,
     "queue_version": "4.2",
-    "total": 263,
-    "upcoming": 23,
-    "stale": 240,
+    "total": 335,
+    "upcoming": 94,
+    "stale": 241,
     "unparseable": 0,
     "played_count": 2
   },
   "overall_health": "WARN",
   "warnings": [
-    "Root binary bloat in futbol: 1331.57 MB (31 files)",
-    "Root binary bloat in futbol_live: 146.71 MB (3 files)",
-    "Fixture queue has 240 stale / past-date fixture(s) vs 23 upcoming"
+    "Fixture queue has 241 stale / past-date fixture(s) vs 94 upcoming"
   ]
 }
