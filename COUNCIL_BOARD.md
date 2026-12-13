@@ -569,6 +569,16 @@
   - **Günlük Zamanlayıcı & 30 Günlük Sosyal Medya Motoru:** Windows Görev Zamanlayıcısı `\EBStudyo_Daily_Routine` (her gün `10:00` TRT, UTF-8 log `output/logs/daily_routine.log`) aktif edildi; 30 günlük / 150 slotluk çoklu platform planı (`social_playbook_30d.md`, 0 em-dash) ve `scripts/sync_release_to_social.py` üretildi.
   - **DashDog 8-Dil Play Store ASO & Gerçek App Links (CANLI YAYINDA — Edit ID: `07861310902272786135`):** Play Console `generatedapks.list` üzerinden gerçek Google Play App Signing SHA-256 (`69:36:0C:...`) çekilip `assetlinks.json` güncellendi (`verify_dashdog_release.py --strict`: 0 uyarı PASS); 8 büyük sim-racing pazarı (`en-US`, `tr-TR`, `de-DE`, `es-ES`, `pt-BR`, `fr-FR`, `it-IT`, `pl-PL`) için ASO metinleri (`aso_listings.json`) + `72` adet RGB ekran görüntüsü/grafiği üretilip **canlı Google Play Console'a yüklendi ve geri okumayla doğrulandı** (`publish_play.py` içine otomatik socket-retry/backoff eklendi).
   - [ ] **🔖 DASHDOG GÖRSEL YENİLEME NOTU:** Mevcut `72` adet DashDog Play Store görseli geçici v1 olarak yayına alındı; ilerleyen zamanda gerçek telefon/tablet kokpit çekimleri ve geliştirilmiş mağaza tasarımlarıyla **kesinlikle yenilenecek**.
+  - [ ] **🔖 BEKLEYEN A-KISMI ONAYLARI (Kullanıcı İstediğinde Hatırlatılacak):**
+    1. `futbol_automation`: Yeni nesil ilk 3–5 maçlık video paketi (1.8s hook + gerçek golcü + 36s YT Shorts + 18-22s Fast-Cut) üretimi.
+    2. Günlük 10:00 rutinine otomatik 1–2 maç YouTube TR/EN üretip zamanlama eklenmesi.
+    3. Canlı yayın eşitlemesi: `futbol_live` `v1.1.8 -> v1.2.0` güncelleme + yeni `bol_gol_live.apk`, 3 kaymış `src/live/` bot dosyası eşitlemesi ve `bolgol-live-youtube` git push.
+    4. `Bol Gol Futbol v1.2.0` (Build 41) AAB + `ad_free_unlock` Play Console tanımı + `eb release` yayını ve AdMob kısıtı kalktığında `ebstudyo.com/api/ad_config.json -> ads_enabled: true`.
+  - [ ] **🔖 BEKLEYEN B-KISMI (Sosyal API & Canlı Yayın Kaldığımız Yer):**
+    1. **Instagram API (%95 Tamamlandı — Boşa Gitmedi):** Meta App **`EB Studyo Publisher`** (`App ID: 2595983717581194`), gizli Business Portfolio **`EB Studyo Dev`** (`1192868616650754`), Unified Login (`Config ID: 980296104964067`), Redirect URL (`https://www.ebstudyo.com/`) ve `@eb_studyo` (`17841443226748010`) **Instagram Tester kabulü** tamamlandı. Sadece `@eb_studyo`'yu `EB Studyo Dev` portföyüne bağlayıp `Generate token` -> `.env` (`INSTAGRAM_ACCESS_TOKEN`) kaydetme adımı kaldı *(alternatif: sıfır API ile `business.facebook.com -> Planner` üzerinden haftalık zamanlama)*.
+    2. **Canlı Yayın Bilgileri (B-6):** Botun çalışacağı ortam (PC / VPS), oyunun çalışacağı cihaz (Telefon+OBS / PC), aktif yayın platformları + `TIKTOK_USERNAME`, yayın saatleri (7/24 vs belirli saatler). *(Not: `webfutbol/api/.live_secret` yerelde hazır.)*
+    3. **Opsiyonel:** Ücretsiz `GEMINI_API_KEY` (`.env`), TikTok `video.upload` taslak API'si (ManyChat şimdilik shadowban/engagement-bait riski nedeniyle ertelendi).
+    4. **Uygulama #3:** Kullanıcının aklındaki fikri paylaştığında `config/ecosystem_registry.json` üzerinden tek şablonla başlatılacak.
   - **Tüm QA Paketleri:** `.\eb.bat audit` (`5/5 PASS`), `test_visibility_seo_funnel.py` (`ALL PASS`), `futbol_automation` (`48/48 PASS`), `DashDog` Gradle & `--strict` (`PASS`), 6/6 repo `SAFE` (0 sızan sır).
 
 
