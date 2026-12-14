@@ -1672,7 +1672,23 @@ const CLUB_BADGE_MAP = {
 	"SEV": "res://sev1.png",
 	"CEL": "res://cel1.png",
 	"SLB": "res://slb1.png",
-	"POR": "res://fcp1.png"
+	"POR": "res://fcp1.png",
+	"AJX": "res://ajx1.png",
+	"OLY": "res://oly1.png",
+	"QFK": "res://qfk1.png",
+	"MAR": "res://om1.png",
+	"LIL": "res://lil1.png",
+	"ASM": "res://asm1.png",
+	"NIC": "res://nic1.png",
+	"RCL": "res://rcl1.png",
+	"LAF": "res://laf1.png",
+	"LAG": "res://lag1.png",
+	"NYC": "res://nyc1.png",
+	"NYR": "res://nyr1.png",
+	"HIL": "res://hil1.png",
+	"NAS": "res://nas1.png",
+	"AHL": "res://ahl1.png",
+	"ITT": "res://itt1.png"
 }
 
 const NATIONAL_FLAG_MAP = {

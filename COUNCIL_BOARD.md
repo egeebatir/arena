@@ -1,6 +1,15 @@
 # 🏛️ EB STÜDYO: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-12-13* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+> *Son Güncelleme: 2026-12-14* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+
+> [!CAUTION]
+> **⏰ 28 ARALIK 2026 — ADMOB ASKI BİTİŞİ & GÜVENLİ REKLAM AÇILIŞ PROTOKOLÜ (AJAN GÖREVİ)**
+> - **Mevcut Durum:** `studyoeb@gmail.com` (`pub-7323450546679743`) AdMob/AdSense hesabı *28 Kas 2026 – 28 Ara 2026* arası geçici askıda (Neden: kendi reklamlarını tıklama). İkinci ihlalde kalıcı ban riski var.
+> - **28 Aralık 2026'ya kadar:** `webfutbol/api/ad_config.json` içinde `ads_enabled: false` kalacak.
+> - **Tablet PC'ye bağlandığında (ilk fırsat):** `adb shell settings get secure android_id` → 32 haneli büyük harf MD5 hash'i alınıp `admob.tscn` → `test_device_hashed_ids` listesine eklenecek (mevcut: `8580D501F29E4FEA13E99D740024BA1B`).
+> - **28 Aralık 2026'da askı kalktığı gün (SIRA ZORUNLU):**
+>   1. **ÖNCE** AdMob Konsol (`Ayarlar → Test cihazları`) açılıp **Samsung Galaxy Tab S6 Lite** Android test cihazı olarak eklenecek (GAID: `c3ff4a07-6d4f-45b5-9946-464edaa77524`) ve telefonun GAID'si de eklenecek.
+>   2. **SONRA** `webfutbol/api/ad_config.json` üzerinden `ads_enabled: true` + `unlimited_matches_promo: false` yapılıp canlıya alınacak (günlük 5 maç limiti otomatik geri dönecek).
 
 > [!IMPORTANT]
 > **🎯 2 AYLIK ANA HEDEF BİLDİRİMİ (SON TARİH: 13 ŞUBAT 2027)**
@@ -545,12 +554,11 @@
     - İlk 11 (`8add4b3`): `amd1`, `bay1` (yenileme), `bvb1` (yenileme), `bfk1` (v2), `kas1`, `ant1`, `riz1`, `kon1`, `goz1`, `sam1`, `avl1`.
     - Yeni 12: `tot1` (`58.6 KB`), `cry1` (`87.6 KB`), `wol1` (`28.2 KB`), `b041` (`69.9 KB`), `rbl1` (`62.7 KB`), `ata1` (`67.1 KB`), `rom1` (`51.9 KB`), `laz1` (`54.9 KB`), `sev1` (`66.7 KB`), `cel1` (`50.7 KB`), `slb1` (`94.5 KB`), `fcp1` (`69.9 KB`, `POR` → `fcp1.png` ile Portekiz bayrağı `por1.png` korundu).
   - Eski `bay1.png` & `bvb1.png` `.archive/legacy_crests_20261211/` altına arşivlendi.
-- [ ] **🔖 KALDIĞIMIZ YER (Arma Üretim Devamı — Kalan 2 Remake + 16 Yeni Takım):**
-  - **Tasarım Altın Kuralı:** Zorla hayvan uydurulmaz; yüksek benzerlik oranıyla, yazısız/harfsiz düz 2D vektörel yeniden çizim (**Barcelona Tekniği**). Sefer başına 3 görsel, `tools/process_crest.py` ile `~28-95 KB` `800x800` RGBA. *(Not: `MARSILYA SC (MAR)` için dosya adı `om1.png` kullanılacak ki Fas milli bayrağı `mar1.png` ezilmesin!)*
-  - **✅ Karar (4 Büyükler):** `fb1.png`, `gs1.png`, `bjk1.png`, `ts1.png` mevcut orijinal halleriyle kullanılmaya devam edecek (test önizlemeleri yalnızca `scratch/` içinde bırakıldı).
-  - **✅ Tamamlanan Yüksek Benzerlik Remake'leri (5 / 7 — eskileri `.archive/legacy_crests_20261211/` yedeklendi):** `mia1.png` (`74.3 KB`), `rma1.png` (`60.9 KB`), `bay1.png` (`56.4 KB`), `bvb1.png` (`45.0 KB`), `goz1.png` (`55.3 KB`).
-  - **Sıradaki Sefer (Son 2 Remake + Dünya Başlangıcı):** `KONYA FK (kon1.png remake)`, `BAŞAKŞEHIR FK (bfk1.png remake)`, `24. AJAX A. (AJX -> ajx1.png)`.
-  - **Ardından Kalan 15 Takım:** Dünya (`OLYMPIAKOS SC OLY`, `KARABAĞ SC QFK`), Fransa (`MARSILYA MAR -> om1.png`, `LILLE LIL`, `MONACO ASM`, `NICE NIC`, `LENS RCL`), ABD (`LA SC LAF`, `LA GALAKSI LAG`, `NY CITY NYC`, `NY BULLS NYR`), Suudi (`HILAL HIL`, `NASSR NAS`, `AHLI AHL`, `ITTIHAD ITT`).
+- [x] **🏆 TÜM 39 TAKIM ARMA ÜRETİMİ + 7 YÜKSEK BENZERLİKLİ REMAKE %100 TAMAMLANDI (`39 / 39` — EKOSİSTEM BİLDİRİMİ, 2026-12-14):**
+  - **✅ Tamamlanan Ligler (%100):** Türkiye (8/8), İngiltere (4/4), Almanya (4/4), İtalya (3/3), İspanya (2/2), Dünya Kulüpleri (5/5), Fransa Ligue 1 (5/5), ABD MLS (4/4), Suudi Pro Lig (4/4) + 7/7 Remake (`mia1`, `rma1`, `bay1`, `bvb1`, `goz1`, `kon1`, `bfk1`) + `MARSILYA v2 (om1.png)`.
+  - **✅ Son 7 Kulüp (MLS & Suudi Pro Lig Tamamlama):** `lag1.png` (`59.5 KB`), `nyc1.png` (`65.6 KB`), `nyr1.png` (`50.3 KB`), `hil1.png` (`53.1 KB`), `nas1.png` (`96.0 KB`), `ahl1.png` (`45.9 KB`), `itt1.png` (`56.5 KB`).
+  - **✅ Karar (4 Büyükler Korundu):** `fb1.png`, `gs1.png`, `bjk1.png`, `ts1.png` mevcut orijinal halleriyle değiştirilmeden korunuyor.
+  - **📡 Ekosistem Senkronizasyonu & Bildirim:** Tüm 39 yeni/yenilenmiş arma `futbol/Global.gd` (`CLUB_BADGE_MAP`), `.archive/new_crests_20261211/` ve `futbol_automation/assets/crests/` ile %100 eşitlendi (`futbol_automation` video/kapak fabrikası, `futbol_live` v1.2.0 eşitlemesi ve `webfutbol` WASM/vitrin dağıtımları artık 39/39 tam arma havuzunu kullanabilir).
 
 ### 2026-12-13: 7 Instagram Videosu Adli Analizi, 60 Günlük Master Büyüme Seferi, Ortak Veri Merkezi (`/studio-hub/`), `eb_studio` CLI & Çoklu-Repo Sistem Yükseltmesi (%100 QA PASS)
 - [x] **2 Aylık Master Hedef Yayını (`2026-12-13 -> 2027-02-13`):** `GEMINI.md`, `COUNCIL_BOARD.md`, `futbol_automation/config/goal_2month.json`, `DashDog/version_manifest.json` ve `webfutbol/api/studio_overview.php` genelinde **3 Play Store uygulaması, 30.000+ toplam indirme, YT/IG/TikTok rutin & kritik etkileşim, web otoritesi ve haftalık $100+ gelir** hedefi + Video #1 kaynaklı **Event-Driven Over Polling** & **Clean Replacement Over Fallback Bloat** mühendislik kuralları tescillendi.
@@ -579,6 +587,16 @@
     2. **Canlı Yayın Bilgileri (B-6):** Botun çalışacağı ortam (PC / VPS), oyunun çalışacağı cihaz (Telefon+OBS / PC), aktif yayın platformları + `TIKTOK_USERNAME`, yayın saatleri (7/24 vs belirli saatler). *(Not: `webfutbol/api/.live_secret` yerelde hazır.)*
     3. **Opsiyonel:** Ücretsiz `GEMINI_API_KEY` (`.env`), TikTok `video.upload` taslak API'si (ManyChat şimdilik shadowban/engagement-bait riski nedeniyle ertelendi).
     4. **Uygulama #3:** Kullanıcının aklındaki fikri paylaştığında `config/ecosystem_registry.json` üzerinden tek şablonla başlatılacak.
+
+### 2026-12-14: Zamanlayıcı Kurtarma, 3 Fikstür Açığı Kapatma, 6-Konsept Tekrar-Engelleyici Video/Kapak Fabrikası & 7-Arketip TR/EN Topluluk Motoru (%100 QA PASS)
+- [x] **Windows Görev Zamanlayıcısı Sertleştirme (`\EBStudyo_Daily_Routine` & `setup_daily_scheduler.ps1`):** `StartWhenAvailable=True`, `DisallowStartIfOnBatteries=False`, `StopIfGoingOnBatteries=False` kalıcı hale getirildi; 14 Aralık (Gün 2) rutini başarıyla çalıştırıldı (`exit_code=0`, 94 gelecek fikstür, 6 günlük sosyal slot).
+- [x] **3 Fikstür Doğruluk & Mükerrer Video Açığı Kapatıldı (`shared_fixture_client.py`, `weekly_fixture_aggregator.py`, `fixture_manager.py`):**
+  - Ertelenen/saati değişen maçlar `ebstudyo.com/api/fixtures.php` üzerinden yerel `fixtures.json` içinde otomatik güncelleniyor.
+  - `played_matches.json` içine `espn_id` & `youtube_video_ids` kaydedilip mükerrer çekim kesin engellendi; ayrıca `output/final/*_publish_report.json` ve `.mp4` çapraz doğrulaması (`audit_fixture_integrity()`) + armasız takımlarda yanlışlıkla `gs1.png` aslan arması düşme hatası düzeltildi (`test_3month_fixtures.py`: **9/9 PASS**).
+- [x] **6-Konsept Tekrar-Engelleyici Video/Kapak Motoru & EB Stüdyo Tanıtım Üreticisi (`config/video_concepts.json`, `concept_selector.py`, `video_editor.py`, `thumbnail_generator.py`, `build_studio_promo_video.py`, `analyze_video_experiments.py`):**
+  - 6 konsept (`classic_36s_cinema`, `fast_cut_18s_blitz`, `golden_goal_chaos`, `tactical_prediction_poll`, `rivalry_derby_clash`, `studio_showcase_reel`) + 4 farklı kapak stili (`clash_diagonal`, `spotlight_score_teaser`, `neon_badge_minimal`, `editorial_magazine`) + arka arkaya aynı konsept/kapak/palet yasağı (`ConceptSelector`) ve `experiment_log.json` A/B izleme eklendi.
+  - 3 gerçek `1080x1920 60 FPS` tanıtım videosu (`Bol Gol TR`, `DashDog EN`, `EB Stüdyo Gün 2 TR`) render edilip görsel olarak doğrulandı (`test_pipeline.py`: **8/8 PASS**, `test_dynamic_metadata.py`: **5/5 PASS**).
+- [x] **7-Arketipli TR & EN Topluluk Gönderi Motoru (`community_post_manager.py`, `community_schedule.json` v3.0.0):** Hem `@EB_Studyoo` (TR) hem `@EB_Studioo` (EN) için 14 günlük (**28 benzersiz gönderi**, 0 ardışık tür/format tekrarı, canlı `ebstudyo.com/api/sync_score.php` liderlik tablosu entegreli, 0 em-dash) topluluk paketi (`output/community_posts_ready.md`) üretildi.
   - **Tüm QA Paketleri:** `.\eb.bat audit` (`5/5 PASS`), `test_visibility_seo_funnel.py` (`ALL PASS`), `futbol_automation` (`48/48 PASS`), `DashDog` Gradle & `--strict` (`PASS`), 6/6 repo `SAFE` (0 sızan sır).
 
 
