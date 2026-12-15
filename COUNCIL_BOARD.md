@@ -612,6 +612,11 @@
 - [x] **Zero-APK Canlı İçerik Kataloğu (`Global.gd`, `main_menu.gd`, `webfutbol/api/cosmetics.json` v2):** Firebase SDK şişmesi olmadan `ETag` / `304 Not Modified` destekli uzaktan skin, şapka, saf-JSON tema (`themes`) ve tembel (lazy) arma indirmeli takım (`teams`) altyapısı kuruldu.
 - [x] **Google Play Üretim Başvurusu (`v1.2.0` / Build `41` — Edit ID `02907852487930963484`):** İmzalı release AAB (`bol_gol_v41_1.2.0.aab`, `87.1 MB`, indirme boyutu `36 MB`, `target_sdk=36`) `internal` + `alpha` (`completed`) ve `production` (`177 ülke + dünyanın geri kalanı`, `%100` tam kullanıma sunma) incelemesine gönderildi; AAB `BOL GOL FUTBOL YEDEK/release_archives/` altına arşivlendi.
 - [x] **Canlı `ebstudyo.com` v1.2.0 Resmi Lansman Güncellemesi & Deploy (`16/16` HTTP + Güvenlik PASS):** Ana sayfadaki ölü `#beta-form` ve 3 adımlı kapalı beta kutuları kaldırılıp doğrudan Google Play üretim kartıyla değiştirildi; `index.html`, `bol-gol-futbol/`, `guncellemeler/`, `oyunlar/`, 5 dilli `i18n-home.js` (`?v=20261215a` across 48 HTML), `api/version.json` (`41 / 1.2.0`), `api/games.json` (`dashdog-icon.png`), `api/cosmetics.json` (v2), `llms*.txt` ve `sitemap.xml` (`61` URL, `0` kırık link) canlı sunucuya dağıtıldı.
+- [x] **Google Play Yayında — Landing Hero Dönüşüm, 14-Dil ASO Başlık Optimizasyonu, Otomasyon Fikstür Hijyeni & Anti-Slop Lansman Görseli:**
+  - `webfutbol/index.html`: Hero birincil CTA (`btn-ink` + Play Store ikonu + UTM) doğrudan **Google Play'de Ücretsiz İndir** olarak öne çıkarıldı ve canlı `ebstudyo.com`'a dağıtıldı.
+  - **14 Dil Google Play ASO Başlıkları (CANLI — Edit ID `09768747947029593449`):** Tüm 14 dilde `Bol Gol <Yerel Futbol Kelimesi>: <Yüksek Hacimli Ücretsiz/Offline Anahtar Kelime>` (`<=30` karakter) standardına geçirilip Play Console'a işlendi.
+  - **`futbol_automation` Eksik Giderimi:** `config/fixtures.json` içindeki `245` bayat geçmiş maç temizlendi (`90` gelecek, `0` bayat) ve `scripts/daily_routine.py` içine otomatik bayat fikstür temizleyici eklendi (`51/51` test PASS).
+  - **Nano Banana Anti-Slop Lansman Görseli:** `store_assets/social/bolgol_launch_google_play_tr.jpg` (1:1 Instagram Feed + YouTube Topluluk, sıfır AI slop, mat orman-zümrüt poster estetiği) üretilip arşivlendi.
 
 
 
