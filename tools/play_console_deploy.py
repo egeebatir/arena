@@ -214,23 +214,23 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             release_notes = [
                 {
                     "language": "tr-TR",
-                    "text": "• Lansmana Özel Reklamsız & Sınırsız Maç: İlk 1 ay boyunca tüm oyunculara tamamen reklamsız deneyim ve sınırsız maç hakkı!\n• Maç Sonu Jeton Ödülleri: Maç oynayarak (+5), gollerle (gol başı +5) ve favori takım galibiyetiyle (+10) animasyonlu jeton kazanın.\n• Hediye Jeton & Şans Çarkı: Mağazada her 5 dk'da bir +50 hediye jeton; Şans Çarkı'nda 1 anında + 30 dk aralıklarla 3 ücretsiz çevirme.\n• Mağaza fiyatları dengelendi."
+                    "text": "• Yeni Kulüp Armaları: 39 yeni ve yenilenmiş, optik olarak standartlaştırılmış kulüp arması + Amed FK eklendi!\n• Reklamsız Oyun: Mağazadan 10.000 Jetonla veya tek seferlik satın alımla banner ve geçiş reklamlarını kalıcı kaldırın.\n• Maç Sonu Paylaşım Ödülü: Skorunuzu paylaşın, 5 günde 1 +500 Jeton kazanın.\n• İlk kurulum rehberi, akıcı jeton sayaç animasyonları, yumuşatılmış titreşim ve canlı katalog desteği."
                 },
                 {
                     "language": "en-US",
-                    "text": "• Launch Month Ad-Free & Unlimited Matches: Enjoy a completely ad-free experience and unlimited matches for everyone during our first month!\n• Post-Match Coin Rewards: Earn coins every match (+5 played, +5 per goal, +10 favorite team win) with animated breakdowns.\n• Free Gift & Lucky Wheel: Claim +50 free coins every 5 minutes in the Shop, plus 1 instant + 3 extra free wheel spins every 30 minutes.\n• Shop cosmetic prices rebalanced."
+                    "text": "• New Club Crests: 39 new & remade optically standardized club crests added across leagues!\n• Ad-Free Mode: Permanently remove banner & interstitial ads in the Shop using 10,000 Coins or a one-time purchase.\n• Share & Earn: Share your match score natively to claim +500 Coins every 5 days.\n• Interactive first-time tutorial, juicy coin animations, softer haptics, and zero-update live content support."
                 },
                 {
                     "language": "es-ES",
-                    "text": "• 1er Mes Sin Anuncios y Partidos Ilimitados: ¡Disfruta de una experiencia sin anuncios y partidos ilimitados para todos durante el primer mes!\n• Premios al Final del Partido: Gana monedas en cada partido (+5 por jugar, +5 por gol, +10 victoria del favorito).\n• Regalo Gratis y Ruleta: Reclama +50 monedas cada 5 min en la Tienda y 1 giro gratis + 3 giros extra cada 30 min en la Ruleta.\n• Precios de cosméticos reequilibrados."
+                    "text": "• Nuevos Escudos: ¡39 escudos de clubes nuevos y renovados con tamaño óptico estandarizado!\n• Juego Sin Anuncios: Elimina banners e intersticiales para siempre con 10.000 Monedas o compra única.\n• Comparte y Gana: Comparte el resultado del partido y gana +500 Monedas cada 5 días.\n• Tutorial inicial, animaciones fluidas de monedas, vibración más suave y catálogo en vivo."
                 },
                 {
                     "language": "pt-BR",
-                    "text": "• 1º Mês Sem Anúncios e Partidas Ilimitadas: Aproveite uma experiência sem anúncios e partidas ilimitadas para todos durante o primeiro mês!\n• Recompensas Pós-Partida: Ganhe moedas em cada partida (+5 por jogar, +5 por gol, +10 vitória do favorito).\n• Presente Grátis e Roleta: Resgate +50 moedas a cada 5 min na Loja e 1 giro grátis + 3 giros extras a cada 30 min na Roleta.\n• Preços da loja reequilibrados."
+                    "text": "• Novos Escudos: 39 escudos de clubes novos e renovados com tamanho óptico padronizado!\n• Jogo Sem Anúncios: Remova banners e intersticiais para sempre com 10.000 Moedas ou compra única.\n• Compartilhe e Ganhe: Compartilhe o placar da partida e ganhe +500 Moedas a cada 5 dias.\n• Tutorial inicial, animações fluidas de moedas, vibração mais suave e catálogo ao vivo."
                 },
                 {
                     "language": "it-IT",
-                    "text": "• 1° Mese Senza Pubblicità e Partite Illimitate: Goditi un'esperienza senza pubblicità e partite illimitate per tutti durante il primo mese!\n• Premi Post-Partita: Guadagna monete a ogni partita (+5 giocata, +5 per gol, +10 vittoria squadra preferita).\n• Regalo Gratis e Ruota: Riscatta +50 monete ogni 5 min nel Negozio e 1 giro gratis + 3 giri extra ogni 30 min alla Ruota.\n• Prezzi dei cosmetici ribilanciati."
+                    "text": "• Nuovi Stemmi: 39 stemmi di club nuovi e rinnovati con dimensioni ottiche standardizzate!\n• Gioco Senza Pubblicità: Rimuovi banner e interstitial per sempre con 10.000 Monete o acquisto unico.\n• Condividi e Vinci: Condividi il risultato della partita e ottieni +500 Monete ogni 5 giorni.\n• Tutorial iniziale, animazioni fluide delle monete, vibrazione più morbida e catalogo live."
                 }
             ]
 

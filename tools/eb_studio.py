@@ -412,8 +412,25 @@ def cmd_audit() -> int:
 
     passed = sum(1 for _, s, _, _ in results if s == "PASS")
     failed = sum(1 for _, s, _, _ in results if s == "FAIL")
+    # Domain & Indexing Hygiene Check (robots.txt + sitemap.xml presence)
+    robots_p = os.path.join(WEB_DIR, "robots.txt")
+    sitemap_p = os.path.join(WEB_DIR, "sitemap.xml")
+    dom_ok = os.path.isfile(robots_p) and os.path.isfile(sitemap_p)
+    if dom_ok:
+        try:
+            r_txt = open(robots_p, encoding="utf-8", errors="ignore").read()
+            dom_ok = "sitemap.xml" in r_txt.lower()
+        except OSError:
+            dom_ok = False
+    dom_status = "PASS" if dom_ok else "FAIL"
+    if not dom_ok:
+        all_passed = False
+        failed += 1
+    else:
+        passed += 1
+    print(f"{'web/domain_indexing_hygiene':<36} {dom_status:<10} {'0.0s':>7}  robots.txt + sitemap.xml")
     print("-" * 84)
-    print(f"SUMMARY: {passed} PASS / {failed} FAIL / {len(results)} TOTAL")
+    print(f"SUMMARY: {passed} PASS / {failed} FAIL / {len(results) + 1} TOTAL")
     print("=" * 84)
     return 0 if all_passed else 1
 

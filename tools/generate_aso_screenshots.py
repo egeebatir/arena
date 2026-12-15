@@ -454,10 +454,10 @@ def render_portrait_card(raw_path: str, out_path: str, headline: str, subline: s
         canvas.alpha_composite(sh_layer.filter(ImageFilter.GaussianBlur(radius=6)))
         canvas.alpha_composite(txt_layer)
 
-    # Clean raw screenshot inside modern bezel-less phone chassis
+    # Clean raw screenshot inside modern bezel-less phone chassis (oversized hero depth framing)
     raw = clean_raw_screenshot(raw_path)
-    avail_h = CANVAS_H - header_bottom - 58
-    avail_w = CANVAS_W - (170 if abs(tilt_deg) > 0.1 else 135)
+    avail_h = CANVAS_H - header_bottom - 26
+    avail_w = CANVAS_W - (154 if abs(tilt_deg) > 0.1 else 120)
     scale = min(avail_w / raw.width, avail_h / raw.height)
     tw = int(round(raw.width * scale))
     th = int(round(raw.height * scale))
@@ -467,7 +467,7 @@ def render_portrait_card(raw_path: str, out_path: str, headline: str, subline: s
         device = device.rotate(tilt_deg, resample=Image.Resampling.BICUBIC, expand=True)
 
     dx = (CANVAS_W - device.width) // 2
-    dy = header_bottom + (CANVAS_H - header_bottom - device.height) // 2 + 8
+    dy = header_bottom + (CANVAS_H - header_bottom - device.height) // 2 - 10
     canvas.alpha_composite(device, (dx, dy))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

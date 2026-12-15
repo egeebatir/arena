@@ -212,14 +212,12 @@ func _draw():
 	
 	if not is_flag_ball:
 		if logo_texture:
-			var logo_size = Vector2(80, 80) 
-			var logo_rect = Rect2(-logo_size / 2.0, logo_size)
+			var logo_rect = Global.get_centered_badge_rect(logo_texture, Vector2.ZERO, 80.0, current_team_name)
 			draw_texture_rect(logo_texture, logo_rect, false)
 
-		# Draw team mascot badge centered on ball
+		# Draw team mascot badge centered on ball with aspect-ratio preservation & optical parity
 		if badge_texture:
-			var badge_size = Vector2(82, 82)
-			var badge_rect = Rect2(-badge_size / 2.0, badge_size)
+			var badge_rect = Global.get_centered_badge_rect(badge_texture, Vector2.ZERO, 82.0, current_team_name)
 			draw_texture_rect(badge_texture, badge_rect, false)
 
 	if nerf_timer > 0 or yellow_nerf_timer > 0:

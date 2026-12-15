@@ -300,6 +300,8 @@ var remote_games_loaded: bool = false
 var dynamic_skins_catalog: Array = []
 var dynamic_hats_catalog: Array = []
 var dynamic_hats_map: Dictionary = {}
+var remote_theme_names: Dictionary = {}
+var remote_team_badge_urls: Dictionary = {}
 var remote_games_catalog: Array = []
 var remote_studio_url: String = "https://www.ebstudyo.com/"
 var _remote_texture_cache: Dictionary = {}
@@ -983,6 +985,8 @@ func _on_play_games_current_player_loaded(current_player):
 
 func _reset_account_bound_state():
 	is_premium = false
+	is_ad_free = false
+	is_ad_free_iap_owned = false
 	match_history = []
 	lifetime_matches_played = 0
 	matches_played_since_prompt = 0
@@ -2046,6 +2050,13 @@ func get_team_badge_texture(team_name: String) -> Texture2D:
 		var tex = load(path)
 		TEAM_BADGES[team_name] = tex
 		return tex
+	if remote_team_badge_urls.has(team_name):
+		var r_url = str(remote_team_badge_urls[team_name])
+		var r_tex = get_remote_image_texture("crests", short_upper.to_lower(), r_url)
+		if r_tex != null:
+			TEAM_BADGES[team_name] = r_tex
+			return r_tex
+		return null
 	TEAM_BADGES[team_name] = null
 	return null
 
@@ -2074,6 +2085,33 @@ func get_team_logo(team_name: String) -> Texture2D:
 		tex = load(generic_fallback)
 	TEAM_LOGOS[team_name] = tex
 	return tex
+
+const BIG4_OPTICAL_SCALE = {
+	"BJK": 1.08,
+	"TS": 1.03,
+	"GS": 1.00,
+	"FB": 0.93,
+}
+
+func get_centered_badge_rect(tex: Texture2D, center: Vector2, target_box: float, team_name: String = "") -> Rect2:
+	var scale_mult: float = 1.0
+	if team_name != "" and TEAMS.has(team_name):
+		var short_u = str(TEAMS[team_name].get("short", "")).to_upper()
+		scale_mult = float(BIG4_OPTICAL_SCALE.get(short_u, 1.0))
+	var box_dim = target_box * scale_mult
+	var w = box_dim
+	var h = box_dim
+	if tex != null:
+		var tsz = tex.get_size()
+		if tsz.x > 0.0 and tsz.y > 0.0:
+			var aspect = tsz.x / tsz.y
+			if aspect >= 1.0:
+				w = box_dim
+				h = box_dim / aspect
+			else:
+				h = box_dim
+				w = box_dim * aspect
+	return Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h))
 
 func _ready():
 	# Strictly enforce portrait orientation on handheld and mobile devices (tablets and phones)
@@ -2657,7 +2695,16 @@ func fetch_remote_cosmetics(force: bool = false):
 	var http = HTTPRequest.new()
 	http.timeout = 5.0
 	add_child(http)
-	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+	var etag_file = REMOTE_CACHE_DIR + "/cosmetics.etag"
+	var req_headers = PackedStringArray(["Accept: application/json", "User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION])
+	if not force and FileAccess.file_exists(etag_file):
+		var ef = FileAccess.open(etag_file, FileAccess.READ)
+		if ef:
+			var saved_etag = ef.get_as_text().strip_edges()
+			ef.close()
+			if saved_etag != "":
+				req_headers.append("If-None-Match: " + saved_etag)
+	http.request_completed.connect(func(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray):
 		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
 			var text = body.get_string_from_utf8()
 			var parsed = JSON.parse_string(text)
@@ -2667,11 +2714,20 @@ func fetch_remote_cosmetics(force: bool = false):
 				if f:
 					f.store_string(text)
 					f.close()
+				for h in headers:
+					if h.to_lower().begins_with("etag:"):
+						var new_etag = h.substr(5).strip_edges()
+						if new_etag != "":
+							var out_e = FileAccess.open(etag_file, FileAccess.WRITE)
+							if out_e:
+								out_e.store_string(new_etag)
+								out_e.close()
+						break
 				_apply_remote_cosmetics_payload(parsed, true)
 		if is_instance_valid(http):
 			http.queue_free()
 	)
-	var err = http.request(COSMETICS_CATALOG_URL, PackedStringArray(["Accept: application/json", "User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION]))
+	var err = http.request(COSMETICS_CATALOG_URL, req_headers)
 	if err != OK and is_instance_valid(http):
 		http.queue_free()
 
@@ -2744,6 +2800,56 @@ func _apply_remote_cosmetics_payload(parsed: Dictionary, emit_update: bool):
 				get_remote_image_texture("hats", hid, t_url)
 		dynamic_hats_catalog = merged_hats
 		_rebuild_dynamic_hats_map()
+
+	# Remote Themes (zero-APK pure JSON color palettes merged into THEMES)
+	var incoming_themes = parsed.get("themes", [])
+	if typeof(incoming_themes) == TYPE_ARRAY:
+		for raw_t in incoming_themes:
+			if typeof(raw_t) != TYPE_DICTIONARY or bool(raw_t.get("hidden", false)):
+				continue
+			var tid = str(raw_t.get("id", "")).strip_edges()
+			if tid == "":
+				continue
+			THEMES[tid] = {
+				"bg_top": Color(str(raw_t.get("bg_top", "#96E6E6"))),
+				"bg_bottom": Color(str(raw_t.get("bg_bottom", "#003232"))),
+				"pitch_1": Color(str(raw_t.get("pitch_1", "#005050"))),
+				"pitch_2": Color(str(raw_t.get("pitch_2", "#006E6E"))),
+				"panel": Color(str(raw_t.get("panel", "#051919E6"))),
+				"accent": Color(str(raw_t.get("accent", "#00FFC8")))
+			}
+			if raw_t.has("name") and typeof(raw_t["name"]) == TYPE_DICTIONARY:
+				remote_theme_names[tid] = raw_t["name"]
+
+	# Remote Teams (zero-APK teams with strictly lazy on-demand crest downloads)
+	var incoming_teams = parsed.get("teams", [])
+	if typeof(incoming_teams) == TYPE_ARRAY:
+		for raw_tm in incoming_teams:
+			if typeof(raw_tm) != TYPE_DICTIONARY or bool(raw_tm.get("hidden", false)):
+				continue
+			var t_name = str(raw_tm.get("name", "")).strip_edges()
+			var t_short = str(raw_tm.get("short", "")).strip_edges().to_upper()
+			if t_name == "" or t_short == "":
+				continue
+			var raw_cols = raw_tm.get("colors", ["#1E3A8A", "#FFFFFF"])
+			var c0 = Color(str(raw_cols[0])) if (typeof(raw_cols) == TYPE_ARRAY and raw_cols.size() >= 1) else Color8(30, 58, 138)
+			var c1 = Color(str(raw_cols[1])) if (typeof(raw_cols) == TYPE_ARRAY and raw_cols.size() >= 2) else Color.WHITE
+			var players_arr: Array = []
+			if typeof(raw_tm.get("players", null)) == TYPE_ARRAY:
+				for p_item in raw_tm["players"]:
+					players_arr.append(str(p_item))
+			TEAMS[t_name] = {
+				"colors": [c0, c1],
+				"short": t_short,
+				"league": str(raw_tm.get("league", "SUPER_LIG")).strip_edges(),
+				"type": str(raw_tm.get("type", "club")).strip_edges(),
+				"players": players_arr
+			}
+			var b_url = str(raw_tm.get("badge_url", "")).strip_edges()
+			if b_url.begins_with("https://"):
+				remote_team_badge_urls[t_name] = b_url
+				if TEAM_BADGES.has(t_name) and TEAM_BADGES[t_name] == null:
+					TEAM_BADGES.erase(t_name)
 
 	remote_cosmetics_loaded = true
 	if emit_update:

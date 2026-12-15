@@ -70,7 +70,12 @@ def process_crest(src_path: str, out_name: str, bg_threshold: float = 28.0) -> s
         raise ValueError(f"Empty bounding box after background removal for {src_path}")
 
     cropped = rgba.crop(bbox)
-    target_inner = 760
+    # Optical Visual-Weight Normalization (~52% canvas mass, clamped to [675, 740] on 800x800):
+    # Dense circular crests scale to ~675-690px so they don't overpower shields; narrow shields reach 740px.
+    opaque_px = int((np.array(cropped.split()[-1]) > 20).sum())
+    target_area = 0.52 * (800.0 * 800.0)
+    area_scale = float(np.sqrt(target_area / max(opaque_px, 1)))
+    target_inner = int(round(max(675.0, min(740.0, max(cropped.width, cropped.height) * area_scale))))
     scale = target_inner / max(cropped.width, cropped.height)
     new_w = int(round(cropped.width * scale))
     new_h = int(round(cropped.height * scale))

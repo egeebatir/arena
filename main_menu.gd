@@ -15,6 +15,8 @@ const TEX_QUEST = preload("res://quest_icon.svg")
 var _hat_tex_cache: Dictionary = {}
 var our_games_overlay: Control = null
 var billing
+var _last_displayed_credits: int = -1
+var _coin_counter_tween: Tween = null
 var premium_purchase_option_id: String = ""
 var premium_offer_id: String = ""
 var ad_free_purchase_option_id: String = ""
@@ -1659,11 +1661,11 @@ func _ready():
 	_switch_tab(1, true)
 	_update_start_button_display()
 	
-	if not Global.is_premium:
+	if Global.is_premium:
+		_ensure_vip_top_bar()
+	elif not Global.has_no_ads():
 		_ensure_house_ad_bar()
 		_ensure_menu_top_banner()
-	else:
-		_ensure_vip_top_bar()
 	
 	_setup_admob()
 	
@@ -1876,8 +1878,9 @@ func _revoke_premium_entitlement():
 	Global.set_premium(false)
 	if is_instance_valid(vip_top_bar):
 		vip_top_bar.visible = false
-	_ensure_house_ad_bar()
-	_ensure_menu_top_banner()
+	if not Global.has_no_ads():
+		_ensure_house_ad_bar()
+		_ensure_menu_top_banner()
 	_update_start_button_display()
 	_refresh_shop_tab()
 
@@ -1900,6 +1903,10 @@ func _get_billing_error_message(r_code: int) -> String:
 	return Global.get_text("BILLING_ERR_CONN") % r_code
 
 func _on_cloud_save_restored():
+	if Global.has_no_ads():
+		Global.remove_all_banners()
+		menu_banner_ad_id = ""
+		_set_house_ad_visible(false)
 	_update_fav_buttons()
 	_update_start_button_display()
 	_refresh_stats_tab()
@@ -1915,11 +1922,15 @@ func _on_account_identity_changed():
 		billing.query_purchases(BillingClient.ProductType.INAPP)
 	elif billing:
 		billing.start_connection()
-	if not Global.is_premium:
-		if is_instance_valid(vip_top_bar):
-			vip_top_bar.visible = false
+	if not Global.is_premium and is_instance_valid(vip_top_bar):
+		vip_top_bar.visible = false
+	if not Global.has_no_ads():
 		_ensure_house_ad_bar()
 		_ensure_menu_top_banner()
+	else:
+		Global.remove_all_banners()
+		menu_banner_ad_id = ""
+		_set_house_ad_visible(false)
 	_update_fav_buttons()
 	_update_start_button_display()
 	_refresh_stats_tab()
@@ -2343,9 +2354,9 @@ func update_theme_visuals():
 		if t == "button_lang" and entry["node"] is Button:
 			entry["node"].text = " " + Global.current_lang
 		elif t == "currency_val" and entry["node"] is Label:
-			entry["node"].text = str(Global.ad_credits)
+			_apply_coin_label_value(entry["node"], "")
 		elif t == "currency" and entry["node"] is Label:
-			entry["node"].text = str(Global.ad_credits) + " " + LANG[lang]["CURRENCY"]
+			_apply_coin_label_value(entry["node"], " " + LANG[lang]["CURRENCY"])
 		elif t == "button_buy_premium" and entry["node"] is Button:
 			if Global.is_premium:
 				if OS.is_debug_build():
@@ -4099,15 +4110,13 @@ func draw_ball_preview(ctrl: Control, is_home: bool = true, team_name_override: 
 		# without any small white disc trapping the logo.
 		var logo_tex = Global.get_team_logo(team_name)
 		if badge_tex != null:
-			var cs = Vector2.ONE * (radius * 1.45)
-			var crest_rect = Rect2(center - cs * 0.5, cs)
-			var shadow_rect = Rect2(center - cs * 0.5 + Vector2(0, radius * 0.04), cs)
+			var crest_rect = Global.get_centered_badge_rect(badge_tex, center, radius * 1.45, team_name)
+			var shadow_rect = Rect2(crest_rect.position + Vector2(0, radius * 0.04), crest_rect.size)
 			ctrl.draw_texture_rect(badge_tex, shadow_rect, false, Color(0, 0, 0, 0.28))
 			ctrl.draw_texture_rect(badge_tex, crest_rect, false)
 		elif logo_tex != null:
-			var cs = Vector2.ONE * (radius * 1.42)
-			var crest_rect = Rect2(center - cs * 0.5, cs)
-			var shadow_rect = Rect2(center - cs * 0.5 + Vector2(0, radius * 0.04), cs)
+			var crest_rect = Global.get_centered_badge_rect(logo_tex, center, radius * 1.42, team_name)
+			var shadow_rect = Rect2(crest_rect.position + Vector2(0, radius * 0.04), crest_rect.size)
 			ctrl.draw_texture_rect(logo_tex, shadow_rect, false, Color(0, 0, 0, 0.28))
 			ctrl.draw_texture_rect(logo_tex, crest_rect, false)
 
@@ -5346,9 +5355,9 @@ func _switch_tab(idx: int, instant: bool = false):
 		elif idx == 1:
 			_update_start_button_display()
 		elif idx == 2:
-			if billing and (Global.premium_price_formatted == "" or premium_purchase_option_id == ""):
+			if billing and (Global.premium_price_formatted == "" or premium_purchase_option_id == "" or Global.ad_free_price_formatted == "" or ad_free_purchase_option_id == ""):
 				if billing.is_ready():
-					billing.query_product_details(PackedStringArray(["premium_unlock"]), BillingClient.ProductType.INAPP)
+					billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
 				else:
 					billing.start_connection()
 
@@ -7836,8 +7845,8 @@ func _activate_ad_free_entitlement(show_feedback: bool = true, from_iap: bool = 
 	var was_ad_free = Global.has_no_ads()
 	Global.set_ad_free(true, from_iap)
 	Global.remove_all_banners()
-	if is_instance_valid(house_ad_bar):
-		house_ad_bar.visible = not Global.has_no_ads()
+	menu_banner_ad_id = ""
+	_set_house_ad_visible(false)
 	_refresh_shop_tab()
 	if show_feedback and (force_feedback or not was_ad_free):
 		Global.play_prize_win()
@@ -8129,7 +8138,7 @@ func _on_buy_premium_pressed():
 				return
 			
 			if premium_purchase_option_id == "":
-				billing.query_product_details(PackedStringArray(["premium_unlock"]), BillingClient.ProductType.INAPP)
+				billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
 			var response = billing.purchase("premium_unlock", _safe_billing_str(premium_purchase_option_id), _safe_billing_str(premium_offer_id))
 			print("Billing purchase started: ", response)
 			var r_code = response.get("response_code", -1)
@@ -8142,7 +8151,7 @@ func _on_buy_premium_pressed():
 			elif r_code != -1:
 				print("Billing error response code: ", r_code, " debug: ", response.get("debug_message", ""))
 				_show_toast(_get_billing_error_message(r_code))
-				billing.query_product_details(PackedStringArray(["premium_unlock"]), BillingClient.ProductType.INAPP)
+				billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
 		else:
 			if OS.is_debug_build():
 				print("Mocking successful premium purchase in debug build")
@@ -8278,16 +8287,67 @@ func _update_shop_notification():
 			has_notif = true
 	shop_notification_dot.visible = has_notif
 
+func _apply_coin_label_value(lbl: Label, suffix: String = "", prev_override: int = -1):
+	if not is_instance_valid(lbl):
+		return
+	var target_val: int = Global.ad_credits
+	var start_val: int = prev_override if prev_override >= 0 else (_last_displayed_credits if _last_displayed_credits >= 0 else target_val)
+	if start_val == target_val or not is_inside_tree():
+		lbl.text = str(target_val) + suffix
+		return
+	var delta: int = target_val - start_val
+	# 1. Smooth roll-up number interpolation (no snapping)
+	var tw = lbl.create_tween()
+	tw.tween_method(func(v: float):
+		if is_instance_valid(lbl):
+			lbl.text = str(int(round(v))) + suffix
+	, float(start_val), float(target_val), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# 2. Gentle squash-and-stretch spring + white highlight flash (zero extra SFX spam)
+	var pill_target: Control = lbl
+	if lbl.get_parent() and lbl.get_parent().get_parent() and lbl.get_parent().get_parent().get_parent() is Button:
+		pill_target = lbl.get_parent().get_parent().get_parent() as Control
+	pill_target.pivot_offset = pill_target.size * 0.5
+	var pop_tw = pill_target.create_tween()
+	if delta > 0:
+		pop_tw.tween_property(pill_target, "scale", Vector2(1.14, 0.88), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		pop_tw.tween_property(pill_target, "scale", Vector2(0.95, 1.06), 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		pop_tw.tween_property(pill_target, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+		lbl.self_modulate = Color(1.45, 1.45, 1.35, 1.0)
+		var flash_tw = lbl.create_tween()
+		flash_tw.tween_property(lbl, "self_modulate", Color.WHITE, 0.30).set_ease(Tween.EASE_OUT)
+	else:
+		pop_tw.tween_property(pill_target, "scale", Vector2(0.94, 1.05), 0.09).set_ease(Tween.EASE_OUT)
+		pop_tw.tween_property(pill_target, "scale", Vector2.ONE, 0.14).set_ease(Tween.EASE_OUT)
+	# 3. Compact floating delta badge (+N / -N)
+	var delta_lbl = Label.new()
+	delta_lbl.text = ("+" if delta > 0 else "") + str(delta)
+	delta_lbl.add_theme_font_override("font", custom_font)
+	delta_lbl.add_theme_font_size_override("font_size", 22)
+	delta_lbl.add_theme_color_override("font_color", Color8(130, 255, 165) if delta > 0 else Color8(255, 145, 130))
+	_apply_text_outline(delta_lbl, 3, Color8(0, 0, 0, 235))
+	delta_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	delta_lbl.z_index = 90
+	pill_target.add_child(delta_lbl)
+	delta_lbl.position = Vector2(pill_target.size.x * 0.5 - 24.0, -6.0)
+	var d_tw = delta_lbl.create_tween().set_parallel(true)
+	d_tw.tween_property(delta_lbl, "position:y", -36.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	d_tw.tween_property(delta_lbl, "modulate:a", 0.0, 0.65).set_delay(0.18).set_ease(Tween.EASE_IN)
+	d_tw.chain().tween_callback(func():
+		if is_instance_valid(delta_lbl):
+			delta_lbl.queue_free()
+	)
+
 func _refresh_shop_tab():
 	_update_shop_notification()
+	var prev_credits: int = _last_displayed_credits if _last_displayed_credits >= 0 else Global.ad_credits
 	# 1. Update all currency labels across all UI elements
 	for item in ui_labels:
 		if is_instance_valid(item.get("node")):
 			var t = item.get("type")
 			if t == "currency_val" and item.node is Label:
-				item.node.text = str(Global.ad_credits)
+				_apply_coin_label_value(item.node, "", prev_credits)
 			elif t == "currency" and item.node is Label:
-				item.node.text = str(Global.ad_credits) + " " + LANG[Global.current_lang]["CURRENCY"]
+				_apply_coin_label_value(item.node, " " + LANG[Global.current_lang]["CURRENCY"], prev_credits)
 				
 	# 2. If shop tab is currently built at index 2, cleanly rebuild it without displacing tab containers
 	if tabs_hbox and tabs_hbox.get_child_count() > 2:
@@ -8304,8 +8364,13 @@ func _refresh_shop_tab():
 			tabs_hbox.add_child(new_shop)
 			tabs_hbox.move_child(new_shop, 2)
 			_connect_all_buttons(new_shop)
+			if prev_credits != Global.ad_credits:
+				var rebuilt_lbl = new_shop.find_child("AdCreditsLabel", true, false) as Label
+				if rebuilt_lbl:
+					_apply_coin_label_value(rebuilt_lbl, "", prev_credits)
 			# Lock position firmly to current tab
 			tabs_hbox.position.x = -current_tab * sw
+	_last_displayed_credits = Global.ad_credits
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -8491,7 +8556,7 @@ func _on_restore_purchases_pressed():
 				_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("RESTORE_UNAVAILABLE", "Google Play Mağaza bağlantısı kurulamadı."))
 		)
 	else:
-		if Global.is_premium:
+		if Global.has_no_ads():
 			Global.play_reward_collect()
 			_show_toast(LANG.get(lang, LANG["ENG"]).get("RESTORE_SUCCESS", "Satın alımlar geri yüklendi!"))
 		else:
@@ -8760,11 +8825,14 @@ func _get_menu_banner_id() -> String:
 	return MENU_BANNER_ID
 
 func _ensure_menu_top_banner():
-	if Global.is_premium:
+	if Global.has_no_ads():
 		_set_house_ad_visible(false)
 		Global.remove_all_banners()
 		menu_banner_ad_id = ""
-		_ensure_vip_top_bar()
+		if Global.is_premium:
+			_ensure_vip_top_bar()
+		elif is_instance_valid(vip_top_bar):
+			vip_top_bar.visible = false
 		return
 	
 	if is_instance_valid(vip_top_bar):
@@ -8801,7 +8869,7 @@ func _ensure_menu_top_banner():
 
 	is_banner_loading = true
 	await get_tree().process_frame
-	if not is_inside_tree() or Global.is_premium or menu_banner_ad_id != "":
+	if not is_inside_tree() or Global.has_no_ads() or menu_banner_ad_id != "":
 		is_banner_loading = false
 		return
 
@@ -9107,7 +9175,7 @@ func _ensure_vip_top_bar():
 	_update_vip_top_bar_content()
 
 func _ensure_house_ad_bar():
-	if Global.is_premium:
+	if Global.has_no_ads():
 		if is_instance_valid(house_ad_bar):
 			house_ad_bar.visible = false
 		return
@@ -9200,7 +9268,7 @@ func _on_house_ad_clicked():
 func _set_house_ad_visible(_is_vis: bool = true):
 	if is_instance_valid(house_ad_bar):
 		# Badge sits right behind top ad banner across all 3 tabs for normal players
-		house_ad_bar.visible = (not Global.is_premium)
+		house_ad_bar.visible = (not Global.has_no_ads())
 
 func _request_rewarded_ad():
 	if not Global.is_rewarded_ads_enabled():
@@ -9568,6 +9636,9 @@ func _connect_admob_signals(admob_node: Node):
 func _on_remote_cosmetics_updated():
 	if current_tab == 2:
 		call_deferred("_refresh_shop_tab")
+	if is_instance_valid(settings_overlay) and settings_overlay.visible:
+		settings_overlay.queue_free()
+		call_deferred("setup_settings_overlay")
 	if is_instance_valid(home_preview):
 		home_preview.queue_redraw()
 	if is_instance_valid(away_preview):
@@ -9578,7 +9649,7 @@ func _on_remote_games_updated():
 		call_deferred("_open_our_games")
 
 func _on_remote_asset_downloaded(asset_key: String):
-	if asset_key.begins_with("hats/"):
+	if asset_key.begins_with("hats/") or asset_key.begins_with("crests/"):
 		if current_tab == 2:
 			call_deferred("_refresh_shop_tab")
 		if is_instance_valid(home_preview):
@@ -11063,7 +11134,7 @@ func _start_tutorial(start_step: int = 1):
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_bar.add_theme_constant_override("margin_left", 24)
 	top_bar.add_theme_constant_override("margin_right", 24)
-	var safe_top_margin = 32 if Global.is_premium else (140 if is_tablet else 150)
+	var safe_top_margin = 32 if Global.has_no_ads() else (140 if is_tablet else 150)
 	top_bar.add_theme_constant_override("margin_top", safe_top_margin)
 	tutorial_overlay.add_child(top_bar)
 	
