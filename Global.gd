@@ -263,6 +263,7 @@ const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
 const AD_CONFIG_URL: String = "https://www.ebstudyo.com/api/ad_config.json"
+const TELEMETRY_URL: String = "https://www.ebstudyo.com/api/telemetry.php"
 const REMOTE_CACHE_DIR: String = "user://remote_cache"
 const PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol"
 var last_tutorial_version: String = ""
@@ -297,6 +298,8 @@ var _remote_cosmetics_fetch_started: bool = false
 var _remote_games_fetch_started: bool = false
 var remote_cosmetics_loaded: bool = false
 var remote_games_loaded: bool = false
+var first_install_ping_sent: bool = false
+var _startup_telemetry_sent: bool = false
 var dynamic_skins_catalog: Array = []
 var dynamic_hats_catalog: Array = []
 var dynamic_hats_map: Dictionary = {}
@@ -2121,6 +2124,7 @@ func _ready():
 	# Load persisted audio & progression settings BEFORE initializing or playing audio
 	load_progression()
 	init_remote_catalogs()
+	call_deferred("send_startup_telemetry")
 	
 	bg_music_player = AudioStreamPlayer.new()
 	bg_music_player.stream = preload("res://main_menu.mp3")
@@ -3111,6 +3115,43 @@ func sync_web_leaderboard(custom_player_name: String = "", on_done: Callable = C
 		if on_done.is_valid():
 			on_done.call(false, goals)
 
+func send_startup_telemetry():
+	if is_automation_mode or _startup_telemetry_sent:
+		return
+	_startup_telemetry_sent = true
+	var is_first = not first_install_ping_sent
+	var ev_name = "first_install" if is_first else "app_open"
+	var dev_id = OS.get_unique_id().strip_edges()
+	if dev_id == "":
+		dev_id = "anon-" + str(Time.get_unix_time_from_system()) + "-" + str(randi())
+	var http = HTTPRequest.new()
+	http.timeout = 4.5
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray):
+		if is_instance_valid(http):
+			http.queue_free()
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200 and is_first:
+			first_install_ping_sent = true
+			save_progression(false)
+	)
+	var payload = JSON.stringify({
+		"event": ev_name,
+		"device_id": dev_id,
+		"app": "bol_gol_futbol",
+		"version_code": CURRENT_VERSION_CODE,
+		"version_name": CURRENT_GAME_VERSION,
+		"platform": OS.get_name().to_lower(),
+		"lang": current_lang,
+		"region": get_player_region_code()
+	})
+	var headers = PackedStringArray([
+		"Content-Type: application/json",
+		"User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION
+	])
+	var err = http.request(TELEMETRY_URL, headers, HTTPClient.METHOD_POST, payload)
+	if err != OK and is_instance_valid(http):
+		http.queue_free()
+
 const SAVE_SALT = "bol_gol_futbol_anti_cheat_salt_2026"
 func generate_save_hash(data_str: String) -> String:
 	return (data_str + SAVE_SALT).sha256_text()
@@ -3171,7 +3212,8 @@ func save_progression(sync_cloud: bool = true):
 			"ad_free_price_formatted": ad_free_price_formatted,
 			"ad_free_price_currency_code": ad_free_price_currency_code,
 			"ad_free_price_amount_micros": ad_free_price_amount_micros,
-			"ad_free_price_source_region": ad_free_price_source_region
+			"ad_free_price_source_region": ad_free_price_source_region,
+			"first_install_ping_sent": first_install_ping_sent
 		}
 		var json_str = JSON.stringify(data)
 		var hash_val = generate_save_hash(json_str)
@@ -3266,6 +3308,7 @@ func load_progression():
 			if data_to_load.has("last_synced_fav_goals"): last_synced_fav_goals = int(data_to_load["last_synced_fav_goals"])
 			if data_to_load.has("last_synced_fav_team"): last_synced_fav_team = str(data_to_load["last_synced_fav_team"])
 			if data_to_load.has("last_auto_leaderboard_sync_ts"): last_auto_leaderboard_sync_ts = float(data_to_load["last_auto_leaderboard_sync_ts"])
+			if data_to_load.has("first_install_ping_sent"): first_install_ping_sent = bool(data_to_load["first_install_ping_sent"])
 			var saved_price_region = str(data_to_load.get("premium_price_source_region", "")).strip_edges().to_upper()
 			var saved_cc = str(data_to_load.get("premium_price_currency_code", "")).strip_edges().to_upper()
 			var expected_cc = str(get_region_fallback_price_info(saved_price_region).get("currency", "")).to_upper()
