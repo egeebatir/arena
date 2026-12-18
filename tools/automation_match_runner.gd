@@ -7,6 +7,8 @@ var match_mode = "regular"
 var max_seconds = 45.0
 var elapsed_time = 0.0
 var is_quitting = false
+var tracked_goal_events: Array = []
+var last_goal_count: int = 0
 
 func _ready():
 	print("==================================================")
@@ -105,6 +107,17 @@ func _process(delta: float):
 
 	elapsed_time += delta
 
+	# Track real-time video timestamps for each goal event as it occurs
+	var raw_events = pitch_inst.get("goal_events")
+	if typeof(raw_events) == TYPE_ARRAY and raw_events.size() > last_goal_count:
+		for idx in range(last_goal_count, raw_events.size()):
+			var ev = raw_events[idx]
+			if typeof(ev) == TYPE_DICTIONARY:
+				var ev_copy = ev.duplicate(true)
+				ev_copy["video_sec"] = snapped(elapsed_time, 0.01)
+				tracked_goal_events.append(ev_copy)
+		last_goal_count = raw_events.size()
+
 	# Ensure bg music stays stopped
 	if is_instance_valid(Global.bg_music_player) and Global.bg_music_player.playing:
 		Global.bg_music_player.stop()
@@ -137,13 +150,49 @@ func _finish_match(reason: String):
 	print("[Bol Gol Automation] Final Score: " + str(final_s1) + " - " + str(final_s2))
 	print("==================================================")
 	
+	# Extract goal events, per-team scorers, and comeback flag from pitch_inst / Global
+	var exported_events: Array = []
+	if tracked_goal_events.size() > 0:
+		exported_events = tracked_goal_events
+	elif pitch_inst:
+		var pitch_events = pitch_inst.get("goal_events")
+		if typeof(pitch_events) == TYPE_ARRAY:
+			exported_events = pitch_events
+
+	var scorers_home: Array = []
+	var scorers_away: Array = []
+	var home_trailed = bool(pitch_inst.get("team1_trailed")) if pitch_inst else false
+	var away_trailed = bool(pitch_inst.get("team2_trailed")) if pitch_inst else false
+
+	for ev in exported_events:
+		if typeof(ev) != TYPE_DICTIONARY:
+			continue
+		var tid = int(ev.get("team_id", 0))
+		var sname = str(ev.get("scorer", "")).strip_edges()
+		if tid == 1 and sname != "":
+			scorers_home.append(sname)
+		elif tid == 2 and sname != "":
+			scorers_away.append(sname)
+		var ev_s1 = int(ev.get("score1", 0))
+		var ev_s2 = int(ev.get("score2", 0))
+		if ev_s1 < ev_s2:
+			home_trailed = true
+		elif ev_s2 < ev_s1:
+			away_trailed = true
+
+	var is_comeback = (final_s1 > final_s2 and home_trailed) or (final_s2 > final_s1 and away_trailed)
+
 	# Save match result to JSON for python pipeline post-match processing
 	var result_data = {
 		"home_team": Global.home_team_name,
 		"away_team": Global.away_team_name,
 		"home_score": final_s1,
 		"away_score": final_s2,
-		"elapsed_time": elapsed_time
+		"elapsed_time": elapsed_time,
+		"goal_events": exported_events,
+		"scorers_home": scorers_home,
+		"scorers_away": scorers_away,
+		"is_comeback": is_comeback
 	}
 	var res_file = FileAccess.open("res://tools/automation_result.json", FileAccess.WRITE)
 	if res_file:

@@ -159,5 +159,34 @@ For UI, copy, accessibility/contrast, mobile layouts, backend APIs, and code com
 2. **Backend Integrity:** Avoid generic boilerplate code, dummy try-catch blocks that swallow errors, and vacuous comments (`// Handle post request`). Implement explicit status codes, strict sanitization/validation, clear schema responses, and concise architectural docstrings.
 <!-- antislop:end -->
 
+# Persistent Project Memory: Active Automations, Creative Rules & Remaining Tasks
+
+1. **Spoiler-Free Natural Match Openings (Strict Rule):**
+   - NEVER use a `0.5s` goal flash-forward spoiler cold open before match videos.
+   - Always trim dead Godot intro frames (`intro_trim_sec: 1.25`) and use natural team-interaction openings configured in `futbol_automation/config/video_concepts.json`: `instant_kickoff_whistle` (referee whistle + crowd swell), `clash_zoom_shake` (arena zoom/micro-shake + `sub_thump.wav`), or `rivalry_stinger` (0.55s VS face-off badge + `swoosh.wav`).
+   - Keep CTA cards crisp broadcast style (no heavy Gaussian neon blur) and show the Google Play search-bar visual cue (`create_search_cta_overlay`) in the final 2.5s.
+
+2. **Installed Content & Growth Automations (`futbol_automation`):**
+   - **Dynamic Montage & Micro-SFX (`src/editor/dynamic_montage.py`):** Rapid `0.55-0.85s` multi-match cuts (`setsar=1`), real `ebstudyo.com` headless Edge captures, real `main_menu.mp3` audio beds, and `assets/audio/sfx_pack/` (`kickoff_whistle.wav`, `crowd_swell.wav`, `sub_thump.wav`, `camera_snap.wav`, `riser_soft.wav`).
+   - **Community Dev Series ("Yorumlarınızla Geliştiriyorum"):** `scripts/build_community_dev_video.py` + `config/community_dev_series.json` (Days 1-7 ready). Supports `--voice-wav` human voiceover or `edge-tts`, 10-clip rapid montage, live `ebstudyo.com` proof, and comment CTA.
+   - **Conversion Funnel & Dispatch (`metadata_generator.py`, `youtube_publisher.py`, `social_manager.py`):** UTM-tagged `ebstudyo.com` and Google Play `referrer` links, automatic first conversion comment on YouTube (`_post_first_comment`), max 5 niche hashtags on IG/TikTok, `"LINK"` keyword CTA, and daily `output/ready_to_post/YYYY-MM-DD/{instagram,tiktok}/` bundles + `DISPATCH_CHECKLIST.md`.
+   - **7/24 Live Stream Standard (`bolgol-live-youtube`, `bolgol-live-tiktok`, `futbol_live`):** Plain-text team chat parsing (`gs fb`, zero `!1`/`!2` voting, zero `!mac` requirement), `2.2M+ İZLENME / VIEWS` social proof ticker, queue wait-time reply, synced across all 3 live repos.
+
+3. **Continuous Cross-Ecosystem Experimentation Engine:**
+   - Governed by `futbol_automation/config/experiment_matrix.json` (v2.0, 7-day evolution cadence) and `scripts/analyze_video_experiments.py`.
+   - Tracks Video (`opening_style`, `editing_pace`, `caption_typography`, `sfx_density`, `cta_format`, `hashtag_strategy`, `concept_id`, `thumbnail_style`, `duration_bucket`, `hook_palette`, `publish_offset_h`), Web (`web_conversion_variant`), Live (`live_hud_variant`), and Game UI (`game_ui_variant`).
+   - Promotes winners (`>= +15%` over baseline with `>= 5` samples) and queues under-sampled arms automatically.
+
+4. **Zero-Token Daily Autopilot & Synced Reporting:**
+   - `futbol/tools/eb_autopilot.py` (invoked via `python tools/eb_studio.py autopilot` and automatically at the end of `futbol_automation/scripts/daily_routine.py`) updates `output/AUTOPILOT_REPORT.md`, `output/AUTOPILOT_REPORT.json`, and `COUNCIL_BOARD.md`.
+
+5. **Active Remaining Tasks & Pending User Approvals (Check `output/AUTOPILOT_REPORT.md` for live state):**
+   - Sync real Google Play download count into `webfutbol/stats.json` via `stats_manager.py --set-downloads`.
+   - Generate and dispatch daily `output/ready_to_post/YYYY-MM-DD/` bundles for Instagram (`@eb_studyo`) and TikTok (`@eb_studyo`, `@dashdog_sim`).
+   - Collect 5+ samples per A/B arm across match videos and `Yorumlarınızla Geliştiriyorum` Days 1-7.
+   - **28 Dec 2026 AdMob Unlock Protocol:** Add Tablet + Phone GAID test devices first, then request user approval to set `webfutbol/api/ad_config.json -> ads_enabled: true`.
+   - Pending user sign-off: `git commit & push` across dirty repos, `ebstudyo.com` FTP deploy, YouTube `dry_run=False` live scheduling, DashDog Google Play full launch, and App #3 MVP selection.
+
+
 
 

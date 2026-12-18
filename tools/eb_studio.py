@@ -498,6 +498,13 @@ def cmd_backup() -> int:
 
 
 def main() -> int:
+    if len(sys.argv) >= 2 and sys.argv[1] == "autopilot":
+        tools_dir = os.path.dirname(os.path.abspath(__file__))
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import eb_autopilot
+        return eb_autopilot.main(sys.argv[2:])
+
     delegated_cmds = {"release", "doctor", "archive-builds"}
     if len(sys.argv) >= 2 and sys.argv[1] in delegated_cmds:
         tools_dir = os.path.dirname(os.path.abspath(__file__))
@@ -519,6 +526,7 @@ def main() -> int:
     sub.add_parser("release", help="Run unified 8-stage release & propagation pipeline for any registered app")
     sub.add_parser("doctor", help="Audit end-to-end version drift, web links, secrets, archives, and tasks")
     sub.add_parser("archive-builds", help="Safely archive compiled .aab/.apk/.idsig builds with SHA-256 manifest")
+    sub.add_parser("autopilot", help="Run zero-token 100% ecosystem audit and emit 5-section AUTOPILOT_REPORT.md")
 
     args = parser.parse_args()
     if args.command == "status":

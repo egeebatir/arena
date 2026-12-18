@@ -624,3 +624,27 @@
 
 
 
+
+### 2026-12-16: İlk Oyunumu Yayınladım (Bölüm 1) Hikaye Video Motoru, Çoklu-Platform Yayını & Topluluk Gönderileri
+- **Video Serisi Standardı (`futbol_automation/config/devlog_series_spec.json` & `scripts/build_story_devlog_video.py`):**
+  - 6 sahneli (~40-45 sn), emojisiz, geometrik vektör ikonlu, ağırlıklı oyun içi 60 FPS görüntü + Nano Banana sahneleri (`assets/story_scenes/ep01_day1_desk.jpg`, `ep01_arena_backdrop.jpg`) + cümle bazlı `edge-tts` `WordBoundary` altyazı + `sidechaincompress` arka plan müzik/SFX miksajlı üretim hattı kuruldu ve test edildi.
+  - İstenmeyen eski `promo_*` taslakları `output/ready_to_post/` altından temizlendi; DashDog videosu üretilmedi.
+- **Üretilen ve Yayınlanan Bölüm 1 Videoları (`1080x1920 @ 60fps`):**
+  - **YouTube TR (`@EB_Studyoo`):** [`İlk Oyunumu Yayınladım: 1. Gün Gerçekleri | Bol Gol Futbol #Shorts`](https://youtube.com/shorts/RMpFq997rsk) (`devlog_ep01_tr_20261216_125125.mp4`, `45.23s`, playlist: `Geliştirici Günlüğü | Build in Public` `PLZg4JkkjVY2o`)
+  - **YouTube EN (`@EB_Studioo`):** [`I Published My First Mobile Game: Day 1 Reality | Bol Gol Futbol #Shorts`](https://youtube.com/shorts/kROh0GQ7lyg) (`devlog_ep01_en_20261216_125257.mp4`, `39.95s`, playlist: `Indie Game Devlog` `PLQtf9MpbJHBY`)
+  - **Instagram Reels (`@eb_studyo`):** [`DhAjr1YTlS3`](https://www.instagram.com/eb_studyo/reel/DhAjr1YTlS3/) (`Original` 9:16 kadraj, emojisiz Türkçe açıklama)
+  - **TikTok (`@eb_studyo`):** [`7719871871952391442`](https://www.tiktok.com/@eb_studyo/video/7719871871952391442) (CAPTCHA olmadan yüklendi; kontrol anında TikTok otomatik yükleme sonrası incelemesindeydi)
+- **Çeşitlendirilmiş YouTube Topluluk Gönderileri (Dünkü Anketlerden Farklı Format):**
+  - **TR (`@EB_Studyoo`) Bilgi Yarışması (Quiz):** https://www.youtube.com/post/UgkxRs_Wlc8mXKZqhAiLyIj4hcehQF4CEm2R (`278 takım` doğru cevaplı quiz)
+  - **EN (`@EB_Studioo`) Metin + Bölüm 1 Önizleme Kartı:** https://www.youtube.com/post/UgkxegTb3lWGLz0TFj2xAYx4OCsrPiG-Pwxf (`https://youtube.com/shorts/kROh0GQ7lyg` + web/Play Store CTA)
+- **Kayıt & QA Doğrulaması (`2026-12-16`):**
+  - `output/final/devlog_ep01_publish_report.json` ve `output/experiment_log.json` tüm canlı linklerle güncellendi.
+  - `python tests/test_3month_fixtures.py` (`9/9 OK`), `python tests/test_pipeline.py` (`8/8 OK`), `python tests/test_dynamic_metadata.py` (`ALL PASS`).
+
+<!-- AUTOPILOT_SUMMARY_START -->
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-18T13:19:47Z)
+- **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
+- **Canlı Sayaçlar:** 2,279,450 izlenme | 0 indirme | AdMob Kilit Kalan: 10 gün.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (8), DashDog (46), futbol_automation (47), bolgol-live-youtube (46), bolgol-live-tiktok (39), webfutbol (10). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
+<!-- AUTOPILOT_SUMMARY_END -->

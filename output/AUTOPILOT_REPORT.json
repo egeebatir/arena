@@ -1,0 +1,221 @@
+{
+  "generated_at_utc": "2026-12-18T13:19:47Z",
+  "date": "2026-12-18",
+  "skipped_count": 0,
+  "coverage": {
+    "repos": [
+      {
+        "id": "futbol",
+        "name": "Bol Gol Futbol",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol",
+        "exists": true,
+        "dirty_files": 8,
+        "audited": true
+      },
+      {
+        "id": "DashDog",
+        "name": "DashDog Telemetry",
+        "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor",
+        "exists": true,
+        "dirty_files": 46,
+        "audited": true
+      },
+      {
+        "id": "futbol_automation",
+        "name": "Futbol Automation",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
+        "exists": true,
+        "dirty_files": 47,
+        "audited": true
+      },
+      {
+        "id": "futbol_live",
+        "name": "Futbol Live (Godot)",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_live",
+        "exists": true,
+        "dirty_files": null,
+        "audited": true
+      },
+      {
+        "id": "bolgol-live-youtube",
+        "name": "BolGol Live YouTube",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
+        "exists": true,
+        "dirty_files": 46,
+        "audited": true
+      },
+      {
+        "id": "bolgol-live-tiktok",
+        "name": "BolGol Live TikTok",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
+        "exists": true,
+        "dirty_files": 39,
+        "audited": true
+      },
+      {
+        "id": "webfutbol",
+        "name": "ebstudyo.com Web",
+        "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "exists": true,
+        "dirty_files": 10,
+        "audited": true
+      }
+    ],
+    "social_channels": [
+      {
+        "id": "yt_tr",
+        "platform": "YouTube",
+        "handle": "@EB_Studyoo (TR)",
+        "status": "ready",
+        "detail": "OAuth=OK, UpcomingFixtures=123, CommunitySeriesReady=7",
+        "audited": true
+      },
+      {
+        "id": "yt_en",
+        "platform": "YouTube",
+        "handle": "@EB_Studioo (EN)",
+        "status": "ready",
+        "detail": "OAuth=OK, UpcomingFixtures=123, CommunitySeriesReady=7",
+        "audited": true
+      },
+      {
+        "id": "ig_tr",
+        "platform": "Instagram Reels",
+        "handle": "@eb_studyo",
+        "status": "ready_bundle",
+        "detail": "TodayBundles=2, CalendarDays=30, EnvToken=MANUAL_DISPATCH",
+        "audited": true
+      },
+      {
+        "id": "tt_bolgol",
+        "platform": "TikTok",
+        "handle": "@eb_studyo",
+        "status": "ready_bundle",
+        "detail": "TodayBundles=2, CalendarDays=30, CommunitySeriesReady=7",
+        "audited": true
+      },
+      {
+        "id": "tt_dashdog",
+        "platform": "TikTok",
+        "handle": "@dashdog_sim",
+        "status": "ready_assets",
+        "detail": "StoreAssets=OK, CalendarDays=30",
+        "audited": true
+      }
+    ]
+  },
+  "live_parity": {
+    "runner_synced": true,
+    "parser_synced": true,
+    "runner_hashes": {
+      "bolgol-live-youtube": "064cbe680380c2173e5cc466d90fdcd8208283702ac6281833b94a11e31772a6",
+      "bolgol-live-tiktok": "064cbe680380c2173e5cc466d90fdcd8208283702ac6281833b94a11e31772a6",
+      "futbol_live": "064cbe680380c2173e5cc466d90fdcd8208283702ac6281833b94a11e31772a6"
+    },
+    "parser_hashes": {
+      "bolgol-live-youtube": "9902ce1fd699c43ca77b1d8be56f7367abfeea00b543d1ada004726be0d27bbc",
+      "bolgol-live-tiktok": "9902ce1fd699c43ca77b1d8be56f7367abfeea00b543d1ada004726be0d27bbc",
+      "futbol_automation": "9902ce1fd699c43ca77b1d8be56f7367abfeea00b543d1ada004726be0d27bbc"
+    }
+  },
+  "web_and_revenue": {
+    "total_views": 2279450,
+    "total_downloads": 0,
+    "stats_age_hours": 38.3,
+    "ads_enabled": false,
+    "admob_unlock_date": "2026-12-28",
+    "days_to_admob_unlock": 10,
+    "admob_guard_safe": true,
+    "audited": true
+  },
+  "experiments": {
+    "ran_analyzer": true,
+    "matrix_version": "2.0",
+    "total_logged_videos": 12,
+    "anti_sameness_compliant": false,
+    "winners_count": 0,
+    "retire_count": 0,
+    "next_experiments": [
+      {
+        "dimension": "concept_id",
+        "next_arm": "classic_36s_cinema",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "thumbnail_style",
+        "next_arm": "clash_diagonal",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "duration_bucket",
+        "next_arm": "18_22s_fastcut",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "hook_palette",
+        "next_arm": "emerald_gold",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "publish_offset_h",
+        "next_arm": "3.0",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "opening_style",
+        "next_arm": "instant_kickoff_whistle",
+        "current_samples": 0,
+        "target_samples": 5
+      }
+    ],
+    "audited": true
+  },
+  "tests": {
+    "ran": false,
+    "passed": null
+  },
+  "sections": {
+    "completed": [
+      "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
+      "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
+      "ebstudyo.com toplam izlenme sayaci guncel: 2,279,450 izlenme.",
+      "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 10 gun).",
+      "Surekli deney motoru v2.0 aktif (12 kayitli video, anti-tekrar=WARN)."
+    ],
+    "next_actions": [
+      "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
+      "Deney sirasi: [thumbnail_style] boyutunda 'clash_diagonal' varyantini test et (0/5 ornek).",
+      "Deney sirasi: [duration_bucket] boyutunda '18_22s_fastcut' varyantini test et (0/5 ornek).",
+      "Deney sirasi: [hook_palette] boyutunda 'emerald_gold' varyantini test et (0/5 ornek).",
+      "'Yorumlarinizla Gelistiriyorum - Gun 1..7' topluluk serisi sablonlarini gunluk Shorts/Reels/TikTok olarak uret.",
+      "Yeni dogal acilisli mac videolarini (instant_kickoff_whistle / clash_zoom_shake / rivalry_stinger) A/B karsilastir."
+    ],
+    "planned": [
+      "2-Aylik Master Hedef (13 Subat 2027): 3 canli Play Store uygulamasi (Bol Gol + DashDog + App #3), 30.000+ indirme, haftalik $100+ gelir.",
+      "DashDog v1.2.2 60Hz kokpit tanitim videolarini @dashdog_sim ve ebstudyo.com/dashdog/ hunisine bagla.",
+      "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
+    ],
+    "overdue_gaps": [
+      "futbol reposunda commitlenmemis 8 degisiklik var.",
+      "DashDog reposunda commitlenmemis 46 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 47 degisiklik var.",
+      "bolgol-live-youtube reposunda commitlenmemis 46 degisiklik var.",
+      "bolgol-live-tiktok reposunda commitlenmemis 39 degisiklik var.",
+      "webfutbol reposunda commitlenmemis 10 degisiklik var.",
+      "ebstudyo.com stats.json icinde total_downloads henuz 0; Play Console gercek indirme sayisi senkronize edilmeli."
+    ],
+    "approvals_needed": [
+      "Git commit & push onayi gerekiyor: futbol (8), DashDog (46), futbol_automation (47), bolgol-live-youtube (46), bolgol-live-tiktok (39), webfutbol (10).",
+      "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
+      "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
+      "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",
+      "AdMob 28 Aralik 2026 aski bitisine 10 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.",
+      "Uygulama #3 MVP secimi ve DashDog Google Play tam yayin onayi."
+    ]
+  }
+}

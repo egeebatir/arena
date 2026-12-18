@@ -1,15 +1,15 @@
 {
-  "home_team": "BEŞIKTAŞ FK",
-  "away_team": "BILBAO CF",
+  "home_team": "LECCE SC",
+  "away_team": "INTER M.",
   "home_stars": [
-    "Ciro Immobile",
-    "Rafa Silva",
-    "Gedson Fernandes"
+    "Nikola Krstovic",
+    "Patrick Dorgu",
+    "Wladimiro Falcone"
   ],
   "away_stars": [
-    "Nico Williams",
-    "Inaki Williams",
-    "Oihan Sancet"
+    "Lautaro Martinez",
+    "Marcus Thuram",
+    "Nicolo Barella"
   ],
   "mode": "regular",
   "max_seconds": 65.0,
