@@ -20,7 +20,7 @@ EXPORT_PRESETS_PATH = os.path.join(PROJECT_DIR, "export_presets.cfg")
 def get_android_version_from_export_presets(presets_path=None):
     """Read Android version_code and version_name from Godot export_presets.cfg."""
     path = presets_path or EXPORT_PRESETS_PATH
-    fallback_code, fallback_name = 42, "1.2.1"
+    fallback_code, fallback_name = 44, "1.2.3"
     if not os.path.exists(path):
         return fallback_code, fallback_name
     try:

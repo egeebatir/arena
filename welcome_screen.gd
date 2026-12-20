@@ -1182,7 +1182,7 @@ func _update_gpgs_btn_state():
 
 func _show_privacy_policy():
 	Global.play_click()
-	OS.shell_open("https://ebstudyo.com/privacy.html")
+	OS.shell_open("https://www.ebstudyo.com/privacy.html")
 
 func _close_privacy_policy():
 	pass

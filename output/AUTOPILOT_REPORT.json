@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T13:56:14Z",
+  "generated_at_utc": "2026-12-20T16:43:56Z",
   "date": "2026-12-20",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 7,
+        "dirty_files": 25,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 31,
+        "dirty_files": 20,
         "audited": true
       },
       {
@@ -41,7 +41,7 @@
         "name": "BolGol Live YouTube",
         "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
-        "dirty_files": 1,
+        "dirty_files": 0,
         "audited": true
       },
       {
@@ -49,7 +49,7 @@
         "name": "BolGol Live TikTok",
         "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
         "exists": true,
-        "dirty_files": 1,
+        "dirty_files": 0,
         "audited": true
       },
       {
@@ -121,7 +121,7 @@
   "web_and_revenue": {
     "total_views": 2279450,
     "total_downloads": 0,
-    "stats_age_hours": 47.9,
+    "stats_age_hours": 50.7,
     "ads_enabled": false,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": 8,
@@ -201,15 +201,13 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 7 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 31 degisiklik var.",
-      "bolgol-live-youtube reposunda commitlenmemis 1 degisiklik var.",
-      "bolgol-live-tiktok reposunda commitlenmemis 1 degisiklik var.",
+      "futbol reposunda commitlenmemis 25 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 20 degisiklik var.",
       "webfutbol reposunda commitlenmemis 4 degisiklik var.",
       "ebstudyo.com stats.json icinde total_downloads henuz 0; Play Console gercek indirme sayisi senkronize edilmeli."
     ],
     "approvals_needed": [
-      "Git commit & push onayi gerekiyor: futbol (7), futbol_automation (31), bolgol-live-youtube (1), bolgol-live-tiktok (1), webfutbol (4).",
+      "Git commit & push onayi gerekiyor: futbol (25), futbol_automation (20), webfutbol (4).",
       "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
       "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
       "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",

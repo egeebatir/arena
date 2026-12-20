@@ -1,16 +1,16 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-20T13:56:14Z
+- Generated (UTC): 2026-12-20T16:43:56Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=7 |
+| Repo | futbol | OK | dirty=25 |
 | Repo | DashDog | OK | dirty=0 |
-| Repo | futbol_automation | OK | dirty=31 |
+| Repo | futbol_automation | OK | dirty=20 |
 | Repo | futbol_live | OK | no-git |
-| Repo | bolgol-live-youtube | OK | dirty=1 |
-| Repo | bolgol-live-tiktok | OK | dirty=1 |
+| Repo | bolgol-live-youtube | OK | dirty=0 |
+| Repo | bolgol-live-tiktok | OK | dirty=0 |
 | Repo | webfutbol | OK | dirty=4 |
 | Social | YouTube @EB_Studyoo (TR) | ready | OAuth=OK, UpcomingFixtures=104, CommunitySeriesReady=7 |
 | Social | YouTube @EB_Studioo (EN) | ready | OAuth=OK, UpcomingFixtures=104, CommunitySeriesReady=7 |
@@ -42,15 +42,13 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 7 degisiklik var.
-- futbol_automation reposunda commitlenmemis 31 degisiklik var.
-- bolgol-live-youtube reposunda commitlenmemis 1 degisiklik var.
-- bolgol-live-tiktok reposunda commitlenmemis 1 degisiklik var.
+- futbol reposunda commitlenmemis 25 degisiklik var.
+- futbol_automation reposunda commitlenmemis 20 degisiklik var.
 - webfutbol reposunda commitlenmemis 4 degisiklik var.
 - ebstudyo.com stats.json icinde total_downloads henuz 0; Play Console gercek indirme sayisi senkronize edilmeli.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
-- Git commit & push onayi gerekiyor: futbol (7), futbol_automation (31), bolgol-live-youtube (1), bolgol-live-tiktok (1), webfutbol (4).
+- Git commit & push onayi gerekiyor: futbol (25), futbol_automation (20), webfutbol (4).
 - YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.
 - Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).

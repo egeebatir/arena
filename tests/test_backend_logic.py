@@ -515,11 +515,14 @@ def test_random_team_sync_and_elite_price_collision_fix():
     if "crown_badge" in elite_sec or "perks_flow" in elite_sec:
         print("FAIL: Elite Club section still contains boxy icon background or boxy perk chips!")
         return False
-    for tok in ["ElitePerksMutedLabel", "EliteBuyButton", "EliteCtaVerbLabel", "ElitePriceBadgeStrip", "ElitePriceAmountLabel", "EliteCurrencyCodeLabel"]:
+    for tok in ["ElitePerksMutedLabel", "EliteBuyButton", "EliteCtaVerbLabel", "ElitePriceAmountLabel", "EliteCurrencyCodeLabel"]:
         if tok not in elite_sec:
             print(f"FAIL: Elite Club section missing modern CTA component: {tok}")
             return False
-    print("PASS: Elite Club card uses bare icon, subtle muted perks line, and theme-harmonized integrated price CTA!")
+    if "ElitePriceBadgeStrip" in elite_sec:
+        print("FAIL: Elite Club CTA still contains dark shaded ElitePriceBadgeStrip box!")
+        return False
+    print("PASS: Elite Club card uses bare icon, subtle muted perks line, and clean box-free price CTA!")
 
     # 4. Verify Random selection syncs league dropdowns and scrolls independent columns
     req_random_sync = [
@@ -650,6 +653,60 @@ def test_remote_ad_recovery_and_button_restoration():
     print("PASS: pitch.gd live banner ad-config listener & direct teardown verified!")
     return True
 
+def test_v122_polish_rating_and_sfx():
+    import os
+    print("\n--- Testing v1.2.2 Polish, Global Search, Smart Rating, Removed Prediction HUD & Pro SFX ---")
+    with open("Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+    with open("main_menu.gd", "r", encoding="utf-8") as f:
+        m_content = f.read()
+    with open("pitch.gd", "r", encoding="utf-8") as f:
+        p_content = f.read()
+
+    # 1. Prediction & Crowd Boost HUD removed cleanly from pitch.gd
+    for forbidden in ["InteractiveMatchHud", "HypeBoostButton", "_build_interactive_match_hud", "YENİ DERBİ"]:
+        if forbidden in p_content:
+            print(f"FAIL: pitch.gd still contains removed element: {forbidden}")
+            return False
+    for req_p in ['lbl_next = "YENİ MAÇ"', 'lbl_next = "NEW MATCH"', "Global.play_whistle_kickoff()", "Global.play_whistle_fulltime()", "Global.play_post_hit()", "Global.play_card_whistle()", "Global.last_match_total_goals = score1 + score2"]:
+        if req_p not in p_content:
+            print(f"FAIL: pitch.gd missing v1.2.2 requirement: {req_p}")
+            return False
+
+    # 2. All 4 new pro SFX assets exist on disk and are wired in Global.gd
+    for sfx_name in ["whistle_kickoff.ogg", "whistle_fulltime.ogg", "post_hit.ogg", "card_whistle.ogg"]:
+        if not os.path.isfile(sfx_name) or os.path.getsize(sfx_name) < 1000:
+            print(f"FAIL: Missing or empty SFX file: {sfx_name}")
+            return False
+    for req_g in ["func should_show_rating_prompt(", "func mark_rating_prompt_shown()", "func complete_in_app_rating(", '"dashdog"', '"DashDog"', "res://dashdog_icon.png"]:
+        if req_g not in g_content:
+            print(f"FAIL: Global.gd missing v1.2.2 requirement: {req_g}")
+            return False
+
+    # 3. main_menu.gd: Smart Rating modal, Global team search, disabled mandatory tutorial, DashDog & bottom scroll pad, 10% narrower cards
+    for req_m in [
+        "func _show_rating_modal():",
+        "SmartRatingModalOverlay",
+        "if chosen >= 4:",
+        "OS.shell_open(Global.PLAY_STORE_URL)",
+        "var match_h_league = (txt_filter_home != \"\"",
+        "var match_a_league = (txt_filter_away != \"\"",
+        "var card_w = int(clamp(round(133.0 * ui_s), 122, 160))",
+        "res://dashdog_icon.png",
+        "bottom_scroll_pad",
+        "Mandatory first-install tutorial is disabled",
+    ]:
+        if req_m not in m_content:
+            print(f"FAIL: main_menu.gd missing v1.2.2 requirement: {req_m}")
+            return False
+    if not os.path.isfile("dashdog_icon.png"):
+        print("FAIL: Missing local dashdog_icon.png in futbol repo!")
+        return False
+
+    print("PASS: v1.2.2 polish, global team search, smart 5-star rating, DashDog icon, removed prediction HUD & 6 pro SFX verified!")
+    return True
+
+
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
     r2 = test_main_menu_lang()
@@ -664,7 +721,8 @@ if __name__ == "__main__":
     r11 = test_v118_cloud_restore_and_stats_empty_svg()
     r12 = test_random_team_sync_and_elite_price_collision_fix()
     r13 = test_remote_ad_recovery_and_button_restoration()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13:
+    r14 = test_v122_polish_rating_and_sfx()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

@@ -13,6 +13,10 @@ var reward_collect_player: AudioStreamPlayer
 var shop_buy_player: AudioStreamPlayer
 var ui_error_player: AudioStreamPlayer
 var tab_whoosh_player: AudioStreamPlayer
+var whistle_kickoff_player: AudioStreamPlayer
+var whistle_fulltime_player: AudioStreamPlayer
+var post_hit_player: AudioStreamPlayer
+var card_whistle_player: AudioStreamPlayer
 
 var current_lang = "TR"
 var home_team_name = "GALATA FK"
@@ -257,8 +261,8 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.2.1"
-const CURRENT_VERSION_CODE: int = 42
+const CURRENT_GAME_VERSION: String = "1.2.3"
+const CURRENT_VERSION_CODE: int = 44
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
@@ -329,6 +333,11 @@ var total_predictions_won: int = 0
 var login_streak: int = 0
 var last_login_reward_date: String = ""
 const DAILY_LOGIN_REWARDS: Array = [50, 75, 100, 150, 200, 300, 500]
+var rating_completed: bool = false
+var rating_prompt_count: int = 0
+var last_rating_prompt_date: String = ""
+var last_match_total_goals: int = 0
+var rating_feedback_log: Array = []
 const HOT_DERBIES: Array = [
 	["GALATA FK", "FENER FK"],
 	["R. MADRID", "BARSELONA SC"],
@@ -2309,6 +2318,26 @@ func _ready():
 	tab_whoosh_player.stream = preload("res://tab_whoosh.ogg")
 	add_child(tab_whoosh_player)
 
+	whistle_kickoff_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists("res://whistle_kickoff.ogg"):
+		whistle_kickoff_player.stream = load("res://whistle_kickoff.ogg")
+	add_child(whistle_kickoff_player)
+
+	whistle_fulltime_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists("res://whistle_fulltime.ogg"):
+		whistle_fulltime_player.stream = load("res://whistle_fulltime.ogg")
+	add_child(whistle_fulltime_player)
+
+	post_hit_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists("res://post_hit.ogg"):
+		post_hit_player.stream = load("res://post_hit.ogg")
+	add_child(post_hit_player)
+
+	card_whistle_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists("res://card_whistle.ogg"):
+		card_whistle_player.stream = load("res://card_whistle.ogg")
+	add_child(card_whistle_player)
+
 	_update_sfx_volumes()
 	
 	# Initial delay before starting menu music with smooth fade-in
@@ -2393,6 +2422,11 @@ func _update_sfx_volumes():
 	_apply_player_linear_vol(shop_buy_player, get_sfx_linear_volume(master_vol, sfx_v, 0.85))
 	_apply_player_linear_vol(ui_error_player, get_sfx_linear_volume(master_vol, sfx_v, 0.80))
 	_apply_player_linear_vol(tab_whoosh_player, get_sfx_linear_volume(master_vol, sfx_v, TAB_WHOOSH_SCALE))
+	var whistle_v = clampf(vol_settings.get("whistle", 0.4) * 1.4, 0.0, 1.0)
+	_apply_player_linear_vol(whistle_kickoff_player, get_sfx_linear_volume(master_vol, whistle_v, 0.95))
+	_apply_player_linear_vol(whistle_fulltime_player, get_sfx_linear_volume(master_vol, whistle_v, 0.98))
+	_apply_player_linear_vol(post_hit_player, get_sfx_linear_volume(master_vol, sfx_v, 0.92))
+	_apply_player_linear_vol(card_whistle_player, get_sfx_linear_volume(master_vol, whistle_v, 0.90))
 
 func _build_coin_tick_stream() -> AudioStreamWAV:
 	var sample_rate: int = 22050
@@ -2485,6 +2519,79 @@ func play_tab_whoosh():
 	if tab_whoosh_player.playing:
 		tab_whoosh_player.stop()
 	tab_whoosh_player.play()
+
+func play_whistle_kickoff():
+	var whistle_v = clampf(vol_settings.get("whistle", 0.4) * 1.4, 0.0, 1.0)
+	var target_vol = get_sfx_linear_volume(master_vol, whistle_v, 0.95)
+	if target_vol <= 0.01 or not is_instance_valid(whistle_kickoff_player) or whistle_kickoff_player.stream == null:
+		return
+	whistle_kickoff_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
+	if whistle_kickoff_player.playing:
+		whistle_kickoff_player.stop()
+	whistle_kickoff_player.play()
+
+func play_whistle_fulltime():
+	var whistle_v = clampf(vol_settings.get("whistle", 0.4) * 1.4, 0.0, 1.0)
+	var target_vol = get_sfx_linear_volume(master_vol, whistle_v, 0.98)
+	if target_vol <= 0.01 or not is_instance_valid(whistle_fulltime_player) or whistle_fulltime_player.stream == null:
+		return
+	whistle_fulltime_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
+	if whistle_fulltime_player.playing:
+		whistle_fulltime_player.stop()
+	whistle_fulltime_player.play()
+
+func play_post_hit():
+	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), 0.92)
+	if target_vol <= 0.01 or not is_instance_valid(post_hit_player) or post_hit_player.stream == null:
+		return
+	post_hit_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
+	post_hit_player.pitch_scale = randf_range(0.96, 1.06)
+	if post_hit_player.playing:
+		post_hit_player.stop()
+	post_hit_player.play()
+
+func play_card_whistle():
+	var whistle_v = clampf(vol_settings.get("whistle", 0.4) * 1.4, 0.0, 1.0)
+	var target_vol = get_sfx_linear_volume(master_vol, whistle_v, 0.90)
+	if target_vol <= 0.01 or not is_instance_valid(card_whistle_player) or card_whistle_player.stream == null:
+		return
+	card_whistle_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
+	if card_whistle_player.playing:
+		card_whistle_player.stop()
+	card_whistle_player.play()
+
+func _get_today_date_str() -> String:
+	var dt = Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [int(dt.get("year", 2026)), int(dt.get("month", 1)), int(dt.get("day", 1))]
+
+func should_show_rating_prompt(came_from_match: bool) -> bool:
+	if is_automation_mode or not came_from_match or rating_completed or rating_prompt_count >= 2:
+		return false
+	var today_str = _get_today_date_str()
+	if rating_prompt_count == 0:
+		return last_match_total_goals >= 2
+	if rating_prompt_count == 1:
+		return last_rating_prompt_date != "" and last_rating_prompt_date != today_str
+	return false
+
+func mark_rating_prompt_shown():
+	rating_prompt_count += 1
+	last_rating_prompt_date = _get_today_date_str()
+	save_progression()
+
+func complete_in_app_rating(stars: int, feedback_text: String = ""):
+	rating_completed = true
+	last_rating_prompt_date = _get_today_date_str()
+	var clean_fb = feedback_text.strip_edges().substr(0, 320)
+	rating_feedback_log.append({
+		"stars": clampi(stars, 1, 5),
+		"comment": clean_fb,
+		"date": last_rating_prompt_date,
+		"version": CURRENT_GAME_VERSION
+	})
+	if rating_feedback_log.size() > 5:
+		rating_feedback_log = rating_feedback_log.slice(rating_feedback_log.size() - 5)
+	save_progression()
 
 func stop_goal_music():
 	if is_instance_valid(goal_music_player) and goal_music_player.playing:
@@ -2630,7 +2737,7 @@ func _default_games_catalog() -> Array:
 			"icon_url": "https://www.ebstudyo.com/assets/favicon-192.png",
 			"store_url": PLAY_STORE_URL,
 			"web_url": "https://www.ebstudyo.com/bol-gol-futbol/",
-			"title": {"TR": "Bol Gol Futbol", "ENG": "Bol Gol Football", "ESP": "Bol Gol Fútbol", "POR": "Bol Gol Futebol", "ITA": "Bol Gol Calcio"},
+			"title": {"TR": "Bol Gol Futbol", "ENG": "Bol Gol Futbol", "ESP": "Bol Gol Futbol", "POR": "Bol Gol Futbol", "ITA": "Bol Gol Futbol"},
 			"subtitle": {
 				"TR": "232 kulüp, 46 milli takım ve 2D elastik fizik motoruyla hızlı arcade futbol.",
 				"ENG": "Fast 2D elastic-physics arcade football with 232 clubs and 46 national teams.",
@@ -2639,6 +2746,44 @@ func _default_games_catalog() -> Array:
 				"ITA": "Calcio arcade veloce con fisica elastica 2D, 232 club e 46 nazionali."
 			},
 			"badge": {"TR": "OYNUYORSUN", "ENG": "PLAYING NOW", "ESP": "JUGANDO", "POR": "JOGANDO", "ITA": "IN GIOCO"}
+		},
+		{
+			"id": "dashdog",
+			"package_name": "com.ebstudyo.dashdog",
+			"status": "upcoming_release",
+			"accent_color": "#D97706",
+			"icon_res": "res://dashdog_icon.png",
+			"icon_url": "https://www.ebstudyo.com/dashdog/dashdog-icon.png?v=20261220",
+			"store_url": "",
+			"web_url": "https://www.ebstudyo.com/dashdog/",
+			"title": {"TR": "DashDog", "ENG": "DashDog", "ESP": "DashDog", "POR": "DashDog", "ITA": "DashDog"},
+			"subtitle": {
+				"TR": "ETS2, ATS, Assetto Corsa, F1 ve Forza için 60Hz Android gösterge paneli ve Windows PC Bridge.",
+				"ENG": "Real-time 60Hz Android sim-racing & trucking dashboard with Windows PC Bridge for ETS2, ATS, Assetto Corsa, F1 and Forza.",
+				"ESP": "Panel de telemetría Android a 60Hz y puente PC Windows para ETS2, ATS, Assetto Corsa, F1 y Forza.",
+				"POR": "Painel de telemetria Android 60Hz com PC Bridge Windows para ETS2, ATS, Assetto Corsa, F1 e Forza.",
+				"ITA": "Cruscotto telemetria Android 60Hz con Windows PC Bridge per ETS2, ATS, Assetto Corsa, F1 e Forza."
+			},
+			"badge": {"TR": "PC + ANDROID", "ENG": "PC + ANDROID", "ESP": "PC + ANDROID", "POR": "PC + ANDROID", "ITA": "PC + ANDROID"}
+		},
+		{
+			"id": "app_3_upcoming",
+			"package_name": "",
+			"status": "in_development",
+			"accent_color": "#2563EB",
+			"icon_res": "res://eb studio 2.png",
+			"icon_url": "https://www.ebstudyo.com/assets/eb-studyo-monogram-512.png",
+			"store_url": "",
+			"web_url": "https://www.ebstudyo.com/oyunlar/",
+			"title": {"TR": "Proje #3 (Geliştirme Aşamasında)", "ENG": "Project #3 (In Development)", "ESP": "Proyecto #3 (En Desarrollo)", "POR": "Projeto #3 (Em Desenvolvimento)", "ITA": "Progetto #3 (In Sviluppo)"},
+			"subtitle": {
+				"TR": "EB Stüdyo'nun üçüncü Google Play uygulaması. Hedef yayın dönemi: 2027 1. Çeyrek.",
+				"ENG": "EB Stüdyo's third Google Play release currently in active development. Target window: Q1 2027.",
+				"ESP": "La tercera aplicación de EB Stüdyo para Google Play, actualmente en desarrollo. Objetivo: Q1 2027.",
+				"POR": "O terceiro aplicativo da EB Stüdyo para Google Play em desenvolvimento ativo. Meta: Q1 2027.",
+				"ITA": "La terza app di EB Stüdyo per Google Play in fase di sviluppo. Obiettivo: Q1 2027."
+			},
+			"badge": {"TR": "Q1 2027", "ENG": "Q1 2027", "ESP": "Q1 2027", "POR": "Q1 2027", "ITA": "Q1 2027"}
 		},
 		{
 			"id": "eb_studyo_portal",
@@ -3327,6 +3472,10 @@ func save_progression(sync_cloud: bool = true):
 			"total_predictions_won": total_predictions_won,
 			"login_streak": login_streak,
 			"last_login_reward_date": last_login_reward_date,
+			"rating_completed": rating_completed,
+			"rating_prompt_count": rating_prompt_count,
+			"last_rating_prompt_date": last_rating_prompt_date,
+			"rating_feedback_log": rating_feedback_log,
 			"last_share_reward_time": last_share_reward_time,
 			"last_synced_fav_goals": last_synced_fav_goals,
 			"last_synced_fav_team": last_synced_fav_team,
@@ -3436,6 +3585,10 @@ func load_progression():
 			if data_to_load.has("total_predictions_won"): total_predictions_won = int(data_to_load["total_predictions_won"])
 			if data_to_load.has("login_streak"): login_streak = int(data_to_load["login_streak"])
 			if data_to_load.has("last_login_reward_date"): last_login_reward_date = str(data_to_load["last_login_reward_date"])
+			if data_to_load.has("rating_completed"): rating_completed = bool(data_to_load["rating_completed"])
+			if data_to_load.has("rating_prompt_count"): rating_prompt_count = int(data_to_load["rating_prompt_count"])
+			if data_to_load.has("last_rating_prompt_date"): last_rating_prompt_date = str(data_to_load["last_rating_prompt_date"])
+			if data_to_load.has("rating_feedback_log") and typeof(data_to_load["rating_feedback_log"]) == TYPE_ARRAY: rating_feedback_log = data_to_load["rating_feedback_log"]
 			if data_to_load.has("last_synced_fav_goals"): last_synced_fav_goals = int(data_to_load["last_synced_fav_goals"])
 			if data_to_load.has("last_synced_fav_team"): last_synced_fav_team = str(data_to_load["last_synced_fav_team"])
 			if data_to_load.has("last_auto_leaderboard_sync_ts"): last_auto_leaderboard_sync_ts = float(data_to_load["last_auto_leaderboard_sync_ts"])

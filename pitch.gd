@@ -56,23 +56,10 @@ var match_banner_ad_id: String = ""
 var post_match_reward_panel: PanelContainer = null
 var post_match_reward_shown: bool = false
 var pending_match_reward: Dictionary = {}
-
-# --- LIVE PREDICTION & INTERACTIVE HYPE BOOST (Non-automation retention loop) ---
-var interactive_hud_panel: PanelContainer = null
-var pred_title_lbl: Label = null
-var pred_btns_hbox: HBoxContainer = null
-var pred_home_btn: Button = null
-var pred_draw_btn: Button = null
-var pred_away_btn: Button = null
-var pred_locked_lbl: Label = null
-var hype_btn: Button = null
-var hype_charges_left: int = 2
-var hype_cooldown_timer: float = 0.0
-var hype_active_timer: float = 0.0
-var hype_pulse_rings: Array = []
-const HYPE_MAX_CHARGES: int = 2
-const HYPE_COOLDOWN_SEC: float = 7.0
-const HYPE_DURATION_SEC: float = 2.5
+var kickoff_whistle_played: bool = false
+var bottom_crowd_rect: TextureRect = null
+var bottom_crowd_base_y: float = 0.0
+var bottom_crowd_anim_t: float = 0.0
 
 var t1_yellow_box: Control
 var t1_red_box: Control
@@ -440,6 +427,11 @@ func _ready():
 	bg_layer.add_child(bg_rect)
 	
 	var screen_size = get_viewport_rect().size
+	var crowd_canvas = CanvasLayer.new()
+	crowd_canvas.name = "BottomCrowdCanvasLayer"
+	crowd_canvas.layer = 2
+	add_child(crowd_canvas)
+	_build_bottom_crowd_backdrop(crowd_canvas, screen_size)
 	# Dynamic vertical centering in available playable space:
 	# Top safe boundary: bottom of header scoreboard pill + goal banner (~195px)
 	# Bottom safe boundary: top of bottom AdMob banner safe zone (screen_size.y - 130px)
@@ -989,18 +981,18 @@ func setup_scoreboard():
 	intro_t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	intro_vbox.add_child(intro_t2)
 
-	# --- YENIDEN OYNA, YENI DERBI & PAYLAS BUTONLARI (3-button zero-friction post-match bar) ---
+	# --- YENIDEN OYNA, YENI MAC & PAYLAS BUTONLARI (3-button zero-friction post-match bar) ---
 	var lbl_replay = "TEKRAR"
-	var lbl_next = "YENİ DERBİ"
+	var lbl_next = "YENİ MAÇ"
 	var lbl_share = "PAYLAŞ"
 	if Global.current_lang == "ENG":
-		lbl_replay = "REPLAY"; lbl_next = "NEXT DERBY"; lbl_share = "SHARE"
+		lbl_replay = "REPLAY"; lbl_next = "NEW MATCH"; lbl_share = "SHARE"
 	elif Global.current_lang == "ESP":
-		lbl_replay = "REPETIR"; lbl_next = "NUEVO DERBI"; lbl_share = "COMPARTIR"
+		lbl_replay = "REPETIR"; lbl_next = "NUEVO PARTIDO"; lbl_share = "COMPARTIR"
 	elif Global.current_lang == "POR":
-		lbl_replay = "REPETIR"; lbl_next = "NOVO DÉRBI"; lbl_share = "PARTILHAR"
+		lbl_replay = "REPETIR"; lbl_next = "NOVO JOGO"; lbl_share = "PARTILHAR"
 	elif Global.current_lang == "ITA":
-		lbl_replay = "RIGIOCA"; lbl_next = "NUOVO DERBY"; lbl_share = "CONDIVIDI"
+		lbl_replay = "RIGIOCA"; lbl_next = "NUOVA PARTITA"; lbl_share = "CONDIVIDI"
 
 	restart_btn = Button.new()
 	restart_btn.text = " " + lbl_replay
@@ -1049,19 +1041,21 @@ func setup_scoreboard():
 	restart_btn.pressed.connect(func(): Global.play_click(); _on_restart_pressed())
 	ui_layer.add_child(restart_btn)
 
-	# --- YENI DERBI (1-TAP CURATED RANDOM DERBY) BUTONU ---
+	# --- YENI MAC (1-TAP CURATED RANDOM MATCH) BUTONU (Theme-Standardized) ---
 	next_derby_btn = Button.new()
 	next_derby_btn.name = "NextDerbyButton"
 	next_derby_btn.text = lbl_next
 	next_derby_btn.add_theme_font_override("font", custom_font)
-	next_derby_btn.add_theme_font_size_override("font_size", 22)
+	next_derby_btn.add_theme_font_size_override("font_size", 20 if lbl_next.length() >= 12 else 22)
 	next_derby_btn.add_theme_color_override("font_color", Color.WHITE)
 	next_derby_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
 	next_derby_btn.add_theme_constant_override("outline_size", 3)
+	var next_base_col = active_theme.bg_top.lightened(0.14)
 	var next_style = rest_style.duplicate()
-	next_style.bg_color = Color8(20, 162, 102)
-	next_style.border_color = Color8(10, 96, 60)
-	var next_hover = next_style.duplicate(); next_hover.bg_color = Color8(28, 184, 118)
+	next_style.bg_color = next_base_col
+	next_style.border_color = active_theme.accent.darkened(0.20)
+	next_style.border_width_left = 2; next_style.border_width_right = 2; next_style.border_width_top = 2
+	var next_hover = next_style.duplicate(); next_hover.bg_color = next_base_col.lightened(0.10)
 	var next_press = next_style.duplicate(); next_press.border_width_bottom = 0; next_press.content_margin_top = 15
 	next_derby_btn.add_theme_stylebox_override("normal", next_style)
 	next_derby_btn.add_theme_stylebox_override("hover", next_hover)
@@ -1208,213 +1202,109 @@ func setup_scoreboard():
 	var disc_y = max(218.0, CENTER.y - r_mid_gap * 0.93 - pd_size.y * 0.5)
 	penalty_disclaimer_panel.position = Vector2(CENTER.x - pd_size.x * 0.5, disc_y)
 
-	if not Global.is_automation_mode:
-		_build_interactive_match_hud(ui_layer, custom_font, screen_w, screen_h)
+func _build_bottom_crowd_backdrop(target_layer: CanvasLayer, screen_size: Vector2):
+	# Theme-independent bottom cheering crowd (whole-crowd subtle hop) + 5 GPU-waving large stadium flags
+	# Spans 100% width x 1/6 screen height at bottom; lives on CanvasLayer(layer = 2) so it renders above
+	# background gradients, faint watermark icons, and pitch while staying strictly below native Android AdMob banners.
+	var strip_h = screen_size.y / 6.0
+	var root = Control.new()
+	root.name = "BottomCrowdBackdrop"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	target_layer.add_child(root)
 
-func _build_interactive_match_hud(ui_layer: CanvasLayer, custom_font: Font, screen_w: float, screen_h: float):
-	Global.current_prediction = ""
-	hype_charges_left = HYPE_MAX_CHARGES
-	hype_cooldown_timer = 0.0
-	hype_active_timer = 0.0
-	hype_pulse_rings.clear()
+	# Soft neutral dark vignette at bottom (harmonizes with any theme)
+	var vig = TextureRect.new()
+	var v_grad = Gradient.new()
+	v_grad.set_color(0, Color(0.02, 0.035, 0.06, 0.0))
+	v_grad.set_color(1, Color(0.02, 0.035, 0.06, 0.45))
+	var v_tex = GradientTexture2D.new()
+	v_tex.gradient = v_grad
+	v_tex.fill_from = Vector2(0, 0)
+	v_tex.fill_to = Vector2(0, 1)
+	v_tex.width = 16
+	v_tex.height = 64
+	vig.texture = v_tex
+	vig.position = Vector2(0, screen_size.y - strip_h - 40.0)
+	vig.size = Vector2(screen_size.x, strip_h + 40.0)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(vig)
 
-	var lang = Global.current_lang
-	var hdr_pred = "KAZANANI TAHMİN ET"
-	var draw_lbl = "BERABERE"
-	var hype_txt = "TARAFTAR GAZI"
-	if lang == "ENG":
-		hdr_pred = "PREDICT WINNER"; draw_lbl = "DRAW"; hype_txt = "CROWD BOOST"
-	elif lang == "ESP":
-		hdr_pred = "PREDICE AL GANADOR"; draw_lbl = "EMPATE"; hype_txt = "IMPULSO AFICIÓN"
-	elif lang == "POR":
-		hdr_pred = "PREVER VENCEDOR"; draw_lbl = "EMPATE"; hype_txt = "IMPULSO TORCIDA"
-	elif lang == "ITA":
-		hdr_pred = "PREVEDI VINCITORE"; draw_lbl = "PAREGGIO"; hype_txt = "SPINTA TIFOSI"
+	# 1. Five Large Waving Stadium Flags (GPU canvas_item shader: seamless infinite 60 FPS loop)
+	var flag_tex: Texture2D = load("res://stadium_flag_single.png") if ResourceLoader.exists("res://stadium_flag_single.png") else null
+	if flag_tex:
+		var flag_shader = Shader.new()
+		flag_shader.code = """
+shader_type canvas_item;
+uniform float wave_speed = 3.2;
+uniform float wave_amp = 0.028;
+uniform float phase_offset = 0.0;
+uniform float flip_dir = 0.0;
+void fragment() {
+	float u_from_pole = mix(UV.x, 1.0 - UV.x, flip_dir);
+	float cloth_factor = clamp((u_from_pole - 0.16) / 0.84, 0.0, 1.0);
+	float dy = sin(TIME * wave_speed - cloth_factor * 4.8 + phase_offset) * wave_amp * cloth_factor;
+	vec2 warped_uv = vec2(UV.x, UV.y + dy);
+	if (warped_uv.y < 0.0 || warped_uv.y > 1.0) {
+		COLOR = vec4(0.0);
+	} else {
+		COLOR = texture(TEXTURE, warped_uv) * COLOR;
+	}
+}
+"""
+		var flag_specs = [
+			{"xr": 0.11, "sc": 0.72, "flip": false, "ph": 0.0, "a": 0.78},
+			{"xr": 0.28, "sc": 0.64, "flip": true,  "ph": 1.3, "a": 0.72},
+			{"xr": 0.50, "sc": 0.76, "flip": false, "ph": 2.6, "a": 0.82},
+			{"xr": 0.73, "sc": 0.66, "flip": true,  "ph": 3.9, "a": 0.74},
+			{"xr": 0.90, "sc": 0.72, "flip": false, "ph": 5.1, "a": 0.78}
+		]
+		var f_sz = flag_tex.get_size()
+		var scale_norm = screen_size.x / 1080.0
+		for fs in flag_specs:
+			var f_rect = TextureRect.new()
+			f_rect.texture = flag_tex
+			f_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			f_rect.stretch_mode = TextureRect.STRETCH_SCALE
+			f_rect.flip_h = bool(fs["flip"])
+			f_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			f_rect.modulate = Color(1.0, 1.0, 1.0, float(fs["a"]))
+			var fw = f_sz.x * float(fs["sc"]) * scale_norm
+			var fh = f_sz.y * float(fs["sc"]) * scale_norm
+			f_rect.size = Vector2(fw, fh)
+			f_rect.position = Vector2(screen_size.x * float(fs["xr"]) - fw * 0.5, screen_size.y - strip_h - fh * 0.14)
+			var mat = ShaderMaterial.new()
+			mat.shader = flag_shader
+			mat.set_shader_parameter("wave_speed", 3.1)
+			mat.set_shader_parameter("wave_amp", 0.028)
+			mat.set_shader_parameter("phase_offset", float(fs["ph"]))
+			mat.set_shader_parameter("flip_dir", 1.0 if bool(fs["flip"]) else 0.0)
+			f_rect.material = mat
+			root.add_child(f_rect)
 
-	var next_bonus = 25 + min(Global.prediction_streak, 5) * 15
-	var streak_suffix = ("  •  x" + str(Global.prediction_streak + 1)) if Global.prediction_streak > 0 else ""
+	# 2. Detailed Nano Banana Crowd Silhouette (whole-crowd subtle seamless hop)
+	var crowd_tex: Texture2D = load("res://stadium_crowd_layer.png") if ResourceLoader.exists("res://stadium_crowd_layer.png") else null
+	if crowd_tex:
+		var target_ch = strip_h * 0.78
+		bottom_crowd_rect = TextureRect.new()
+		bottom_crowd_rect.name = "BottomCrowdLayer"
+		bottom_crowd_rect.texture = crowd_tex
+		bottom_crowd_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bottom_crowd_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		bottom_crowd_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bottom_crowd_rect.modulate = Color(1.0, 1.0, 1.0, 0.88)
+		bottom_crowd_rect.size = Vector2(screen_size.x, target_ch)
+		bottom_crowd_base_y = screen_size.y - target_ch + 10.0
+		bottom_crowd_rect.position = Vector2(0.0, bottom_crowd_base_y)
+		root.add_child(bottom_crowd_rect)
 
-	interactive_hud_panel = PanelContainer.new()
-	interactive_hud_panel.name = "InteractiveMatchHud"
-	var ih_sb = StyleBoxFlat.new()
-	var ih_bg = active_theme.bg_bottom.darkened(0.32)
-	ih_bg.a = 0.92
-	ih_sb.bg_color = ih_bg
-	ih_sb.corner_radius_top_left = 18; ih_sb.corner_radius_top_right = 18
-	ih_sb.corner_radius_bottom_left = 18; ih_sb.corner_radius_bottom_right = 18
-	ih_sb.border_width_left = 2; ih_sb.border_width_right = 2
-	ih_sb.border_width_top = 2; ih_sb.border_width_bottom = 4
-	ih_sb.border_color = active_theme.accent.darkened(0.10)
-	ih_sb.shadow_color = Color8(0, 0, 0, 140)
-	ih_sb.shadow_size = 12
-	ih_sb.content_margin_left = 14; ih_sb.content_margin_right = 14
-	ih_sb.content_margin_top = 8; ih_sb.content_margin_bottom = 10
-	interactive_hud_panel.add_theme_stylebox_override("panel", ih_sb)
-
-	var panel_w = clampf(screen_w - 36.0, 320.0, 460.0)
-	interactive_hud_panel.custom_minimum_size = Vector2(panel_w, 0)
-
-	var vbox = VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 8)
-	interactive_hud_panel.add_child(vbox)
-
-	pred_title_lbl = Label.new()
-	pred_title_lbl.text = "%s (+%d)%s" % [hdr_pred, next_bonus, streak_suffix]
-	pred_title_lbl.add_theme_font_override("font", custom_font)
-	pred_title_lbl.add_theme_font_size_override("font_size", 20)
-	pred_title_lbl.add_theme_color_override("font_color", Color8(255, 226, 110))
-	pred_title_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 200))
-	pred_title_lbl.add_theme_constant_override("shadow_offset_y", 1)
-	pred_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(pred_title_lbl)
-
-	pred_btns_hbox = HBoxContainer.new()
-	pred_btns_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	pred_btns_hbox.add_theme_constant_override("separation", 8)
-	vbox.add_child(pred_btns_hbox)
-
-	var make_pred_btn = func(txt: String, pick_key: String, tint_col: Color) -> Button:
-		var b = Button.new()
-		b.text = txt
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(88, 48)
-		b.add_theme_font_override("font", custom_font)
-		b.add_theme_font_size_override("font_size", 22)
-		b.add_theme_color_override("font_color", Color.WHITE)
-		b.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
-		b.add_theme_constant_override("outline_size", 3)
-		var st = StyleBoxFlat.new()
-		st.bg_color = tint_col.darkened(0.32)
-		st.corner_radius_top_left = 12; st.corner_radius_top_right = 12
-		st.corner_radius_bottom_left = 12; st.corner_radius_bottom_right = 12
-		st.border_width_left = 2; st.border_width_right = 2
-		st.border_width_top = 2; st.border_width_bottom = 4
-		st.border_color = tint_col.lightened(0.15)
-		st.content_margin_left = 8; st.content_margin_right = 8
-		st.content_margin_top = 6; st.content_margin_bottom = 6
-		var st_hov = st.duplicate(); st_hov.bg_color = tint_col.darkened(0.18)
-		var st_prs = st.duplicate(); st_prs.border_width_bottom = 1; st_prs.content_margin_top = 9
-		b.add_theme_stylebox_override("normal", st)
-		b.add_theme_stylebox_override("hover", st_hov)
-		b.add_theme_stylebox_override("pressed", st_prs)
-		b.add_theme_stylebox_override("focus", st)
-		b.pressed.connect(func(): _on_prediction_selected(pick_key))
-		return b
-
-	pred_home_btn = make_pred_btn.call(ball1.team_short_name, "home", ball1.team_colors[0])
-	pred_draw_btn = make_pred_btn.call(draw_lbl, "draw", active_theme.bg_top.lightened(0.18))
-	pred_away_btn = make_pred_btn.call(ball2.team_short_name, "away", ball2.team_colors[0])
-	pred_btns_hbox.add_child(pred_home_btn)
-	pred_btns_hbox.add_child(pred_draw_btn)
-	pred_btns_hbox.add_child(pred_away_btn)
-
-	pred_locked_lbl = Label.new()
-	pred_locked_lbl.visible = false
-	pred_locked_lbl.add_theme_font_override("font", custom_font)
-	pred_locked_lbl.add_theme_font_size_override("font_size", 21)
-	pred_locked_lbl.add_theme_color_override("font_color", Color8(135, 255, 175))
-	pred_locked_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(pred_locked_lbl)
-
-	hype_btn = Button.new()
-	hype_btn.name = "HypeBoostButton"
-	hype_btn.text = "%s (%d/%d)" % [hype_txt, hype_charges_left, HYPE_MAX_CHARGES]
-	hype_btn.custom_minimum_size = Vector2(210, 48)
-	hype_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	hype_btn.add_theme_font_override("font", custom_font)
-	hype_btn.add_theme_font_size_override("font_size", 22)
-	hype_btn.add_theme_color_override("font_color", Color.WHITE)
-	hype_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
-	hype_btn.add_theme_constant_override("outline_size", 3)
-	var h_sb = StyleBoxFlat.new()
-	h_sb.bg_color = Color8(217, 119, 6)
-	h_sb.corner_radius_top_left = 14; h_sb.corner_radius_top_right = 14
-	h_sb.corner_radius_bottom_left = 14; h_sb.corner_radius_bottom_right = 14
-	h_sb.border_width_left = 2; h_sb.border_width_right = 2
-	h_sb.border_width_top = 2; h_sb.border_width_bottom = 4
-	h_sb.border_color = Color8(251, 191, 36)
-	h_sb.content_margin_left = 18; h_sb.content_margin_right = 18
-	h_sb.content_margin_top = 6; h_sb.content_margin_bottom = 6
-	var h_hov = h_sb.duplicate(); h_hov.bg_color = Color8(234, 138, 18)
-	var h_prs = h_sb.duplicate(); h_prs.border_width_bottom = 1; h_prs.content_margin_top = 9
-	var h_dis = h_sb.duplicate(); h_dis.bg_color = active_theme.bg_bottom.darkened(0.2); h_dis.border_color = Color(1, 1, 1, 0.2)
-	hype_btn.add_theme_stylebox_override("normal", h_sb)
-	hype_btn.add_theme_stylebox_override("hover", h_hov)
-	hype_btn.add_theme_stylebox_override("pressed", h_prs)
-	hype_btn.add_theme_stylebox_override("disabled", h_dis)
-	hype_btn.add_theme_stylebox_override("focus", h_sb)
-	hype_btn.pressed.connect(_on_hype_boost_pressed)
-	vbox.add_child(hype_btn)
-
-	ui_layer.add_child(interactive_hud_panel)
-	interactive_hud_panel.reset_size()
-	var hud_h = maxf(interactive_hud_panel.get_combined_minimum_size().y, 134.0)
-	var hud_y = clampf(CENTER.y + ARENA_RADIUS + 42.0, CENTER.y + ARENA_RADIUS + 20.0, screen_h - hud_h - 134.0)
-	interactive_hud_panel.position = Vector2((screen_w - panel_w) * 0.5, hud_y)
-
-func _on_prediction_selected(pick_key: String):
-	if state == "FULLTIME" or sim_minute >= 35.0:
-		return
-	Global.play_click()
-	Global.current_prediction = pick_key
-	var picked_name = ball1.team_short_name
-	if pick_key == "away":
-		picked_name = ball2.team_short_name
-	elif pick_key == "draw":
-		var d_map = {"TR": "BERABERE", "ENG": "DRAW", "ESP": "EMPATE", "POR": "EMPATE", "ITA": "PAREGGIO"}
-		picked_name = d_map.get(Global.current_lang, "DRAW")
-	var prefix_map = {"TR": "TAHMİNİN", "ENG": "YOUR PICK", "ESP": "TU APUESTA", "POR": "SEU PALPITE", "ITA": "PRONOSTICO"}
-	var streak_txt = ("  •  SERİ x%d" % Global.prediction_streak) if (Global.prediction_streak > 0 and Global.current_lang == "TR") else (("  •  STREAK x%d" % Global.prediction_streak) if Global.prediction_streak > 0 else "")
-	if is_instance_valid(pred_btns_hbox):
-		pred_btns_hbox.visible = false
-	if is_instance_valid(pred_title_lbl):
-		pred_title_lbl.visible = false
-	if is_instance_valid(pred_locked_lbl):
-		pred_locked_lbl.text = "%s: %s%s" % [prefix_map.get(Global.current_lang, "PICK"), picked_name, streak_txt]
-		pred_locked_lbl.visible = true
-
-func _get_hype_base_label() -> String:
-	match Global.current_lang:
-		"ENG": return "CROWD BOOST"
-		"ESP": return "IMPULSO AFICIÓN"
-		"POR": return "IMPULSO TORCIDA"
-		"ITA": return "SPINTA TIFOSI"
-		_: return "TARAFTAR GAZI"
-
-func _refresh_hype_button_state():
-	if not is_instance_valid(hype_btn):
-		return
-	var base_lbl = _get_hype_base_label()
-	if hype_charges_left <= 0:
-		hype_btn.disabled = true
-		hype_btn.text = "%s (0/%d)" % [base_lbl, HYPE_MAX_CHARGES]
-	elif hype_cooldown_timer > 0.0:
-		hype_btn.disabled = true
-		hype_btn.text = "%s (%ds)" % [base_lbl, int(ceil(hype_cooldown_timer))]
-	else:
-		hype_btn.disabled = (state != "FIRST_HALF" and state != "SECOND_HALF")
-		hype_btn.text = "%s (%d/%d)" % [base_lbl, hype_charges_left, HYPE_MAX_CHARGES]
-
-func _on_hype_boost_pressed():
-	if Global.is_automation_mode or hype_charges_left <= 0 or hype_cooldown_timer > 0.0:
-		return
-	if state != "FIRST_HALF" and state != "SECOND_HALF":
-		return
-	hype_charges_left -= 1
-	hype_cooldown_timer = HYPE_COOLDOWN_SEC
-	hype_active_timer = HYPE_DURATION_SEC
-	Global.play_reward_collect()
-	Global.trigger_vibration(90)
-	if Global.shake_enabled:
-		screen_shake_timer = max(screen_shake_timer, 12)
-	for b in [ball1, ball2]:
-		if is_instance_valid(b) and b.velocity.length() > 0.05:
-			var max_spd = b.SPEED * 1.24
-			b.velocity = (b.velocity * 1.14).limit_length(max_spd)
-	hype_pulse_rings.append({"r": ARENA_RADIUS * 0.25, "alpha": 0.90})
-	hype_pulse_rings.append({"r": ARENA_RADIUS * 0.60, "alpha": 0.65})
-	_refresh_hype_button_state()
+		# Subtle 12px bottom anchor strip so hop never reveals a gap at the very bottom edge
+		var anchor_bar = ColorRect.new()
+		anchor_bar.color = Color8(10, 15, 24, 215)
+		anchor_bar.position = Vector2(0.0, screen_size.y - 12.0)
+		anchor_bar.size = Vector2(screen_size.x, 14.0)
+		anchor_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(anchor_bar)
 
 func _generate_added_time_1() -> int:
 	var r = randf()
@@ -1502,6 +1392,7 @@ func _reset_match_for_replay():
 	
 	state = "FIRST_HALF"
 	start_delay_timer = int(0.5 * FPS_TARGET)
+	kickoff_whistle_played = false
 	update_card_ui()
 	restart_btn.visible = false
 	if is_instance_valid(next_derby_btn):
@@ -1510,24 +1401,6 @@ func _reset_match_for_replay():
 		share_btn.visible = false
 	if is_instance_valid(share_badge_panel):
 		share_badge_panel.visible = false
-	Global.current_prediction = ""
-	hype_charges_left = HYPE_MAX_CHARGES
-	hype_cooldown_timer = 0.0
-	hype_active_timer = 0.0
-	hype_pulse_rings.clear()
-	if is_instance_valid(interactive_hud_panel):
-		interactive_hud_panel.visible = true
-		if is_instance_valid(pred_title_lbl):
-			pred_title_lbl.visible = true
-			var next_bonus = 25 + min(Global.prediction_streak, 5) * 15
-			var hdr_map = {"TR": "KAZANANI TAHMİN ET", "ENG": "PREDICT WINNER", "ESP": "PREDICE AL GANADOR", "POR": "PREVER VENCEDOR", "ITA": "PREVEDI VINCITORE"}
-			var streak_s = ("  •  x" + str(Global.prediction_streak + 1)) if Global.prediction_streak > 0 else ""
-			pred_title_lbl.text = "%s (+%d)%s" % [hdr_map.get(Global.current_lang, "PREDICT WINNER"), next_bonus, streak_s]
-		if is_instance_valid(pred_btns_hbox):
-			pred_btns_hbox.visible = true
-		if is_instance_valid(pred_locked_lbl):
-			pred_locked_lbl.visible = false
-		_refresh_hype_button_state()
 	pending_share_reward = false
 	share_left_app = false
 	post_match_reward_shown = false
@@ -1704,6 +1577,9 @@ func _physics_process(delta):
 		if start_delay_timer > 0:
 			start_delay_timer -= 1
 		else:
+			if not kickoff_whistle_played:
+				kickoff_whistle_played = true
+				Global.play_whistle_kickoff()
 			if is_instance_valid(stadium_player) and not stadium_player.playing:
 				stadium_player.play()
 			run_physics = true
@@ -1728,17 +1604,6 @@ func _physics_process(delta):
 			elif penalty_scheduled_this_half and not penalty_used_this_half and goal_cooldown_timer <= 0.0 and sim_minute >= penalty_trigger_minute:
 				_start_penalty_bonus()
 			
-			if not Global.is_automation_mode:
-				if hype_cooldown_timer > 0.0:
-					hype_cooldown_timer = max(0.0, hype_cooldown_timer - delta)
-				if hype_active_timer > 0.0:
-					hype_active_timer = max(0.0, hype_active_timer - delta)
-				if sim_minute >= 35.0 and Global.current_prediction == "" and is_instance_valid(pred_btns_hbox) and pred_btns_hbox.visible:
-					pred_btns_hbox.visible = false
-					if is_instance_valid(pred_title_lbl):
-						pred_title_lbl.visible = false
-				_refresh_hype_button_state()
-
 			if sim_minute >= half_offset + 45:
 				display_added_time = true
 				var added_t = added_time_1 if state == "FIRST_HALF" else added_time_2
@@ -1748,9 +1613,11 @@ func _physics_process(delta):
 						state = "HALFTIME"
 						halftime_timer = 0
 						active_cards.clear()
+						Global.play_whistle_kickoff()
 					else:
 						state = "FULLTIME"
 						end_match_timer = 0
+						Global.play_whistle_fulltime()
 			else: display_added_time = false
 					
 	elif state == "HALFTIME":
@@ -1759,6 +1626,7 @@ func _physics_process(delta):
 			state = "SECOND_HALF"
 			frame_counter = 0
 			display_added_time = false
+			kickoff_whistle_played = false
 			red_card_spawned_this_half = false
 			yellow_cards_spawned_this_half = 0
 			target_yellow_cards = randi_range(1, 3)
@@ -1794,6 +1662,7 @@ func _physics_process(delta):
 			Global.save_stats()
 			Global.increment_matches_played()
 			Global.came_from_completed_match = true
+			Global.last_match_total_goals = score1 + score2
 			
 			# --- GOOGLE PLAY ACHIEVEMENTS TRIGGERS ---
 			var total_matches = Global.match_history.size()
@@ -1817,16 +1686,7 @@ func _physics_process(delta):
 			if Global.favorite_team != "":
 				Global.maybe_auto_sync_leaderboard(true)
 			if not Global.is_automation_mode:
-				if is_instance_valid(interactive_hud_panel):
-					interactive_hud_panel.visible = false
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
-				var pred_res = Global.evaluate_match_prediction(score1, score2)
-				if bool(pred_res.get("picked", false)):
-					pending_match_reward["pred_picked"] = true
-					pending_match_reward["pred_won"] = bool(pred_res.get("won", false))
-					pending_match_reward["pred_streak"] = int(pred_res.get("streak", 0))
-					pending_match_reward["pred_coins"] = int(pred_res.get("bonus_coins", 0))
-					pending_match_reward["total"] = int(pending_match_reward.get("total", 0)) + int(pred_res.get("bonus_coins", 0))
 				post_match_reward_shown = false
 					
 		if not Global.is_automation_mode and not post_match_reward_shown and not pending_match_reward.is_empty() and end_match_timer > int(0.85 * FPS_TARGET):
@@ -1866,7 +1726,9 @@ func _physics_process(delta):
 		var hit1_wall = ball1.collide_wall(CENTER, ARENA_RADIUS)
 		var hit2_wall = ball2.collide_wall(CENTER, ARENA_RADIUS)
 		var hit_balls = resolve_collisions(ball1, ball2)
-		if hit1_post or hit2_post or hit1_wall or hit2_wall or hit_balls:
+		if hit1_post or hit2_post:
+			Global.play_post_hit()
+		elif hit1_wall or hit2_wall or hit_balls:
 			Global.play_click()
 		check_goal(ball1, 1); check_goal(ball2, 2)
 		
@@ -1883,12 +1745,14 @@ func _physics_process(delta):
 			if check_card_collision(c, ball1):
 				if c.type == "red": ball1.nerf_timer = int(2.0 * FPS_TARGET); red_cards_1 += 1
 				else: ball1.yellow_nerf_timer = int(2.0 * FPS_TARGET); yellow_cards_1 += 1
+				Global.play_card_whistle()
 				active_cards.remove_at(i)
 				ui_needs_update = true
 				continue
 			if check_card_collision(c, ball2):
 				if c.type == "red": ball2.nerf_timer = int(2.0 * FPS_TARGET); red_cards_2 += 1
 				else: ball2.yellow_nerf_timer = int(2.0 * FPS_TARGET); yellow_cards_2 += 1
+				Global.play_card_whistle()
 				active_cards.remove_at(i)
 				ui_needs_update = true
 				continue
@@ -1900,17 +1764,15 @@ func _physics_process(delta):
 			p.pos += p.vel
 			p.life -= 1.0
 			if p.life <= 0: particles.remove_at(i)
-
-		for i in range(hype_pulse_rings.size() - 1, -1, -1):
-			var ring = hype_pulse_rings[i]
-			ring["r"] = float(ring["r"]) + 8.5
-			ring["alpha"] = float(ring["alpha"]) - 0.035
-			if float(ring["alpha"]) <= 0.0 or float(ring["r"]) > ARENA_RADIUS + 80.0:
-				hype_pulse_rings.remove_at(i)
 			
 	queue_redraw()
 	ball1.queue_redraw()
 	ball2.queue_redraw()
+
+	if is_instance_valid(bottom_crowd_rect):
+		bottom_crowd_anim_t += delta
+		var hop_amp = 13.0 if goal_banner_timer > 0 else 8.5
+		bottom_crowd_rect.position.y = bottom_crowd_base_y - absf(sin(bottom_crowd_anim_t * 3.1)) * hop_amp
 
 	if Global.shake_enabled and screen_shake_timer > 0:
 		var shake_intensity = int((float(screen_shake_timer) / 22.0) * 12.0)
@@ -2132,9 +1994,6 @@ func _draw():
 		if p.life < p.fade_start: alpha = p.life / p.fade_start
 		var c = p.color; c.a = alpha
 		draw_circle(p.pos, p.radius, c)
-
-	for ring in hype_pulse_rings:
-		draw_arc(CENTER, float(ring["r"]), 0.0, TAU, 72, Color(1.0, 0.82, 0.22, clampf(float(ring["alpha"]), 0.0, 1.0)), 4.5, true)
 	
 func trigger_popup(msg: String, color: Color = Color.WHITE, outline_col: Color = Color.BLACK):
 	event_lbl.text = msg
@@ -2403,16 +2262,6 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	if bool(reward_data.get("fav_win", false)):
 		var f_coins = int(reward_data.get("fav_coins", 10))
 		rows_data.append({"label": lbl_fav, "coins": f_coins, "color": Color8(255, 225, 95)})
-
-	if bool(reward_data.get("pred_picked", false)) and bool(reward_data.get("pred_won", false)):
-		var p_coins = int(reward_data.get("pred_coins", 25))
-		var p_streak = int(reward_data.get("pred_streak", 1))
-		var p_lbl = "Tahmin Bonusu (Seri x%d)" % p_streak
-		if lang == "ENG": p_lbl = "Prediction Bonus (Streak x%d)" % p_streak
-		elif lang == "ESP": p_lbl = "Bono Pronóstico (Racha x%d)" % p_streak
-		elif lang == "POR": p_lbl = "Bónus Palpite (Série x%d)" % p_streak
-		elif lang == "ITA": p_lbl = "Bonus Pronostico (Serie x%d)" % p_streak
-		rows_data.append({"label": p_lbl, "coins": p_coins, "color": Color8(255, 200, 65)})
 
 	var total_c = int(reward_data.get("total", base_c))
 

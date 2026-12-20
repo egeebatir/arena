@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://doawn1odhmm8m"
+
+[deps]
+
+files=["res://docs/google_play_data_safety.Response ID (machine readable).translation", "res://docs/google_play_data_safety.Response value.translation", "res://docs/google_play_data_safety.Answer requirement.translation", "res://docs/google_play_data_safety.Human.translation"]
+
+source_file="res://docs/google_play_data_safety.csv"
+dest_files=["res://docs/google_play_data_safety.Response ID (machine readable).translation", "res://docs/google_play_data_safety.Response value.translation", "res://docs/google_play_data_safety.Answer requirement.translation", "res://docs/google_play_data_safety.Human.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
