@@ -1,17 +1,17 @@
 {
-  "home_team": "ARSENAL SC",
-  "away_team": "MANCHESTER U.",
+  "home_team": "R. MADRID",
+  "away_team": "SEVILLA SC",
   "home_stars": [
-    "Bukayo Saka",
-    "Martin Odegaard",
-    "Kai Havertz"
+    "Kylian Mbappe",
+    "Vinicius Jr",
+    "Jude Bellingham"
   ],
   "away_stars": [
-    "Bruno Fernandes",
-    "Marcus Rashford",
-    "Alejandro Garnacho"
+    "Isaac Romero",
+    "Dodi Lukebakio",
+    "Saul Niguez"
   ],
   "mode": "regular",
   "max_seconds": 65.0,
-  "lang": "ENG"
+  "lang": "ESP"
 }
