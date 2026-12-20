@@ -257,8 +257,8 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.2.0"
-const CURRENT_VERSION_CODE: int = 41
+const CURRENT_GAME_VERSION: String = "1.2.1"
+const CURRENT_VERSION_CODE: int = 42
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
@@ -311,15 +311,125 @@ var _remote_texture_cache: Dictionary = {}
 var _remote_downloads_in_flight: Dictionary = {}
 static var remote_skin_styles: Dictionary = {}
 
-# --- DAILY QUESTS, LUCKY WHEEL & MATCH ECONOMY ---
+# --- DAILY QUESTS, LUCKY WHEEL, RETENTION STREAKS & MATCH ECONOMY ---
 var daily_date: String = ""
 var lucky_wheel_free_spins_used: int = 0
 var lucky_wheel_ad_spins_used: int = 0
 var lucky_wheel_pending_ad_spins: int = 0
 var daily_quests: Array = []
 var daily_free_matches_used: int = 0
-const DAILY_FREE_MATCH_LIMIT: int = 5
+const DAILY_FREE_MATCH_LIMIT: int = 10
 const MATCH_TOKEN_COST: int = 50
+
+# --- MATCH PREDICTION STREAK & 7-DAY DAILY CHECK-IN ---
+var current_prediction: String = "" # "", "home", "draw", "away"
+var prediction_streak: int = 0
+var best_prediction_streak: int = 0
+var total_predictions_won: int = 0
+var login_streak: int = 0
+var last_login_reward_date: String = ""
+const DAILY_LOGIN_REWARDS: Array = [50, 75, 100, 150, 200, 300, 500]
+const HOT_DERBIES: Array = [
+	["GALATA FK", "FENER FK"],
+	["R. MADRID", "BARSELONA SC"],
+	["LIVERPOOL SC", "MANCHESTER C."],
+	["BEŞIKTAŞ FK", "TRABZON FK"],
+	["MÜNIH B.", "DORTMUND BV"],
+	["MILAN SC", "INTER M."],
+	["ARSENAL SC", "CHELSEA FC"],
+	["MANCHESTER U.", "LIVERPOOL SC"],
+	["PARIS SC", "R. MADRID"],
+	["GALATA FK", "BEŞIKTAŞ FK"],
+	["FENER FK", "TRABZON FK"],
+	["A. MADRID", "R. MADRID"],
+	["JUVE SC", "INTER M."],
+	["TÜRKİYE", "ALMANYA"],
+	["BREZİLYA", "ARJANTİN"],
+	["FRANSA", "İNGİLTERE"],
+	["İSPANYA", "PORTEKİZ"],
+	["INTER MIAMI", "NASSR SC"],
+	["BARSELONA SC", "MÜNIH B."],
+	["GALATA FK", "LIVERPOOL SC"]
+]
+
+func evaluate_match_prediction(home_score: int, away_score: int) -> Dictionary:
+	var picked = current_prediction
+	current_prediction = ""
+	if picked == "":
+		return {"picked": false, "won": false, "streak": prediction_streak, "best_streak": best_prediction_streak, "bonus_coins": 0}
+	var actual = "draw"
+	if home_score > away_score:
+		actual = "home"
+	elif away_score > home_score:
+		actual = "away"
+	var won = (picked == actual)
+	var bonus = 0
+	if won:
+		prediction_streak += 1
+		total_predictions_won += 1
+		if prediction_streak > best_prediction_streak:
+			best_prediction_streak = prediction_streak
+		bonus = 25 + min(prediction_streak - 1, 5) * 15
+		ad_credits += bonus
+	else:
+		prediction_streak = 0
+	save_progression()
+	return {
+		"picked": true,
+		"pick": picked,
+		"won": won,
+		"streak": prediction_streak,
+		"best_streak": best_prediction_streak,
+		"bonus_coins": bonus
+	}
+
+func _get_yesterday_date_string() -> String:
+	var yesterday_unix = int(Time.get_unix_time_from_system()) - 86400
+	var dt = Time.get_datetime_dict_from_unix_time(yesterday_unix)
+	return "%04d-%02d-%02d" % [int(dt.get("year", 2026)), int(dt.get("month", 1)), int(dt.get("day", 1))]
+
+func can_claim_daily_login_reward() -> bool:
+	if is_automation_mode:
+		return false
+	var today = Time.get_date_string_from_system()
+	return last_login_reward_date != today
+
+func get_next_login_streak_day() -> int:
+	var today = Time.get_date_string_from_system()
+	if last_login_reward_date == today:
+		return clampi(login_streak, 1, DAILY_LOGIN_REWARDS.size())
+	if last_login_reward_date == _get_yesterday_date_string():
+		return (login_streak % DAILY_LOGIN_REWARDS.size()) + 1
+	return 1
+
+func claim_daily_login_reward() -> Dictionary:
+	if not can_claim_daily_login_reward():
+		return {"claimed": false, "day": clampi(login_streak, 1, DAILY_LOGIN_REWARDS.size()), "coins": 0}
+	var next_day = get_next_login_streak_day()
+	var reward_coins = int(DAILY_LOGIN_REWARDS[next_day - 1])
+	login_streak = next_day
+	last_login_reward_date = Time.get_date_string_from_system()
+	ad_credits += reward_coins
+	save_progression()
+	return {"claimed": true, "day": next_day, "coins": reward_coins}
+
+func pick_next_hot_derby() -> Dictionary:
+	var valid_pairs: Array = []
+	for pair in HOT_DERBIES:
+		var h = str(pair[0])
+		var a = str(pair[1])
+		if TEAMS.has(h) and TEAMS.has(a):
+			if not ((h == home_team_name and a == away_team_name) or (h == away_team_name and a == home_team_name)):
+				valid_pairs.append([h, a])
+	if valid_pairs.is_empty():
+		var keys = TEAMS.keys()
+		if keys.size() >= 2:
+			var idx1 = randi() % keys.size()
+			var idx2 = (idx1 + 1 + (randi() % (keys.size() - 1))) % keys.size()
+			return {"home": str(keys[idx1]), "away": str(keys[idx2])}
+		return {"home": home_team_name, "away": away_team_name}
+	var chosen = valid_pairs[randi() % valid_pairs.size()]
+	return {"home": str(chosen[0]), "away": str(chosen[1])}
 
 func has_match_right() -> bool:
 	if is_premium or is_unlimited_matches_promo_active():
@@ -1056,6 +1166,11 @@ func build_cloud_save_payload() -> Dictionary:
 		"is_ad_free": is_ad_free,
 		"last_share_reward_time": last_share_reward_time,
 		"tutorial_completed": tutorial_completed,
+		"prediction_streak": prediction_streak,
+		"best_prediction_streak": best_prediction_streak,
+		"total_predictions_won": total_predictions_won,
+		"login_streak": login_streak,
+		"last_login_reward_date": last_login_reward_date,
 		"updated_at": int(Time.get_unix_time_from_system())
 	}
 
@@ -1209,6 +1324,12 @@ func apply_cloud_save_payload(data: Dictionary, force_overwrite: bool = false) -
 		is_ad_free = true
 	if bool(data.get("tutorial_completed", false)):
 		tutorial_completed = true
+	prediction_streak = max(prediction_streak, int(data.get("prediction_streak", 0)))
+	best_prediction_streak = max(best_prediction_streak, int(data.get("best_prediction_streak", 0)))
+	total_predictions_won = max(total_predictions_won, int(data.get("total_predictions_won", 0)))
+	login_streak = max(login_streak, int(data.get("login_streak", 0)))
+	if str(data.get("last_login_reward_date", "")) > last_login_reward_date:
+		last_login_reward_date = str(data.get("last_login_reward_date", ""))
 	_pending_account_link_restore = false
 
 	save_stats(false)
@@ -3201,6 +3322,11 @@ func save_progression(sync_cloud: bool = true):
 			"match_duration": match_duration,
 			"last_tutorial_version": last_tutorial_version,
 			"tutorial_completed": tutorial_completed,
+			"prediction_streak": prediction_streak,
+			"best_prediction_streak": best_prediction_streak,
+			"total_predictions_won": total_predictions_won,
+			"login_streak": login_streak,
+			"last_login_reward_date": last_login_reward_date,
 			"last_share_reward_time": last_share_reward_time,
 			"last_synced_fav_goals": last_synced_fav_goals,
 			"last_synced_fav_team": last_synced_fav_team,
@@ -3305,6 +3431,11 @@ func load_progression():
 			if not tutorial_completed and (last_tutorial_version != "" or lifetime_matches_played > 0):
 				tutorial_completed = true
 			if data_to_load.has("last_share_reward_time"): last_share_reward_time = float(data_to_load["last_share_reward_time"])
+			if data_to_load.has("prediction_streak"): prediction_streak = int(data_to_load["prediction_streak"])
+			if data_to_load.has("best_prediction_streak"): best_prediction_streak = int(data_to_load["best_prediction_streak"])
+			if data_to_load.has("total_predictions_won"): total_predictions_won = int(data_to_load["total_predictions_won"])
+			if data_to_load.has("login_streak"): login_streak = int(data_to_load["login_streak"])
+			if data_to_load.has("last_login_reward_date"): last_login_reward_date = str(data_to_load["last_login_reward_date"])
 			if data_to_load.has("last_synced_fav_goals"): last_synced_fav_goals = int(data_to_load["last_synced_fav_goals"])
 			if data_to_load.has("last_synced_fav_team"): last_synced_fav_team = str(data_to_load["last_synced_fav_team"])
 			if data_to_load.has("last_auto_leaderboard_sync_ts"): last_auto_leaderboard_sync_ts = float(data_to_load["last_auto_leaderboard_sync_ts"])

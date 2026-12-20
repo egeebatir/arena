@@ -1,17 +1,17 @@
 {
-  "home_team": "LECCE SC",
-  "away_team": "INTER M.",
+  "home_team": "FENER FK",
+  "away_team": "KASIMPAŞA SK",
   "home_stars": [
-    "Nikola Krstovic",
-    "Patrick Dorgu",
-    "Wladimiro Falcone"
+    "Youssef En-Nesyri",
+    "Allan Saint-Maximin",
+    "Sofyan Amrabat"
   ],
   "away_stars": [
-    "Lautaro Martinez",
-    "Marcus Thuram",
-    "Nicolo Barella"
+    "Nuno da Costa",
+    "Haris Hajradinovic",
+    "Mortadha Ben Ouanes"
   ],
   "mode": "regular",
   "max_seconds": 65.0,
-  "lang": "ENG"
+  "lang": "TR"
 }

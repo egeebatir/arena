@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-18T13:19:47Z",
-  "date": "2026-12-18",
+  "generated_at_utc": "2026-12-20T13:56:14Z",
+  "date": "2026-12-20",
   "skipped_count": 0,
   "coverage": {
     "repos": [
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 8,
+        "dirty_files": 7,
         "audited": true
       },
       {
@@ -17,7 +17,7 @@
         "name": "DashDog Telemetry",
         "path": "C:\\Users\\egebatir\\Desktop\\developer shit\\telemonitor",
         "exists": true,
-        "dirty_files": 46,
+        "dirty_files": 0,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 47,
+        "dirty_files": 31,
         "audited": true
       },
       {
@@ -41,7 +41,7 @@
         "name": "BolGol Live YouTube",
         "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
-        "dirty_files": 46,
+        "dirty_files": 1,
         "audited": true
       },
       {
@@ -49,7 +49,7 @@
         "name": "BolGol Live TikTok",
         "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
         "exists": true,
-        "dirty_files": 39,
+        "dirty_files": 1,
         "audited": true
       },
       {
@@ -57,7 +57,7 @@
         "name": "ebstudyo.com Web",
         "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 10,
+        "dirty_files": 4,
         "audited": true
       }
     ],
@@ -67,7 +67,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studyoo (TR)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=123, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=104, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -75,7 +75,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studioo (EN)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=123, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=104, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -121,17 +121,17 @@
   "web_and_revenue": {
     "total_views": 2279450,
     "total_downloads": 0,
-    "stats_age_hours": 38.3,
+    "stats_age_hours": 47.9,
     "ads_enabled": false,
     "admob_unlock_date": "2026-12-28",
-    "days_to_admob_unlock": 10,
+    "days_to_admob_unlock": 8,
     "admob_guard_safe": true,
     "audited": true
   },
   "experiments": {
     "ran_analyzer": true,
     "matrix_version": "2.0",
-    "total_logged_videos": 12,
+    "total_logged_videos": 18,
     "anti_sameness_compliant": false,
     "winners_count": 0,
     "retire_count": 0,
@@ -184,8 +184,8 @@
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
       "ebstudyo.com toplam izlenme sayaci guncel: 2,279,450 izlenme.",
-      "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 10 gun).",
-      "Surekli deney motoru v2.0 aktif (12 kayitli video, anti-tekrar=WARN)."
+      "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 8 gun).",
+      "Surekli deney motoru v2.0 aktif (18 kayitli video, anti-tekrar=WARN)."
     ],
     "next_actions": [
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
@@ -201,20 +201,19 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 8 degisiklik var.",
-      "DashDog reposunda commitlenmemis 46 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 47 degisiklik var.",
-      "bolgol-live-youtube reposunda commitlenmemis 46 degisiklik var.",
-      "bolgol-live-tiktok reposunda commitlenmemis 39 degisiklik var.",
-      "webfutbol reposunda commitlenmemis 10 degisiklik var.",
+      "futbol reposunda commitlenmemis 7 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 31 degisiklik var.",
+      "bolgol-live-youtube reposunda commitlenmemis 1 degisiklik var.",
+      "bolgol-live-tiktok reposunda commitlenmemis 1 degisiklik var.",
+      "webfutbol reposunda commitlenmemis 4 degisiklik var.",
       "ebstudyo.com stats.json icinde total_downloads henuz 0; Play Console gercek indirme sayisi senkronize edilmeli."
     ],
     "approvals_needed": [
-      "Git commit & push onayi gerekiyor: futbol (8), DashDog (46), futbol_automation (47), bolgol-live-youtube (46), bolgol-live-tiktok (39), webfutbol (10).",
+      "Git commit & push onayi gerekiyor: futbol (7), futbol_automation (31), bolgol-live-youtube (1), bolgol-live-tiktok (1), webfutbol (4).",
       "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
       "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
       "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",
-      "AdMob 28 Aralik 2026 aski bitisine 10 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.",
+      "AdMob 28 Aralik 2026 aski bitisine 8 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.",
       "Uygulama #3 MVP secimi ve DashDog Google Play tam yayin onayi."
     ]
   }

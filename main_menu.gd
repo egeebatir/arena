@@ -1678,6 +1678,7 @@ func _ready():
 	else:
 		Global.came_from_completed_match = false
 		call_deferred("_check_and_start_tutorial")
+		call_deferred("_maybe_show_daily_login_reward")
 
 	if not Global.update_available_detected.is_connected(_on_update_available_detected):
 		Global.update_available_detected.connect(_on_update_available_detected)
@@ -1696,6 +1697,170 @@ func _ready():
 	if Global.update_available and not Global.update_notice_dismissed_this_session:
 		call_deferred("_show_update_notice_banner", Global.latest_remote_version_name, Global.latest_store_url)
 
+
+func _maybe_show_daily_login_reward():
+	if not is_inside_tree() or Global.is_automation_mode:
+		return
+	if not Global.tutorial_completed or not Global.can_claim_daily_login_reward():
+		return
+	var next_day = Global.get_next_login_streak_day()
+	var reward_coins = int(Global.DAILY_LOGIN_REWARDS[next_day - 1])
+	var lang = Global.current_lang
+
+	var title_txt = "GÜNLÜK GİRİŞ ÖDÜLÜ"
+	var sub_txt = "Her gün gir, serini bozmadan 500 Jetona kadar kazan!"
+	var day_prefix = "GÜN"
+	var claim_txt = "ÖDÜLÜ AL (+%d)" % reward_coins
+	if lang == "ENG":
+		title_txt = "DAILY LOGIN STREAK"
+		sub_txt = "Return daily to keep your streak and earn up to 500 Coins!"
+		day_prefix = "DAY"
+		claim_txt = "CLAIM (+%d)" % reward_coins
+	elif lang == "ESP":
+		title_txt = "RACHA DIARIA"
+		sub_txt = "¡Vuelve cada día para ganar hasta 500 Monedas!"
+		day_prefix = "DÍA"
+		claim_txt = "RECLAMAR (+%d)" % reward_coins
+	elif lang == "POR":
+		title_txt = "PRÉMIO DIÁRIO"
+		sub_txt = "Volta todos os dias e ganha até 500 Moedas!"
+		day_prefix = "DIA"
+		claim_txt = "RECEBER (+%d)" % reward_coins
+	elif lang == "ITA":
+		title_txt = "SERIE GIORNALIERA"
+		sub_txt = "Torna ogni giorno per guadagnare fino a 500 Monete!"
+		day_prefix = "GIORNO"
+		claim_txt = "RISCATTA (+%d)" % reward_coins
+
+	var overlay = ColorRect.new()
+	overlay.name = "DailyLoginRewardOverlay"
+	overlay.color = Color(0, 0, 0, 0.80)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	var p_sb = StyleBoxFlat.new()
+	p_sb.bg_color = active_theme.bg_bottom.darkened(0.24)
+	p_sb.corner_radius_top_left = 22; p_sb.corner_radius_top_right = 22
+	p_sb.corner_radius_bottom_left = 22; p_sb.corner_radius_bottom_right = 22
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 5
+	p_sb.border_color = active_theme.accent
+	p_sb.shadow_color = Color8(0, 0, 0, 190)
+	p_sb.shadow_size = 24
+	p_sb.content_margin_left = 22; p_sb.content_margin_right = 22
+	p_sb.content_margin_top = 22; p_sb.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", p_sb)
+	var card_w = minf(get_viewport_rect().size.x * 0.92, 490.0)
+	panel.custom_minimum_size = Vector2(card_w, 0)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 36)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 224, 96))
+	t_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	t_lbl.add_theme_constant_override("outline_size", 3)
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(t_lbl)
+
+	var s_lbl = Label.new()
+	s_lbl.text = sub_txt
+	s_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s_lbl.add_theme_font_override("font", custom_font)
+	s_lbl.add_theme_font_size_override("font_size", 20)
+	s_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 0.90))
+	s_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(s_lbl)
+
+	var grid = GridContainer.new()
+	grid.columns = 4
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	vbox.add_child(grid)
+
+	for i in range(Global.DAILY_LOGIN_REWARDS.size()):
+		var day_num = i + 1
+		var amt = int(Global.DAILY_LOGIN_REWARDS[i])
+		var is_today = (day_num == next_day)
+		var is_past = (day_num < next_day)
+		var slot = PanelContainer.new()
+		slot.custom_minimum_size = Vector2(96, 76)
+		var sl_sb = StyleBoxFlat.new()
+		if is_today:
+			sl_sb.bg_color = Color8(22, 101, 52)
+			sl_sb.border_color = Color8(250, 204, 21)
+			sl_sb.border_width_left = 2; sl_sb.border_width_right = 2
+			sl_sb.border_width_top = 2; sl_sb.border_width_bottom = 4
+		elif is_past:
+			sl_sb.bg_color = active_theme.bg_bottom.darkened(0.42)
+			sl_sb.border_color = Color8(34, 197, 94, 150)
+			sl_sb.border_width_left = 1; sl_sb.border_width_right = 1
+			sl_sb.border_width_top = 1; sl_sb.border_width_bottom = 2
+		else:
+			sl_sb.bg_color = active_theme.bg_bottom.darkened(0.36)
+			sl_sb.border_color = Color(1, 1, 1, 0.16)
+			sl_sb.border_width_left = 1; sl_sb.border_width_right = 1
+			sl_sb.border_width_top = 1; sl_sb.border_width_bottom = 2
+		sl_sb.corner_radius_top_left = 12; sl_sb.corner_radius_top_right = 12
+		sl_sb.corner_radius_bottom_left = 12; sl_sb.corner_radius_bottom_right = 12
+		sl_sb.content_margin_left = 6; sl_sb.content_margin_right = 6
+		sl_sb.content_margin_top = 6; sl_sb.content_margin_bottom = 6
+		slot.add_theme_stylebox_override("panel", sl_sb)
+
+		var sv = VBoxContainer.new()
+		sv.alignment = BoxContainer.ALIGNMENT_CENTER
+		sv.add_theme_constant_override("separation", 2)
+		slot.add_child(sv)
+
+		var dl = Label.new()
+		dl.text = "%s %d" % [day_prefix, day_num]
+		dl.add_theme_font_override("font", custom_font)
+		dl.add_theme_font_size_override("font_size", 17)
+		dl.add_theme_color_override("font_color", Color8(255, 232, 120) if is_today else Color(0.85, 0.90, 0.96, 0.85))
+		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sv.add_child(dl)
+
+		var al = Label.new()
+		al.text = ("✓" if is_past else ("+" + str(amt)))
+		al.add_theme_font_override("font", custom_font)
+		al.add_theme_font_size_override("font_size", 24)
+		al.add_theme_color_override("font_color", Color8(130, 255, 165) if is_past else Color.WHITE)
+		al.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sv.add_child(al)
+
+		grid.add_child(slot)
+
+	var claim_btn = Button.new()
+	claim_btn.text = claim_txt
+	claim_btn.custom_minimum_size = Vector2(240, 56)
+	claim_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	claim_btn.add_theme_font_override("font", custom_font)
+	claim_btn.add_theme_font_size_override("font_size", 28)
+	claim_btn.add_theme_color_override("font_color", Color.WHITE)
+	apply_3d_style_to_button(claim_btn, Color8(22, 163, 74), Color8(12, 102, 46), 14, 4)
+	claim_btn.pressed.connect(func():
+		var res = Global.claim_daily_login_reward()
+		if bool(res.get("claimed", false)):
+			Global.play_reward_collect()
+			_update_shop_notification()
+			_update_start_button_display()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+	)
+	vbox.add_child(claim_btn)
 
 func _connect_all_buttons(node: Node):
 	if node is Button and not node.has_meta("custom_sfx"):
@@ -4866,11 +5031,11 @@ func _update_start_button_display():
 				match_fee_dots.queue_redraw()
 			match_fee_lbl.add_theme_color_override("font_color", Color.WHITE)
 			match_fee_lbl.add_theme_font_size_override("font_size", 18 if is_tablet else 19)
-			var free_txt = "ÜCRETSİZ MAÇ: %d/5" % rem_free
-			if Global.current_lang == "ENG": free_txt = "FREE MATCHES: %d/5" % rem_free
-			elif Global.current_lang == "ESP": free_txt = "PARTIDOS GRATIS: %d/5" % rem_free
-			elif Global.current_lang == "POR": free_txt = "PARTIDAS GRÁTIS: %d/5" % rem_free
-			elif Global.current_lang == "ITA": free_txt = "PARTITE GRATUITE: %d/5" % rem_free
+			var free_txt = "ÜCRETSİZ MAÇ: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			if Global.current_lang == "ENG": free_txt = "FREE MATCHES: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "ESP": free_txt = "PARTIDOS GRATIS: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "POR": free_txt = "PARTIDAS GRÁTIS: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "ITA": free_txt = "PARTITE GRATUITE: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
 			match_fee_lbl.text = free_txt
 		else:
 			sb.bg_color = Color8(38, 26, 12, 232)
@@ -4977,15 +5142,16 @@ func _show_insufficient_tokens_dialog():
 	vbox.add_child(title_lbl)
 	
 	var desc_lbl = Label.new()
-	var d_txt = "Günlük 5 ücretsiz maç hakkın doldu. Yeni maça başlamak için 50 jeton gerekiyor.\nReklam izleyerek veya şans çarkından hemen jeton kazanabilirsin!"
+	var lim = Global.DAILY_FREE_MATCH_LIMIT
+	var d_txt = "Günlük %d ücretsiz maç hakkın doldu. Yeni maça başlamak için 50 jeton gerekiyor.\nReklam izleyerek veya şans çarkından hemen jeton kazanabilirsin!" % lim
 	if Global.current_lang == "ENG":
-		d_txt = "You've used your 5 free matches for today. 50 coins are required to play.\nWatch a video or spin the Lucky Wheel to earn coins instantly!"
+		d_txt = "You've used your %d free matches for today. 50 coins are required to play.\nWatch a video or spin the Lucky Wheel to earn coins instantly!" % lim
 	elif Global.current_lang == "ESP":
-		d_txt = "¡Has usado tus 5 partidos gratis de hoy! Se necesitan 50 monedas para jugar.\n¡Mira un video o gira la Ruleta para ganar monedas al instante!"
+		d_txt = "¡Has usado tus %d partidos gratis de hoy! Se necesitan 50 monedas para jugar.\n¡Mira un video o gira la Ruleta para ganar monedas al instante!" % lim
 	elif Global.current_lang == "POR":
-		d_txt = "Usaste as tuas 5 partidas grátis de hoje! São necessárias 50 moedas para jogar.\nAssiste a um vídeo ou gira a Roleta para ganhar moedas instantaneamente!"
+		d_txt = "Usaste as tuas %d partidas grátis de hoje! São necessárias 50 moedas para jogar.\nAssiste a um vídeo ou gira a Roleta para ganhar moedas instantaneamente!" % lim
 	elif Global.current_lang == "ITA":
-		d_txt = "Hai usato le tue 5 partite gratuite per oggi! Servono 50 monete per giocare.\nGuarda un video o gira la Ruota per guadagnare subito monete!"
+		d_txt = "Hai usato le tue %d partite gratuite per oggi! Servono 50 monete per giocare.\nGuarda un video o gira la Ruota per guadagnare subito monete!" % lim
 	desc_lbl.text = d_txt
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_lbl.add_theme_font_override("font", custom_font)

@@ -42,6 +42,7 @@ var pause_btn: Button # YENI DURDURMA BUTONU
 var is_paused: bool = false # DURUM DEĞIŞKENI
 
 var restart_btn: Button
+var next_derby_btn: Button
 var share_btn: Button
 var share_badge_panel: PanelContainer = null
 var share_badge_lbl: Label = null
@@ -55,6 +56,23 @@ var match_banner_ad_id: String = ""
 var post_match_reward_panel: PanelContainer = null
 var post_match_reward_shown: bool = false
 var pending_match_reward: Dictionary = {}
+
+# --- LIVE PREDICTION & INTERACTIVE HYPE BOOST (Non-automation retention loop) ---
+var interactive_hud_panel: PanelContainer = null
+var pred_title_lbl: Label = null
+var pred_btns_hbox: HBoxContainer = null
+var pred_home_btn: Button = null
+var pred_draw_btn: Button = null
+var pred_away_btn: Button = null
+var pred_locked_lbl: Label = null
+var hype_btn: Button = null
+var hype_charges_left: int = 2
+var hype_cooldown_timer: float = 0.0
+var hype_active_timer: float = 0.0
+var hype_pulse_rings: Array = []
+const HYPE_MAX_CHARGES: int = 2
+const HYPE_COOLDOWN_SEC: float = 7.0
+const HYPE_DURATION_SEC: float = 2.5
 
 var t1_yellow_box: Control
 var t1_red_box: Control
@@ -971,43 +989,44 @@ func setup_scoreboard():
 	intro_t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	intro_vbox.add_child(intro_t2)
 
-	# --- YENIDEN OYNA & PAYLAS BUTONLARI (Lowered below post-match reward panel, 5-lang tactile pills) ---
+	# --- YENIDEN OYNA, YENI DERBI & PAYLAS BUTONLARI (3-button zero-friction post-match bar) ---
 	var lbl_replay = "TEKRAR"
+	var lbl_next = "YENİ DERBİ"
 	var lbl_share = "PAYLAŞ"
 	if Global.current_lang == "ENG":
-		lbl_replay = "REPLAY"; lbl_share = "SHARE"
+		lbl_replay = "REPLAY"; lbl_next = "NEXT DERBY"; lbl_share = "SHARE"
 	elif Global.current_lang == "ESP":
-		lbl_replay = "REPETIR"; lbl_share = "COMPARTIR"
+		lbl_replay = "REPETIR"; lbl_next = "NUEVO DERBI"; lbl_share = "COMPARTIR"
 	elif Global.current_lang == "POR":
-		lbl_replay = "REPETIR"; lbl_share = "PARTILHAR"
+		lbl_replay = "REPETIR"; lbl_next = "NOVO DÉRBI"; lbl_share = "PARTILHAR"
 	elif Global.current_lang == "ITA":
-		lbl_replay = "RIGIOCA"; lbl_share = "CONDIVIDI"
+		lbl_replay = "RIGIOCA"; lbl_next = "NUOVO DERBY"; lbl_share = "CONDIVIDI"
 
 	restart_btn = Button.new()
 	restart_btn.text = " " + lbl_replay
 	restart_btn.icon = preload("res://replayicon.svg")
 	restart_btn.expand_icon = true
 	restart_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	restart_btn.add_theme_constant_override("icon_max_width", 28)
-	restart_btn.add_theme_constant_override("h_separation", 8)
+	restart_btn.add_theme_constant_override("icon_max_width", 22)
+	restart_btn.add_theme_constant_override("h_separation", 6)
 	restart_btn.add_theme_font_override("font", custom_font)
-	restart_btn.add_theme_font_size_override("font_size", 26)
+	restart_btn.add_theme_font_size_override("font_size", 22)
 	restart_btn.add_theme_color_override("font_color", Color.WHITE)
 	restart_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
 	restart_btn.add_theme_constant_override("outline_size", 3)
 	
 	var rest_style = StyleBoxFlat.new()
 	rest_style.bg_color = active_theme.accent
-	rest_style.corner_radius_top_left = 20; rest_style.corner_radius_top_right = 20
-	rest_style.corner_radius_bottom_left = 20; rest_style.corner_radius_bottom_right = 20
+	rest_style.corner_radius_top_left = 18; rest_style.corner_radius_top_right = 18
+	rest_style.corner_radius_bottom_left = 18; rest_style.corner_radius_bottom_right = 18
 	rest_style.border_width_bottom = 5; rest_style.border_color = active_theme.accent.darkened(0.35)
 	rest_style.shadow_color = Color8(0, 0, 0, 175)
-	rest_style.shadow_size = 16
+	rest_style.shadow_size = 14
 	rest_style.shadow_offset = Vector2(0, 5)
-	rest_style.content_margin_top = 12; rest_style.content_margin_bottom = 12
-	rest_style.content_margin_left = 18; rest_style.content_margin_right = 18
+	rest_style.content_margin_top = 10; rest_style.content_margin_bottom = 10
+	rest_style.content_margin_left = 10; rest_style.content_margin_right = 10
 	var rest_hover = rest_style.duplicate(); rest_hover.bg_color = active_theme.accent.lightened(0.12)
-	var rest_press = rest_style.duplicate(); rest_press.border_width_bottom = 0; rest_press.content_margin_top = 17
+	var rest_press = rest_style.duplicate(); rest_press.border_width_bottom = 0; rest_press.content_margin_top = 15
 	restart_btn.add_theme_stylebox_override("normal", rest_style)
 	restart_btn.add_theme_stylebox_override("hover", rest_hover)
 	restart_btn.add_theme_stylebox_override("pressed", rest_press)
@@ -1016,10 +1035,10 @@ func setup_scoreboard():
 	var vp_rect_sz = get_viewport_rect().size
 	var screen_w = vp_rect_sz.x
 	var screen_h = vp_rect_sz.y
-	var action_btn_w = clampf((screen_w - 64.0) * 0.48, 168.0, 196.0)
-	var action_btn_h = 66.0
-	var action_gap = 18.0
-	var actions_total_w = action_btn_w * 2.0 + action_gap
+	var action_gap = 10.0
+	var action_btn_w = clampf((screen_w - 44.0 - action_gap * 2.0) / 3.0, 118.0, 168.0)
+	var action_btn_h = 62.0
+	var actions_total_w = action_btn_w * 3.0 + action_gap * 2.0
 	var actions_left_x = (screen_w - actions_total_w) / 2.0
 	var actions_y = minf(CENTER.y + ARENA_RADIUS + 185.0, screen_h - 178.0)
 	restart_btn.custom_minimum_size = Vector2(action_btn_w, action_btn_h)
@@ -1030,6 +1049,31 @@ func setup_scoreboard():
 	restart_btn.pressed.connect(func(): Global.play_click(); _on_restart_pressed())
 	ui_layer.add_child(restart_btn)
 
+	# --- YENI DERBI (1-TAP CURATED RANDOM DERBY) BUTONU ---
+	next_derby_btn = Button.new()
+	next_derby_btn.name = "NextDerbyButton"
+	next_derby_btn.text = lbl_next
+	next_derby_btn.add_theme_font_override("font", custom_font)
+	next_derby_btn.add_theme_font_size_override("font_size", 22)
+	next_derby_btn.add_theme_color_override("font_color", Color.WHITE)
+	next_derby_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	next_derby_btn.add_theme_constant_override("outline_size", 3)
+	var next_style = rest_style.duplicate()
+	next_style.bg_color = Color8(20, 162, 102)
+	next_style.border_color = Color8(10, 96, 60)
+	var next_hover = next_style.duplicate(); next_hover.bg_color = Color8(28, 184, 118)
+	var next_press = next_style.duplicate(); next_press.border_width_bottom = 0; next_press.content_margin_top = 15
+	next_derby_btn.add_theme_stylebox_override("normal", next_style)
+	next_derby_btn.add_theme_stylebox_override("hover", next_hover)
+	next_derby_btn.add_theme_stylebox_override("pressed", next_press)
+	next_derby_btn.add_theme_stylebox_override("focus", next_style)
+	next_derby_btn.custom_minimum_size = Vector2(action_btn_w, action_btn_h)
+	next_derby_btn.size = Vector2(action_btn_w, action_btn_h)
+	next_derby_btn.position = Vector2(actions_left_x + action_btn_w + action_gap, actions_y)
+	next_derby_btn.visible = false
+	next_derby_btn.pressed.connect(func(): Global.play_click(); _on_next_derby_pressed())
+	ui_layer.add_child(next_derby_btn)
+
 	# --- PAYLAS (NATIVE SYSTEM SHARE SHEET) BUTONU ---
 	share_btn = Button.new()
 	share_btn.name = "ShareRewardButton"
@@ -1038,10 +1082,10 @@ func setup_scoreboard():
 		share_btn.icon = load("res://share_icon.svg")
 	share_btn.expand_icon = true
 	share_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	share_btn.add_theme_constant_override("icon_max_width", 26)
-	share_btn.add_theme_constant_override("h_separation", 8)
+	share_btn.add_theme_constant_override("icon_max_width", 22)
+	share_btn.add_theme_constant_override("h_separation", 6)
 	share_btn.add_theme_font_override("font", custom_font)
-	share_btn.add_theme_font_size_override("font_size", 26)
+	share_btn.add_theme_font_size_override("font_size", 22)
 	share_btn.add_theme_color_override("font_color", Color.WHITE)
 	share_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
 	share_btn.add_theme_constant_override("outline_size", 3)
@@ -1051,14 +1095,14 @@ func setup_scoreboard():
 	share_style.border_color = active_theme.accent.darkened(0.20)
 	share_style.border_width_left = 2; share_style.border_width_right = 2; share_style.border_width_top = 2
 	var share_hover = share_style.duplicate(); share_hover.bg_color = share_base_col.lightened(0.10)
-	var share_press = share_style.duplicate(); share_press.border_width_bottom = 0; share_press.content_margin_top = 17
+	var share_press = share_style.duplicate(); share_press.border_width_bottom = 0; share_press.content_margin_top = 15
 	share_btn.add_theme_stylebox_override("normal", share_style)
 	share_btn.add_theme_stylebox_override("hover", share_hover)
 	share_btn.add_theme_stylebox_override("pressed", share_press)
 	share_btn.add_theme_stylebox_override("focus", share_style)
 	share_btn.custom_minimum_size = Vector2(action_btn_w, action_btn_h)
 	share_btn.size = Vector2(action_btn_w, action_btn_h)
-	share_btn.position = Vector2(actions_left_x + action_btn_w + action_gap, actions_y)
+	share_btn.position = Vector2(actions_left_x + (action_btn_w + action_gap) * 2.0, actions_y)
 	share_btn.visible = false
 	share_btn.pressed.connect(func(): Global.play_click(); _on_share_pressed())
 	ui_layer.add_child(share_btn)
@@ -1164,6 +1208,214 @@ func setup_scoreboard():
 	var disc_y = max(218.0, CENTER.y - r_mid_gap * 0.93 - pd_size.y * 0.5)
 	penalty_disclaimer_panel.position = Vector2(CENTER.x - pd_size.x * 0.5, disc_y)
 
+	if not Global.is_automation_mode:
+		_build_interactive_match_hud(ui_layer, custom_font, screen_w, screen_h)
+
+func _build_interactive_match_hud(ui_layer: CanvasLayer, custom_font: Font, screen_w: float, screen_h: float):
+	Global.current_prediction = ""
+	hype_charges_left = HYPE_MAX_CHARGES
+	hype_cooldown_timer = 0.0
+	hype_active_timer = 0.0
+	hype_pulse_rings.clear()
+
+	var lang = Global.current_lang
+	var hdr_pred = "KAZANANI TAHMİN ET"
+	var draw_lbl = "BERABERE"
+	var hype_txt = "TARAFTAR GAZI"
+	if lang == "ENG":
+		hdr_pred = "PREDICT WINNER"; draw_lbl = "DRAW"; hype_txt = "CROWD BOOST"
+	elif lang == "ESP":
+		hdr_pred = "PREDICE AL GANADOR"; draw_lbl = "EMPATE"; hype_txt = "IMPULSO AFICIÓN"
+	elif lang == "POR":
+		hdr_pred = "PREVER VENCEDOR"; draw_lbl = "EMPATE"; hype_txt = "IMPULSO TORCIDA"
+	elif lang == "ITA":
+		hdr_pred = "PREVEDI VINCITORE"; draw_lbl = "PAREGGIO"; hype_txt = "SPINTA TIFOSI"
+
+	var next_bonus = 25 + min(Global.prediction_streak, 5) * 15
+	var streak_suffix = ("  •  x" + str(Global.prediction_streak + 1)) if Global.prediction_streak > 0 else ""
+
+	interactive_hud_panel = PanelContainer.new()
+	interactive_hud_panel.name = "InteractiveMatchHud"
+	var ih_sb = StyleBoxFlat.new()
+	var ih_bg = active_theme.bg_bottom.darkened(0.32)
+	ih_bg.a = 0.92
+	ih_sb.bg_color = ih_bg
+	ih_sb.corner_radius_top_left = 18; ih_sb.corner_radius_top_right = 18
+	ih_sb.corner_radius_bottom_left = 18; ih_sb.corner_radius_bottom_right = 18
+	ih_sb.border_width_left = 2; ih_sb.border_width_right = 2
+	ih_sb.border_width_top = 2; ih_sb.border_width_bottom = 4
+	ih_sb.border_color = active_theme.accent.darkened(0.10)
+	ih_sb.shadow_color = Color8(0, 0, 0, 140)
+	ih_sb.shadow_size = 12
+	ih_sb.content_margin_left = 14; ih_sb.content_margin_right = 14
+	ih_sb.content_margin_top = 8; ih_sb.content_margin_bottom = 10
+	interactive_hud_panel.add_theme_stylebox_override("panel", ih_sb)
+
+	var panel_w = clampf(screen_w - 36.0, 320.0, 460.0)
+	interactive_hud_panel.custom_minimum_size = Vector2(panel_w, 0)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 8)
+	interactive_hud_panel.add_child(vbox)
+
+	pred_title_lbl = Label.new()
+	pred_title_lbl.text = "%s (+%d)%s" % [hdr_pred, next_bonus, streak_suffix]
+	pred_title_lbl.add_theme_font_override("font", custom_font)
+	pred_title_lbl.add_theme_font_size_override("font_size", 20)
+	pred_title_lbl.add_theme_color_override("font_color", Color8(255, 226, 110))
+	pred_title_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 200))
+	pred_title_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	pred_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(pred_title_lbl)
+
+	pred_btns_hbox = HBoxContainer.new()
+	pred_btns_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	pred_btns_hbox.add_theme_constant_override("separation", 8)
+	vbox.add_child(pred_btns_hbox)
+
+	var make_pred_btn = func(txt: String, pick_key: String, tint_col: Color) -> Button:
+		var b = Button.new()
+		b.text = txt
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(88, 48)
+		b.add_theme_font_override("font", custom_font)
+		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_color_override("font_color", Color.WHITE)
+		b.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+		b.add_theme_constant_override("outline_size", 3)
+		var st = StyleBoxFlat.new()
+		st.bg_color = tint_col.darkened(0.32)
+		st.corner_radius_top_left = 12; st.corner_radius_top_right = 12
+		st.corner_radius_bottom_left = 12; st.corner_radius_bottom_right = 12
+		st.border_width_left = 2; st.border_width_right = 2
+		st.border_width_top = 2; st.border_width_bottom = 4
+		st.border_color = tint_col.lightened(0.15)
+		st.content_margin_left = 8; st.content_margin_right = 8
+		st.content_margin_top = 6; st.content_margin_bottom = 6
+		var st_hov = st.duplicate(); st_hov.bg_color = tint_col.darkened(0.18)
+		var st_prs = st.duplicate(); st_prs.border_width_bottom = 1; st_prs.content_margin_top = 9
+		b.add_theme_stylebox_override("normal", st)
+		b.add_theme_stylebox_override("hover", st_hov)
+		b.add_theme_stylebox_override("pressed", st_prs)
+		b.add_theme_stylebox_override("focus", st)
+		b.pressed.connect(func(): _on_prediction_selected(pick_key))
+		return b
+
+	pred_home_btn = make_pred_btn.call(ball1.team_short_name, "home", ball1.team_colors[0])
+	pred_draw_btn = make_pred_btn.call(draw_lbl, "draw", active_theme.bg_top.lightened(0.18))
+	pred_away_btn = make_pred_btn.call(ball2.team_short_name, "away", ball2.team_colors[0])
+	pred_btns_hbox.add_child(pred_home_btn)
+	pred_btns_hbox.add_child(pred_draw_btn)
+	pred_btns_hbox.add_child(pred_away_btn)
+
+	pred_locked_lbl = Label.new()
+	pred_locked_lbl.visible = false
+	pred_locked_lbl.add_theme_font_override("font", custom_font)
+	pred_locked_lbl.add_theme_font_size_override("font_size", 21)
+	pred_locked_lbl.add_theme_color_override("font_color", Color8(135, 255, 175))
+	pred_locked_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(pred_locked_lbl)
+
+	hype_btn = Button.new()
+	hype_btn.name = "HypeBoostButton"
+	hype_btn.text = "%s (%d/%d)" % [hype_txt, hype_charges_left, HYPE_MAX_CHARGES]
+	hype_btn.custom_minimum_size = Vector2(210, 48)
+	hype_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	hype_btn.add_theme_font_override("font", custom_font)
+	hype_btn.add_theme_font_size_override("font_size", 22)
+	hype_btn.add_theme_color_override("font_color", Color.WHITE)
+	hype_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 220))
+	hype_btn.add_theme_constant_override("outline_size", 3)
+	var h_sb = StyleBoxFlat.new()
+	h_sb.bg_color = Color8(217, 119, 6)
+	h_sb.corner_radius_top_left = 14; h_sb.corner_radius_top_right = 14
+	h_sb.corner_radius_bottom_left = 14; h_sb.corner_radius_bottom_right = 14
+	h_sb.border_width_left = 2; h_sb.border_width_right = 2
+	h_sb.border_width_top = 2; h_sb.border_width_bottom = 4
+	h_sb.border_color = Color8(251, 191, 36)
+	h_sb.content_margin_left = 18; h_sb.content_margin_right = 18
+	h_sb.content_margin_top = 6; h_sb.content_margin_bottom = 6
+	var h_hov = h_sb.duplicate(); h_hov.bg_color = Color8(234, 138, 18)
+	var h_prs = h_sb.duplicate(); h_prs.border_width_bottom = 1; h_prs.content_margin_top = 9
+	var h_dis = h_sb.duplicate(); h_dis.bg_color = active_theme.bg_bottom.darkened(0.2); h_dis.border_color = Color(1, 1, 1, 0.2)
+	hype_btn.add_theme_stylebox_override("normal", h_sb)
+	hype_btn.add_theme_stylebox_override("hover", h_hov)
+	hype_btn.add_theme_stylebox_override("pressed", h_prs)
+	hype_btn.add_theme_stylebox_override("disabled", h_dis)
+	hype_btn.add_theme_stylebox_override("focus", h_sb)
+	hype_btn.pressed.connect(_on_hype_boost_pressed)
+	vbox.add_child(hype_btn)
+
+	ui_layer.add_child(interactive_hud_panel)
+	interactive_hud_panel.reset_size()
+	var hud_h = maxf(interactive_hud_panel.get_combined_minimum_size().y, 134.0)
+	var hud_y = clampf(CENTER.y + ARENA_RADIUS + 42.0, CENTER.y + ARENA_RADIUS + 20.0, screen_h - hud_h - 134.0)
+	interactive_hud_panel.position = Vector2((screen_w - panel_w) * 0.5, hud_y)
+
+func _on_prediction_selected(pick_key: String):
+	if state == "FULLTIME" or sim_minute >= 35.0:
+		return
+	Global.play_click()
+	Global.current_prediction = pick_key
+	var picked_name = ball1.team_short_name
+	if pick_key == "away":
+		picked_name = ball2.team_short_name
+	elif pick_key == "draw":
+		var d_map = {"TR": "BERABERE", "ENG": "DRAW", "ESP": "EMPATE", "POR": "EMPATE", "ITA": "PAREGGIO"}
+		picked_name = d_map.get(Global.current_lang, "DRAW")
+	var prefix_map = {"TR": "TAHMİNİN", "ENG": "YOUR PICK", "ESP": "TU APUESTA", "POR": "SEU PALPITE", "ITA": "PRONOSTICO"}
+	var streak_txt = ("  •  SERİ x%d" % Global.prediction_streak) if (Global.prediction_streak > 0 and Global.current_lang == "TR") else (("  •  STREAK x%d" % Global.prediction_streak) if Global.prediction_streak > 0 else "")
+	if is_instance_valid(pred_btns_hbox):
+		pred_btns_hbox.visible = false
+	if is_instance_valid(pred_title_lbl):
+		pred_title_lbl.visible = false
+	if is_instance_valid(pred_locked_lbl):
+		pred_locked_lbl.text = "%s: %s%s" % [prefix_map.get(Global.current_lang, "PICK"), picked_name, streak_txt]
+		pred_locked_lbl.visible = true
+
+func _get_hype_base_label() -> String:
+	match Global.current_lang:
+		"ENG": return "CROWD BOOST"
+		"ESP": return "IMPULSO AFICIÓN"
+		"POR": return "IMPULSO TORCIDA"
+		"ITA": return "SPINTA TIFOSI"
+		_: return "TARAFTAR GAZI"
+
+func _refresh_hype_button_state():
+	if not is_instance_valid(hype_btn):
+		return
+	var base_lbl = _get_hype_base_label()
+	if hype_charges_left <= 0:
+		hype_btn.disabled = true
+		hype_btn.text = "%s (0/%d)" % [base_lbl, HYPE_MAX_CHARGES]
+	elif hype_cooldown_timer > 0.0:
+		hype_btn.disabled = true
+		hype_btn.text = "%s (%ds)" % [base_lbl, int(ceil(hype_cooldown_timer))]
+	else:
+		hype_btn.disabled = (state != "FIRST_HALF" and state != "SECOND_HALF")
+		hype_btn.text = "%s (%d/%d)" % [base_lbl, hype_charges_left, HYPE_MAX_CHARGES]
+
+func _on_hype_boost_pressed():
+	if Global.is_automation_mode or hype_charges_left <= 0 or hype_cooldown_timer > 0.0:
+		return
+	if state != "FIRST_HALF" and state != "SECOND_HALF":
+		return
+	hype_charges_left -= 1
+	hype_cooldown_timer = HYPE_COOLDOWN_SEC
+	hype_active_timer = HYPE_DURATION_SEC
+	Global.play_reward_collect()
+	Global.trigger_vibration(90)
+	if Global.shake_enabled:
+		screen_shake_timer = max(screen_shake_timer, 12)
+	for b in [ball1, ball2]:
+		if is_instance_valid(b) and b.velocity.length() > 0.05:
+			var max_spd = b.SPEED * 1.24
+			b.velocity = (b.velocity * 1.14).limit_length(max_spd)
+	hype_pulse_rings.append({"r": ARENA_RADIUS * 0.25, "alpha": 0.90})
+	hype_pulse_rings.append({"r": ARENA_RADIUS * 0.60, "alpha": 0.65})
+	_refresh_hype_button_state()
+
 func _generate_added_time_1() -> int:
 	var r = randf()
 	if r < 0.20: return 0
@@ -1184,150 +1436,23 @@ func _generate_added_time_2() -> int:
 
 
 func _on_restart_pressed():
-	# REPLAY CONFIRMATION POPUP WITH MODERN THEME HARMONIZATION
-	var overlay = ColorRect.new()
-	overlay.color = Color(0, 0, 0, 0.75)
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	
-	var confirm_panel = PanelContainer.new()
-	var cp_style = StyleBoxFlat.new()
-	cp_style.bg_color = active_theme.bg_bottom.darkened(0.15)
-	cp_style.corner_radius_top_left = 22; cp_style.corner_radius_top_right = 22
-	cp_style.corner_radius_bottom_left = 22; cp_style.corner_radius_bottom_right = 22
-	cp_style.border_width_top = 3; cp_style.border_width_bottom = 5
-	cp_style.border_width_left = 3; cp_style.border_width_right = 3
-	cp_style.border_color = active_theme.accent
-	cp_style.shadow_color = Color8(0, 0, 0, 200)
-	cp_style.shadow_size = 35
-	cp_style.content_margin_left = 30; cp_style.content_margin_right = 30
-	cp_style.content_margin_top = 26; cp_style.content_margin_bottom = 26
-	confirm_panel.add_theme_stylebox_override("panel", cp_style)
-	confirm_panel.custom_minimum_size = Vector2(min(get_viewport_rect().size.x * 0.92, 620), 0)
-	
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.add_child(confirm_panel)
-	overlay.add_child(center)
-	
-	if is_instance_valid(main_ui_layer):
-		main_ui_layer.add_child(overlay)
-	else:
-		add_child(overlay)
-	
-	# Pop-in scale bounce animation
-	confirm_panel.pivot_offset = Vector2(min(get_viewport_rect().size.x * 0.92, 620) / 2.0, 160.0)
-	confirm_panel.scale = Vector2(0.85, 0.85)
-	var tw = create_tween()
-	tw.set_ease(Tween.EASE_OUT)
-	tw.set_trans(Tween.TRANS_BACK)
-	tw.tween_property(confirm_panel, "scale", Vector2.ONE, 0.26)
-	
-	var vbox = VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 24)
-	confirm_panel.add_child(vbox)
-	
-	var custom_font = preload("res://Teko-Bold.ttf")
-	
-	# Replay Icon Header with accent halo
-	var ic_rect = TextureRect.new()
-	ic_rect.texture = preload("res://replayicon.svg")
-	ic_rect.custom_minimum_size = Vector2(56, 56)
-	ic_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ic_rect.modulate = active_theme.accent
-	vbox.add_child(ic_rect)
-	
-	var lbl = Label.new()
-	var lang_dict = {
-		"TR": "Aynı maçı tekrar oynatmak istediğinize emin misiniz?",
-		"ENG": "Are you sure you want to replay the exact same match?",
-		"ESP": "¿Estás seguro de que quieres volver a jugar el mismo partido?",
-		"POR": "Tem certeza de que quer jogar a mesma partida?",
-		"ITA": "Sei sicuro di voler rigiocare la stessa partita?"
-	}
-	var ask_str = lang_dict.get(Global.current_lang, lang_dict["TR"])
-	
-	lbl.text = ask_str
-	lbl.add_theme_font_override("font", custom_font)
-	lbl.add_theme_font_size_override("font_size", 34)
-	lbl.add_theme_color_override("font_color", Color.WHITE)
-	lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 180))
-	lbl.add_theme_constant_override("shadow_offset_y", 2)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	vbox.add_child(lbl)
-	
-	var hbox = HBoxContainer.new()
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 20)
-	vbox.add_child(hbox)
-	
-	var no_btn = Button.new()
-	var no_txt = "HAYIR"
-	if Global.current_lang == "ENG": no_txt = "NO"
-	elif Global.current_lang == "ESP": no_txt = "NO"
-	elif Global.current_lang == "POR": no_txt = "NÃO"
-	elif Global.current_lang == "ITA": no_txt = "NO"
-	no_btn.text = no_txt
-	no_btn.add_theme_font_override("font", custom_font)
-	no_btn.add_theme_font_size_override("font_size", 30)
-	no_btn.add_theme_color_override("font_color", Color.WHITE)
-	var n_style = StyleBoxFlat.new()
-	n_style.bg_color = active_theme.bg_top.lightened(0.12)
-	n_style.corner_radius_top_left = 14; n_style.corner_radius_top_right = 14
-	n_style.corner_radius_bottom_left = 14; n_style.corner_radius_bottom_right = 14
-	n_style.border_width_bottom = 4; n_style.border_color = active_theme.bg_bottom.darkened(0.35)
-	n_style.content_margin_top = 10; n_style.content_margin_bottom = 10
-	n_style.content_margin_left = 24; n_style.content_margin_right = 24
-	var n_hov = n_style.duplicate(); n_hov.bg_color = active_theme.bg_top.lightened(0.2)
-	var n_press = n_style.duplicate(); n_press.border_width_bottom = 0; n_press.content_margin_top = 14
-	no_btn.add_theme_stylebox_override("normal", n_style)
-	no_btn.add_theme_stylebox_override("hover", n_hov)
-	no_btn.add_theme_stylebox_override("pressed", n_press)
-	no_btn.add_theme_stylebox_override("focus", n_style)
-	no_btn.custom_minimum_size = Vector2(170, 58)
-	no_btn.pressed.connect(func():
-		Global.play_click()
-		overlay.queue_free()
-	)
-	hbox.add_child(no_btn)
-	
-	var yes_btn = Button.new()
-	var yes_txt = "EVET"
-	if Global.current_lang == "ENG": yes_txt = "YES"
-	elif Global.current_lang == "ESP": yes_txt = "SÍ"
-	elif Global.current_lang == "POR": yes_txt = "SIM"
-	elif Global.current_lang == "ITA": yes_txt = "SÌ"
-	yes_btn.text = yes_txt
-	yes_btn.add_theme_font_override("font", custom_font)
-	yes_btn.add_theme_font_size_override("font_size", 30)
-	yes_btn.add_theme_color_override("font_color", Color.WHITE)
-	var y_style = StyleBoxFlat.new()
-	y_style.bg_color = Color8(34, 197, 94)
-	y_style.corner_radius_top_left = 14; y_style.corner_radius_top_right = 14
-	y_style.corner_radius_bottom_left = 14; y_style.corner_radius_bottom_right = 14
-	y_style.border_width_bottom = 4; y_style.border_color = Color8(20, 130, 60)
-	y_style.content_margin_top = 10; y_style.content_margin_bottom = 10
-	y_style.content_margin_left = 24; y_style.content_margin_right = 24
-	var y_hov = y_style.duplicate(); y_hov.bg_color = Color8(45, 215, 110)
-	var y_press = y_style.duplicate(); y_press.border_width_bottom = 0; y_press.content_margin_top = 14
-	yes_btn.add_theme_stylebox_override("normal", y_style)
-	yes_btn.add_theme_stylebox_override("hover", y_hov)
-	yes_btn.add_theme_stylebox_override("pressed", y_press)
-	yes_btn.add_theme_stylebox_override("focus", y_style)
-	yes_btn.custom_minimum_size = Vector2(170, 58)
-	yes_btn.pressed.connect(func():
-		Global.play_click()
-		overlay.queue_free()
-		Global.check_daily_reset()
-		if not Global.has_match_right() or not Global.consume_match_right():
-			Global.change_scene_with_loading("res://main_menu.tscn")
-			return
-		_reset_match_for_replay()
-	)
-	hbox.add_child(yes_btn)
+	# Zero-friction 1-tap instant rematch (no blocking confirmation modal)
+	Global.check_daily_reset()
+	if not Global.has_match_right() or not Global.consume_match_right():
+		Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	_reset_match_for_replay()
+
+func _on_next_derby_pressed():
+	Global.check_daily_reset()
+	if not Global.has_match_right() or not Global.consume_match_right():
+		Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	var derby = Global.pick_next_hot_derby()
+	Global.home_team_name = str(derby.get("home", Global.home_team_name))
+	Global.away_team_name = str(derby.get("away", Global.away_team_name))
+	Global.save_progression()
+	Global.change_scene_with_loading("res://pitch.tscn")
 
 func _reset_match_for_replay():
 	# Reset states
@@ -1379,10 +1504,30 @@ func _reset_match_for_replay():
 	start_delay_timer = int(0.5 * FPS_TARGET)
 	update_card_ui()
 	restart_btn.visible = false
+	if is_instance_valid(next_derby_btn):
+		next_derby_btn.visible = false
 	if is_instance_valid(share_btn):
 		share_btn.visible = false
 	if is_instance_valid(share_badge_panel):
 		share_badge_panel.visible = false
+	Global.current_prediction = ""
+	hype_charges_left = HYPE_MAX_CHARGES
+	hype_cooldown_timer = 0.0
+	hype_active_timer = 0.0
+	hype_pulse_rings.clear()
+	if is_instance_valid(interactive_hud_panel):
+		interactive_hud_panel.visible = true
+		if is_instance_valid(pred_title_lbl):
+			pred_title_lbl.visible = true
+			var next_bonus = 25 + min(Global.prediction_streak, 5) * 15
+			var hdr_map = {"TR": "KAZANANI TAHMİN ET", "ENG": "PREDICT WINNER", "ESP": "PREDICE AL GANADOR", "POR": "PREVER VENCEDOR", "ITA": "PREVEDI VINCITORE"}
+			var streak_s = ("  •  x" + str(Global.prediction_streak + 1)) if Global.prediction_streak > 0 else ""
+			pred_title_lbl.text = "%s (+%d)%s" % [hdr_map.get(Global.current_lang, "PREDICT WINNER"), next_bonus, streak_s]
+		if is_instance_valid(pred_btns_hbox):
+			pred_btns_hbox.visible = true
+		if is_instance_valid(pred_locked_lbl):
+			pred_locked_lbl.visible = false
+		_refresh_hype_button_state()
 	pending_share_reward = false
 	share_left_app = false
 	post_match_reward_shown = false
@@ -1583,6 +1728,17 @@ func _physics_process(delta):
 			elif penalty_scheduled_this_half and not penalty_used_this_half and goal_cooldown_timer <= 0.0 and sim_minute >= penalty_trigger_minute:
 				_start_penalty_bonus()
 			
+			if not Global.is_automation_mode:
+				if hype_cooldown_timer > 0.0:
+					hype_cooldown_timer = max(0.0, hype_cooldown_timer - delta)
+				if hype_active_timer > 0.0:
+					hype_active_timer = max(0.0, hype_active_timer - delta)
+				if sim_minute >= 35.0 and Global.current_prediction == "" and is_instance_valid(pred_btns_hbox) and pred_btns_hbox.visible:
+					pred_btns_hbox.visible = false
+					if is_instance_valid(pred_title_lbl):
+						pred_title_lbl.visible = false
+				_refresh_hype_button_state()
+
 			if sim_minute >= half_offset + 45:
 				display_added_time = true
 				var added_t = added_time_1 if state == "FIRST_HALF" else added_time_2
@@ -1661,7 +1817,16 @@ func _physics_process(delta):
 			if Global.favorite_team != "":
 				Global.maybe_auto_sync_leaderboard(true)
 			if not Global.is_automation_mode:
+				if is_instance_valid(interactive_hud_panel):
+					interactive_hud_panel.visible = false
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
+				var pred_res = Global.evaluate_match_prediction(score1, score2)
+				if bool(pred_res.get("picked", false)):
+					pending_match_reward["pred_picked"] = true
+					pending_match_reward["pred_won"] = bool(pred_res.get("won", false))
+					pending_match_reward["pred_streak"] = int(pred_res.get("streak", 0))
+					pending_match_reward["pred_coins"] = int(pred_res.get("bonus_coins", 0))
+					pending_match_reward["total"] = int(pending_match_reward.get("total", 0)) + int(pred_res.get("bonus_coins", 0))
 				post_match_reward_shown = false
 					
 		if not Global.is_automation_mode and not post_match_reward_shown and not pending_match_reward.is_empty() and end_match_timer > int(0.85 * FPS_TARGET):
@@ -1670,6 +1835,8 @@ func _physics_process(delta):
 
 		if end_match_timer > 2.0 * FPS_TARGET and not restart_btn.visible:
 			restart_btn.visible = true
+			if not Global.is_automation_mode and is_instance_valid(next_derby_btn):
+				next_derby_btn.visible = true
 			if not Global.is_automation_mode and is_instance_valid(share_btn):
 				share_btn.visible = true
 				_refresh_share_badge()
@@ -1733,6 +1900,13 @@ func _physics_process(delta):
 			p.pos += p.vel
 			p.life -= 1.0
 			if p.life <= 0: particles.remove_at(i)
+
+		for i in range(hype_pulse_rings.size() - 1, -1, -1):
+			var ring = hype_pulse_rings[i]
+			ring["r"] = float(ring["r"]) + 8.5
+			ring["alpha"] = float(ring["alpha"]) - 0.035
+			if float(ring["alpha"]) <= 0.0 or float(ring["r"]) > ARENA_RADIUS + 80.0:
+				hype_pulse_rings.remove_at(i)
 			
 	queue_redraw()
 	ball1.queue_redraw()
@@ -1958,6 +2132,9 @@ func _draw():
 		if p.life < p.fade_start: alpha = p.life / p.fade_start
 		var c = p.color; c.a = alpha
 		draw_circle(p.pos, p.radius, c)
+
+	for ring in hype_pulse_rings:
+		draw_arc(CENTER, float(ring["r"]), 0.0, TAU, 72, Color(1.0, 0.82, 0.22, clampf(float(ring["alpha"]), 0.0, 1.0)), 4.5, true)
 	
 func trigger_popup(msg: String, color: Color = Color.WHITE, outline_col: Color = Color.BLACK):
 	event_lbl.text = msg
@@ -2226,6 +2403,16 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	if bool(reward_data.get("fav_win", false)):
 		var f_coins = int(reward_data.get("fav_coins", 10))
 		rows_data.append({"label": lbl_fav, "coins": f_coins, "color": Color8(255, 225, 95)})
+
+	if bool(reward_data.get("pred_picked", false)) and bool(reward_data.get("pred_won", false)):
+		var p_coins = int(reward_data.get("pred_coins", 25))
+		var p_streak = int(reward_data.get("pred_streak", 1))
+		var p_lbl = "Tahmin Bonusu (Seri x%d)" % p_streak
+		if lang == "ENG": p_lbl = "Prediction Bonus (Streak x%d)" % p_streak
+		elif lang == "ESP": p_lbl = "Bono Pronóstico (Racha x%d)" % p_streak
+		elif lang == "POR": p_lbl = "Bónus Palpite (Série x%d)" % p_streak
+		elif lang == "ITA": p_lbl = "Bonus Pronostico (Serie x%d)" % p_streak
+		rows_data.append({"label": p_lbl, "coins": p_coins, "color": Color8(255, 200, 65)})
 
 	var total_c = int(reward_data.get("total", base_c))
 
