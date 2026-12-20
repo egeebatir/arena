@@ -1,17 +1,17 @@
 {
-  "home_team": "FENER FK",
-  "away_team": "KASIMPAŞA SK",
+  "home_team": "ARSENAL SC",
+  "away_team": "MANCHESTER U.",
   "home_stars": [
-    "Youssef En-Nesyri",
-    "Allan Saint-Maximin",
-    "Sofyan Amrabat"
+    "Bukayo Saka",
+    "Martin Odegaard",
+    "Kai Havertz"
   ],
   "away_stars": [
-    "Nuno da Costa",
-    "Haris Hajradinovic",
-    "Mortadha Ben Ouanes"
+    "Bruno Fernandes",
+    "Marcus Rashford",
+    "Alejandro Garnacho"
   ],
   "mode": "regular",
   "max_seconds": 65.0,
-  "lang": "TR"
+  "lang": "ENG"
 }

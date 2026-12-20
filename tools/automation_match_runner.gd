@@ -130,10 +130,10 @@ func _process(delta: float):
 				pitch_inst.state = "FULLTIME"
 				pitch_inst.end_match_timer = 0
 
-	# Natural Fulltime Check: Record from start to full time + 2.2s post-match screen
+	# Natural Fulltime Check: End immediately right after the final whistle blows
 	if pitch_inst.state == "FULLTIME":
-		if pitch_inst.end_match_timer >= 2.2 * pitch_inst.FPS_TARGET:
-			_finish_match("Match ended normally at Full Time.")
+		if pitch_inst.end_match_timer >= 0.35 * pitch_inst.FPS_TARGET:
+			_finish_match("Match ended immediately at Full Time whistle.")
 			return
 
 
