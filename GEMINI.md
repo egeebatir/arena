@@ -51,7 +51,7 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
 - **Central Blackboard:** Always consult and maintain `COUNCIL_BOARD.md` (at repo root `futbol/COUNCIL_BOARD.md` or `c:\Users\egebatir\Documents\COUNCIL_BOARD.md`) for live task statuses, milestones, and active roadmaps.
 - **Context Window Conservation:** Delegate heavy implementation, research, and test runs to subagents defined in `.agents/council/` using the `multi-agent-council` skill. Keep the main conversation clean and focused on user decisions.
 - **Adversarial QA Gatekeeper:** Never mark a task complete or push a release without verification from the `adversarial_qa` role (`python tests/test_backend_logic.py`, syntax checks, 5-language cross-checks).
-- **Safe Push Protocol:** Never run git push or publish releases without explicit user confirmation.
+- **Git Push Policy (Updated 2026-12-21):** Within the `futbol` ecosystem (`futbol`, `futbol_automation`, `bolgol-live-youtube`, `bolgol-live-tiktok`, `webfutbol`), explicit user approval is NO LONGER required for `git commit & push` as long as version control hygiene and clear commit notes are maintained. (FTP deploys, Play Store releases, live YouTube uploads `dry_run=False`, and AdMob Dec 28 unlock STILL require explicit user approval.)
 
 # Video Automation & YouTube Publishing Standards
 
