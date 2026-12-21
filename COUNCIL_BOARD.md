@@ -642,9 +642,9 @@
   - `python tests/test_3month_fixtures.py` (`9/9 OK`), `python tests/test_pipeline.py` (`8/8 OK`), `python tests/test_dynamic_metadata.py` (`ALL PASS`).
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-20T20:33:03Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-21T18:17:15Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
-- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 8 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (1), futbol_automation (41), bolgol-live-youtube (21), bolgol-live-tiktok (21), webfutbol (3). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 7 gün.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (4), futbol_automation (40), bolgol-live-youtube (2). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->
