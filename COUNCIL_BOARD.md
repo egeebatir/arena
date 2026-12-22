@@ -641,10 +641,20 @@
   - `output/final/devlog_ep01_publish_report.json` ve `output/experiment_log.json` tüm canlı linklerle güncellendi.
   - `python tests/test_3month_fixtures.py` (`9/9 OK`), `python tests/test_pipeline.py` (`8/8 OK`), `python tests/test_dynamic_metadata.py` (`ALL PASS`).
 
+### 2026-12-22 - Kış Arası 4-Sütunlu İçerik Motoru, PC Özel Karşılaşmalar & Kalıcı Hatırlatmalar
+- **Godot (utbol):** Global.gd (custom_fighters, ARENA_THEMES 7 arena, load_external_texture), all.gd, pitch.gd (StaticPitch + ArenaAmbientFX + FULLTIME izolasyonu) ve main_menu.gd içinde kalıcı **ÖZEL KARŞILAŞMALAR (PC)** kategorisi (custom_vs_catalog.json + historic_matches_catalog.json otomatik yükler). Tüm testler + 120 kare headless Godot %100 PASS.
+- **Otomasyon (utbol_automation):** 7 canlı hata giderildi, 5-aşamalı qa_loop_runner.py kuruldu, 5 kalıcı subagent eğitildi, olgol-live-youtube eşitlendi (e343cbe), santa_raw.png Nano Banana ile yükseltildi.
+- **KALICI HATIRLATMALAR (ASLA UNUTMA):**
+  1. **Nano Banana Yükseltmesi:** Kapasite açıldığında grinch_raw.png, 	ea_raw.png, coffee_raw.png görsellerini Nano Banana ile üretip generate_custom_fighter_assets.py çalıştır (santa_raw.png tamamlandı).
+  2. **4-5 Ocak 2027 Türkiye Süper Kupası:** TFF resmi yarı final eşleşmeleri açıklandığında config/fixtures.json kuyruğuna ekle.
+  3. **Noel Baba vs Grinch Performans Kuralı:** YouTube TR (@EB_Studyoo) performansı ortalama üstü gelirse TR sürümünü Instagram (@eb_studyo) ve TikTok (@eb_studyo) hesaplarında paylaş.
+  4. **Pilot 3 (İçerik Üretici Kiti - creator_tool_1):** Şimdilik paylaşılmayacak; akış ve görselleri ayrı bir oturumda yeniden tasarlanıp editlenecek.
+  5. **Mobil AAB & Creator Mode:** Şu an yeni AAB yayınlanmıyor; kayıt özellikleri mobil sürüme şimdilik eklenmeyecek, ileride kullanıcıya hatırlatılacak.
+
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-22T14:43:49Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-22T17:40:59Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 6 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (5), futbol_automation (27), bolgol-live-youtube (3). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (3), futbol_automation (18). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->

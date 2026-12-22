@@ -1636,6 +1636,29 @@ func _ready():
 	list_shifter_vbox.add_child(start_btn)
 	ui_labels.append({"node": start_lbl, "key": "START_MATCH", "type": "label"})
 	start_match_btn = start_btn
+
+	# Permanent PC-only Special Clashes category (auto-loads custom_vs_catalog.json & historic_matches_catalog.json)
+	if OS.get_name() in ["Windows", "macOS", "Linux"]:
+		var special_btn = Button.new()
+		special_btn.text = "ÖZEL KARŞILAŞMALAR (PC)" if Global.current_lang == "TR" else "SPECIAL CLASHES (PC)"
+		special_btn.custom_minimum_size = Vector2(280, 48)
+		special_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		special_btn.add_theme_font_override("font", custom_font)
+		special_btn.add_theme_font_size_override("font_size", 24)
+		var sp_style = StyleBoxFlat.new()
+		sp_style.bg_color = active_theme.bg_bottom.darkened(0.18)
+		sp_style.border_color = active_theme.accent
+		sp_style.set_border_width_all(2)
+		sp_style.set_corner_radius_all(12)
+		sp_style.content_margin_left = 18
+		sp_style.content_margin_right = 18
+		special_btn.add_theme_stylebox_override("normal", sp_style)
+		var sp_hover = sp_style.duplicate()
+		sp_hover.bg_color = active_theme.bg_bottom.lightened(0.08)
+		special_btn.add_theme_stylebox_override("hover", sp_hover)
+		special_btn.add_theme_stylebox_override("pressed", sp_hover)
+		special_btn.pressed.connect(_show_pc_special_clashes_modal)
+		list_shifter_vbox.add_child(special_btn)
 	
 	var post_start_spacer = Control.new()
 	post_start_spacer.custom_minimum_size = Vector2(0, 26 if is_tablet else 34)
@@ -5462,6 +5485,7 @@ func _update_start_button_display():
 			match_fee_lbl.text = cost_txt
 
 func _on_start_match():
+	Global.clear_custom_fighters()
 	if Global.home_team_name == Global.away_team_name:
 		Global.play_ui_error()
 		_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("SAME_TEAM_WARN", "Aynı iki takım karşı karşıya getirilemez!"))
@@ -5481,6 +5505,170 @@ func _on_start_match():
 	menu_banner_ad_id = ""
 	_set_house_ad_visible(false)
 	Global.change_scene_with_loading("res://pitch.tscn")
+
+func _launch_pc_custom_vs(entry: Dictionary, fighters_dir: String) -> void:
+	Global.clear_custom_fighters()
+	var is_en = (Global.current_lang == "ENG")
+	var h_cfg: Dictionary = entry.get("home_custom", {}).duplicate(true)
+	var a_cfg: Dictionary = entry.get("away_custom", {}).duplicate(true)
+	var h_key = str(h_cfg.get("key", "CUSTOM_HOME"))
+	var a_key = str(a_cfg.get("key", "CUSTOM_AWAY"))
+	h_cfg["icon_path"] = (fighters_dir.rstrip("/") + "/" + str(h_cfg.get("icon_file", ""))).replace("\\", "/")
+	a_cfg["icon_path"] = (fighters_dir.rstrip("/") + "/" + str(a_cfg.get("icon_file", ""))).replace("\\", "/")
+	Global.register_custom_fighter(h_key, h_cfg)
+	Global.register_custom_fighter(a_key, a_cfg)
+	Global.home_team_name = h_key
+	Global.away_team_name = a_key
+	Global.active_arena_preset = str(entry.get("arena_preset", ""))
+	if typeof(entry.get("arena_meta")) == TYPE_DICTIONARY:
+		Global.active_arena_meta = entry.get("arena_meta").duplicate(true)
+	if typeof(entry.get("goal_callout")) == TYPE_DICTIONARY:
+		Global.custom_goal_callout = entry.get("goal_callout").duplicate(true)
+	var h_moves = entry.get("moves_en" if is_en else "moves_tr", [])
+	var a_moves = entry.get("away_moves_en" if is_en else "away_moves_tr", [])
+	var hd = {}
+	for i in range(h_moves.size()):
+		hd["p" + str(i + 1)] = str(h_moves[i])
+	Global.custom_player_names[h_key] = hd
+	var ad = {}
+	for i in range(a_moves.size()):
+		ad["p" + str(i + 1)] = str(a_moves[i])
+	Global.custom_player_names[a_key] = ad
+	Global.match_duration = int(entry.get("duration_mode", 0))
+	if is_instance_valid(Global.bg_music_player):
+		Global.bg_music_player.stop()
+	Global.remove_all_banners()
+	Global.change_scene_with_loading("res://pitch.tscn")
+
+func _launch_pc_historic_match(entry: Dictionary) -> void:
+	Global.clear_custom_fighters()
+	var h_key = str(entry.get("home_key", "AC MILANO"))
+	var a_key = str(entry.get("away_key", "LIVERPOOL SC"))
+	Global.home_team_name = h_key
+	Global.away_team_name = a_key
+	Global.active_arena_preset = "retro_vintage"
+	Global.active_arena_meta = {"year_label": str(entry.get("year_label", "2005")), "hide_bottom_crowd": false}
+	var h_stars = entry.get("home_stars", [])
+	var a_stars = entry.get("away_stars", [])
+	var hd = {}
+	for i in range(h_stars.size()):
+		hd["p" + str(i + 1)] = str(h_stars[i])
+	Global.custom_player_names[h_key] = hd
+	var ad = {}
+	for i in range(a_stars.size()):
+		ad["p" + str(i + 1)] = str(a_stars[i])
+	Global.custom_player_names[a_key] = ad
+	Global.match_duration = 1
+	if is_instance_valid(Global.bg_music_player):
+		Global.bg_music_player.stop()
+	Global.remove_all_banners()
+	Global.change_scene_with_loading("res://pitch.tscn")
+
+func _show_pc_special_clashes_modal() -> void:
+	Global.play_click()
+	var overlay = ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.86)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 95
+	add_child(overlay)
+
+	var panel = PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(460, 660)
+	panel.offset_left = -230
+	panel.offset_right = 230
+	panel.offset_top = -330
+	panel.offset_bottom = 330
+	var pstyle = StyleBoxFlat.new()
+	pstyle.bg_color = active_theme.bg_bottom.darkened(0.22)
+	pstyle.border_color = active_theme.accent
+	pstyle.set_border_width_all(3)
+	pstyle.set_corner_radius_all(18)
+	pstyle.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", pstyle)
+	overlay.add_child(panel)
+
+	var root_v = VBoxContainer.new()
+	root_v.add_theme_constant_override("separation", 12)
+	panel.add_child(root_v)
+
+	var hdr = HBoxContainer.new()
+	var title_lbl = Label.new()
+	title_lbl.text = "ÖZEL KARŞILAŞMALAR & TARİHİ MAÇLAR" if Global.current_lang == "TR" else "SPECIAL CLASHES & HISTORIC"
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.add_theme_font_override("font", custom_font)
+	title_lbl.add_theme_font_size_override("font_size", 28)
+	hdr.add_child(title_lbl)
+	var close_btn = Button.new()
+	close_btn.text = "X"
+	close_btn.custom_minimum_size = Vector2(48, 48)
+	close_btn.pressed.connect(func(): Global.play_click(); overlay.queue_free())
+	hdr.add_child(close_btn)
+	root_v.add_child(hdr)
+
+	var sc = ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	root_v.add_child(sc)
+
+	var list_v = VBoxContainer.new()
+	list_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_v.add_theme_constant_override("separation", 8)
+	sc.add_child(list_v)
+
+	var auto_root = "c:/Users/egebatir/Documents/futbol_automation"
+	var cvs_path = auto_root + "/config/custom_vs_catalog.json"
+	if FileAccess.file_exists(cvs_path):
+		var f = FileAccess.open(cvs_path, FileAccess.READ)
+		var parsed = JSON.parse_string(f.get_as_text())
+		f.close()
+		if typeof(parsed) == TYPE_DICTIONARY and typeof(parsed.get("matchups")) == TYPE_DICTIONARY:
+			var fdir = auto_root + "/" + str(parsed.get("fighters_dir", "assets/custom_fighters"))
+			var sec1 = Label.new()
+			sec1.text = "ÖZEL TOP & ARENA KAPIŞMALARI" if Global.current_lang == "TR" else "CUSTOM BALL & ARENA BATTLES"
+			sec1.add_theme_font_override("font", custom_font)
+			sec1.add_theme_font_size_override("font_size", 22)
+			sec1.add_theme_color_override("font_color", active_theme.accent)
+			list_v.add_child(sec1)
+			for mid in parsed["matchups"].keys():
+				var e: Dictionary = parsed["matchups"][mid]
+				var hc = e.get("home_custom", {})
+				var ac = e.get("away_custom", {})
+				var lk = "ENG" if Global.current_lang == "ENG" else "TR"
+				var hn = str(hc.get("display_name", {}).get(lk, mid))
+				var an = str(ac.get("display_name", {}).get(lk, ""))
+				var btn = Button.new()
+				btn.text = hn + " vs " + an + "  [" + str(e.get("arena_preset", "")) + "]"
+				btn.custom_minimum_size = Vector2(0, 50)
+				btn.add_theme_font_override("font", custom_font)
+				btn.add_theme_font_size_override("font_size", 22)
+				btn.pressed.connect(func(): overlay.queue_free(); _launch_pc_custom_vs(e, fdir))
+				list_v.add_child(btn)
+
+	var hist_path = auto_root + "/config/historic_matches_catalog.json"
+	if FileAccess.file_exists(hist_path):
+		var hf = FileAccess.open(hist_path, FileAccess.READ)
+		var hparsed = JSON.parse_string(hf.get_as_text())
+		hf.close()
+		if typeof(hparsed) == TYPE_DICTIONARY and typeof(hparsed.get("matches")) == TYPE_DICTIONARY:
+			var sec2 = Label.new()
+			sec2.text = "TARİHİ EFSANE MAÇLAR (RETRO)" if Global.current_lang == "TR" else "HISTORIC CLASSICS (RETRO)"
+			sec2.add_theme_font_override("font", custom_font)
+			sec2.add_theme_font_size_override("font_size", 22)
+			sec2.add_theme_color_override("font_color", active_theme.accent)
+			list_v.add_child(sec2)
+			for hid in hparsed["matches"].keys():
+				var he: Dictionary = hparsed["matches"][hid]
+				var lk2 = "en" if Global.current_lang == "ENG" else "tr"
+				var hbtn = Button.new()
+				hbtn.text = str(he.get("year_label", "")) + " | " + str(he.get("home_name_" + lk2, "")) + " vs " + str(he.get("away_name_" + lk2, ""))
+				hbtn.custom_minimum_size = Vector2(0, 50)
+				hbtn.add_theme_font_override("font", custom_font)
+				hbtn.add_theme_font_size_override("font_size", 22)
+				hbtn.pressed.connect(func(): overlay.queue_free(); _launch_pc_historic_match(he))
+				list_v.add_child(hbtn)
 
 func _show_insufficient_tokens_dialog():
 	Global.play_click()
