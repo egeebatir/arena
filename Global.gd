@@ -1716,6 +1716,154 @@ var THEMES = {
 	}
 }
 
+# --- RUNTIME-ONLY CUSTOM VS FIGHTERS & PROCEDURAL ARENA PRESETS (ZERO APK BLOAT) ---
+var custom_fighters: Dictionary = {}
+var active_arena_preset: String = ""
+var active_arena_meta: Dictionary = {}
+var custom_goal_callout: Dictionary = {}
+var _custom_texture_cache: Dictionary = {}
+
+const ARENA_THEMES = {
+	"north_pole_ice": {
+		"bg_top": Color8(12, 42, 78), "bg_bottom": Color8(6, 20, 42),
+		"pitch_1": Color8(192, 234, 248), "pitch_2": Color8(216, 246, 255),
+		"panel": Color8(10, 28, 52, 238), "accent": Color8(239, 68, 68),
+		"line_color": Color8(255, 255, 255), "rim_color": Color8(220, 38, 38),
+		"net_color": Color8(224, 247, 255), "post_color": Color8(248, 250, 252)
+	},
+	"volcano_lava": {
+		"bg_top": Color8(48, 18, 14), "bg_bottom": Color8(18, 8, 8),
+		"pitch_1": Color8(36, 24, 26), "pitch_2": Color8(48, 30, 30),
+		"panel": Color8(28, 12, 12, 238), "accent": Color8(255, 122, 0),
+		"line_color": Color8(255, 148, 42), "rim_color": Color8(255, 94, 0),
+		"net_color": Color8(255, 204, 150), "post_color": Color8(255, 224, 130)
+	},
+	"volcano_glacier_split": {
+		"bg_top": Color8(22, 34, 58), "bg_bottom": Color8(24, 12, 16),
+		"pitch_1": Color8(42, 34, 42), "pitch_2": Color8(190, 234, 250),
+		"panel": Color8(16, 20, 34, 238), "accent": Color8(56, 189, 248),
+		"line_color": Color8(248, 250, 252), "rim_color": Color8(255, 122, 0),
+		"net_color": Color8(226, 242, 255), "post_color": Color8(255, 255, 255)
+	},
+	"cyber_neon": {
+		"bg_top": Color8(18, 12, 48), "bg_bottom": Color8(6, 5, 20),
+		"pitch_1": Color8(14, 18, 46), "pitch_2": Color8(20, 26, 62),
+		"panel": Color8(12, 10, 32, 240), "accent": Color8(0, 240, 255),
+		"line_color": Color8(0, 240, 255), "rim_color": Color8(255, 42, 133),
+		"net_color": Color8(165, 243, 252), "post_color": Color8(255, 90, 175)
+	},
+	"retro_vintage": {
+		"bg_top": Color8(36, 32, 22), "bg_bottom": Color8(14, 26, 18),
+		"pitch_1": Color8(36, 92, 44), "pitch_2": Color8(48, 112, 56),
+		"panel": Color8(24, 22, 16, 238), "accent": Color8(242, 206, 120),
+		"line_color": Color8(246, 236, 210), "rim_color": Color8(242, 230, 201),
+		"net_color": Color8(236, 228, 210), "post_color": Color8(246, 236, 210)
+	},
+	"new_year_2027": {
+		"bg_top": Color8(14, 22, 62), "bg_bottom": Color8(6, 10, 28),
+		"pitch_1": Color8(14, 24, 58), "pitch_2": Color8(22, 36, 80),
+		"panel": Color8(10, 16, 42, 240), "accent": Color8(245, 197, 66),
+		"line_color": Color8(245, 197, 66), "rim_color": Color8(255, 228, 130),
+		"net_color": Color8(255, 240, 190), "post_color": Color8(245, 197, 66)
+	},
+	"boxing_ring": {
+		"bg_top": Color8(38, 18, 24), "bg_bottom": Color8(16, 10, 14),
+		"pitch_1": Color8(34, 42, 58), "pitch_2": Color8(42, 50, 68),
+		"panel": Color8(24, 14, 18, 240), "accent": Color8(245, 183, 0),
+		"line_color": Color8(245, 183, 0), "rim_color": Color8(217, 30, 54),
+		"net_color": Color8(240, 240, 245), "post_color": Color8(245, 183, 0)
+	}
+}
+
+func clear_custom_fighters() -> void:
+	custom_fighters.clear()
+	_custom_texture_cache.clear()
+	active_arena_preset = ""
+	active_arena_meta.clear()
+	custom_goal_callout.clear()
+
+func has_custom_fighters() -> bool:
+	return not custom_fighters.is_empty()
+
+func _parse_color_item(val, fallback: Color) -> Color:
+	if val is Color:
+		return val
+	if val is String and val.strip_edges() != "":
+		var s = val.strip_edges()
+		if Color.html_is_valid(s):
+			return Color.html(s)
+	return fallback
+
+func register_custom_fighter(fighter_key: String, cfg: Dictionary) -> void:
+	if fighter_key.strip_edges() == "":
+		return
+	var raw_cols = cfg.get("colors", ["#FFFFFF", "#1E293B"])
+	var c1 = Color.WHITE
+	var c2 = Color8(30, 41, 59)
+	if raw_cols is Array and raw_cols.size() >= 1:
+		c1 = _parse_color_item(raw_cols[0], c1)
+	if raw_cols is Array and raw_cols.size() >= 2:
+		c2 = _parse_color_item(raw_cols[1], c2)
+	var icon_p = str(cfg.get("icon_path", "")).replace("\\", "/").strip_edges()
+	var hat_p = str(cfg.get("hat_path", "")).replace("\\", "/").strip_edges()
+	var disp = cfg.get("display_name", fighter_key)
+	custom_fighters[fighter_key] = {
+		"colors": [c1, c2],
+		"short": str(cfg.get("short", fighter_key.left(4).to_upper())),
+		"display_name": disp,
+		"icon_path": icon_p,
+		"portrait_mode": str(cfg.get("portrait_mode", "full_circle")),
+		"ball_skin": str(cfg.get("ball_skin", "default")),
+		"hat_id": str(cfg.get("hat_id", "none")),
+		"hat_path": hat_p,
+		"type": "custom"
+	}
+
+func get_team_data(team_name: String) -> Dictionary:
+	if custom_fighters.has(team_name):
+		return custom_fighters[team_name]
+	return TEAMS.get(team_name, {})
+
+func load_external_texture(file_path: String, circle_clip: bool = false) -> Texture2D:
+	var norm_path = file_path.replace("\\", "/").strip_edges()
+	if norm_path == "":
+		return null
+	var cache_key = norm_path + ("#circ" if circle_clip else "")
+	if _custom_texture_cache.has(cache_key):
+		return _custom_texture_cache[cache_key]
+	if not FileAccess.file_exists(norm_path):
+		print("[CustomVS] External image missing: ", norm_path)
+		return null
+	var img = Image.load_from_file(norm_path)
+	if img == null or img.is_empty():
+		print("[CustomVS] Failed to decode image: ", norm_path)
+		return null
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	if circle_clip:
+		var w = img.get_width()
+		var h = img.get_height()
+		var cx = (w - 1) * 0.5
+		var cy = (h - 1) * 0.5
+		var max_r = min(w, h) * 0.495
+		for y in range(h):
+			for x in range(w):
+				var dx = x - cx
+				var dy = y - cy
+				var dist = sqrt(dx * dx + dy * dy)
+				if dist > max_r:
+					var col = img.get_pixel(x, y)
+					col.a = 0.0
+					img.set_pixel(x, y, col)
+				elif dist > max_r - 2.5:
+					var edge_a = clamp((max_r - dist) / 2.5, 0.0, 1.0)
+					var col = img.get_pixel(x, y)
+					col.a *= edge_a
+					img.set_pixel(x, y, col)
+	var tex = ImageTexture.create_from_image(img)
+	_custom_texture_cache[cache_key] = tex
+	return tex
+
 const LEAGUES = {
 	"NATIONAL": {
 		"id": "NATIONAL",
@@ -2156,12 +2304,25 @@ func get_team_display_name(team_key: String, lang: String = "") -> String:
 	if team_key == "":
 		return ""
 	var target_lang = lang if lang != "" else current_lang
+	if custom_fighters.has(team_key):
+		var cf = custom_fighters[team_key]
+		var disp = cf.get("display_name", team_key)
+		if typeof(disp) == TYPE_DICTIONARY:
+			return str(disp.get(target_lang, disp.get("ENG", disp.get("TR", team_key))))
+		return str(disp)
 	if NATIONAL_NAMES.has(team_key):
 		var names_dict: Dictionary = NATIONAL_NAMES[team_key]
 		return String(names_dict.get(target_lang, names_dict.get("ENG", team_key)))
 	return team_key
 
 func get_team_badge_texture(team_name: String) -> Texture2D:
+	if custom_fighters.has(team_name):
+		var cf = custom_fighters[team_name]
+		var ip = str(cf.get("icon_path", ""))
+		if ip != "":
+			var clip_circle = str(cf.get("portrait_mode", "full_circle")) == "full_circle"
+			return load_external_texture(ip, clip_circle)
+		return null
 	if TEAM_BADGES.has(team_name):
 		return TEAM_BADGES[team_name]
 	if not TEAMS.has(team_name):
@@ -2194,6 +2355,8 @@ func get_team_badge_texture(team_name: String) -> Texture2D:
 	return null
 
 func get_team_logo(team_name: String) -> Texture2D:
+	if custom_fighters.has(team_name):
+		return null
 	if TEAM_LOGOS.has(team_name):
 		return TEAM_LOGOS[team_name]
 	if not TEAMS.has(team_name):

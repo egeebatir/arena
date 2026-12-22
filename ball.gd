@@ -18,6 +18,9 @@ var badge_texture: Texture2D  # Mascot badge drawn on top of ball
 var hat_texture: Texture2D    # Crown cosmetic worn by favorite team
 var is_favorite_team: bool = false
 var ball_skin: String = ""
+var portrait_mode: String = "badge"
+var custom_hat_id: String = ""
+var custom_hat_path: String = ""
 
 var velocity = Vector2.ZERO
 var mass = 1.0
@@ -36,20 +39,30 @@ var history = []
 func init_ball(team_name: String, center_pos: Vector2, _r_limit: float, avoid_pos: Vector2 = Vector2(-9999, -9999)):
 	ARENA_CENTER = center_pos
 	current_team_name = team_name # Save the team name so it doesn't default to GS
-	team_colors = Global.TEAMS[team_name]["colors"]
-	team_short_name = Global.TEAMS[team_name]["short"]
+	var td = Global.get_team_data(team_name)
+	team_colors = td.get("colors", [Color.WHITE, Color.BLACK])
+	team_short_name = str(td.get("short", team_name.left(3).to_upper()))
+	portrait_mode = str(td.get("portrait_mode", "badge"))
+	if td.get("type", "") == "custom":
+		var custom_skin = str(td.get("ball_skin", ""))
+		if custom_skin != "":
+			ball_skin = custom_skin
+		custom_hat_id = str(td.get("hat_id", ""))
+		custom_hat_path = str(td.get("hat_path", ""))
+	else:
+		custom_hat_id = ""
+		custom_hat_path = ""
 	
 	is_favorite_team = (current_team_name == Global.favorite_team)
 	
 	hat_texture = null
-	if is_favorite_team and Global.equipped_hat != "none":
+	if custom_hat_path != "":
+		hat_texture = Global.load_external_texture(custom_hat_path, false)
+	elif custom_hat_id != "" and custom_hat_id != "none":
+		hat_texture = Global.get_hat_texture(custom_hat_id)
+	elif is_favorite_team and Global.equipped_hat != "none":
 		hat_texture = Global.get_hat_texture(Global.equipped_hat)
-		if hat_texture:
-			z_index = 6
-		else:
-			z_index = 2
-	else:
-		z_index = 2
+	z_index = 6 if hat_texture else 2
 	
 	logo_texture = Global.get_team_logo(team_name)
 	self.set("current_logo_path", team_name)
@@ -171,9 +184,9 @@ func _draw():
 
 	draw_circle(shadow_offset, BALL_RADIUS - 2.0, shadow_color)
 
-	var team_data = Global.TEAMS.get(current_team_name, {})
-	var is_national = team_data.get("type", "") == "national"
-	var is_flag_ball = is_national and badge_texture != null
+	var team_data = Global.get_team_data(current_team_name)
+	var is_national = str(team_data.get("type", "")) == "national"
+	var is_flag_ball = (is_national or portrait_mode == "full_circle") and badge_texture != null
 
 	if is_flag_ball:
 		# National team flag completely covers the inside of the ball
@@ -241,22 +254,23 @@ func _draw():
 			draw_rect(c_rect, card_color)
 			draw_rect(c_rect, Color.WHITE, false, 1.0)
 	
-	# Draw crown cosmetic on top of favorite team ball
+	# Draw crown / custom hat cosmetic on top of ball
 	if hat_texture:
-		var h_cfg = Global.get_hat_config(Global.equipped_hat)
-		var hat_w = float(h_cfg.get("ball_w", 46.0))
-		var hat_h = float(h_cfg.get("ball_h", 32.0))
-		var y_overlap = float(h_cfg.get("ball_y_overlap", 10.0))
+		var active_hat_id = custom_hat_id if (custom_hat_id != "" and custom_hat_id != "none") else Global.equipped_hat
+		var h_cfg = Global.get_hat_config(active_hat_id)
+		var hat_w = float(h_cfg.get("ball_w", 48.0))
+		var hat_h = float(h_cfg.get("ball_h", 36.0))
+		var y_overlap = float(h_cfg.get("ball_y_overlap", 12.0))
 		if not h_cfg.has("ball_w"):
-			if Global.equipped_hat == "viking_helmet":
+			if active_hat_id == "viking_helmet":
 				hat_w = 78.0
 				hat_h = 52.0
 				y_overlap = 18.0
-			elif Global.equipped_hat == "magic_hat":
+			elif active_hat_id == "magic_hat":
 				hat_w = 50.0
 				hat_h = 42.0
 				y_overlap = 12.0
-			elif Global.equipped_hat == "player_mask":
+			elif active_hat_id == "player_mask":
 				hat_w = 62.0
 				hat_h = 44.0
 				y_overlap = 25.0

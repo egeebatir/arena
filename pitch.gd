@@ -122,29 +122,267 @@ class StaticPitch extends Node2D:
 	var scream: Color
 	var swhite: Color
 	var arena_radius: float = 264.0
-	
+	var arena_preset: String = ""
+	var arena_meta: Dictionary = {}
+
+	func _draw_semicircle_poly(radius: float, start_a: float, end_a: float, steps: int = 48) -> PackedVector2Array:
+		var pts = PackedVector2Array()
+		pts.append(Vector2.ZERO)
+		for i in range(steps + 1):
+			var a = lerp(start_a, end_a, float(i) / float(steps))
+			pts.append(Vector2(cos(a) * radius, sin(a) * radius))
+		return pts
+
+	func _draw_cracks(seed_offset: int, c_outer: Color, c_mid: Color, c_core: Color):
+		for i in range(10):
+			var ang = (TAU * float(i) / 10.0) + sin(float(i + seed_offset) * 1.7) * 0.22
+			var pts = PackedVector2Array()
+			var r_cur = 66.0
+			pts.append(Vector2(cos(ang) * r_cur, sin(ang) * r_cur))
+			for s in range(1, 5):
+				r_cur += 48.0
+				var jitter = sin(float(i * 7 + s * 13 + seed_offset)) * 0.11
+				pts.append(Vector2(cos(ang + jitter) * min(arena_radius - 6.0, r_cur), sin(ang + jitter) * min(arena_radius - 6.0, r_cur)))
+			draw_polyline(pts, c_outer, 6.0, true)
+			draw_polyline(pts, c_mid, 3.0, true)
+			draw_polyline(pts, c_core, 1.2, true)
+
+	func _draw_snowflake_center():
+		var col = Color(1.0, 1.0, 1.0, 0.72)
+		for i in range(6):
+			var a = float(i) * PI / 3.0
+			var tip = Vector2(cos(a), sin(a)) * 62.0
+			draw_line(Vector2.ZERO, tip, col, 3.2, true)
+			var branch_base = Vector2(cos(a), sin(a)) * 38.0
+			for side in [-1.0, 1.0]:
+				var ba = a + side * 0.65
+				draw_line(branch_base, branch_base + Vector2(cos(ba), sin(ba)) * 18.0, col, 2.2, true)
+		draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color(0.85, 0.96, 1.0, 0.85), 3.5, true)
+		draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color(0.55, 0.85, 1.0, 0.70), 2.5, true)
+
 	func _draw():
-		# Base pitch circle
+		if arena_preset == "north_pole_ice":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			draw_circle(Vector2.ZERO, arena_radius * 0.78, theme_dict.pitch_2)
+			draw_circle(Vector2.ZERO, arena_radius * 0.45, Color8(228, 250, 255))
+			# Subtle skate arcs & icy rings
+			draw_arc(Vector2(-75, -50), 92, 0.3, 2.3, 36, Color(1, 1, 1, 0.48), 2.0, true)
+			draw_arc(Vector2(80, 60), 86, 3.3, 5.2, 36, Color(1, 1, 1, 0.48), 2.0, true)
+			draw_line(Vector2(-arena_radius + 6, 0), Vector2(arena_radius - 6, 0), Color(0.86, 0.16, 0.16, 0.48), 3.5, true)
+			_draw_snowflake_center()
+			# Candy-cane 16-segment outer rim
+			var segs = 16
+			for i in range(segs):
+				var a0 = float(i) * TAU / float(segs)
+				var a1 = float(i + 1) * TAU / float(segs)
+				var rcol = Color8(220, 38, 38) if (i % 2 == 0) else Color8(255, 255, 255)
+				draw_arc(Vector2.ZERO, arena_radius, a0, a1, 12, rcol, 7.0, true)
+			return
+
+		if arena_preset == "volcano_lava":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			draw_circle(Vector2.ZERO, arena_radius * 0.72, theme_dict.pitch_2)
+			_draw_cracks(3, Color8(168, 30, 0, 220), Color8(255, 107, 0, 240), Color8(255, 225, 105, 250))
+			draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color8(255, 148, 42, 235), 4.0, true)
+			draw_line(Vector2(-arena_radius + 6, 0), Vector2(arena_radius - 6, 0), Color8(255, 118, 22, 180), 3.0, true)
+			draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, Color8(255, 94, 0), 7.0, true)
+			draw_arc(Vector2.ZERO, arena_radius - 4.0, 0, TAU, 128, Color8(255, 215, 90, 210), 2.0, true)
+			return
+
+		if arena_preset == "volcano_glacier_split":
+			var left_poly = _draw_semicircle_poly(arena_radius, PI * 0.5, PI * 1.5, 48)
+			var right_poly = _draw_semicircle_poly(arena_radius, -PI * 0.5, PI * 0.5, 48)
+			draw_colored_polygon(left_poly, Color8(186, 230, 250))
+			draw_colored_polygon(right_poly, Color8(38, 22, 26))
+			draw_arc(Vector2.ZERO, arena_radius, PI * 0.5, PI * 1.5, 64, Color8(56, 189, 248), 7.0, true)
+			draw_arc(Vector2.ZERO, arena_radius, -PI * 0.5, PI * 0.5, 64, Color8(255, 94, 0), 7.0, true)
+			draw_line(Vector2(0, -arena_radius + 4), Vector2(0, arena_radius - 4), Color8(255, 255, 255, 235), 5.0, true)
+			draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color8(255, 248, 220, 235), 4.0, true)
+			return
+
+		if arena_preset == "cyber_neon":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			var step_g = 46.0
+			for gx in range(-int(arena_radius), int(arena_radius), int(step_g)):
+				var half_h = sqrt(max(0.0, arena_radius * arena_radius - float(gx * gx)))
+				draw_line(Vector2(gx, -half_h), Vector2(gx, half_h), Color8(0, 240, 255, 48), 1.6, true)
+			for gy in range(-int(arena_radius), int(arena_radius), int(step_g)):
+				var half_w = sqrt(max(0.0, arena_radius * arena_radius - float(gy * gy)))
+				draw_line(Vector2(-half_w, gy), Vector2(half_w, gy), Color8(255, 42, 133, 44), 1.6, true)
+			var hex_pts = PackedVector2Array()
+			for i in range(7):
+				var ha = float(i) * TAU / 6.0 - PI / 6.0
+				hex_pts.append(Vector2(cos(ha), sin(ha)) * 68.0)
+			draw_polyline(hex_pts, Color8(0, 240, 255, 235), 4.0, true)
+			draw_line(Vector2(-arena_radius + 6, 0), Vector2(arena_radius - 6, 0), Color8(255, 42, 133, 210), 3.2, true)
+			draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, Color8(0, 240, 255), 6.5, true)
+			draw_arc(Vector2.ZERO, arena_radius - 8.0, 0, TAU, 128, Color8(255, 42, 133, 200), 2.5, true)
+			return
+
+		if arena_preset == "retro_vintage":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			for y in range(-int(arena_radius), int(arena_radius)):
+				if int(y + arena_radius) % 60 < 30:
+					var x = sqrt(max(0.0, arena_radius * arena_radius - float(y * y)))
+					draw_line(Vector2(-x, float(y)), Vector2(x, float(y)), theme_dict.pitch_2, 1.0)
+			draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, Color8(242, 230, 201), 6.0, true)
+			draw_arc(Vector2.ZERO, arena_radius - 10.0, 0, TAU, 128, Color(0.95, 0.90, 0.78, 0.35), 2.0, true)
+			var line_len_r = arena_radius - 6.0
+			draw_line(Vector2(-line_len_r, 0), Vector2(line_len_r, 0), Color8(246, 236, 210), 3.5, true)
+			draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color8(246, 236, 210), 3.5, true)
+			draw_circle(Vector2.ZERO, 5.5, Color8(246, 236, 210))
+			var year_lbl = str(arena_meta.get("year_label", "")).strip_edges()
+			if year_lbl != "":
+				var font_r = Global.custom_font
+				var sz_r = 92
+				var tsize = font_r.get_string_size(year_lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, sz_r)
+				draw_string(font_r, Vector2(-tsize.x * 0.5, 168.0), year_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, sz_r, Color(0.98, 0.92, 0.74, 0.24))
+			return
+
+		if arena_preset == "new_year_2027":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			for i in range(12):
+				var sa = float(i) * TAU / 12.0
+				var ea = sa + TAU / 24.0
+				var ray = _draw_semicircle_poly(arena_radius - 3.0, sa, ea, 8)
+				draw_colored_polygon(ray, Color(0.96, 0.77, 0.26, 0.08))
+			draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, Color8(245, 197, 66), 7.5, true)
+			draw_arc(Vector2.ZERO, arena_radius - 8.0, 0, TAU, 128, Color(1.0, 0.94, 0.68, 0.65), 2.2, true)
+			draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color8(245, 197, 66), 4.0, true)
+			draw_line(Vector2(-arena_radius + 8, 0), Vector2(arena_radius - 8, 0), Color(0.96, 0.77, 0.26, 0.55), 3.0, true)
+			var font_ny = Global.custom_font
+			var yr_txt = str(arena_meta.get("year_label", "2027")).strip_edges()
+			if yr_txt != "":
+				var tsize_ny = font_ny.get_string_size(yr_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 78)
+				draw_string(font_ny, Vector2(-tsize_ny.x * 0.5, 165.0), yr_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, Color(0.98, 0.84, 0.38, 0.30))
+			return
+
+		if arena_preset == "boxing_ring":
+			draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
+			draw_circle(Vector2.ZERO, arena_radius * 0.78, theme_dict.pitch_2)
+			draw_arc(Vector2.ZERO, 65, 0, TAU, 64, Color8(217, 30, 54), 4.5, true)
+			draw_line(Vector2(-arena_radius + 8, 0), Vector2(arena_radius - 8, 0), Color(0.96, 0.72, 0.0, 0.55), 3.0, true)
+			# Triple-rope outer ring
+			draw_arc(Vector2.ZERO, arena_radius - 6.0, 0, TAU, 128, Color8(245, 245, 250), 3.0, true)
+			draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, Color8(217, 30, 54), 5.0, true)
+			draw_arc(Vector2.ZERO, arena_radius + 6.0, 0, TAU, 128, Color8(245, 183, 0), 3.0, true)
+			for ci in range(4):
+				var ca = PI * 0.25 + float(ci) * PI * 0.5
+				var cp = Vector2(cos(ca), sin(ca)) * arena_radius
+				var pad_c = Color8(217, 30, 54) if (ci == 0 or ci == 3) else Color8(37, 99, 235)
+				draw_circle(cp, 14.0, pad_c)
+				draw_arc(cp, 14.0, 0, TAU, 24, Color8(245, 183, 0), 2.5, true)
+			return
+
+		# Classic default football turf (unchanged for regular play)
 		draw_circle(Vector2.ZERO, arena_radius, theme_dict.pitch_1)
-		
-		# Classic alternating turf stripes
 		for y in range(-int(arena_radius), int(arena_radius)):
 			if int(y + arena_radius) % 60 < 30:
 				var x = sqrt(max(0.0, arena_radius * arena_radius - float(y * y)))
 				draw_line(Vector2(-x, float(y)), Vector2(x, float(y)), theme_dict.pitch_2, 1.0)
-				
-		# Boundary ring
 		draw_arc(Vector2.ZERO, arena_radius, 0, TAU, 128, scream, 5.0, true)
-		
-		# Center halfway line
 		var line_len = arena_radius - 4.0
 		draw_line(Vector2(-line_len, 0), Vector2(line_len, 0), swhite, 3.5, true)
-		
-		# Center circle
 		draw_arc(Vector2.ZERO, 65, 0, TAU, 64, swhite, 3.5, true)
-		
-		# Center kick-off spot
 		draw_circle(Vector2.ZERO, 5.0, swhite)
+
+class ArenaAmbientFX extends Node2D:
+	var preset: String = ""
+	var arena_center: Vector2 = Vector2.ZERO
+	var arena_radius: float = 279.0
+	var screen_size: Vector2 = Vector2(860, 1529)
+	var motes: Array = []
+	var bursts: Array = []
+	var accum_t: float = 0.0
+	var redraw_acc: float = 0.0
+
+	func setup(p_preset: String, p_center: Vector2, p_radius: float, p_screen: Vector2):
+		preset = p_preset
+		arena_center = p_center
+		arena_radius = p_radius
+		screen_size = p_screen
+		motes.clear()
+		var count = 34 if preset in ["north_pole_ice", "new_year_2027"] else 26
+		for _i in range(count):
+			motes.append({
+				"x": randf_range(24.0, p_screen.x - 24.0),
+				"y": randf_range(90.0, p_screen.y - 60.0),
+				"sz": randf_range(2.5, 5.8),
+				"spd": randf_range(26.0, 68.0),
+				"phase": randf() * TAU,
+				"col_idx": randi() % 3
+			})
+		queue_redraw()
+
+	func trigger_goal_burst(col: Color):
+		for _i in range(28):
+			var a = randf() * TAU
+			var sp = randf_range(120.0, 320.0)
+			bursts.append({
+				"pos": arena_center,
+				"vel": Vector2(cos(a), sin(a)) * sp,
+				"life": 1.0,
+				"col": col if (randf() < 0.65) else Color8(255, 240, 175)
+			})
+
+	func _process(delta: float):
+		if preset == "":
+			return
+		accum_t += delta
+		for m in motes:
+			if preset == "volcano_lava":
+				m["y"] -= m["spd"] * delta
+				m["x"] += sin(accum_t * 2.0 + m["phase"]) * 18.0 * delta
+				if m["y"] < 90.0:
+					m["y"] = screen_size.y - 40.0
+			else:
+				m["y"] += m["spd"] * delta
+				m["x"] += sin(accum_t * 1.6 + m["phase"]) * 22.0 * delta
+				if m["y"] > screen_size.y - 40.0:
+					m["y"] = 90.0
+					m["x"] = randf_range(24.0, screen_size.x - 24.0)
+		var alive: Array = []
+		for b in bursts:
+			b["pos"] += b["vel"] * delta
+			b["vel"] *= 0.94
+			b["life"] -= delta * 1.4
+			if b["life"] > 0.0:
+				alive.append(b)
+		bursts = alive
+		redraw_acc += delta
+		if redraw_acc >= 0.033:
+			redraw_acc = 0.0
+			queue_redraw()
+
+	func _draw():
+		if preset == "":
+			return
+		var confetti_cols = [Color8(245, 197, 66), Color8(255, 255, 255), Color8(56, 189, 248)]
+		for m in motes:
+			# Keep top QA safe zone (y < 60 logical) strictly transparent
+			if m["y"] < 62.0:
+				continue
+			var edge_fade = clamp((m["y"] - 62.0) / 48.0, 0.0, 1.0)
+			if preset == "north_pole_ice":
+				draw_circle(Vector2(m["x"], m["y"]), m["sz"], Color(1, 1, 1, 0.65 * edge_fade))
+			elif preset == "volcano_lava":
+				draw_circle(Vector2(m["x"], m["y"]), m["sz"] * 0.9, Color(1.0, 0.52, 0.12, 0.72 * edge_fade))
+			elif preset == "new_year_2027":
+				var c = confetti_cols[int(m["col_idx"])]
+				c.a = 0.75 * edge_fade
+				draw_rect(Rect2(m["x"], m["y"], m["sz"] * 1.7, m["sz"] * 0.9), c)
+			elif preset == "cyber_neon":
+				var cn = Color8(0, 240, 255) if (int(m["col_idx"]) % 2 == 0) else Color8(255, 42, 133)
+				cn.a = 0.45 * edge_fade
+				draw_circle(Vector2(m["x"], m["y"]), m["sz"] * 0.75, cn)
+			elif preset == "retro_vintage":
+				draw_circle(Vector2(m["x"], m["y"]), m["sz"] * 0.55, Color(1.0, 0.94, 0.78, 0.25 * edge_fade))
+		for b in bursts:
+			if b["pos"].y < 62.0:
+				continue
+			var bc: Color = b["col"]
+			bc.a = clamp(b["life"], 0.0, 1.0)
+			draw_circle(b["pos"], 5.5 * bc.a, bc)
 
 class StadiumCrowd extends Node2D:
 	var home_primary: Color = Color.RED
@@ -386,6 +624,7 @@ class StadiumCrowd extends Node2D:
 
 var static_pitch_node: StaticPitch
 var stadium_crowd: StadiumCrowd
+var arena_ambient_fx: ArenaAmbientFX
 
 @onready var ball1 = $Ball1
 @onready var ball2 = $Ball2
@@ -404,7 +643,13 @@ func _ready():
 	else:
 		FRAMES_PER_SIM_MINUTE = 1440.0 / 45.0 # 48s total = 24s per half. 24s * 60 FPS = 1440
 		
-	active_theme = Global.THEMES.get(Global.current_theme, Global.THEMES["Turkuaz"])
+	if Global.active_arena_preset != "" and Global.ARENA_THEMES.has(Global.active_arena_preset):
+		active_theme = Global.ARENA_THEMES[Global.active_arena_preset]
+		net_color = active_theme.get("net_color", net_color)
+		cream = active_theme.get("rim_color", cream)
+		white = active_theme.get("line_color", white)
+	else:
+		active_theme = Global.THEMES.get(Global.current_theme, Global.THEMES["Turkuaz"])
 	
 	var bg_layer = CanvasLayer.new()
 	bg_layer.layer = -1 
@@ -427,11 +672,13 @@ func _ready():
 	bg_layer.add_child(bg_rect)
 	
 	var screen_size = get_viewport_rect().size
-	var crowd_canvas = CanvasLayer.new()
-	crowd_canvas.name = "BottomCrowdCanvasLayer"
-	crowd_canvas.layer = 2
-	add_child(crowd_canvas)
-	_build_bottom_crowd_backdrop(crowd_canvas, screen_size)
+	var hide_bottom_crowd = bool(Global.active_arena_meta.get("hide_bottom_crowd", false))
+	if not hide_bottom_crowd:
+		var crowd_canvas = CanvasLayer.new()
+		crowd_canvas.name = "BottomCrowdCanvasLayer"
+		crowd_canvas.layer = 2
+		add_child(crowd_canvas)
+		_build_bottom_crowd_backdrop(crowd_canvas, screen_size)
 	# Dynamic vertical centering in available playable space:
 	# Top safe boundary: bottom of header scoreboard pill + goal banner (~195px)
 	# Bottom safe boundary: top of bottom AdMob banner safe zone (screen_size.y - 130px)
@@ -458,14 +705,22 @@ func _ready():
 	static_pitch_node.theme_dict = active_theme
 	static_pitch_node.scream = cream
 	static_pitch_node.swhite = white
+	static_pitch_node.arena_preset = Global.active_arena_preset
+	static_pitch_node.arena_meta = Global.active_arena_meta
 	static_pitch_node.position = CENTER
 	static_pitch_node.z_index = -1
 	add_child(static_pitch_node)
 	static_pitch_node.queue_redraw()
+
+	if Global.active_arena_preset != "":
+		arena_ambient_fx = ArenaAmbientFX.new()
+		arena_ambient_fx.z_index = 1
+		add_child(arena_ambient_fx)
+		arena_ambient_fx.setup(Global.active_arena_preset, CENTER, ARENA_RADIUS, screen_size)
 	
 	stadium_crowd = StadiumCrowd.new()
-	var h_data = Global.TEAMS.get(Global.home_team_name, {})
-	var a_data = Global.TEAMS.get(Global.away_team_name, {})
+	var h_data = Global.get_team_data(Global.home_team_name)
+	var a_data = Global.get_team_data(Global.away_team_name)
 	var h_cols = h_data.get("colors", [Color.RED, Color.WHITE])
 	var a_cols = a_data.get("colors", [Color.BLUE, Color.WHITE])
 	stadium_crowd.setup_crowd(h_cols[0], h_cols[1] if h_cols.size() > 1 else Color.WHITE, a_cols[0], a_cols[1] if a_cols.size() > 1 else Color.WHITE, ARENA_RADIUS)
@@ -1637,55 +1892,55 @@ func _physics_process(delta):
 	elif state == "FULLTIME":
 		end_match_timer += 1
 		if end_match_timer == 1:
-			# Record result once on the first frame of FULLTIME
-			Global.match_history.append({
-				"home": Global.home_team_name,
-				"away": Global.away_team_name,
-				"home_score": score1,
-				"away_score": score2,
-				"home_yellow": yellow_cards_1,
-				"home_red": red_cards_1,
-				"away_yellow": yellow_cards_2,
-				"away_red": red_cards_2
-			})
-			Global.record_match_result(
-				Global.home_team_name,
-				Global.away_team_name,
-				score1,
-				score2,
-				{
-					"team1_trailed": team1_trailed,
-					"team2_trailed": team2_trailed,
-					"is_comeback": (score1 > score2 and team1_trailed) or (score2 > score1 and team2_trailed)
-				}
-			)
-			Global.save_stats()
-			Global.increment_matches_played()
-			Global.came_from_completed_match = true
-			Global.last_match_total_goals = score1 + score2
-			
-			# --- GOOGLE PLAY ACHIEVEMENTS TRIGGERS ---
-			var total_matches = Global.match_history.size()
-			if total_matches >= 10:
-				Global.unlock_achievement("TEN_MATCHES")
-			if score1 > score2 or score2 > score1:
-				Global.unlock_achievement("FIRST_WIN")
-			if (score1 > 0 and score2 == 0) or (score2 > 0 and score1 == 0):
-				Global.unlock_achievement("CLEAN_SHEET")
-			if score1 >= 5 or score2 >= 5:
-				Global.unlock_achievement("FIVE_GOALS")
-			if score1 >= 3 or score2 >= 3:
-				Global.unlock_achievement("HAT_TRICK")
-			if (score1 > score2 and team1_trailed) or (score2 > score1 and team2_trailed):
-				Global.unlock_achievement("COMEBACK_KING")
-			if Global.favorite_team != "":
-				if (Global.is_team_match(Global.home_team_name, Global.favorite_team) and score1 > score2) or (Global.is_team_match(Global.away_team_name, Global.favorite_team) and score2 > score1):
-					Global.unlock_achievement("FAVORITE_CHAMPION")
-					
-			_report_match_to_server()
-			if Global.favorite_team != "":
-				Global.maybe_auto_sync_leaderboard(true)
-			if not Global.is_automation_mode:
+			if not Global.is_automation_mode and not Global.has_custom_fighters():
+				# Record result once on the first frame of FULLTIME
+				Global.match_history.append({
+					"home": Global.home_team_name,
+					"away": Global.away_team_name,
+					"home_score": score1,
+					"away_score": score2,
+					"home_yellow": yellow_cards_1,
+					"home_red": red_cards_1,
+					"away_yellow": yellow_cards_2,
+					"away_red": red_cards_2
+				})
+				Global.record_match_result(
+					Global.home_team_name,
+					Global.away_team_name,
+					score1,
+					score2,
+					{
+						"team1_trailed": team1_trailed,
+						"team2_trailed": team2_trailed,
+						"is_comeback": (score1 > score2 and team1_trailed) or (score2 > score1 and team2_trailed)
+					}
+				)
+				Global.save_stats()
+				Global.increment_matches_played()
+				Global.came_from_completed_match = true
+				Global.last_match_total_goals = score1 + score2
+				
+				# --- GOOGLE PLAY ACHIEVEMENTS TRIGGERS ---
+				var total_matches = Global.match_history.size()
+				if total_matches >= 10:
+					Global.unlock_achievement("TEN_MATCHES")
+				if score1 > score2 or score2 > score1:
+					Global.unlock_achievement("FIRST_WIN")
+				if (score1 > 0 and score2 == 0) or (score2 > 0 and score1 == 0):
+					Global.unlock_achievement("CLEAN_SHEET")
+				if score1 >= 5 or score2 >= 5:
+					Global.unlock_achievement("FIVE_GOALS")
+				if score1 >= 3 or score2 >= 3:
+					Global.unlock_achievement("HAT_TRICK")
+				if (score1 > score2 and team1_trailed) or (score2 > score1 and team2_trailed):
+					Global.unlock_achievement("COMEBACK_KING")
+				if Global.favorite_team != "":
+					if (Global.is_team_match(Global.home_team_name, Global.favorite_team) and score1 > score2) or (Global.is_team_match(Global.away_team_name, Global.favorite_team) and score2 > score1):
+						Global.unlock_achievement("FAVORITE_CHAMPION")
+						
+				_report_match_to_server()
+				if Global.favorite_team != "":
+					Global.maybe_auto_sync_leaderboard(true)
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
 				post_match_reward_shown = false
 					
@@ -1834,6 +2089,12 @@ func trigger_goal(b, team_id):
 	Global.trigger_vibration(500)
 	
 	var goal_str = Global.LANG[Global.current_lang]["GOAL"]
+	if not Global.custom_goal_callout.is_empty():
+		var side_key = "home" if team_id == 1 else "away"
+		if Global.custom_goal_callout.has(side_key) and str(Global.custom_goal_callout[side_key]).strip_edges() != "":
+			goal_str = str(Global.custom_goal_callout[side_key])
+		elif Global.custom_goal_callout.has(Global.current_lang) and str(Global.custom_goal_callout[Global.current_lang]).strip_edges() != "":
+			goal_str = str(Global.custom_goal_callout[Global.current_lang])
 	var scoring_ball = ball1 if team_id == 1 else ball2
 	var primary_col = scoring_ball.team_colors[0]
 	var secondary_col = scoring_ball.team_colors[1] if scoring_ball.team_colors.size() > 1 else Color.WHITE
@@ -1853,6 +2114,8 @@ func trigger_goal(b, team_id):
 			team2_trailed = true
 		
 	trigger_popup(goal_str, primary_col, outline_col)
+	if is_instance_valid(arena_ambient_fx):
+		arena_ambient_fx.trigger_goal_burst(primary_col)
 	if is_instance_valid(stadium_crowd):
 		stadium_crowd.trigger_cheer(team_id)
 		
@@ -2179,8 +2442,8 @@ func _draw_arena_backdrop(node: Node2D):
 	var gap_scale = clamp((CENTER.y - 210.0) / 395.0, 0.72, 1.0)
 	var r_in = ARENA_RADIUS + 40.0 * gap_scale
 	var r_out = r_in + 74.0 * gap_scale
-	var home_cols = Global.TEAMS.get(Global.home_team_name, {}).get("colors", [Color.RED, Color.WHITE])
-	var away_cols = Global.TEAMS.get(Global.away_team_name, {}).get("colors", [Color.BLUE, Color.WHITE])
+	var home_cols = Global.get_team_data(Global.home_team_name).get("colors", [Color.RED, Color.WHITE])
+	var away_cols = Global.get_team_data(Global.away_team_name).get("colors", [Color.BLUE, Color.WHITE])
 	_draw_team_curved_pennant(node, r_in, r_out, -PI * 0.62, -PI * 0.85, home_cols)
 	_draw_team_curved_pennant(node, r_in, r_out, -PI * 0.38, -PI * 0.15, away_cols)
 

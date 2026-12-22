@@ -14,11 +14,12 @@ func _ready():
 	print("==================================================")
 	print("[Bol Gol Automation] Starting Match Runner...")
 	print("==================================================")
-	
+
 	# Rule 1: STRICTLY NO ADS - Enable Premium Mode & Automation Flag
 	Global.is_automation_mode = true
 	Global.set_premium(true)
 	Global.remove_all_banners()
+	Global.clear_custom_fighters()
 
 	# MUTE MENU MUSIC: Ensure main_menu.mp3 never plays during recording
 	if is_instance_valid(Global.bg_music_player):
@@ -27,16 +28,21 @@ func _ready():
 	Global.vol_settings["menu_music"] = 0.0
 	# Enhanced Audio Dynamics for High-CTR Shorts
 	Global.vol_settings["collision"] = 0.05
-	Global.vol_settings["music"] = 1.0       # Max goal celebration & music
-	Global.vol_settings["stadium"] = 0.65     # Enhanced stadium crowd roar
-	
-	# Load automation configuration
+	Global.vol_settings["music"] = 1.0
+	Global.vol_settings["stadium"] = 0.65
+
+	# Load automation configuration (clean 2026/27 defaults)
 	var home_team = "GALATA FK"
 	var away_team = "FENER FK"
-	var home_stars = ["Victor Osimhen", "Mauro Icardi", "Lucas Torreira"]
-	var away_stars = ["Edin Dzeko", "Dusan Tadic", "Fred"]
+	var home_stars = ["Victor Osimhen", "Leroy Sane", "Lucas Torreira"]
+	var away_stars = ["Kerem Akturkoglu", "Youssef En-Nesyri", "Fred"]
 	var target_lang = "TR"
-	
+	var duration_mode = 1
+	var arena_preset = ""
+	var arena_meta: Dictionary = {}
+	var theme_override = ""
+	var goal_callout: Dictionary = {}
+
 	if FileAccess.file_exists(config_path):
 		var file = FileAccess.open(config_path, FileAccess.READ)
 		var json_str = file.get_as_text()
@@ -45,61 +51,71 @@ func _ready():
 		var parse_err = json.parse(json_str)
 		if parse_err == OK and typeof(json.data) == TYPE_DICTIONARY:
 			var d = json.data
-			home_team = d.get("home_team", home_team)
-			away_team = d.get("away_team", away_team)
+			home_team = str(d.get("home_team", home_team))
+			away_team = str(d.get("away_team", away_team))
 			home_stars = d.get("home_stars", home_stars)
 			away_stars = d.get("away_stars", away_stars)
-			match_mode = d.get("mode", "regular")
+			match_mode = str(d.get("mode", "regular"))
 			max_seconds = float(d.get("max_seconds", 45.0))
-			target_lang = d.get("lang", "TR")
-			print("[Bol Gol Automation] Config loaded successfully:")
-			print("  Home: ", home_team, " Stars: ", home_stars)
-			print("  Away: ", away_team, " Stars: ", away_stars)
-			print("  Mode: ", match_mode, " Lang: ", target_lang)
+			target_lang = str(d.get("lang", "TR"))
+			duration_mode = int(d.get("duration_mode", 1))
+			arena_preset = str(d.get("arena_preset", "")).strip_edges()
+			if typeof(d.get("arena_meta")) == TYPE_DICTIONARY:
+				arena_meta = d.get("arena_meta")
+			theme_override = str(d.get("theme", "")).strip_edges()
+			if typeof(d.get("goal_callout")) == TYPE_DICTIONARY:
+				goal_callout = d.get("goal_callout")
+			if typeof(d.get("home_custom")) == TYPE_DICTIONARY:
+				Global.register_custom_fighter(home_team, d.get("home_custom"))
+			if typeof(d.get("away_custom")) == TYPE_DICTIONARY:
+				Global.register_custom_fighter(away_team, d.get("away_custom"))
+			print("[Bol Gol Automation] Config loaded:")
+			print("  Home: ", home_team, " Stars: ", home_stars, " Custom: ", typeof(d.get("home_custom")) == TYPE_DICTIONARY)
+			print("  Away: ", away_team, " Stars: ", away_stars, " Custom: ", typeof(d.get("away_custom")) == TYPE_DICTIONARY)
+			print("  Mode: ", match_mode, " Duration: ", duration_mode, " Arena: ", arena_preset, " Lang: ", target_lang)
 
-	# Rule: Set Language (TR, ENG, ESP)
 	Global.current_lang = target_lang
+	Global.active_arena_preset = arena_preset
+	Global.active_arena_meta = arena_meta
+	Global.custom_goal_callout = goal_callout
 
-	# Rule 2: Configure 3 Star Players for Scorer Announcements
 	Global.home_team_name = home_team
 	Global.away_team_name = away_team
-	
+
 	var home_dict = {}
 	for i in range(home_stars.size()):
 		home_dict["p" + str(i + 1)] = home_stars[i]
 	Global.custom_player_names[home_team] = home_dict
-	
+
 	var away_dict = {}
 	for i in range(away_stars.size()):
 		away_dict["p" + str(i + 1)] = away_stars[i]
 	Global.custom_player_names[away_team] = away_dict
 
-	# Rule 3: Normal match duration (1 = 36s normal duration)
-	Global.match_duration = 1
-	
-	# Rule 4: Visual Variety - Random Theme & Random Ball Skins
+	Global.match_duration = duration_mode
+
 	Global.equipped_hat = "none"
-	var available_themes = Global.THEMES.keys()
-	if available_themes.size() > 0:
-		Global.current_theme = available_themes[randi() % available_themes.size()]
-	
-	# Instance the pitch
+	if theme_override != "" and Global.THEMES.has(theme_override):
+		Global.current_theme = theme_override
+	else:
+		var available_themes = Global.THEMES.keys()
+		if available_themes.size() > 0:
+			Global.current_theme = available_themes[randi() % available_themes.size()]
+
 	pitch_inst = pitch_scene.instantiate()
 	add_child(pitch_inst)
 
-	# Dynamic realistic added time (governed by match excitement & simulation events)
-	
-	var available_skins = ["default", "gold", "neon", "chrome", "lava", "ice"]
-	if pitch_inst.get("ball1"):
-		pitch_inst.ball1.ball_skin = available_skins[randi() % available_skins.size()]
-	if pitch_inst.get("ball2"):
-		pitch_inst.ball2.ball_skin = available_skins[randi() % available_skins.size()]
+	if not Global.has_custom_fighters():
+		var available_skins = ["default", "gold", "neon", "chrome", "lava", "ice"]
+		if pitch_inst.get("ball1"):
+			pitch_inst.ball1.ball_skin = available_skins[randi() % available_skins.size()]
+		if pitch_inst.get("ball2"):
+			pitch_inst.ball2.ball_skin = available_skins[randi() % available_skins.size()]
 
-	# Rule: Exact mobile phone proportions (1.0x native scale)
 	if pitch_inst.get("game_camera"):
 		pitch_inst.game_camera.zoom = Vector2(1.0, 1.0)
 
-	print("[Bol Gol Automation] Pitch instantiated! Safe top margin, theme: ", Global.current_theme)
+	print("[Bol Gol Automation] Pitch instantiated! Theme: ", Global.current_theme, " Arena: ", arena_preset)
 
 func _process(delta: float):
 	if is_quitting or not pitch_inst:
@@ -107,7 +123,6 @@ func _process(delta: float):
 
 	elapsed_time += delta
 
-	# Track real-time video timestamps for each goal event as it occurs
 	var raw_events = pitch_inst.get("goal_events")
 	if typeof(raw_events) == TYPE_ARRAY and raw_events.size() > last_goal_count:
 		for idx in range(last_goal_count, raw_events.size()):
@@ -118,26 +133,20 @@ func _process(delta: float):
 				tracked_goal_events.append(ev_copy)
 		last_goal_count = raw_events.size()
 
-	# Ensure bg music stays stopped
 	if is_instance_valid(Global.bg_music_player) and Global.bg_music_player.playing:
 		Global.bg_music_player.stop()
 
-	# Golden Goal mode: Only allow after at least 18s of excitement so no early cutoff
-	if match_mode == "golden-goal" and elapsed_time >= 18.0:
+	if match_mode == "golden-goal" and elapsed_time >= 16.0:
 		if pitch_inst.score1 > 0 or pitch_inst.score2 > 0:
 			if pitch_inst.state != "FULLTIME":
-				print("[Bol Gol Automation] Golden Goal scored! Triggering Full Time...")
 				pitch_inst.state = "FULLTIME"
 				pitch_inst.end_match_timer = 0
 
-	# Natural Fulltime Check: End immediately right after the final whistle blows
 	if pitch_inst.state == "FULLTIME":
 		if pitch_inst.end_match_timer >= 0.35 * pitch_inst.FPS_TARGET:
 			_finish_match("Match ended immediately at Full Time whistle.")
 			return
 
-
-	# Safety fallback timeout
 	if elapsed_time >= max_seconds:
 		_finish_match("Safety timeout reached (" + str(max_seconds) + "s).")
 
@@ -149,8 +158,7 @@ func _finish_match(reason: String):
 	print("[Bol Gol Automation] " + reason)
 	print("[Bol Gol Automation] Final Score: " + str(final_s1) + " - " + str(final_s2))
 	print("==================================================")
-	
-	# Extract goal events, per-team scorers, and comeback flag from pitch_inst / Global
+
 	var exported_events: Array = []
 	if tracked_goal_events.size() > 0:
 		exported_events = tracked_goal_events
@@ -182,13 +190,13 @@ func _finish_match(reason: String):
 
 	var is_comeback = (final_s1 > final_s2 and home_trailed) or (final_s2 > final_s1 and away_trailed)
 
-	# Save match result to JSON for python pipeline post-match processing
 	var result_data = {
 		"home_team": Global.home_team_name,
 		"away_team": Global.away_team_name,
 		"home_score": final_s1,
 		"away_score": final_s2,
 		"elapsed_time": elapsed_time,
+		"arena_preset": Global.active_arena_preset,
 		"goal_events": exported_events,
 		"scorers_home": scorers_home,
 		"scorers_away": scorers_away,
@@ -198,5 +206,5 @@ func _finish_match(reason: String):
 	if res_file:
 		res_file.store_string(JSON.stringify(result_data))
 		res_file.close()
-		
+
 	get_tree().quit(0)

@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-21T18:17:15Z",
-  "date": "2026-12-21",
+  "generated_at_utc": "2026-12-22T14:43:49Z",
+  "date": "2026-12-22",
   "skipped_count": 0,
   "coverage": {
     "repos": [
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 4,
+        "dirty_files": 5,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 40,
+        "dirty_files": 27,
         "audited": true
       },
       {
@@ -41,7 +41,7 @@
         "name": "BolGol Live YouTube",
         "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
-        "dirty_files": 2,
+        "dirty_files": 3,
         "audited": true
       },
       {
@@ -67,7 +67,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studyoo (TR)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=86, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=81, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -75,7 +75,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studioo (EN)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=86, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=81, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -83,7 +83,7 @@
         "platform": "Instagram Reels",
         "handle": "@eb_studyo",
         "status": "ready_bundle",
-        "detail": "TodayBundles=4, CalendarDays=30, EnvToken=MANUAL_DISPATCH",
+        "detail": "TodayBundles=3, CalendarDays=30, EnvToken=MANUAL_DISPATCH",
         "audited": true
       },
       {
@@ -91,7 +91,7 @@
         "platform": "TikTok",
         "handle": "@eb_studyo",
         "status": "ready_bundle",
-        "detail": "TodayBundles=4, CalendarDays=30, CommunitySeriesReady=7",
+        "detail": "TodayBundles=3, CalendarDays=30, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -121,10 +121,10 @@
   "web_and_revenue": {
     "total_views": 2295325,
     "total_downloads": 68,
-    "stats_age_hours": 22.0,
+    "stats_age_hours": 42.4,
     "ads_enabled": false,
     "admob_unlock_date": "2026-12-28",
-    "days_to_admob_unlock": 7,
+    "days_to_admob_unlock": 6,
     "admob_guard_safe": true,
     "audited": true
   },
@@ -136,6 +136,12 @@
     "winners_count": 0,
     "retire_count": 0,
     "next_experiments": [
+      {
+        "dimension": "content_pillar",
+        "next_arm": "fixture",
+        "current_samples": 0,
+        "target_samples": 5
+      },
       {
         "dimension": "concept_id",
         "next_arm": "classic_36s_cinema",
@@ -165,12 +171,6 @@
         "next_arm": "3.0",
         "current_samples": 0,
         "target_samples": 5
-      },
-      {
-        "dimension": "opening_style",
-        "next_arm": "instant_kickoff_whistle",
-        "current_samples": 0,
-        "target_samples": 5
       }
     ],
     "audited": true
@@ -184,14 +184,14 @@
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
       "ebstudyo.com toplam izlenme sayaci guncel: 2,295,325 izlenme.",
-      "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 7 gun).",
+      "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 6 gun).",
       "Surekli deney motoru v2.0 aktif (34 kayitli video, anti-tekrar=WARN)."
     ],
     "next_actions": [
+      "Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).",
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
       "Deney sirasi: [thumbnail_style] boyutunda 'clash_diagonal' varyantini test et (0/5 ornek).",
       "Deney sirasi: [duration_bucket] boyutunda '18_22s_fastcut' varyantini test et (0/5 ornek).",
-      "Deney sirasi: [hook_palette] boyutunda 'emerald_gold' varyantini test et (0/5 ornek).",
       "'Yorumlarinizla Gelistiriyorum - Gun 1..7' topluluk serisi sablonlarini gunluk Shorts/Reels/TikTok olarak uret.",
       "Yeni dogal acilisli mac videolarini (instant_kickoff_whistle / clash_zoom_shake / rivalry_stinger) A/B karsilastir."
     ],
@@ -201,16 +201,16 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 4 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 40 degisiklik var.",
-      "bolgol-live-youtube reposunda commitlenmemis 2 degisiklik var."
+      "futbol reposunda commitlenmemis 5 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 27 degisiklik var.",
+      "bolgol-live-youtube reposunda commitlenmemis 3 degisiklik var."
     ],
     "approvals_needed": [
-      "Git commit & push onayi gerekiyor: futbol (4), futbol_automation (40), bolgol-live-youtube (2).",
+      "Git commit & push onayi gerekiyor: futbol (5), futbol_automation (27), bolgol-live-youtube (3).",
       "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
       "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
       "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",
-      "AdMob 28 Aralik 2026 aski bitisine 7 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.",
+      "AdMob 28 Aralik 2026 aski bitisine 6 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.",
       "Uygulama #3 MVP secimi ve DashDog Google Play tam yayin onayi."
     ]
   }
