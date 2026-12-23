@@ -100,19 +100,19 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
      - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com\n📲 Google Play Store'da Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz indirin.`
      - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com\n📲 Live on Google Play Store!\n🔥 Experience authentic physics-driven football simulation built from scratch on Android and Web.`
      - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com\n📲 ¡Disponible gratis en Google Play Store!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
-   - **YouTube 500-Character Tag Packing (450 - 494 Chars):** YouTube Data API v3 enforces a 500-character limit across all tags and automatically wraps multi-word tags in quotes (`"..."`), adding +2 chars per spaced tag. The publisher and metadata generator must enforce a dual-counter packing algorithm (`yt_tag_len`):
-     - Raw comma-joined length must be strictly >= 450 characters.
-     - YouTube API total length (including quote penalty) must be strictly <= 494 characters.
-     - Tag pool must blend match matchups, fan nicknames, star players, tournament queries, physics simulation terms, platform discovery tags, and official game tags (`Bol Gol Futbol`).
+   - **Empirical Pillar-Aware Tag & Hashtag Strategy (Updated 2026-12-23 from 203 Live Channel Shorts — `src/qa/seo_control_loop.py`):**
+     - **Mandatory App Name:** `Bol Gol Futbol` MUST appear in title, description, tags (#1 position), AND spoken audio/on-screen HUD copy.
+     - **Match / Historic / Special Clash Pillars (`fixture`, `pillar_a_historic`, `pillar_b_popvs`):** Use **7-16 focused high-intent search tags** (`Bol Gol Futbol`, `BolGol`, both teams/characters, tournament, `maç özeti`/`match highlights`, `futbol simülasyonu`/`football simulation`, star players; YouTube API total strictly `<= 494` chars) + **4-8 focused topic hashtags**. Never stuff 30-40 generic/spam tags.
+     - **Devlog Pillar (`devlog`):** Use **6-10 laser-focused tags** + **3-5 focused hashtags** ONLY (never mix broad/conflicting niches), strict **`<= 24s`** duration cap (ideal **16-20s**), **zero static spreadsheet slides** (100% moving in-game action with 1.5s floating stat badges), and **linear 60 FPS top progress bar**.
+   - **6 Empirical Channel Laws (203-Video Live Audit: 116 TR + 87 EN, 2026-12-23):**
+     1. **Duration Law (`<= 22s` Wins):** `<= 22s` averages `+55%` more views on TR (`3,582` vs `2,314`) and `+46%` more on EN (`1,340` vs `920`). Only marquee UCL/Derby fixtures should run 36-39s.
+     2. **Drama/Shock Title Hook Law:** Never ship a flat `"Team A vs Team B"` title. For high-scoring (4+ goals) or giant-killing upset sims, dramatic shock/scoreline hooks drive 10K-26K views and 20-31 comment debates; for balanced clashes, use strong debate/curiosity hooks (`Kim Kazanır?`).
+     3. **Pillar-Aware Tags & ASR/OCR Alignment:** Spoken first-3s audio (ASR) and on-screen text (OCR) carry far higher weight than backend tags; keep spoken hook, OCR text, title, and focused tags 100% aligned.
+     4. **Prime Publish Windows & Spacing:** Best TR window **`15:00-17:30 UTC` (`18:00-20:30 TRT`)** (never after `23:00 TRT`!); best EN window **`15:45-20:00 UTC`**. Non-fixture uploads require **`>= 4h`** same-channel spacing; real fixtures are **exempt** and strictly follow **`kickoff - 3h UTC`**.
+     5. **TR Goldmine Matchups:** Turkish Big-4 vs European giants (`Galatasaray`, `Fenerbahçe`, `Beşiktaş`, `Trabzonspor` vs `Liverpool`, `Juventus`, `Real Madrid`, `Arsenal`, `Barcelona`) generate 5x-15x views/comments — prioritize Turkish European classics in `pillar_a_historic`.
+     6. **Football-First Devlog Framing:** Because the channel audience expects football action, Devlogs must open with live moving gameplay + gamer-first hooks (`"Yorumunuzu Bol Gol Futbol'a ekledim!"`), never dry accounting slides or robotic `edge-tts` when Gemini/human voice is available.
    - **National Team Name Translation:** When publishing on foreign channels (e.g. English), country/national team names MUST be translated into that language (e.g., `Germany` instead of `Almanya`, `Netherlands` instead of `Hollanda`, `Denmark` instead of `Danimarka`, `Spain` instead of `İspanya`).
-   - **Match-First Hashtag Hierarchy & Localization:** 15 hashtags max in description body, strictly ordered:
-     1. Match combination query (`#{HomeTeam}{AwayTeam}`, `#{HomeTeam}vs{AwayTeam}`)
-     2. Real team names & fan nicknames (`#{Home}`, `#{Away}`, `#{FanAlias}`)
-     3. Goalscorers and star players (`#{ScorerName}`, `#{StarPlayer}`)
-     4. Official tournament name (`#{TournamentName}`)
-     5. High-volume search intent queries (`#MaçÖzeti`, `#Goller` / `#MatchHighlights`, `#Goals`)
-     6. Platform discovery tags (`#Shorts`, `#Futbol`, `#Football`)
-     7. Minimal studio branding at the very end (`#BolGol`, `#EBStüdyo` / `#EBStudio`)
+   - **Match-First Hashtag Hierarchy & Localization:** 4-8 focused hashtags for match/historic/popvs (3-5 for devlog), ordered: match combination, teams, tournament, `#MaçÖzeti`/`#MatchHighlights`, `#BolGolFutbol`, `#Shorts`.
 
 6. **Publication Scheduling (3-Hour Pre-Kickoff Rule from Oct 1, 2026):**
    - Past matches prior to Oct 1, 2026 are purged from upcoming queues.
