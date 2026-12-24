@@ -1,13 +1,13 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-24T17:00:30Z
+- Generated (UTC): 2026-12-24T21:05:15Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=0 |
+| Repo | futbol | OK | dirty=3 |
 | Repo | DashDog | OK | dirty=0 |
-| Repo | futbol_automation | OK | dirty=10 |
+| Repo | futbol_automation | OK | dirty=7 |
 | Repo | futbol_live | OK | no-git |
 | Repo | bolgol-live-youtube | OK | dirty=0 |
 | Repo | bolgol-live-tiktok | OK | dirty=0 |
@@ -42,10 +42,11 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol_automation reposunda commitlenmemis 10 degisiklik var.
+- futbol reposunda commitlenmemis 3 degisiklik var.
+- futbol_automation reposunda commitlenmemis 7 degisiklik var.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
-- Git commit & push onayi gerekiyor: futbol_automation (10).
+- Git commit & push onayi gerekiyor: futbol (3), futbol_automation (7).
 - YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.
 - Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).
