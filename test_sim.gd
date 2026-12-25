@@ -1,55 +1,79 @@
 extends Node
 
 var pitch_scene = preload("res://pitch.tscn")
-var matches_to_simulate = 10
-var matches_done = 0
-var total_goals = 0
-
-var current_pitch = null
-var current_match_home = ""
-var current_match_away = ""
+var matches_to_simulate: int = 10
+var target_duration: int = 1 # 0 = Kısa (24s), 1 = Normal/Orta (36s), 2 = Uzun (48s)
 
 func _ready():
-	print("Starting 10-Match Goal Simulation...")
-	Engine.time_scale = 100.0
-	start_match()
+	Global.is_automation_mode = true
+	var args = OS.get_cmdline_user_args()
+	for arg in args:
+		if arg.begins_with("--duration="):
+			target_duration = int(arg.substr("--duration=".length()))
+		elif arg.begins_with("--matches="):
+			matches_to_simulate = max(1, int(arg.substr("--matches=".length())))
+		elif arg.begins_with("--seed="):
+			seed(int(arg.substr("--seed=".length())))
 
-func start_match():
-	if matches_done >= matches_to_simulate:
-		print("=== 10-MATCH SIMULATION COMPLETE ===")
-		print("Total Goals across 10 matches: ", total_goals)
-		var avg = float(total_goals) / matches_to_simulate
-		print("Average Goals per match: ", avg)
-		if avg < 3.0:
-			print("EVALUATION: Gol ortalaması düşük (Öneri: Kale genişliğini veya top hızını artırabilirsiniz).")
-		elif avg > 3.8:
-			print("EVALUATION: Gol ortalaması yüksek (Öneri: Kale genişliğini daraltabilirsiniz).")
-		else:
-			print("EVALUATION: Gol ortalaması dengeli ve ideal aralıkta (3.0 - 3.8).")
-		get_tree().quit()
-		return
-		
-	current_pitch = pitch_scene.instantiate()
-	# Randomize teams
+	Global.match_duration = target_duration
+	var dur_label = "KISA (24s)" if target_duration == 0 else ("ORTA/NORMAL (36s)" if target_duration == 1 else "UZUN (48s)")
+	print("=== SIMULATING %d MATCHES | DURATION=%d (%s) ===" % [matches_to_simulate, target_duration, dur_label])
+
 	var keys = Global.TEAMS.keys()
-	current_match_home = keys[randi() % keys.size()]
-	current_match_away = keys[randi() % keys.size()]
-	while current_match_away == current_match_home:
-		current_match_away = keys[randi() % keys.size()]
-	Global.home_team_name = current_match_home
-	Global.away_team_name = current_match_away
-	
-	add_child(current_pitch)
+	var total_goals: int = 0
+	var min_goals: int = 999
+	var max_goals: int = 0
+	var zero_goal_matches: int = 0
+	var goals_list: Array = []
 
-func _process(_delta):
-	if current_pitch and current_pitch.state == "FULLTIME":
-		var s1 = current_pitch.score1
-		var s2 = current_pitch.score2
+	for i in range(matches_to_simulate):
+		var home_team = keys[randi() % keys.size()]
+		var away_team = keys[randi() % keys.size()]
+		while away_team == home_team:
+			away_team = keys[randi() % keys.size()]
+
+		Global.home_team_name = home_team
+		Global.away_team_name = away_team
+		Global.match_duration = target_duration
+
+		var pitch = pitch_scene.instantiate()
+		add_child(pitch)
+		pitch.set_physics_process(false)
+		pitch.set_process(false)
+
+		var dt = 1.0 / 60.0
+		var safety_frames = 0
+		while pitch.state != "FULLTIME" and safety_frames < 20000:
+			pitch._physics_process(dt)
+			safety_frames += 1
+
+		var s1 = int(pitch.score1)
+		var s2 = int(pitch.score2)
 		var g = s1 + s2
 		total_goals += g
-		matches_done += 1
-		print("Maç ", matches_done, ": ", current_match_home, " ", s1, " - ", s2, " ", current_match_away, " (Toplam: ", g, " gol)")
-		current_pitch.queue_free()
-		current_pitch = null
-		start_match()
+		if g < min_goals:
+			min_goals = g
+		if g > max_goals:
+			max_goals = g
+		if g == 0:
+			zero_goal_matches += 1
+		goals_list.append(g)
 
+		print("Mac %02d: %s %d - %d %s (Toplam: %d gol, %d frame)" % [i + 1, home_team, s1, s2, away_team, g, safety_frames])
+		pitch.free()
+
+	goals_list.sort()
+	var median_goals: float = 0.0
+	var n = goals_list.size()
+	if n > 0:
+		if n % 2 == 1:
+			median_goals = float(goals_list[n / 2])
+		else:
+			median_goals = (float(goals_list[n / 2 - 1]) + float(goals_list[n / 2])) * 0.5
+
+	var avg = float(total_goals) / float(matches_to_simulate)
+	print("=== SUMMARY [%s] ===" % dur_label)
+	print("Matches: %d | Total Goals: %d | Avg: %.2f | Median: %.2f | Min: %d | Max: %d | 0-0 Draws: %d" % [
+		matches_to_simulate, total_goals, avg, median_goals, min_goals, max_goals, zero_goal_matches
+	])
+	get_tree().quit()

@@ -75,6 +75,7 @@ func get_text(key: String, fallback: String = "") -> String:
 
 const MENU_MUSIC_GAIN = 0.78
 const TAB_WHOOSH_SCALE = 0.4675
+const POST_HIT_SCALE = 0.828
 var menu_music_tween: Tween = null
 
 # --- NEW SETTINGS & THEMES ---
@@ -707,6 +708,35 @@ func get_player_region_code() -> String:
 	if rc == "US" and tz_bias == 180 and current_lang == "TR":
 		return "TR"
 	return rc
+
+func detect_initial_language(locale_str: String = "", tz_name: String = "") -> String:
+	var raw_locale = locale_str.strip_edges()
+	if raw_locale == "":
+		raw_locale = OS.get_locale()
+	var raw_tz = tz_name.strip_edges()
+	if raw_tz == "":
+		var tz_info = Time.get_time_zone_from_system()
+		if tz_info is Dictionary:
+			raw_tz = str(tz_info.get("name", ""))
+	var norm = raw_locale.replace("-", "_")
+	var parts = norm.split("_", false)
+	var lang_part = parts[0].to_lower() if parts.size() > 0 else ""
+	match lang_part:
+		"tr": return "TR"
+		"es": return "ESP"
+		"pt": return "POR"
+		"it": return "ITA"
+		"en": return "ENG"
+	var rc = resolve_region_from_locale(raw_locale, raw_tz)
+	if rc in ["TR", "AZ"]:
+		return "TR"
+	if rc in ["ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR", "GQ"]:
+		return "ESP"
+	if rc in ["PT", "BR", "AO", "MZ", "CV", "GW", "ST", "TL"]:
+		return "POR"
+	if rc in ["IT", "SM", "VA"]:
+		return "ITA"
+	return "ENG"
 
 func get_region_fallback_price_info(region_code: String) -> Dictionary:
 	var rc = region_code.strip_edges().to_upper()
@@ -2588,7 +2618,7 @@ func _update_sfx_volumes():
 	var whistle_v = clampf(vol_settings.get("whistle", 0.4) * 1.4, 0.0, 1.0)
 	_apply_player_linear_vol(whistle_kickoff_player, get_sfx_linear_volume(master_vol, whistle_v, 0.95))
 	_apply_player_linear_vol(whistle_fulltime_player, get_sfx_linear_volume(master_vol, whistle_v, 0.98))
-	_apply_player_linear_vol(post_hit_player, get_sfx_linear_volume(master_vol, sfx_v, 0.92))
+	_apply_player_linear_vol(post_hit_player, get_sfx_linear_volume(master_vol, sfx_v, POST_HIT_SCALE))
 	_apply_player_linear_vol(card_whistle_player, get_sfx_linear_volume(master_vol, whistle_v, 0.90))
 
 func _build_coin_tick_stream() -> AudioStreamWAV:
@@ -2704,7 +2734,7 @@ func play_whistle_fulltime():
 	whistle_fulltime_player.play()
 
 func play_post_hit():
-	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), 0.92)
+	var target_vol = get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), POST_HIT_SCALE)
 	if target_vol <= 0.01 or not is_instance_valid(post_hit_player) or post_hit_player.stream == null:
 		return
 	post_hit_player.volume_db = linear_to_db(clamp(target_vol, 0.0001, 1.0))
@@ -3666,6 +3696,7 @@ func save_progression(sync_cloud: bool = true):
 
 func load_progression():
 	if not FileAccess.file_exists("user://progression.json"):
+		current_lang = detect_initial_language()
 		check_daily_reset()
 		return
 	var file = FileAccess.open("user://progression.json", FileAccess.READ)
@@ -3676,6 +3707,7 @@ func load_progression():
 		if typeof(parsed) != TYPE_DICTIONARY:
 			print("[Global] Corrupted progression.json detected.")
 			DirAccess.copy_absolute("user://progression.json", "user://progression.json.corrupted")
+			current_lang = detect_initial_language()
 			check_daily_reset()
 			return
 		
@@ -3726,7 +3758,10 @@ func load_progression():
 			if data_to_load.has("lucky_wheel_ad_spins_used"): lucky_wheel_ad_spins_used = int(data_to_load["lucky_wheel_ad_spins_used"])
 			if data_to_load.has("lucky_wheel_pending_ad_spins"): lucky_wheel_pending_ad_spins = int(data_to_load["lucky_wheel_pending_ad_spins"])
 			if data_to_load.has("daily_quests"): daily_quests = data_to_load["daily_quests"]
-			if data_to_load.has("current_lang"): current_lang = data_to_load["current_lang"]
+			if data_to_load.has("current_lang") and LANG.has(str(data_to_load["current_lang"])):
+				current_lang = str(data_to_load["current_lang"])
+			else:
+				current_lang = detect_initial_language()
 			if data_to_load.has("master_vol"): master_vol = float(data_to_load["master_vol"])
 			if data_to_load.has("vol_settings"):
 				vol_settings = data_to_load["vol_settings"]

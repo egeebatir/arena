@@ -706,6 +706,37 @@ def test_v122_polish_rating_and_sfx():
     print("PASS: v1.2.2 polish, global team search, smart 5-star rating, DashDog icon, removed prediction HUD & 6 pro SFX verified!")
     return True
 
+def test_gravity_post_audio_and_auto_locale():
+    print("\n--- Testing Bottom-Edge Gravity, -10% Post Hit SFX & First-Launch Auto-Locale ---")
+    with open("ball.gd", "r", encoding="utf-8") as f:
+        b_content = f.read()
+    with open("Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+
+    for req_b in [
+        "var ARENA_RADIUS_LIMIT: float = 279.0",
+        "var GRAVITY_CENTER: Vector2 = Vector2.ZERO",
+        "GRAVITY_CENTER = ARENA_CENTER + Vector2(0.0, ARENA_RADIUS_LIMIT)",
+        "var to_gravity = GRAVITY_CENTER - position",
+    ]:
+        if req_b not in b_content:
+            print(f"FAIL: ball.gd missing bottom-edge gravity requirement: {req_b}")
+            return False
+
+    for req_g in [
+        "const POST_HIT_SCALE = 0.828",
+        "get_sfx_linear_volume(master_vol, sfx_v, POST_HIT_SCALE)",
+        'get_sfx_linear_volume(master_vol, vol_settings.get("sfx", 0.75), POST_HIT_SCALE)',
+        "func detect_initial_language(",
+        "current_lang = detect_initial_language()",
+    ]:
+        if req_g not in g_content:
+            print(f"FAIL: Global.gd missing post-audio/auto-locale requirement: {req_g}")
+            return False
+
+    print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), and first-launch auto-locale verified!")
+    return True
+
 
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
@@ -722,7 +753,8 @@ if __name__ == "__main__":
     r12 = test_random_team_sync_and_elite_price_collision_fix()
     r13 = test_remote_ad_recovery_and_button_restoration()
     r14 = test_v122_polish_rating_and_sfx()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14:
+    r15 = test_gravity_post_audio_and_auto_locale()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14 and r15:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

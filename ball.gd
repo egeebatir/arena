@@ -1,15 +1,17 @@
 extends Node2D
 
 const POST_RADIUS = 4.0
-const POST_ELASTICITY = 1.04
-const BALL_RADIUS = 56.5
-const SPEED = 7.8
-const MIN_SPEED = 5.8
-const GRAVITY = 0.001
+const POST_ELASTICITY = 1.05
+const BALL_RADIUS = 56.7
+const SPEED = 9
+const MIN_SPEED = 6.3
+const GRAVITY = 0.005
 const FRICTION = 0.999
 const BOUNCE_DAMPING = 0.965
 
 var ARENA_CENTER = Vector2.ZERO
+var ARENA_RADIUS_LIMIT: float = 279.0
+var GRAVITY_CENTER: Vector2 = Vector2.ZERO
 var current_team_name = ""
 var team_colors = [Color.WHITE, Color.BLACK]
 var team_short_name = ""
@@ -38,6 +40,9 @@ var history = []
 
 func init_ball(team_name: String, center_pos: Vector2, _r_limit: float, avoid_pos: Vector2 = Vector2(-9999, -9999)):
 	ARENA_CENTER = center_pos
+	if _r_limit > 0.0:
+		ARENA_RADIUS_LIMIT = _r_limit
+	GRAVITY_CENTER = ARENA_CENTER + Vector2(0.0, ARENA_RADIUS_LIMIT)
 	current_team_name = team_name # Save the team name so it doesn't default to GS
 	var td = Global.get_team_data(team_name)
 	team_colors = td.get("colors", [Color.WHITE, Color.BLACK])
@@ -93,7 +98,7 @@ func init_ball(team_name: String, center_pos: Vector2, _r_limit: float, avoid_po
 		history.clear()
 
 func reset_and_explode(center_pos: Vector2):
-	init_ball(current_team_name, center_pos, 220.0) # Uses saved team instead of Global.keys()[0]
+	init_ball(current_team_name, center_pos, ARENA_RADIUS_LIMIT) # Uses saved team and arena radius instead of Global.keys()[0]
 	for _i in range(20):
 		var p_color = team_colors[randi() % team_colors.size()]
 		get_parent().create_particle(position, Vector2.ZERO, p_color)
@@ -116,8 +121,9 @@ func move():
 		
 	velocity *= FRICTION
 	
-	var dir_to_center = (ARENA_CENTER - position).normalized()
-	velocity += dir_to_center * GRAVITY
+	var to_gravity = GRAVITY_CENTER - position
+	if to_gravity.length_squared() > 0.0001:
+		velocity += to_gravity.normalized() * GRAVITY
 	
 	position += velocity * speed_multiplier
 	
