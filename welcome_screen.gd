@@ -9,6 +9,7 @@ var active_theme: Dictionary
 var play_games_plugin = null
 var sign_in_client: Node = null
 var is_connecting_google: bool = false
+var _navigating_to_menu: bool = false
 var connecting_dots_timer: float = 0.0
 var connecting_dots_count: int = 0
 
@@ -598,23 +599,15 @@ func _build_ui():
 		field_tex.modulate = Color(1, 1, 1, 0.22)
 		gp_btn.add_child(field_tex)
 	
-	# Crisp Top Specular Highlight & Right Chevron on Primary Google Play CTA
-	var gp_chevron = Control.new()
-	gp_chevron.set_anchors_preset(Control.PRESET_FULL_RECT)
-	gp_chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gp_chevron.draw.connect(func():
-		var bsz = gp_chevron.size
-		gp_chevron.draw_line(Vector2(16, 2), Vector2(bsz.x - 16, 2), Color(1, 1, 1, 0.30), 1.8)
-		var cx = bsz.x - 24.0
-		var cy = (bsz.y - 3.0) * 0.5
-		var chevron_pts = PackedVector2Array([
-			Vector2(cx - 5.0, cy - 8.0),
-			Vector2(cx + 4.0, cy),
-			Vector2(cx - 5.0, cy + 8.0)
-		])
-		gp_chevron.draw_polyline(chevron_pts, Color(1, 1, 1, 0.94), 2.8)
+	# Crisp Top Specular Highlight on Primary Google Play CTA (clean, no right arrow)
+	var gp_highlight = Control.new()
+	gp_highlight.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gp_highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gp_highlight.draw.connect(func():
+		var bsz = gp_highlight.size
+		gp_highlight.draw_line(Vector2(16, 2), Vector2(bsz.x - 16, 2), Color(1, 1, 1, 0.30), 1.8)
 	)
-	gp_btn.add_child(gp_chevron)
+	gp_btn.add_child(gp_highlight)
 	
 	var gp_hbox = HBoxContainer.new()
 	gp_hbox.name = "GPHBox"
@@ -871,6 +864,11 @@ func _skip_splash():
 	_reveal_main_menu(true)
 
 func _reveal_main_menu(instant: bool = false):
+	# Returning Google Play user: skip the login card completely for zero-friction startup
+	if Global.login_method == "google":
+		goto_main_menu()
+		return
+
 	center_panel.pivot_offset = center_panel.size / 2.0
 	
 	if instant:
@@ -956,6 +954,9 @@ func _on_play_now_pressed():
 
 func _on_google_play_pressed():
 	Global.play_click()
+	if Global.login_method == "google":
+		goto_main_menu()
+		return
 	if is_connecting_google: return
 	is_connecting_google = true
 	connecting_dots_count = 0
@@ -1076,8 +1077,8 @@ func _set_gp_btn_connected(animate: bool = false):
 		gp_lbl.add_theme_constant_override("outline_size", 3)
 	var gp_conn_style = StyleBoxFlat.new()
 	gp_conn_style.bg_color = Color8(16, 96, 54, 245)
-	gp_conn_style.corner_radius_top_left = 26; gp_conn_style.corner_radius_top_right = 26
-	gp_conn_style.corner_radius_bottom_left = 26; gp_conn_style.corner_radius_bottom_right = 26
+	gp_conn_style.corner_radius_top_left = 16; gp_conn_style.corner_radius_top_right = 16
+	gp_conn_style.corner_radius_bottom_left = 16; gp_conn_style.corner_radius_bottom_right = 16
 	gp_conn_style.border_width_left = 2; gp_conn_style.border_width_right = 2
 	gp_conn_style.border_width_top = 2; gp_conn_style.border_width_bottom = 4
 	gp_conn_style.border_color = Color8(72, 238, 145)
@@ -1100,9 +1101,12 @@ func _on_sign_in_result(is_authenticated: bool, is_manual_click: bool = false):
 	if is_authenticated:
 		Global._on_global_play_games_authenticated(true)
 		_set_gp_btn_connected(true)
-		_show_auth_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("PLAY_CONNECTED_MSG", "Google Play Games hesabı bağlandı!"), true)
 		if was_manual:
-			await get_tree().create_timer(1.15).timeout
+			_show_auth_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("PLAY_CONNECTED_MSG", "Google Play Games hesabı bağlandı!"), true)
+			await get_tree().create_timer(0.95).timeout
+			goto_main_menu()
+		elif not is_intro_active:
+			await get_tree().create_timer(0.35).timeout
 			goto_main_menu()
 	else:
 		_on_sign_in_failed(was_manual)
@@ -1122,6 +1126,9 @@ func _on_sign_in_failed(show_feedback: bool = false):
 		_show_auth_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("PLAY_FAILED_MSG", "Google Play girişi tamamlanamadı."), false)
 
 func goto_main_menu():
+	if _navigating_to_menu:
+		return
+	_navigating_to_menu = true
 	Global.change_scene_with_loading("res://main_menu.tscn")
 
 func _cycle_language():

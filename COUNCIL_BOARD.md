@@ -662,12 +662,12 @@
 - [x] **Direkten Sekme Sesi -%10 (`Global.gd`, `ac3bf25`):** `POST_HIT_SCALE = 0.828` (önceki `0.92` değerinin tam %90'ı) sabiti tanımlanıp `_update_sfx_volumes()` ve `play_post_hit()` içinde eşitlendi.
 - [x] **İlk Açılışta Bölge/Cihaz Diline Göre Otomatik Dil Seçimi (`Global.gd`, `ac3bf25`):** `detect_initial_language()` eklendi (`OS.get_locale()` + `resolve_region_from_locale()` -> `TR`, `ESP`, `POR`, `ITA`, küresel varsayılan `ENG`). Sadece kayıtlı `current_lang` olmayan ilk kurulumda çalışır; oyuncunun sonradan seçtiği dil `progression.json` içinde korunur.
 - [x] **Maç Sonu Butonları & Ödül Bloğu En Üst Katmana Taşındı (`pitch.gd`, `b3e795f`):** `TEKRAR`, `YENİ MAÇ`, `PAYLAŞ`, paylaşım altındaki ödül/bekleme bloğu (`share_badge_panel`) ve maç sonu jeton kartı (`post_match_reward_panel`), alt tribün (`BottomCrowdCanvasLayer`, `layer = 2`) üzerinde kalacak şekilde `PostMatchTopLayer` (`layer = 20`, `z_index = 100`) katmanına alındı.
-- [x] **Devlog & Web Arşiv Kaydı:** Tüm veriler ve hikaye açıları `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS).
+- [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-25T19:47:02Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-25T20:15:24Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 3 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (1), futbol_automation (8), webfutbol (1). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (8), futbol_automation (12), webfutbol (8). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->

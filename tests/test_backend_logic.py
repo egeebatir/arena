@@ -761,6 +761,18 @@ def test_gravity_post_audio_and_auto_locale():
     if w_content.find("vbox.add_child(gp_btn)") > w_content.find("vbox.add_child(play_now_btn)"):
         print("FAIL: welcome_screen.gd must place gp_btn ABOVE play_now_btn!")
         return False
+    if "chevron_pts" in w_content or "gp_chevron" in w_content:
+        print("FAIL: welcome_screen.gd still has right chevron arrow on gp_btn!")
+        return False
+    for req_w in [
+        "var _navigating_to_menu: bool = false",
+        'if Global.login_method == "google":',
+        "sign_in_client.sign_in()",
+        "sign_in_client.is_authenticated()",
+    ]:
+        if req_w not in w_content:
+            print(f"FAIL: welcome_screen.gd missing Google Play auth/returning-user requirement: {req_w}")
+            return False
 
     print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), first-launch auto-locale, top-layer post-match UI & welcome screen hierarchy verified!")
     return True

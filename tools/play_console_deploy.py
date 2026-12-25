@@ -20,7 +20,7 @@ EXPORT_PRESETS_PATH = os.path.join(PROJECT_DIR, "export_presets.cfg")
 def get_android_version_from_export_presets(presets_path=None):
     """Read Android version_code and version_name from Godot export_presets.cfg."""
     path = presets_path or EXPORT_PRESETS_PATH
-    fallback_code, fallback_name = 44, "1.2.3"
+    fallback_code, fallback_name = 45, "1.2.4"
     if not os.path.exists(path):
         return fallback_code, fallback_name
     try:
@@ -214,23 +214,23 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             release_notes = [
                 {
                     "language": "tr-TR",
-                    "text": "• Yeni Kulüp Armaları: 39 yeni ve yenilenmiş, optik olarak standartlaştırılmış kulüp arması + Amed FK eklendi!\n• Reklamsız Oyun: Mağazadan 10.000 Jetonla veya tek seferlik satın alımla banner ve geçiş reklamlarını kalıcı kaldırın.\n• Maç Sonu Paylaşım Ödülü: Skorunuzu paylaşın, 5 günde 1 +500 Jeton kazanın.\n• İlk kurulum rehberi, akıcı jeton sayaç animasyonları, yumuşatılmış titreşim ve canlı katalog desteği."
+                    "text": "• Yenilenen Fizik ve Alt Sınır Yerçekimi: Daha akıcı, tempolu ve bol gollü maçlar.\n• Otomatik Bölge ve Dil Algılama: İlk açılışta cihaz dilinize göre 5 dilden (TR, EN, ES, PT, IT) uygun olanla başlar.\n• Hızlı Google Play Girişi: Öne çıkarılan Google Play bağlantısı ve kayıtlı oyuncular için tek dokunuşsuz otomatik geçiş.\n• Direk sekme sesi %10 dengelendi ve maç sonu butonları en üst katmana alındı."
                 },
                 {
                     "language": "en-US",
-                    "text": "• New Club Crests: 39 new & remade optically standardized club crests added across leagues!\n• Ad-Free Mode: Permanently remove banner & interstitial ads in the Shop using 10,000 Coins or a one-time purchase.\n• Share & Earn: Share your match score natively to claim +500 Coins every 5 days.\n• Interactive first-time tutorial, juicy coin animations, softer haptics, and zero-update live content support."
+                    "text": "• Upgraded Match Physics & Bottom-Edge Gravity: Faster, more natural ball motion and higher-scoring matches.\n• Automatic Language Detection: Launches directly in your device language across 5 supported languages (EN, TR, ES, PT, IT).\n• Streamlined Google Play Sign-In: Prominent sign-in button and instant auto-entry for returning players.\n• Balanced goalpost bounce volume (-10%) and top-layer post-match buttons."
                 },
                 {
                     "language": "es-ES",
-                    "text": "• Nuevos Escudos: ¡39 escudos de clubes nuevos y renovados con tamaño óptico estandarizado!\n• Juego Sin Anuncios: Elimina banners e intersticiales para siempre con 10.000 Monedas o compra única.\n• Comparte y Gana: Comparte el resultado del partido y gana +500 Monedas cada 5 días.\n• Tutorial inicial, animaciones fluidas de monedas, vibración más suave y catálogo en vivo."
+                    "text": "• Física Mejorada y Gravedad Inferior: Partidos más dinámicos, naturales y con más goles.\n• Detección Automática de Idioma: Inicia en el idioma de tu dispositivo entre 5 idiomas (ES, EN, TR, PT, IT).\n• Acceso Rápido con Google Play: Botón principal destacado y entrada automática para jugadores conectados.\n• Volumen del poste equilibrado (-10%) y botones finales siempre visibles."
                 },
                 {
                     "language": "pt-BR",
-                    "text": "• Novos Escudos: 39 escudos de clubes novos e renovados com tamanho óptico padronizado!\n• Jogo Sem Anúncios: Remova banners e intersticiais para sempre com 10.000 Moedas ou compra única.\n• Compartilhe e Ganhe: Compartilhe o placar da partida e ganhe +500 Moedas a cada 5 dias.\n• Tutorial inicial, animações fluidas de moedas, vibração mais suave e catálogo ao vivo."
+                    "text": "• Física Aprimorada e Gravidade na Base: Partidas mais rápidas, naturais e com mais gols.\n• Detecção Automática de Idioma: Abre no idioma do seu aparelho entre 5 idiomas (PT, EN, TR, ES, IT).\n• Login Rápido no Google Play: Botão principal em destaque e entrada automática para jogadores conectados.\n• Som da trave equilibrado (-10%) e botões finais sempre em primeiro plano."
                 },
                 {
                     "language": "it-IT",
-                    "text": "• Nuovi Stemmi: 39 stemmi di club nuovi e rinnovati con dimensioni ottiche standardizzate!\n• Gioco Senza Pubblicità: Rimuovi banner e interstitial per sempre con 10.000 Monete o acquisto unico.\n• Condividi e Vinci: Condividi il risultato della partita e ottieni +500 Monete ogni 5 giorni.\n• Tutorial iniziale, animazioni fluide delle monete, vibrazione più morbida e catalogo live."
+                    "text": "• Fisica Migliorata e Gravità Inferiore: Partite più fluide, naturali e ricche di gol.\n• Rilevamento Automatico della Lingua: Si avvia nella lingua del dispositivo tra 5 lingue (IT, EN, TR, ES, PT).\n• Accesso Rapido Google Play: Pulsante principale in evidenza e ingresso automatico per giocatori connessi.\n• Suono del palo bilanciato (-10%) e pulsanti finali sempre in primo piano."
                 }
             ]
 

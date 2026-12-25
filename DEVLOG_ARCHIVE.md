@@ -6,8 +6,9 @@
 
 ## 2026-12-25 | Fizik Motoru Revizyonu, Alt Sınır Yerçekimi, Bölgeye Göre Otomatik Dil ve Katman Düzeltmesi
 
-**İlgili Commitler (`futbol`):** `ac3bf25`, `b3e795f`
-**Doğrulama:** `python tests/test_backend_logic.py` (15/15 PASS) + Headless Godot 4.6.1 ile 75 maçlık yeni fizik + 45 maçlık eski fizik karşılaştırma simülasyonu.
+**Sürüm:** `v1.2.4` (`versionCode = 45`) | **Play Console Edit ID:** `08797494540280747574` (`internal`, `alpha`, `production`)
+**İlgili Commitler (`futbol`):** `ac3bf25`, `b3e795f`, `c741cd5`, `f21dfb4` + `v1.2.4` release commit
+**Doğrulama:** `python tests/test_backend_logic.py` (15/15 PASS) + Godot 4.6.1 Google Play auth runtime testi (17/17 PASS) + Headless Godot 4.6.1 ile 75 maçlık yeni fizik + 45 maçlık eski fizik karşılaştırma simülasyonu.
 
 ### 1. Fizik Motoru ve Alt Sınır Yerçekimi (`ball.gd`)
 - **Sorun:** Önceki fiziklerde toplar sahanın tam merkezine doğru çekiliyor (`GRAVITY = 0.001`) ve düşük hızda (`SPEED = 7.8`, `MIN_SPEED = 5.8`) kalıyordu. Bu yüzden Kısa (24s) maçların %27'si `0-0` bitiyor, Orta (36s) maçlar ortalama sadece `2.33` gol görüyordu.
