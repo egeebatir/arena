@@ -1,17 +1,23 @@
 {
-  "home_team": "R. MADRID",
-  "away_team": "SEVILLA SC",
+  "home_team": "BARSELONA SC",
+  "away_team": "PARIS SC",
   "home_stars": [
-    "Kylian Mbappe",
-    "Vinicius Jr",
-    "Jude Bellingham"
+    "Lionel Messi",
+    "Neymar Jr",
+    "Luis Suarez"
   ],
   "away_stars": [
-    "Isaac Romero",
-    "Dodi Lukebakio",
-    "Saul Niguez"
+    "Edinson Cavani",
+    "Angel Di Maria",
+    "Marco Verratti"
   ],
   "mode": "regular",
-  "max_seconds": 65.0,
-  "lang": "ESP"
+  "max_seconds": 50.0,
+  "lang": "TR",
+  "arena_preset": "retro_vintage",
+  "arena_meta": {
+    "year_label": "2017",
+    "hide_bottom_crowd": false
+  },
+  "duration_mode": 1
 }

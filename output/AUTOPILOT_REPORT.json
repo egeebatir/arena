@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-25T12:08:54Z",
+  "generated_at_utc": "2026-12-25T21:03:51Z",
   "date": "2026-12-25",
   "skipped_count": 0,
   "coverage": {
@@ -7,7 +7,7 @@
       {
         "id": "futbol",
         "name": "Bol Gol Futbol",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
         "dirty_files": 4,
         "audited": true
@@ -23,15 +23,15 @@
       {
         "id": "futbol_automation",
         "name": "Futbol Automation",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_automation",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 8,
+        "dirty_files": 9,
         "audited": true
       },
       {
         "id": "futbol_live",
         "name": "Futbol Live (Godot)",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_live",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_live",
         "exists": true,
         "dirty_files": null,
         "audited": true
@@ -39,7 +39,7 @@
       {
         "id": "bolgol-live-youtube",
         "name": "BolGol Live YouTube",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -47,7 +47,7 @@
       {
         "id": "bolgol-live-tiktok",
         "name": "BolGol Live TikTok",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -55,9 +55,9 @@
       {
         "id": "webfutbol",
         "name": "ebstudyo.com Web",
-        "path": "C:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 1,
+        "dirty_files": 0,
         "audited": true
       }
     ],
@@ -121,7 +121,7 @@
   "web_and_revenue": {
     "total_views": 2295325,
     "total_downloads": 68,
-    "stats_age_hours": 0.0,
+    "stats_age_hours": 8.9,
     "ads_enabled": false,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": 3,
@@ -131,8 +131,8 @@
   "experiments": {
     "ran_analyzer": true,
     "matrix_version": "2.1",
-    "total_logged_videos": 48,
-    "anti_sameness_compliant": false,
+    "total_logged_videos": 6,
+    "anti_sameness_compliant": true,
     "winners_count": 0,
     "retire_count": 0,
     "next_experiments": [
@@ -145,6 +145,12 @@
       {
         "dimension": "concept_id",
         "next_arm": "classic_36s_cinema",
+        "current_samples": 0,
+        "target_samples": 5
+      },
+      {
+        "dimension": "engagement_cue_mode",
+        "next_arm": "like_vs_comment",
         "current_samples": 0,
         "target_samples": 5
       },
@@ -165,12 +171,6 @@
         "next_arm": "emerald_gold",
         "current_samples": 0,
         "target_samples": 5
-      },
-      {
-        "dimension": "publish_offset_h",
-        "next_arm": "3.0",
-        "current_samples": 0,
-        "target_samples": 5
       }
     ],
     "audited": true
@@ -185,13 +185,13 @@
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
       "ebstudyo.com toplam izlenme sayaci guncel: 2,295,325 izlenme.",
       "AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 3 gun).",
-      "Surekli deney motoru v2.1 aktif (48 kayitli video, anti-tekrar=WARN)."
+      "Surekli deney motoru v2.1 aktif (6 kayitli video, anti-tekrar=OK)."
     ],
     "next_actions": [
       "Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).",
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
+      "Deney sirasi: [engagement_cue_mode] boyutunda 'like_vs_comment' varyantini test et (0/5 ornek).",
       "Deney sirasi: [thumbnail_style] boyutunda 'clash_diagonal' varyantini test et (0/5 ornek).",
-      "Deney sirasi: [duration_bucket] boyutunda '18_22s_fastcut' varyantini test et (0/5 ornek).",
       "'Yorumlarinizla Gelistiriyorum - Gun 1..7' topluluk serisi sablonlarini gunluk Shorts/Reels/TikTok olarak uret.",
       "Yeni dogal acilisli mac videolarini (instant_kickoff_whistle / clash_zoom_shake / rivalry_stinger) A/B karsilastir."
     ],
@@ -202,11 +202,10 @@
     ],
     "overdue_gaps": [
       "futbol reposunda commitlenmemis 4 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 8 degisiklik var.",
-      "webfutbol reposunda commitlenmemis 1 degisiklik var."
+      "futbol_automation reposunda commitlenmemis 9 degisiklik var."
     ],
     "approvals_needed": [
-      "Git commit & push onayi gerekiyor: futbol (4), futbol_automation (8), webfutbol (1).",
+      "Git commit & push onayi gerekiyor: futbol (4), futbol_automation (9).",
       "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
       "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
       "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",
