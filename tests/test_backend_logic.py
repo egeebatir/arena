@@ -749,7 +749,20 @@ def test_gravity_post_audio_and_auto_locale():
             print(f"FAIL: pitch.gd missing top-layer post-match UI requirement: {req_p}")
             return False
 
-    print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), first-launch auto-locale & top-layer post-match UI verified!")
+    with open("welcome_screen.gd", "r", encoding="utf-8") as f:
+        w_content = f.read()
+
+    if "EB STÜDYO  •  ebstudyo.com" in w_content or "var sub_badge = PanelContainer.new()" in w_content:
+        print("FAIL: welcome_screen.gd still has boxed or bulleted EB STÜDYO subtitle!")
+        return False
+    if w_content.find("vbox.add_child(gp_btn)") < 0 or w_content.find("vbox.add_child(play_now_btn)") < 0:
+        print("FAIL: welcome_screen.gd missing gp_btn or play_now_btn in vbox!")
+        return False
+    if w_content.find("vbox.add_child(gp_btn)") > w_content.find("vbox.add_child(play_now_btn)"):
+        print("FAIL: welcome_screen.gd must place gp_btn ABOVE play_now_btn!")
+        return False
+
+    print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), first-launch auto-locale, top-layer post-match UI & welcome screen hierarchy verified!")
     return True
 
 

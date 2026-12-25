@@ -49,7 +49,7 @@ const LANG_DISPLAY: Dictionary = {
 var LANG = {
 	"TR": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
 		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "SUNAR",
 		"PLAY_NOW": "HEMEN OYNA",
@@ -67,7 +67,7 @@ var LANG = {
 	},
 	"ENG": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
 		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTS",
 		"PLAY_NOW": "PLAY NOW",
@@ -85,7 +85,7 @@ var LANG = {
 	},
 	"ESP": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
 		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTA",
 		"PLAY_NOW": "JUGAR AHORA",
@@ -103,7 +103,7 @@ var LANG = {
 	},
 	"POR": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
 		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "APRESENTA",
 		"PLAY_NOW": "JOGAR AGORA",
@@ -121,7 +121,7 @@ var LANG = {
 	},
 	"ITA": {
 		"TITLE": "BOL GOL FUTBOL",
-		"SUBTITLE": "EB STÜDYO  •  ebstudyo.com",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
 		"STUDIO_NAME": "EB STÜDYO",
 		"PRESENTS": "PRESENTA",
 		"PLAY_NOW": "GIOCA ORA",
@@ -528,29 +528,20 @@ func _build_ui():
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title_lbl)
 	
-	# --- SUBTITLE BADGE: EB STÜDYO • ebstudyo.com ---
-	var sub_badge = PanelContainer.new()
-	sub_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var sb_badge_style = StyleBoxFlat.new()
-	sb_badge_style.bg_color = bg_bottom.darkened(0.48)
-	sb_badge_style.bg_color.a = 0.90
-	sb_badge_style.corner_radius_top_left = 10; sb_badge_style.corner_radius_top_right = 10
-	sb_badge_style.corner_radius_bottom_left = 10; sb_badge_style.corner_radius_bottom_right = 10
-	sb_badge_style.border_width_left = 1; sb_badge_style.border_width_right = 1
-	sb_badge_style.border_width_top = 1; sb_badge_style.border_width_bottom = 2
-	sb_badge_style.border_color = Color(1.0, 1.0, 1.0, 0.14)
-	sb_badge_style.content_margin_left = 14; sb_badge_style.content_margin_right = 14
-	sb_badge_style.content_margin_top = 2; sb_badge_style.content_margin_bottom = 2
-	sub_badge.add_theme_stylebox_override("panel", sb_badge_style)
-	vbox.add_child(sub_badge)
-	
+	# --- SUBTITLE (Clean Typography Out of Box: EB STÜDYO   ebstudyo.com) ---
 	subtitle_lbl = Label.new()
 	subtitle_lbl.text = LANG.get(Global.current_lang, LANG["ENG"])["SUBTITLE"]
 	subtitle_lbl.add_theme_font_override("font", custom_font)
-	subtitle_lbl.add_theme_font_size_override("font_size", 19)
-	subtitle_lbl.add_theme_color_override("font_color", Color.WHITE)
+	subtitle_lbl.add_theme_font_size_override("font_size", 21)
+	subtitle_lbl.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 0.95))
+	subtitle_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 225))
+	subtitle_lbl.add_theme_constant_override("outline_size", 4)
+	subtitle_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 195))
+	subtitle_lbl.add_theme_constant_override("shadow_offset_x", 0)
+	subtitle_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	subtitle_lbl.add_theme_constant_override("shadow_outline_size", 3)
 	subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_badge.add_child(subtitle_lbl)
+	vbox.add_child(subtitle_lbl)
 	
 	# Subtle Tactical Divider Bar
 	var divider_ctrl = Control.new()
@@ -564,47 +555,39 @@ func _build_ui():
 	)
 	vbox.add_child(divider_ctrl)
 	
-	# --- 1. PRIMARY BUTTON: HEMEN OYNA (Standardized Tactile 3D Sport CTA, corner_radius = 16) ---
+	# --- 1. PRIMARY HERO BUTTON: GOOGLE PLAY GAMES (Larger, Brighter Tactile 3D CTA) ---
 	var btn_width = min(s.x * 0.82, 380.0)
-	play_now_btn = Button.new()
-	play_now_btn.text = LANG.get(Global.current_lang, LANG["ENG"])["PLAY_NOW"]
-	play_now_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	play_now_btn.add_theme_font_override("font", custom_font)
-	play_now_btn.add_theme_font_size_override("font_size", 38)
-	play_now_btn.add_theme_color_override("font_color", Color.WHITE)
-	play_now_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	play_now_btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-	play_now_btn.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 190))
-	play_now_btn.add_theme_constant_override("shadow_offset_y", 2)
-	play_now_btn.custom_minimum_size = Vector2(btn_width, 72)
-	play_now_btn.clip_contents = true
+	gp_btn = Button.new()
+	gp_btn.custom_minimum_size = Vector2(btn_width, 74)
+	gp_btn.clip_contents = true
 	
-	var p_btn_style = StyleBoxFlat.new()
-	p_btn_style.bg_color = Color8(16, 152, 96)
-	p_btn_style.corner_radius_top_left = 16; p_btn_style.corner_radius_top_right = 16
-	p_btn_style.corner_radius_bottom_left = 16; p_btn_style.corner_radius_bottom_right = 16
-	p_btn_style.border_width_left = 2; p_btn_style.border_width_right = 2
-	p_btn_style.border_width_top = 2; p_btn_style.border_width_bottom = 5
-	p_btn_style.border_color = Color8(8, 88, 54)
-	p_btn_style.shadow_color = Color(0, 0, 0, 0.40)
-	p_btn_style.shadow_size = 10
-	p_btn_style.shadow_offset = Vector2(0, 4)
+	var gp_style = StyleBoxFlat.new()
+	gp_style.bg_color = Color8(24, 178, 112)
+	gp_style.corner_radius_top_left = 16; gp_style.corner_radius_top_right = 16
+	gp_style.corner_radius_bottom_left = 16; gp_style.corner_radius_bottom_right = 16
+	gp_style.border_width_left = 2; gp_style.border_width_right = 2
+	gp_style.border_width_top = 2; gp_style.border_width_bottom = 5
+	gp_style.border_color = Color8(10, 108, 66)
+	gp_style.shadow_color = Color(0, 0, 0, 0.44)
+	gp_style.shadow_size = 14
+	gp_style.shadow_offset = Vector2(0, 5)
 	
-	var p_btn_hover = p_btn_style.duplicate()
-	p_btn_hover.bg_color = Color8(22, 170, 108)
-	p_btn_hover.border_color = Color8(10, 104, 64)
+	var gp_hover = gp_style.duplicate()
+	gp_hover.bg_color = Color8(34, 198, 126)
+	gp_hover.border_color = Color8(14, 124, 76)
 	
-	var p_btn_pressed = p_btn_style.duplicate()
-	p_btn_pressed.bg_color = Color8(12, 132, 82)
-	p_btn_pressed.border_width_bottom = 2
-	p_btn_pressed.content_margin_top = 4
+	var gp_pressed = gp_style.duplicate()
+	gp_pressed.bg_color = Color8(16, 152, 94)
+	gp_pressed.border_width_bottom = 2
+	gp_pressed.content_margin_top = 4
 	
-	play_now_btn.add_theme_stylebox_override("normal", p_btn_style)
-	play_now_btn.add_theme_stylebox_override("hover", p_btn_hover)
-	play_now_btn.add_theme_stylebox_override("pressed", p_btn_pressed)
-	play_now_btn.add_theme_stylebox_override("focus", p_btn_style)
+	gp_default_style = gp_style
+	gp_btn.add_theme_stylebox_override("normal", gp_style)
+	gp_btn.add_theme_stylebox_override("hover", gp_hover)
+	gp_btn.add_theme_stylebox_override("pressed", gp_pressed)
+	gp_btn.add_theme_stylebox_override("focus", gp_style)
 	
-	# Subtle Pitch Line Texture Overlay inside Primary CTA (matches StartMatchButton in main_menu.gd)
+	# Subtle Pitch Line Texture Overlay inside Primary Google Play CTA
 	if pitch_lines_texture:
 		var field_tex = TextureRect.new()
 		field_tex.texture = pitch_lines_texture
@@ -613,33 +596,25 @@ func _build_ui():
 		field_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
 		field_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		field_tex.modulate = Color(1, 1, 1, 0.22)
-		play_now_btn.add_child(field_tex)
+		gp_btn.add_child(field_tex)
 	
-	# Crisp Vector Forward Play Chevron on Right Side of Primary CTA
-	var play_chevron = Control.new()
-	play_chevron.set_anchors_preset(Control.PRESET_FULL_RECT)
-	play_chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	play_chevron.draw.connect(func():
-		var bsz = play_chevron.size
-		# Subtle top inner highlight line
-		play_chevron.draw_line(Vector2(16, 2), Vector2(bsz.x - 16, 2), Color(1, 1, 1, 0.22), 1.5)
-		var cx = bsz.x - 28.0
+	# Crisp Top Specular Highlight & Right Chevron on Primary Google Play CTA
+	var gp_chevron = Control.new()
+	gp_chevron.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gp_chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gp_chevron.draw.connect(func():
+		var bsz = gp_chevron.size
+		gp_chevron.draw_line(Vector2(16, 2), Vector2(bsz.x - 16, 2), Color(1, 1, 1, 0.30), 1.8)
+		var cx = bsz.x - 24.0
 		var cy = (bsz.y - 3.0) * 0.5
 		var chevron_pts = PackedVector2Array([
 			Vector2(cx - 5.0, cy - 8.0),
 			Vector2(cx + 4.0, cy),
 			Vector2(cx - 5.0, cy + 8.0)
 		])
-		play_chevron.draw_polyline(chevron_pts, Color(1, 1, 1, 0.92), 2.8)
+		gp_chevron.draw_polyline(chevron_pts, Color(1, 1, 1, 0.94), 2.8)
 	)
-	play_now_btn.add_child(play_chevron)
-	
-	play_now_btn.pressed.connect(_on_play_now_pressed)
-	vbox.add_child(play_now_btn)
-	
-	# --- 2. SECONDARY BUTTON: GOOGLE PLAY GAMES (Standardized Tactile Button, corner_radius = 14) ---
-	gp_btn = Button.new()
-	gp_btn.custom_minimum_size = Vector2(btn_width, 54)
+	gp_btn.add_child(gp_chevron)
 	
 	var gp_hbox = HBoxContainer.new()
 	gp_hbox.name = "GPHBox"
@@ -653,7 +628,7 @@ func _build_ui():
 	gp_icon.name = "GPIcon"
 	if ResourceLoader.exists("res://google_play_logo.svg"):
 		gp_icon.texture = preload("res://google_play_logo.svg")
-	gp_icon.custom_minimum_size = Vector2(24, 24)
+	gp_icon.custom_minimum_size = Vector2(30, 30)
 	gp_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	gp_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	gp_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -663,42 +638,60 @@ func _build_ui():
 	gp_lbl.name = "GPLabel"
 	gp_lbl.text = LANG.get(Global.current_lang, LANG["ENG"])["LOGIN_PLAY"]
 	gp_lbl.add_theme_font_override("font", custom_font)
-	gp_lbl.add_theme_font_size_override("font_size", 24)
+	gp_lbl.add_theme_font_size_override("font_size", 30)
 	gp_lbl.add_theme_color_override("font_color", Color.WHITE)
-	gp_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 150))
-	gp_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	gp_lbl.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 210))
+	gp_lbl.add_theme_constant_override("outline_size", 3)
+	gp_lbl.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 185))
+	gp_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	gp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gp_hbox.add_child(gp_lbl)
 	
-	var gp_style = StyleBoxFlat.new()
-	gp_style.bg_color = bg_bottom.darkened(0.16)
-	gp_style.bg_color.a = 0.94
-	gp_style.corner_radius_top_left = 14; gp_style.corner_radius_top_right = 14
-	gp_style.corner_radius_bottom_left = 14; gp_style.corner_radius_bottom_right = 14
-	gp_style.border_width_left = 2; gp_style.border_width_right = 2
-	gp_style.border_width_top = 2; gp_style.border_width_bottom = 4
-	var gp_border = bg_top.lightened(0.15)
-	gp_border.a = 0.38
-	gp_style.border_color = gp_border
-	gp_style.shadow_color = Color(0, 0, 0, 0.32)
-	gp_style.shadow_size = 8
-	gp_style.shadow_offset = Vector2(0, 2)
-	
-	var gp_hover = gp_style.duplicate()
-	gp_hover.bg_color = bg_bottom.lightened(0.04)
-	gp_hover.border_color = Color(gp_border.r, gp_border.g, gp_border.b, 0.58)
-	
-	var gp_pressed = gp_style.duplicate()
-	gp_pressed.border_width_bottom = 2
-	gp_pressed.content_margin_top = 3
-	
-	gp_default_style = gp_style
-	gp_btn.add_theme_stylebox_override("normal", gp_style)
-	gp_btn.add_theme_stylebox_override("hover", gp_hover)
-	gp_btn.add_theme_stylebox_override("pressed", gp_pressed)
-	gp_btn.add_theme_stylebox_override("focus", gp_style)
 	gp_btn.pressed.connect(_on_google_play_pressed)
 	vbox.add_child(gp_btn)
+	
+	# --- 2. SECONDARY BUTTON: HEMEN OYNA (Clean Understated Tactile Option Below Google Play) ---
+	play_now_btn = Button.new()
+	play_now_btn.text = LANG.get(Global.current_lang, LANG["ENG"])["PLAY_NOW"]
+	play_now_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	play_now_btn.add_theme_font_override("font", custom_font)
+	play_now_btn.add_theme_font_size_override("font_size", 25)
+	play_now_btn.add_theme_color_override("font_color", Color.WHITE)
+	play_now_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	play_now_btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+	play_now_btn.add_theme_color_override("font_shadow_color", Color8(0, 0, 0, 150))
+	play_now_btn.add_theme_constant_override("shadow_offset_y", 1)
+	play_now_btn.custom_minimum_size = Vector2(btn_width, 54)
+	play_now_btn.clip_contents = true
+	
+	var p_btn_style = StyleBoxFlat.new()
+	p_btn_style.bg_color = bg_bottom.darkened(0.16)
+	p_btn_style.bg_color.a = 0.94
+	p_btn_style.corner_radius_top_left = 14; p_btn_style.corner_radius_top_right = 14
+	p_btn_style.corner_radius_bottom_left = 14; p_btn_style.corner_radius_bottom_right = 14
+	p_btn_style.border_width_left = 2; p_btn_style.border_width_right = 2
+	p_btn_style.border_width_top = 2; p_btn_style.border_width_bottom = 4
+	var p_border = bg_top.lightened(0.15)
+	p_border.a = 0.38
+	p_btn_style.border_color = p_border
+	p_btn_style.shadow_color = Color(0, 0, 0, 0.32)
+	p_btn_style.shadow_size = 8
+	p_btn_style.shadow_offset = Vector2(0, 2)
+	
+	var p_btn_hover = p_btn_style.duplicate()
+	p_btn_hover.bg_color = bg_bottom.lightened(0.04)
+	p_btn_hover.border_color = Color(p_border.r, p_border.g, p_border.b, 0.58)
+	
+	var p_btn_pressed = p_btn_style.duplicate()
+	p_btn_pressed.border_width_bottom = 2
+	p_btn_pressed.content_margin_top = 3
+	
+	play_now_btn.add_theme_stylebox_override("normal", p_btn_style)
+	play_now_btn.add_theme_stylebox_override("hover", p_btn_hover)
+	play_now_btn.add_theme_stylebox_override("pressed", p_btn_pressed)
+	play_now_btn.add_theme_stylebox_override("focus", p_btn_style)
+	play_now_btn.pressed.connect(_on_play_now_pressed)
+	vbox.add_child(play_now_btn)
 	
 	# --- 3. PRIVACY POLICY FOOTER BUTTON (Standardized 48 dp Touch Target, corner_radius = 14) ---
 	privacy_btn = Button.new()
@@ -919,12 +912,12 @@ func _start_logo_idle_effects():
 	periodic_shine.tween_callback(_trigger_logo_shine)
 
 func _start_button_pulse():
-	if not is_instance_valid(play_now_btn):
+	if not is_instance_valid(gp_btn):
 		return
-	play_now_btn.pivot_offset = play_now_btn.size / 2.0
+	gp_btn.pivot_offset = gp_btn.size / 2.0
 	var btn_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	btn_tween.tween_property(play_now_btn, "scale", Vector2(1.015, 1.015), 1.4)
-	btn_tween.tween_property(play_now_btn, "scale", Vector2(1.0, 1.0), 1.4)
+	btn_tween.tween_property(gp_btn, "scale", Vector2(1.015, 1.015), 1.4)
+	btn_tween.tween_property(gp_btn, "scale", Vector2(1.0, 1.0), 1.4)
 
 func _process(delta: float) -> void:
 	var s = get_viewport_rect().size

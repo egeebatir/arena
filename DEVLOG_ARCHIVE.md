@@ -33,6 +33,7 @@ Her süre için sabit 60 FPS fizik adımıyla (`test_sim.gd`) yapılan karşıla
 ### 3. Ses ve Arayüz Cilası (`Global.gd`, `pitch.gd`)
 - **Direkten Sekme Sesi -%10:** `POST_HIT_SCALE = 0.828` (önceki `0.92` değerinden %10 düşürüldü) ile yüksek tempolu direk vuruşlarında ses yorgunluğu azaltıldı.
 - **Maç Sonu UI En Üst Katman Koruması (`PostMatchTopLayer`):** Alt tribün katmanının (`BottomCrowdCanvasLayer`, `layer = 2`) maç sonu butonlarının üstüne binme ihtimali ortadan kaldırıldı. `TEKRAR`, `YENİ MAÇ`, `PAYLAŞ`, paylaşım altındaki ödül bloğu ve maç sonu jeton kartı `layer = 20`, `z_index = 100` katmanına alındı.
+- **Karşılama Ekranı Hiyerarşi & Tipografi Cilası (`welcome_screen.gd`):** `Google Play ile Bağlan` butonu birincil hero CTA olarak üste taşınıp büyütüldü (`74px`, parlak zümrüt 3D yüzey + saha çizgisi + nabız animasyonu), `HEMEN OYNA` ikincil seçenek (`54px`) olarak altına alındı. Üstteki `EB STÜDYO   ebstudyo.com` alt başlığı kutudan çıkarılıp arasındaki `•` ayırıcı kaldırılarak stroke + drop shadow ile temiz tipografiye geçirildi.
 
 ### 4. Google Play Bölgesine Göre Otomatik Açılış Dili (`Global.gd`)
 - **Problem:** Oyun ilk açılışta herkese varsayılan olarak Türkçe (`TR`) açılıyordu; İtalya, Brezilya, İspanya veya ABD'den indiren oyuncular ilk ekranda dil değiştirmek zorunda kalıyordu.
