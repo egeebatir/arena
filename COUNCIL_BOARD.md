@@ -651,10 +651,23 @@
   4. **Pilot 3 (İçerik Üretici Kiti - creator_tool_1):** Şimdilik paylaşılmayacak; akış ve görselleri ayrı bir oturumda yeniden tasarlanıp editlenecek.
   5. **Mobil AAB & Creator Mode:** Şu an yeni AAB yayınlanmıyor; kayıt özellikleri mobil sürüme şimdilik eklenmeyecek, ileride kullanıcıya hatırlatılacak.
 
+### 2026-12-25: Fizik Motoru Revizyonu (75 Maçlık Simülasyon Doğrulaması), Alt Sınır Yerçekimi, -%10 Direk Sesi, Bölgeye Göre Otomatik Dil & En Üst Katman Maç Sonu UI
+- [x] **Top Fizik & Alt Sınır Yerçekimi Revizyonu (`ball.gd`, `ac3bf25`):**
+  - Parametre güncellemeleri: `SPEED: 7.8 -> 9.0`, `MIN_SPEED: 5.8 -> 6.3`, `GRAVITY: 0.001 -> 0.005`, `BALL_RADIUS: 56.5 -> 56.7`, `POST_ELASTICITY: 1.04 -> 1.05`.
+  - Yerçekimi merkezi saha ortasından (`ARENA_CENTER`) sahanın tam alt sınırına (`ARENA_CENTER + Vector2(0, ARENA_RADIUS_LIMIT)`, `ARENA_RADIUS = 279.0`) çekildi; `reset_and_explode()` içindeki eski sabit `220.0` yarıçap da `ARENA_RADIUS_LIMIT` ile düzeltildi.
+  - **75 Maçlık Headless Godot 4.6.1 Karşılaştırma (Eski 15'er vs Yeni 25'er maç):**
+    - **Kısa (24s):** Eski `1.93` gol (4/15 `0-0`) -> Yeni **2.76** gol (medyan `3.0`, min `1` max `6`, **0/25 `0-0`**, +%43).
+    - **Orta / Normal (36s):** Eski `2.33` gol (1/15 `0-0`) -> Yeni **3.64** gol (medyan `4.0`, min `1` max `8`, **0/25 `0-0`**, +%56).
+    - **Uzun (48s):** Eski `4.27` gol (0/15 `0-0`) -> Yeni **4.16** gol (medyan `5.0`, min `1` max `7`, **0/25 `0-0`**).
+- [x] **Direkten Sekme Sesi -%10 (`Global.gd`, `ac3bf25`):** `POST_HIT_SCALE = 0.828` (önceki `0.92` değerinin tam %90'ı) sabiti tanımlanıp `_update_sfx_volumes()` ve `play_post_hit()` içinde eşitlendi.
+- [x] **İlk Açılışta Bölge/Cihaz Diline Göre Otomatik Dil Seçimi (`Global.gd`, `ac3bf25`):** `detect_initial_language()` eklendi (`OS.get_locale()` + `resolve_region_from_locale()` -> `TR`, `ESP`, `POR`, `ITA`, küresel varsayılan `ENG`). Sadece kayıtlı `current_lang` olmayan ilk kurulumda çalışır; oyuncunun sonradan seçtiği dil `progression.json` içinde korunur.
+- [x] **Maç Sonu Butonları & Ödül Bloğu En Üst Katmana Taşındı (`pitch.gd`, `b3e795f`):** `TEKRAR`, `YENİ MAÇ`, `PAYLAŞ`, paylaşım altındaki ödül/bekleme bloğu (`share_badge_panel`) ve maç sonu jeton kartı (`post_match_reward_panel`), alt tribün (`BottomCrowdCanvasLayer`, `layer = 2`) üzerinde kalacak şekilde `PostMatchTopLayer` (`layer = 20`, `z_index = 100`) katmanına alındı.
+- [x] **Devlog & Web Arşiv Kaydı:** Tüm veriler ve hikaye açıları `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS).
+
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-25T12:08:54Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-25T19:47:02Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 3 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (4), futbol_automation (8), webfutbol (1). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (1), futbol_automation (8), webfutbol (1). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->
