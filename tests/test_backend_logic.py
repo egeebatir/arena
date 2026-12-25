@@ -734,7 +734,22 @@ def test_gravity_post_audio_and_auto_locale():
             print(f"FAIL: Global.gd missing post-audio/auto-locale requirement: {req_g}")
             return False
 
-    print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), and first-launch auto-locale verified!")
+    with open("pitch.gd", "r", encoding="utf-8") as f:
+        p_content = f.read()
+
+    for req_p in [
+        'post_match_ui_layer.name = "PostMatchTopLayer"',
+        "post_match_ui_layer.layer = 20",
+        "post_match_ui_layer.add_child(restart_btn)",
+        "post_match_ui_layer.add_child(next_derby_btn)",
+        "post_match_ui_layer.add_child(share_btn)",
+        "post_match_ui_layer.add_child(share_badge_panel)",
+    ]:
+        if req_p not in p_content:
+            print(f"FAIL: pitch.gd missing top-layer post-match UI requirement: {req_p}")
+            return False
+
+    print("PASS: Bottom-edge gravity center, -10% post-hit SFX (0.828), first-launch auto-locale & top-layer post-match UI verified!")
     return True
 
 

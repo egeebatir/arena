@@ -52,6 +52,7 @@ var share_left_app: bool = false
 var share_leave_ticks_msec: int = 0
 var share_toast_panel: PanelContainer = null
 var main_ui_layer: CanvasLayer
+var post_match_ui_layer: CanvasLayer
 var match_banner_ad_id: String = ""
 var post_match_reward_panel: PanelContainer = null
 var post_match_reward_shown: bool = false
@@ -927,6 +928,11 @@ func setup_scoreboard():
 	var ui_layer = CanvasLayer.new()
 	main_ui_layer = ui_layer
 	add_child(ui_layer)
+
+	post_match_ui_layer = CanvasLayer.new()
+	post_match_ui_layer.name = "PostMatchTopLayer"
+	post_match_ui_layer.layer = 20
+	add_child(post_match_ui_layer)
 	
 	var top_header_margin = MarginContainer.new()
 	top_header_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -1293,8 +1299,9 @@ func setup_scoreboard():
 	restart_btn.position = Vector2(actions_left_x, actions_y)
 	
 	restart_btn.visible = false
+	restart_btn.z_index = 100
 	restart_btn.pressed.connect(func(): Global.play_click(); _on_restart_pressed())
-	ui_layer.add_child(restart_btn)
+	post_match_ui_layer.add_child(restart_btn)
 
 	# --- YENI MAC (1-TAP CURATED RANDOM MATCH) BUTONU (Theme-Standardized) ---
 	next_derby_btn = Button.new()
@@ -1320,8 +1327,9 @@ func setup_scoreboard():
 	next_derby_btn.size = Vector2(action_btn_w, action_btn_h)
 	next_derby_btn.position = Vector2(actions_left_x + action_btn_w + action_gap, actions_y)
 	next_derby_btn.visible = false
+	next_derby_btn.z_index = 100
 	next_derby_btn.pressed.connect(func(): Global.play_click(); _on_next_derby_pressed())
-	ui_layer.add_child(next_derby_btn)
+	post_match_ui_layer.add_child(next_derby_btn)
 
 	# --- PAYLAS (NATIVE SYSTEM SHARE SHEET) BUTONU ---
 	share_btn = Button.new()
@@ -1353,8 +1361,9 @@ func setup_scoreboard():
 	share_btn.size = Vector2(action_btn_w, action_btn_h)
 	share_btn.position = Vector2(actions_left_x + (action_btn_w + action_gap) * 2.0, actions_y)
 	share_btn.visible = false
+	share_btn.z_index = 100
 	share_btn.pressed.connect(func(): Global.play_click(); _on_share_pressed())
-	ui_layer.add_child(share_btn)
+	post_match_ui_layer.add_child(share_btn)
 
 	# Compact non-intrusive reward / cooldown pill centered right beneath share_btn
 	share_badge_panel = PanelContainer.new()
@@ -1395,7 +1404,8 @@ func setup_scoreboard():
 	share_badge_lbl.add_theme_constant_override("outline_size", 2)
 	share_badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sb_hb.add_child(share_badge_lbl)
-	ui_layer.add_child(share_badge_panel)
+	share_badge_panel.z_index = 100
+	post_match_ui_layer.add_child(share_badge_panel)
 	_refresh_share_badge()
 
 	# --- COMPACT PENALTY BONUS DISCLAIMER (Positioned between the two curved team badges around pitch) ---
@@ -2648,7 +2658,9 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	total_hb.add_child(tot_val_lbl)
 	vbox.add_child(total_hb)
 
-	main_ui_layer.add_child(panel)
+	var reward_parent = post_match_ui_layer if is_instance_valid(post_match_ui_layer) else main_ui_layer
+	panel.z_index = 100
+	reward_parent.add_child(panel)
 	post_match_reward_panel = panel
 
 	# Position neatly centered strictly above restart_btn & share_btn with zero overlap
