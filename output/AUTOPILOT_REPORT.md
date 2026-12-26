@@ -1,32 +1,32 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-25T21:03:51Z
+- Generated (UTC): 2026-12-26T12:09:39Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=4 |
+| Repo | futbol | OK | dirty=3 |
 | Repo | DashDog | OK | dirty=0 |
-| Repo | futbol_automation | OK | dirty=9 |
+| Repo | futbol_automation | OK | dirty=8 |
 | Repo | futbol_live | OK | no-git |
 | Repo | bolgol-live-youtube | OK | dirty=0 |
 | Repo | bolgol-live-tiktok | OK | dirty=0 |
 | Repo | webfutbol | OK | dirty=0 |
 | Social | YouTube @EB_Studyoo (TR) | ready | OAuth=OK, UpcomingFixtures=111, CommunitySeriesReady=7 |
 | Social | YouTube @EB_Studioo (EN) | ready | OAuth=OK, UpcomingFixtures=111, CommunitySeriesReady=7 |
-| Social | Instagram Reels @eb_studyo | ready_bundle | TodayBundles=3, CalendarDays=30, EnvToken=MANUAL_DISPATCH |
-| Social | TikTok @eb_studyo | ready_bundle | TodayBundles=3, CalendarDays=30, CommunitySeriesReady=7 |
+| Social | Instagram Reels @eb_studyo | ready_bundle | TodayBundles=8, CalendarDays=30, EnvToken=MANUAL_DISPATCH |
+| Social | TikTok @eb_studyo | ready_bundle | TodayBundles=6, CalendarDays=30, CommunitySeriesReady=7 |
 | Social | TikTok @dashdog_sim | ready_assets | StoreAssets=OK, CalendarDays=30 |
 | Web/Revenue | ebstudyo.com | GUARD_OK | views=2,295,325, downloads=68, ads=False |
 | Live Sync | 3 Live Repos | SYNCED | runner=True, parser=True |
-| Experiments | matrix v2.1 | ACTIVE | logged=6, winners=0, queued=6 |
+| Experiments | matrix v2.1 | ACTIVE | logged=21, winners=0, queued=6 |
 
 ## 1. Yapılmış (Completed)
 - Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).
 - 7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.
 - ebstudyo.com toplam izlenme sayaci guncel: 2,295,325 izlenme.
-- AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 3 gun).
-- Surekli deney motoru v2.1 aktif (6 kayitli video, anti-tekrar=OK).
+- AdMob guvenlik kilidi korunuyor (ads_enabled=False, acilis=2026-12-28, kalan 2 gun).
+- Surekli deney motoru v2.1 aktif (21 kayitli video, anti-tekrar=WARN).
 
 ## 2. Yapılacak (Active / Next Immediate Actions)
 - Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).
@@ -42,13 +42,13 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 4 degisiklik var.
-- futbol_automation reposunda commitlenmemis 9 degisiklik var.
+- futbol reposunda commitlenmemis 3 degisiklik var.
+- futbol_automation reposunda commitlenmemis 8 degisiklik var.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
-- Git commit & push onayi gerekiyor: futbol (4), futbol_automation (9).
+- Git commit & push onayi gerekiyor: futbol (3), futbol_automation (8).
 - YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.
 - Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).
-- AdMob 28 Aralik 2026 aski bitisine 3 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.
+- AdMob 28 Aralik 2026 aski bitisine 2 gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek.
 - Uygulama #3 MVP secimi ve DashDog Google Play tam yayin onayi.
