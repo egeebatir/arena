@@ -93,7 +93,7 @@ def _derby(label, left_key, right_key):
     }
 
 
-# 14 Official Google Play Store Localized Derbies
+# 16 Official Google Play Store Localized Derbies
 LOCALE_DERBIES = {
     "tr-TR": _derby("Turkiye (GS vs FB)", "GS", "FB"),
     "en-US": _derby("USA (RMA vs MIA)", "RMA", "MIA"),
@@ -109,6 +109,8 @@ LOCALE_DERBIES = {
     "id": _derby("Indonesia (BAR vs RMA)", "BAR", "RMA"),
     "ar": _derby("MENA (KSA vs MAR)", "KSA", "MAR"),
     "nl-NL": _derby("Netherlands (NED vs GER)", "NED", "GER"),
+    "ru-RU": _derby("CIS / Russia (RMA vs BAR)", "RMA", "BAR"),
+    "uz": _derby("Uzbekistan (MCI vs RMA)", "MCI", "RMA"),
 }
 
 # Backwards-compatible regional shortcuts
@@ -555,7 +557,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate localized Bol Gol Futbol derby app icons.")
     parser.add_argument("--region", default="", choices=[""] + list(REGIONAL_DERBIES.keys()) + ["ALL"])
     parser.add_argument("--locale", default="", choices=[""] + list(LOCALE_DERBIES.keys()))
-    parser.add_argument("--all-locales", action="store_true", help="Generate all 14 Google Play localized 512x512 RGB icons")
+    parser.add_argument("--all-locales", action="store_true", help="Generate all 16 Google Play localized 512x512 RGB icons")
     parser.add_argument("--sync-master", action="store_true", help="Sync tr-TR default master to icon.png, game_logo.png, store_assets/icon_512x512.png")
     parser.add_argument("--year", default="2027", help="Diagonal corner year badge (pass empty string to omit)")
     parser.add_argument("--no-year", action="store_true", help="Omit diagonal year text")

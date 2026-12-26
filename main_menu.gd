@@ -15,7 +15,6 @@ const TEX_QUEST = preload("res://quest_icon.svg")
 var _hat_tex_cache: Dictionary = {}
 var our_games_overlay: Control = null
 var daily_login_overlay: Control = null
-var rating_modal_overlay: Control = null
 var billing
 var _last_displayed_credits: int = -1
 var _coin_counter_tween: Tween = null
@@ -808,8 +807,6 @@ func _ready():
 	Engine.time_scale = 1.0 
 	print("READY IS RUNNING")
 	
-	# Load progression
-	Global.load_progression()
 	active_theme = Global.THEMES.get(Global.current_theme, Global.THEMES["Turkuaz"])
 	if not Global.cloud_save_restored.is_connected(_on_cloud_save_restored):
 		Global.cloud_save_restored.connect(_on_cloud_save_restored)
@@ -1699,7 +1696,7 @@ func _ready():
 	var returned_from_match = Global.came_from_completed_match
 	Global.came_from_completed_match = false
 	if Global.should_show_rating_prompt(returned_from_match):
-		call_deferred("_show_rating_modal")
+		Global.call_deferred("request_native_in_app_review")
 	elif returned_from_match and Global.login_method == "guest" and Global.matches_played_since_prompt >= 3:
 		call_deferred("show_google_play_prompt")
 	else:
@@ -1725,6 +1722,8 @@ func _ready():
 
 func _maybe_show_daily_login_reward():
 	if not is_inside_tree() or Global.is_automation_mode:
+		return
+	if max(Global.lifetime_matches_played, Global.match_history.size()) < 1:
 		return
 	if not Global.can_claim_daily_login_reward():
 		return
@@ -1990,297 +1989,6 @@ func _maybe_show_daily_login_reward():
 			daily_login_overlay = null
 	)
 	vbox.add_child(claim_btn)
-
-	panel.modulate.a = 0.0
-	var tw = create_tween()
-	tw.tween_property(panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-func _draw_star_icon(canvas: CanvasItem, filled: bool, accent_col: Color):
-	var sz = canvas.size
-	var center = sz * 0.5
-	var r_outer = minf(sz.x, sz.y) * 0.44
-	var r_inner = r_outer * 0.44
-	var pts = PackedVector2Array()
-	for i in range(10):
-		var ang = -PI * 0.5 + float(i) * (PI / 5.0)
-		var r = r_outer if (i % 2 == 0) else r_inner
-		pts.append(center + Vector2(cos(ang), sin(ang)) * r)
-	if filled:
-		canvas.draw_colored_polygon(pts, Color8(255, 206, 46))
-		var closed = pts.duplicate()
-		closed.append(pts[0])
-		canvas.draw_polyline(closed, Color8(255, 240, 150), 2.4, true)
-	else:
-		var closed = pts.duplicate()
-		closed.append(pts[0])
-		canvas.draw_colored_polygon(pts, Color(accent_col.r, accent_col.g, accent_col.b, 0.10))
-		canvas.draw_polyline(closed, Color(0.86, 0.91, 0.98, 0.72), 2.4, true)
-
-func _show_rating_modal():
-	if not is_inside_tree() or Global.is_automation_mode:
-		return
-	if is_instance_valid(rating_modal_overlay):
-		rating_modal_overlay.queue_free()
-		rating_modal_overlay = null
-
-	Global.mark_rating_prompt_shown()
-
-	var lang = Global.current_lang
-	var body_font = preload("res://Teko-SemiBold.ttf")
-	var copy_map = {
-		"TR": {
-			"title": "Bol Gol Futbol'u beğendin mi?",
-			"sub": "Puanın ve yorumun, oyunu geliştirmemiz için bize büyük destek oluyor.",
-			"placeholder": "Yorumun (Opsiyonel)",
-			"submit": "GÖNDER",
-			"later": "ŞİMDİ DEĞİL",
-			"thanks_low": "Geri bildirimin için teşekkürler! Oyunu geliştirmek için inceleyeceğiz.",
-			"thanks_high": "Harika! Google Play sayfasına yönlendiriliyorsun..."
-		},
-		"ENG": {
-			"title": "Enjoying Bol Gol Futbol?",
-			"sub": "Your rating and review are the best way to support our indie game.",
-			"placeholder": "Your review (Optional)",
-			"submit": "SUBMIT",
-			"later": "NOT NOW",
-			"thanks_low": "Thank you for your feedback! We will use it to improve the game.",
-			"thanks_high": "Awesome! Opening Google Play Store..."
-		},
-		"ESP": {
-			"title": "¿Te gusta Bol Gol Futbol?",
-			"sub": "Tu valoración y opinión son el mejor apoyo para seguir mejorando el juego.",
-			"placeholder": "Tu comentario (Opcional)",
-			"submit": "ENVIAR",
-			"later": "AHORA NO",
-			"thanks_low": "¡Gracias por tu opinión! La usaremos para mejorar el juego.",
-			"thanks_high": "¡Genial! Abriendo Google Play Store..."
-		},
-		"POR": {
-			"title": "A gostar do Bol Gol Futbol?",
-			"sub": "A tua avaliação e opinião são o melhor apoio para continuarmos a evoluir o jogo.",
-			"placeholder": "O teu comentário (Opcional)",
-			"submit": "ENVIAR",
-			"later": "AGORA NÃO",
-			"thanks_low": "Obrigado pelo feedback! Vamos usá-lo para melhorar o jogo.",
-			"thanks_high": "Espetacular! A abrir a Google Play Store..."
-		},
-		"ITA": {
-			"title": "Ti piace Bol Gol Futbol?",
-			"sub": "La tua valutazione e recensione sono il miglior supporto per far crescere il gioco.",
-			"placeholder": "Il tuo commento (Opzionale)",
-			"submit": "INVIA",
-			"later": "NON ORA",
-			"thanks_low": "Grazie per il tuo feedback! Lo useremo per migliorare il gioco.",
-			"thanks_high": "Fantastico! Apertura del Google Play Store..."
-		}
-	}
-	var c_txt: Dictionary = copy_map.get(lang, copy_map["ENG"])
-
-	var vp = get_viewport_rect().size
-	var modal_w = clampf(vp.x * 0.94, 380.0, 540.0)
-
-	rating_modal_overlay = Control.new()
-	rating_modal_overlay.name = "SmartRatingModalOverlay"
-	rating_modal_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rating_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	rating_modal_overlay.z_index = 130
-	add_child(rating_modal_overlay)
-
-	var dim = ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.76)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	rating_modal_overlay.add_child(dim)
-
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rating_modal_overlay.add_child(center)
-
-	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(modal_w, 0)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var ps = StyleBoxFlat.new()
-	var bg_col = active_theme.bg_bottom.darkened(0.24)
-	ps.bg_color = Color(bg_col.r, bg_col.g, bg_col.b, 0.98)
-	ps.corner_radius_top_left = 26; ps.corner_radius_top_right = 26
-	ps.corner_radius_bottom_left = 26; ps.corner_radius_bottom_right = 26
-	ps.border_width_left = 2; ps.border_width_right = 2
-	ps.border_width_top = 2; ps.border_width_bottom = 4
-	ps.border_color = active_theme.accent
-	ps.shadow_color = Color8(0, 0, 0, 210)
-	ps.shadow_size = 32
-	ps.content_margin_left = 26; ps.content_margin_right = 26
-	ps.content_margin_top = 26; ps.content_margin_bottom = 26
-	panel.add_theme_stylebox_override("panel", ps)
-	center.add_child(panel)
-
-	var vbox = VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 18)
-	panel.add_child(vbox)
-
-	# Clean Centered Bare App Icon (no amateur background box) + Title & Support Sentence
-	if ResourceLoader.exists("res://icon.png"):
-		var g_ic = TextureRect.new()
-		g_ic.texture = load("res://icon.png")
-		g_ic.custom_minimum_size = Vector2(72, 72)
-		g_ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		g_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		g_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		vbox.add_child(g_ic)
-
-	var title_vb = VBoxContainer.new()
-	title_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_vb.add_theme_constant_override("separation", 6)
-	vbox.add_child(title_vb)
-
-	var title_lbl = Label.new()
-	title_lbl.text = str(c_txt["title"])
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_lbl.add_theme_font_override("font", custom_font)
-	title_lbl.add_theme_font_size_override("font_size", 32)
-	title_lbl.add_theme_color_override("font_color", Color.WHITE)
-	_apply_text_outline(title_lbl, 2, Color8(0, 0, 0, 220))
-	title_vb.add_child(title_lbl)
-
-	var sub_lbl = Label.new()
-	sub_lbl.text = str(c_txt["sub"])
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_lbl.add_theme_font_override("font", body_font)
-	sub_lbl.add_theme_font_size_override("font_size", 20)
-	sub_lbl.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98, 0.90))
-	title_vb.add_child(sub_lbl)
-
-	var top_div = ColorRect.new()
-	top_div.custom_minimum_size = Vector2(0, 2)
-	top_div.color = Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.30)
-	vbox.add_child(top_div)
-
-	# 5 Interactive Stars Row (Hollow -> Filled Golden)
-	var rating_state = {"stars": 0}
-	var star_canvases: Array = []
-
-	var stars_hb = HBoxContainer.new()
-	stars_hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	stars_hb.add_theme_constant_override("separation", 12)
-	vbox.add_child(stars_hb)
-
-	var submit_btn = Button.new()
-	submit_btn.text = str(c_txt["submit"])
-	submit_btn.disabled = true
-	submit_btn.custom_minimum_size = Vector2(180, 56)
-	submit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	submit_btn.add_theme_font_override("font", custom_font)
-	submit_btn.add_theme_font_size_override("font_size", 25)
-	submit_btn.add_theme_color_override("font_color", Color.WHITE)
-	submit_btn.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.45))
-	_apply_text_outline(submit_btn, 2, Color8(0, 0, 0, 220))
-	apply_3d_style_to_button(submit_btn, active_theme.accent.darkened(0.08), active_theme.accent.darkened(0.42), 14, 3.5, 14, 6)
-	submit_btn.set_meta("custom_sfx", true)
-
-	for s_i in range(1, 6):
-		var s_btn = Button.new()
-		s_btn.flat = true
-		s_btn.custom_minimum_size = Vector2(62, 62)
-		s_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		s_btn.set_meta("custom_sfx", true)
-		var empty_sb = StyleBoxEmpty.new()
-		s_btn.add_theme_stylebox_override("normal", empty_sb)
-		s_btn.add_theme_stylebox_override("hover", empty_sb)
-		s_btn.add_theme_stylebox_override("pressed", empty_sb)
-		s_btn.add_theme_stylebox_override("focus", empty_sb)
-
-		var star_draw = Control.new()
-		star_draw.set_anchors_preset(Control.PRESET_FULL_RECT)
-		star_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var star_idx_ref = s_i
-		star_draw.draw.connect(func():
-			_draw_star_icon(star_draw, rating_state["stars"] >= star_idx_ref, active_theme.accent)
-		)
-		s_btn.add_child(star_draw)
-		star_canvases.append(star_draw)
-
-		s_btn.pressed.connect(func():
-			rating_state["stars"] = star_idx_ref
-			Global.play_click()
-			submit_btn.disabled = false
-			for sc in star_canvases:
-				if is_instance_valid(sc):
-					sc.queue_redraw()
-			s_btn.pivot_offset = s_btn.size * 0.5
-			var stw = create_tween()
-			stw.tween_property(s_btn, "scale", Vector2(1.20, 1.20), 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			stw.tween_property(s_btn, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE)
-		)
-		stars_hb.add_child(s_btn)
-
-	# Optional Comment Box with muted "(Opsiyonel)" / "(Optional)" placeholder
-	var comment_edit = TextEdit.new()
-	comment_edit.placeholder_text = str(c_txt["placeholder"])
-	comment_edit.custom_minimum_size = Vector2(0, 108)
-	comment_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	comment_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	comment_edit.add_theme_font_override("font", body_font)
-	comment_edit.add_theme_font_size_override("font_size", 20)
-	comment_edit.add_theme_color_override("font_color", Color.WHITE)
-	comment_edit.add_theme_color_override("font_placeholder_color", Color(0.80, 0.86, 0.94, 0.42))
-	var te_sb = StyleBoxFlat.new()
-	te_sb.bg_color = active_theme.bg_bottom.darkened(0.42)
-	te_sb.corner_radius_top_left = 14; te_sb.corner_radius_top_right = 14
-	te_sb.corner_radius_bottom_left = 14; te_sb.corner_radius_bottom_right = 14
-	te_sb.border_width_left = 1; te_sb.border_width_right = 1
-	te_sb.border_width_top = 1; te_sb.border_width_bottom = 2
-	te_sb.border_color = Color(active_theme.accent.r, active_theme.accent.g, active_theme.accent.b, 0.45)
-	te_sb.content_margin_left = 12; te_sb.content_margin_right = 12
-	te_sb.content_margin_top = 10; te_sb.content_margin_bottom = 10
-	comment_edit.add_theme_stylebox_override("normal", te_sb)
-	comment_edit.add_theme_stylebox_override("focus", te_sb)
-	vbox.add_child(comment_edit)
-
-	# Actions Row
-	var act_hb = HBoxContainer.new()
-	act_hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	act_hb.add_theme_constant_override("separation", 10)
-	vbox.add_child(act_hb)
-
-	var later_btn = Button.new()
-	later_btn.text = str(c_txt["later"])
-	later_btn.custom_minimum_size = Vector2(130, 52)
-	later_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	later_btn.add_theme_font_override("font", custom_font)
-	later_btn.add_theme_font_size_override("font_size", 21)
-	later_btn.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98, 0.92))
-	apply_3d_style_to_button(later_btn, active_theme.bg_bottom.darkened(0.36), active_theme.bg_bottom.darkened(0.54), 14, 3.0, 12, 6)
-	later_btn.pressed.connect(func():
-		Global.play_click()
-		if is_instance_valid(rating_modal_overlay):
-			rating_modal_overlay.queue_free()
-			rating_modal_overlay = null
-	)
-	act_hb.add_child(later_btn)
-
-	submit_btn.pressed.connect(func():
-		var chosen = int(rating_state["stars"])
-		if chosen <= 0:
-			return
-		var note = comment_edit.text.strip_edges()
-		Global.complete_in_app_rating(chosen, note)
-		if is_instance_valid(rating_modal_overlay):
-			rating_modal_overlay.queue_free()
-			rating_modal_overlay = null
-		if chosen >= 4:
-			Global.play_reward_collect()
-			_show_toast(str(c_txt["thanks_high"]))
-			OS.shell_open(Global.PLAY_STORE_URL)
-		else:
-			Global.play_click()
-			_show_toast(str(c_txt["thanks_low"]))
-	)
-	act_hb.add_child(submit_btn)
 
 	panel.modulate.a = 0.0
 	var tw = create_tween()
@@ -9114,10 +8822,6 @@ func _refresh_shop_tab():
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if is_instance_valid(rating_modal_overlay):
-			rating_modal_overlay.queue_free()
-			rating_modal_overlay = null
-			return
 		if is_instance_valid(daily_login_overlay):
 			daily_login_overlay.queue_free()
 			daily_login_overlay = null

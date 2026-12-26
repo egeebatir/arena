@@ -66,6 +66,8 @@ FEATURE_TAGLINES = {
     "id": "ARENA FISIKA 2D",
     "ar": "ساحة الفيزياء 2D",
     "nl-NL": "2D FYSICA-ARENA",
+    "ru-RU": "2D ФИЗИЧЕСКАЯ АРЕНА",
+    "uz": "2D FIZIKA ARENASI",
 }
 
 

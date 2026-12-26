@@ -338,7 +338,9 @@ var rating_completed: bool = false
 var rating_prompt_count: int = 0
 var last_rating_prompt_date: String = ""
 var last_match_total_goals: int = 0
+var last_match_was_win: bool = false
 var rating_feedback_log: Array = []
+var _progression_loaded: bool = false
 const HOT_DERBIES: Array = [
 	["GALATA FK", "FENER FK"],
 	["R. MADRID", "BARSELONA SC"],
@@ -2757,15 +2759,38 @@ func _get_today_date_str() -> String:
 	var dt = Time.get_date_dict_from_system()
 	return "%04d-%02d-%02d" % [int(dt.get("year", 2026)), int(dt.get("month", 1)), int(dt.get("day", 1))]
 
-func should_show_rating_prompt(came_from_match: bool) -> bool:
-	if is_automation_mode or not came_from_match or rating_completed or rating_prompt_count >= 2:
+func _days_since_date_str(date_str: String) -> int:
+	if date_str.strip_edges() == "":
+		return 9999
+	var prev_ts = Time.get_unix_time_from_datetime_string(date_str)
+	var today_ts = Time.get_unix_time_from_datetime_string(_get_today_date_str())
+	if prev_ts <= 0 or today_ts <= 0:
+		return 0
+	return int(floor(float(today_ts - prev_ts) / 86400.0))
+
+func should_show_rating_prompt(came_from_match: bool = true) -> bool:
+	if is_automation_mode or not came_from_match or rating_completed or rating_prompt_count >= 3:
 		return false
-	var today_str = _get_today_date_str()
+	var matches_done = max(lifetime_matches_played, match_history.size())
+	if matches_done < 3:
+		return false
+	var is_positive_moment = last_match_was_win or last_match_total_goals >= 3
+	if not is_positive_moment:
+		return false
 	if rating_prompt_count == 0:
-		return last_match_total_goals >= 2
-	if rating_prompt_count == 1:
-		return last_rating_prompt_date != "" and last_rating_prompt_date != today_str
-	return false
+		return true
+	return _days_since_date_str(last_rating_prompt_date) >= 14
+
+func request_native_in_app_review() -> bool:
+	if is_automation_mode or OS.get_name() != "Android":
+		return false
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return false
+	var launched = bool(godot_app.requestInAppReview())
+	if launched:
+		mark_rating_prompt_shown()
+	return launched
 
 func mark_rating_prompt_shown():
 	rating_prompt_count += 1
@@ -3694,7 +3719,10 @@ func save_progression(sync_cloud: bool = true):
 	if sync_cloud:
 		sync_cloud_save(false)
 
-func load_progression():
+func load_progression(force: bool = false):
+	if _progression_loaded and not force:
+		return
+	_progression_loaded = true
 	if not FileAccess.file_exists("user://progression.json"):
 		current_lang = detect_initial_language()
 		check_daily_reset()

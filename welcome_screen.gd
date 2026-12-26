@@ -156,7 +156,6 @@ func _notification(what: int) -> void:
 
 func _ready():
 	Engine.time_scale = 1.0
-	Global.load_progression()
 	Global.init_google_play_services()
 	Global.init_admob()
 	

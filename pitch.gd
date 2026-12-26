@@ -1929,6 +1929,11 @@ func _physics_process(delta):
 				Global.increment_matches_played()
 				Global.came_from_completed_match = true
 				Global.last_match_total_goals = score1 + score2
+				var fav_played = Global.favorite_team != "" and (Global.is_team_match(Global.home_team_name, Global.favorite_team) or Global.is_team_match(Global.away_team_name, Global.favorite_team))
+				if fav_played:
+					Global.last_match_was_win = (Global.is_team_match(Global.home_team_name, Global.favorite_team) and score1 > score2) or (Global.is_team_match(Global.away_team_name, Global.favorite_team) and score2 > score1)
+				else:
+					Global.last_match_was_win = (score1 != score2)
 				
 				# --- GOOGLE PLAY ACHIEVEMENTS TRIGGERS ---
 				var total_matches = Global.match_history.size()
@@ -1947,6 +1952,10 @@ func _physics_process(delta):
 				if Global.favorite_team != "":
 					if (Global.is_team_match(Global.home_team_name, Global.favorite_team) and score1 > score2) or (Global.is_team_match(Global.away_team_name, Global.favorite_team) and score2 > score1):
 						Global.unlock_achievement("FAVORITE_CHAMPION")
+
+				var gpgs_score = Global.recalculate_favorite_team_goals() if Global.favorite_team != "" else (score1 + score2)
+				if gpgs_score > 0:
+					Global.submit_score(gpgs_score)
 						
 				_report_match_to_server()
 				if Global.favorite_team != "":
@@ -1967,6 +1976,8 @@ func _physics_process(delta):
 				_refresh_share_badge()
 				if is_instance_valid(share_badge_panel):
 					share_badge_panel.visible = true
+			if not Global.is_automation_mode and Global.should_show_rating_prompt(true):
+				Global.request_native_in_app_review()
 			
 	if run_physics:
 		s1_lbl.text = str(score1)
@@ -2738,7 +2749,7 @@ func _build_share_text() -> String:
 	var h_name = Global.get_team_display_name(Global.home_team_name)
 	var a_name = Global.get_team_display_name(Global.away_team_name)
 	var score_line = "%s %d - %d %s" % [h_name, score1, score2, a_name]
-	var link = Global.PLAY_STORE_URL
+	var link = Global.PLAY_STORE_URL + "&referrer=utm_source%3Dapp_share%26utm_medium%3Dpost_match%26utm_campaign%3Dshare_500"
 	match Global.current_lang:
 		"ENG":
 			return "Bol Gol Football match result: %s! Try this fast 2D arcade football game: %s" % [score_line, link]

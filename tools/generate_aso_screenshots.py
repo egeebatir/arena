@@ -2,11 +2,11 @@
 Studio-Grade Google Play Promotional Screenshot Generator (EB Stüdyo - Bol Gol Futbol)
 
 Outputs:
-  1. 84 Portrait Screenshots (1080x1920, 24-bit RGB PNG, zero alpha) across ALL 14 Google Play locales:
-     tr-TR, en-US, en-GB, en-IN, es-ES, es-419, pt-BR, pt-PT, it-IT, de-DE, fr-FR, id, ar, nl-NL
+  1. 96 Portrait Screenshots (1080x1920, 24-bit RGB PNG, zero alpha) across ALL 16 Google Play locales:
+     tr-TR, en-US, en-GB, en-IN, es-ES, es-419, pt-BR, pt-PT, it-IT, de-DE, fr-FR, id, ar, nl-NL, ru-RU, uz
      -> store_assets/screenshots_captioned/<locale>/
-  2. 6 Landscape Featuring Screenshots (1920x1080, 24-bit RGB PNG, zero alpha):
-     tr-TR (3 slots) & en-US (3 slots)
+  2. 24 Landscape Featuring Screenshots (1920x1080, 24-bit RGB PNG, zero alpha):
+     tr-TR, en-US, id, pt-BR, es-419, ru-RU, uz, en-IN (3 slots each)
      -> store_assets/screenshots_landscape/<locale>/
   3. Clean Refreshed Web Gallery Captures (store-screen-1..4.jpg + responsive .webp)
      -> webfutbol/assets/
@@ -56,6 +56,11 @@ FONT_HEADLINE_CANDIDATES = [
     r"C:\Windows\Fonts\segoeuib.ttf",
     r"C:\Windows\Fonts\arialbd.ttf",
 ]
+FONT_HEADLINE_CYRILLIC_CANDIDATES = [
+    r"C:\Windows\Fonts\impact.ttf",
+    r"C:\Windows\Fonts\segoeuib.ttf",
+    r"C:\Windows\Fonts\arialbd.ttf",
+]
 FONT_SUB_CANDIDATES = [
     r"C:\Windows\Fonts\segoeuib.ttf",
     r"C:\Windows\Fonts\arialbd.ttf",
@@ -85,7 +90,7 @@ SLOTS_GLOBAL = [
     ("en-IN", "04_lucky_wheel.png", "06_daily_wheel_offline.png", 1.6, (74, 222, 128), None),
 ]
 
-# All 14 Google Play Store Locales (Short, punchy, thumbnail-legible 2-line headlines + high-contrast sublines)
+# All 16 Google Play Store Locales (Short, punchy, thumbnail-legible 2-line headlines + high-contrast sublines)
 CAPTIONS = {
     "tr-TR": [
         ("GERÇEK 2D\nFİZİK MOTORU", "36 saniyede bol gollü derbi simülasyonları"),
@@ -199,9 +204,25 @@ CAPTIONS = {
         ("UNIEKE ARENA'S\n& BAL-SKINS", "Ontgrendel Lava, IJs, Neon & Obsidiaan"),
         ("ALTIJD OFFLINE\nTE SPELEN", "Dagelijkse missies & Rad zonder wifi"),
     ],
+    "ru-RU": [
+        ("РЕАЛЬНАЯ 2D\nФИЗИКА ФУТБОЛА", "Быстрые 36-секундные матчи с морем голов"),
+        ("232 КЛУБА И\n46 СБОРНЫХ", "Создай любое дерби из 8 мировых лиг"),
+        ("КАМБЭКИ И\nБОНУС ПЕНАЛЬТИ", "Карточки, добавленное время и крутящиеся ворота"),
+        ("МИРОВОЙ РЕЙТИНГ\nКЛУБОВ", "Выбери капитана и забей за клуб на ebstudyo.com"),
+        ("УНИКАЛЬНЫЕ\nАРЕНЫ И МЯЧИ", "Открой стили Лава, Лёд, Неон и Обсидиан"),
+        ("ИГРАЙ ОФЛАЙН\nБЕЗ ИНТЕРНЕТА", "Ежедневные квесты и Колесо удачи без Wi-Fi"),
+    ],
+    "uz": [
+        ("HAQIQIY 2D\nFIZIKA ARENASI", "36 soniyada gollarga boy tezkor o'yinlar"),
+        ("232 KLUB VA\n46 TERMA JAMOA", "8 ta jahon ligasidan istalgan derbini tuzing"),
+        ("KESKIN DERBI VA\nPENALTI BONUSI", "Kartochkalar, qo'shimcha vaqt va aylanuvchi darvoza"),
+        ("JAHON KLUBLAR\nREYTINGI", "Sardor tanlang va ebstudyo.com da gol qo'shing"),
+        ("MAXSUS ARENA\nVA TO'P SKINLARI", "Lava, Muz, Neon va Obsidian stadionlarini oching"),
+        ("INTERNETSIZ\nOFLAYN O'YNANG", "Kunlik vazifalar va Omad G'ildiragi Wi-Fi siz"),
+    ],
 }
 
-# Landscape Featuring Screenshots (1920x1080 RGB): 3 for tr-TR, 3 for en-US
+# Landscape Featuring Screenshots (1920x1080 RGB): 8 Top Explore Markets (3 slots each)
 LANDSCAPE_SPECS = {
     "tr-TR": [
         (
@@ -239,6 +260,144 @@ LANDSCAPE_SPECS = {
             "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
             "232 CLUBS &\n46 NATIONAL TEAMS",
             "Build any dream rivalry across 8 world leagues and play 100% offline anytime",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "CAREER STATS &\nGLOBAL LEADERBOARD",
+            "Track every match, spin the Daily Lucky Wheel, and sync club goals at ebstudyo.com",
+            (188, 226, 255),
+        ),
+    ],
+    "id": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "FISIKA 2D NYATA\nARENA SEPAK BOLA",
+            "Simulasi laga 36 detik penuh gol dengan gawang berputar dan drama penalti",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 KLUB &\n46 TIMNAS DUNIA",
+            "Buat laga derbi impian dari 8 liga top dunia dan main 100% offline kapan saja",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "STATISTIK KARIER &\nPERINGKAT GLOBAL",
+            "Catat rekor gol, putar Roda Keberuntungan, dan bawa klubmu ke puncak ebstudyo.com",
+            (188, 226, 255),
+        ),
+    ],
+    "pt-BR": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "FÍSICA 2D REAL\nARENA DE FUTEBOL",
+            "Partidas rápidas de 36s com gols giratórios, cartões e bônus de pênalti",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 CLUBES E\n46 SELEÇÕES",
+            "Simule qualquer clássico em 8 ligas mundiais e jogue 100% offline sem internet",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "CARREIRA, ROLETA E\nRANKING MUNDIAL",
+            "Acompanhe cada gol, gire a Roleta Diária e suba seu clube em ebstudyo.com",
+            (188, 226, 255),
+        ),
+    ],
+    "es-419": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "FÍSICA 2D REAL\nARENA DE FÚTBOL",
+            "Partidos intensos de 36s con arcos móviles, tarjetas y bono de penal",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 CLUBES Y\n46 SELECCIONES",
+            "Arma cualquier clásico en 8 ligas del mundo y juega 100% offline sin internet",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "CARRERA, RULETA Y\nRANKING MUNDIAL",
+            "Registra tus goles, gira la Ruleta Diaria y lleva tu club a ebstudyo.com",
+            (188, 226, 255),
+        ),
+    ],
+    "ru-RU": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "РЕАЛЬНАЯ 2D\nФУТБОЛЬНАЯ АРЕНА",
+            "Динамичные матчи по 36 секунд с крутящимися воротами и бонусом пенальти",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 КЛУБА И\n46 СБОРНЫХ",
+            "Собери любое дерби из 8 мировых лиг и играй 100% офлайн без интернета",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "КАРЬЕРА, КОЛЕСО И\nМИРОВОЙ РЕЙТИНГ",
+            "Следи за статистикой, крути Колесо удачи и выведи клуб в топ ebstudyo.com",
+            (188, 226, 255),
+        ),
+    ],
+    "uz": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "HAQIQIY 2D\nFUTBOL ARENASI",
+            "Aylanuvchi darvoza va penalti bonusi bilan 36 soniyalik shiddatli o'yinlar",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 KLUB VA\n46 TERMA JAMOA",
+            "8 ta jahon ligasidan orzuingizdagi derbini tuzing va 100% oflayn o'ynang",
+            (74, 222, 128),
+        ),
+        (
+            "03_landscape_leaderboard_wheel.png",
+            "en-IN", "02_stats_career.png", "04_lucky_wheel.png",
+            "KARYERA, G'ILDIRAK\nVA JAHON REYTINGI",
+            "Har bir golni kuzating, Omad G'ildiragini aylantiring va ebstudyo.com da yetakchi bo'ling",
+            (188, 226, 255),
+        ),
+    ],
+    "en-IN": [
+        (
+            "01_landscape_physics_arena.png",
+            "en-IN", "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png",
+            "REAL 2D PHYSICS\nFOOTBALL ARENA",
+            "Unscripted 36-second circular pitch matches with rotating goals & penalty bonus",
+            (247, 195, 95),
+        ),
+        (
+            "02_landscape_232_clubs.png",
+            "en-IN", "01_home_match_setup.png", "06_match_bjk_ts_ice.png",
+            "232 CLUBS &\n46 NATIONAL TEAMS",
+            "Create any dream rivalry across 8 world leagues and play 100% offline anytime",
             (74, 222, 128),
         ),
         (
@@ -420,7 +579,8 @@ def render_portrait_card(raw_path: str, out_path: str, headline: str, subline: s
     else:
         max_w = CANVAS_W - 110
         h_lines = headline.split("\n")
-        h_font = fit_multiline_font(draw, h_lines, FONT_HEADLINE_CANDIDATES, start_size=98, min_size=62, max_width=max_w)
+        h_candidates = FONT_HEADLINE_CYRILLIC_CANDIDATES if locale == "ru-RU" else FONT_HEADLINE_CANDIDATES
+        h_font = fit_multiline_font(draw, h_lines, h_candidates, start_size=98, min_size=56, max_width=max_w)
         s_font = fit_multiline_font(draw, [subline], FONT_SUB_CANDIDATES, start_size=34, min_size=24, max_width=max_w)
 
         txt_layer = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
@@ -483,7 +643,8 @@ def render_landscape_card(locale: str, out_path: str, raw_folder: str, fg_file: 
     left_x = 92
     eyebrow_font = load_font(FONT_HEADLINE_CANDIDATES, 54)
     h_lines = headline.split("\n")
-    h_font = fit_multiline_font(draw, h_lines, FONT_HEADLINE_CANDIDATES, start_size=124, min_size=82, max_width=810)
+    h_candidates = FONT_HEADLINE_CYRILLIC_CANDIDATES if locale == "ru-RU" else FONT_HEADLINE_CANDIDATES
+    h_font = fit_multiline_font(draw, h_lines, h_candidates, start_size=124, min_size=72, max_width=810)
     s_font = load_font(FONT_SUB_CANDIDATES, 34)
 
     txt = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
@@ -627,7 +788,7 @@ def generate_all():
         print(f"[{locale:6s}] Rendered {len(specs)} landscape 1920x1080 RGB screenshots -> {loc_dir}")
 
     refresh_webfutbol_screens()
-    print(f"[PASS] Generated {p_count} portrait (14x6) + {l_count} landscape (2x3) RGB screenshots.")
+    print(f"[PASS] Generated {p_count} portrait ({len(CAPTIONS)}x6) + {l_count} landscape ({len(LANDSCAPE_SPECS)}x3) RGB screenshots.")
 
 
 if __name__ == "__main__":

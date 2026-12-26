@@ -683,12 +683,9 @@ def test_v122_polish_rating_and_sfx():
             print(f"FAIL: Global.gd missing v1.2.2 requirement: {req_g}")
             return False
 
-    # 3. main_menu.gd: Smart Rating modal, Global team search, disabled mandatory tutorial, DashDog & bottom scroll pad, 10% narrower cards
+    # 3. main_menu.gd: Native In-App Review (no star-gating), Global team search, disabled mandatory tutorial, DashDog & bottom scroll pad, 10% narrower cards
     for req_m in [
-        "func _show_rating_modal():",
-        "SmartRatingModalOverlay",
-        "if chosen >= 4:",
-        "OS.shell_open(Global.PLAY_STORE_URL)",
+        'Global.call_deferred("request_native_in_app_review")',
         "var match_h_league = (txt_filter_home != \"\"",
         "var match_a_league = (txt_filter_away != \"\"",
         "var card_w = int(clamp(round(133.0 * ui_s), 122, 160))",
@@ -778,6 +775,73 @@ def test_gravity_post_audio_and_auto_locale():
     return True
 
 
+def test_v123_play_review_utm_and_ftue():
+    print("\n--- Testing Native Play In-App Review, Share Referrer UTM, GPGS Auto-Submit & Zero-Friction FTUE ---")
+    with open(r"android\build\build.gradle", "r", encoding="utf-8") as f:
+        gradle_content = f.read()
+    with open(r"android\build\src\main\java\com\godot\game\GodotApp.java", "r", encoding="utf-8") as f:
+        java_content = f.read()
+    with open("Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+    with open("pitch.gd", "r", encoding="utf-8") as f:
+        p_content = f.read()
+    with open("main_menu.gd", "r", encoding="utf-8") as f:
+        m_content = f.read()
+    with open("welcome_screen.gd", "r", encoding="utf-8") as f:
+        w_content = f.read()
+
+    if "com.google.android.play:review:2.0.2" not in gradle_content:
+        print("FAIL: build.gradle missing com.google.android.play:review:2.0.2!")
+        return False
+
+    for req_j in [
+        "import com.google.android.play.core.review.ReviewManagerFactory;",
+        "public static boolean requestInAppReview()",
+        "ReviewManagerFactory.create(activity)",
+        "requestReviewFlow()",
+        "launchReviewFlow(activity, reviewInfo)",
+    ]:
+        if req_j not in java_content:
+            print(f"FAIL: GodotApp.java missing In-App Review requirement: {req_j}")
+            return False
+
+    for req_g in [
+        "var _progression_loaded: bool = false",
+        "func load_progression(force: bool = false):",
+        "if _progression_loaded and not force:",
+        "func request_native_in_app_review() -> bool:",
+        "godot_app.requestInAppReview()",
+        "if matches_done < 3:",
+        "var is_positive_moment = last_match_was_win or last_match_total_goals >= 3",
+        "_days_since_date_str(last_rating_prompt_date) >= 14",
+    ]:
+        if req_g not in g_content:
+            print(f"FAIL: Global.gd missing Play Review / FTUE requirement: {req_g}")
+            return False
+
+    for req_p in [
+        "Global.request_native_in_app_review()",
+        "Global.submit_score(gpgs_score)",
+        "&referrer=utm_source%3Dapp_share%26utm_medium%3Dpost_match%26utm_campaign%3Dshare_500",
+    ]:
+        if req_p not in p_content:
+            print(f"FAIL: pitch.gd missing post-match review / UTM / GPGS requirement: {req_p}")
+            return False
+
+    if "func _show_rating_modal():" in m_content or "SmartRatingModalOverlay" in m_content:
+        print("FAIL: main_menu.gd still contains star-gating rating modal!")
+        return False
+    if "Global.load_progression()" in m_content or "Global.load_progression()" in w_content:
+        print("FAIL: Redundant Global.load_progression() call still present in main_menu.gd or welcome_screen.gd!")
+        return False
+    if "if max(Global.lifetime_matches_played, Global.match_history.size()) < 1:" not in m_content:
+        print("FAIL: main_menu.gd missing FTUE Match #1 deferral guard in _maybe_show_daily_login_reward()!")
+        return False
+
+    print("PASS: Native Google Play In-App Review, Play Install Referrer UTM, GPGS auto-submit & zero-friction FTUE verified!")
+    return True
+
+
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
     r2 = test_main_menu_lang()
@@ -794,7 +858,8 @@ if __name__ == "__main__":
     r13 = test_remote_ad_recovery_and_button_restoration()
     r14 = test_v122_polish_rating_and_sfx()
     r15 = test_gravity_post_audio_and_auto_locale()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14 and r15:
+    r16 = test_v123_play_review_utm_and_ftue()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14 and r15 and r16:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:
