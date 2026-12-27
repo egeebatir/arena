@@ -724,35 +724,37 @@ def render_landscape_card(locale: str, out_path: str, raw_folder: str, fg_file: 
 def refresh_webfutbol_screens():
     if not os.path.isdir(WEBFUTBOL_ASSETS):
         return
-    # 4 clean high-res current tr-TR gameplay/menu screens for webfutbol carousel
+    # 6 clean full-frame v1.2.4 tr-TR screenshots exported with ZERO cropping (exact natural ratios):
+    # Match screens (1080x2100 -> 18:35): 360x700, 540x1050, 720x1400
+    # Menu screens (1080x1974 after 126px debug strip trim -> 180:329): 360x658, 540x987, 720x1316
     picks = [
         ("store-screen-1", os.path.join(RAW_DIR, "tr-TR", "05_match_fb_gs_obsidian.png")),
-        ("store-screen-2", os.path.join(RAW_DIR, "tr-TR", "01_home_match_setup.png")),
-        ("store-screen-3", os.path.join(RAW_DIR, "tr-TR", "07_match_psg_rma_lava.png")),
+        ("store-screen-2", os.path.join(RAW_DIR, "tr-TR", "07_match_psg_rma_lava.png")),
+        ("store-screen-3", os.path.join(RAW_DIR, "tr-TR", "01_home_match_setup.png")),
         ("store-screen-4", os.path.join(RAW_DIR, "tr-TR", "02_stats_career.png")),
+        ("store-screen-5", os.path.join(RAW_DIR, "tr-TR", "06_match_bjk_ts_ice.png")),
+        ("store-screen-6", os.path.join(RAW_DIR, "tr-TR", "04_lucky_wheel.png")),
     ]
+    # Remove stale legacy cropped widths so browsers never serve old Dec 11 AVIF/WebP files
+    for legacy in os.listdir(WEBFUTBOL_ASSETS):
+        if legacy.startswith("store-screen-") and any(s in legacy for s in ("-240w.", "-450w.")):
+            try:
+                os.remove(os.path.join(WEBFUTBOL_ASSETS, legacy))
+            except OSError:
+                pass
+
     for slug, src in picks:
         if not os.path.exists(src):
             continue
         im = clean_raw_screenshot(src).convert("RGB")
-        # Maintain crisp portrait ratio (450x960 / 360x768 / 240x512 matching existing srcset widths)
-        for w, h in [(450, 960), (360, 768), (240, 512)]:
-            # Center-crop to exact target aspect ratio so zero stretching
-            src_ratio = im.width / im.height
-            tgt_ratio = w / h
-            if src_ratio > tgt_ratio:
-                nw = int(round(im.height * tgt_ratio))
-                x0 = (im.width - nw) // 2
-                cropped = im.crop((x0, 0, x0 + nw, im.height))
-            else:
-                nh = int(round(im.width / tgt_ratio))
-                y0 = (im.height - nh) // 2
-                cropped = im.crop((0, y0, im.width, y0 + nh))
-            res = cropped.resize((w, h), Image.Resampling.LANCZOS)
+        for w in (360, 540, 720):
+            h = int(round(im.height * (w / im.width)))
+            res = im.resize((w, h), Image.Resampling.LANCZOS)
             res.save(os.path.join(WEBFUTBOL_ASSETS, f"{slug}-{w}w.webp"), "WEBP", quality=88, method=6)
-            if w == 450:
+            res.save(os.path.join(WEBFUTBOL_ASSETS, f"{slug}-{w}w.avif"), "AVIF", quality=68)
+            if w == 540:
                 res.save(os.path.join(WEBFUTBOL_ASSETS, f"{slug}.jpg"), "JPEG", quality=90, optimize=True)
-    print(f"[SYNC] Refreshed webfutbol store-screen-1..4 (.jpg + responsive .webp) in {WEBFUTBOL_ASSETS}")
+    print(f"[SYNC] Refreshed uncropped webfutbol store-screen-1..6 (.jpg + responsive .webp/.avif) in {WEBFUTBOL_ASSETS}")
 
 
 def generate_all():
