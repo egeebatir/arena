@@ -195,6 +195,13 @@ For UI, copy, accessibility/contrast, mobile layouts, backend APIs, and code com
    - Konsept / Pillar B (`custom_vs`, `popvs`) videolarında topların üstüne **ASLA** `BKLV`, `KNF`, `MC`, `RBX`, `GTA6`, `iOS`, `AND` gibi kısaltma/harf yazıları (`make_emblem` metin etiketleri) koyma.
    - Her konsept topu için mutlaka o kavramı doğrudan temsil eden **gerçek, yüksek kaliteli görsel / illüstrasyon** (`image-generator` / Nano Banana ile üretilip `process_raw_to_circle()` ile 800x800 dairesel RGBA'ya çevrilmiş `*_raw.png` -> `assets/custom_fighters/*.png`) kullan. Metin tabanlı geçici amblemle video render etme ve yayınlama.
 
+7. **vidIQ Content Retention Audit Notes (2026-12-28, Reference: `Argentina vs France 2022 Final Rematch`, Content Score 78 / Title 81):**
+   - **0:00-0:05 High-Energy Hook & Immediate Stakes:** Pure top-down static simulation starts lose casual viewers expecting immediate drama. Open with a 1.5-2.0s high-energy stakes/atmosphere flash before or transitioning into kickoff (copyright-safe stadium/crowd atmosphere B-roll, animated matchday headline/real-score context card, or punchy visual stakes stinger; avoid copyrighted FIFA/UEFA broadcast clips that trigger Content ID).
+   - **0:11-0:29 Mid-Video Re-Hooks & Pacing:** Never leave long dead stretches between goals without visual or pacing variance. During quiet mid-match segments, inject dynamic on-screen tension/commentary pop-ups (e.g., `"0-0... WHO BREAKS FIRST?"`, `"WAIT FOR THE 75' DRAMA"`, `"WATCH THIS COUNTER!"`) and subtle speed ramps (e.g., 1.25x-1.45x across dead ball/no-goal gaps) to keep anticipation high.
+   - **0:15-0:30 Dynamic Camera / Visual Variation (Fix Static `zoompan`):** Current `video_editor.py` only applies `zoompan` at `0-1.25s` and `5.5-6.8s`, leaving the rest of the match completely static. Add event-triggered quick punch-in zooms (`1.06x-1.12x`) and micro camera shakes synchronized to `goal_events` (goals, post hits / near-misses, final whistle) so pattern fatigue never sets in.
+   - **No Early Score Spoilers on Preview/Overlay:** Keep real-vs-sim verdict overlays strictly at the final post-match reveal (never visible early or leaking the final score on the default cover frame).
+
+
 
 
 
