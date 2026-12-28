@@ -191,6 +191,11 @@ For UI, copy, accessibility/contrast, mobile layouts, backend APIs, and code com
    - **28 Dec 2026 AdMob Unlock Protocol:** Add Tablet + Phone GAID test devices first, then request user approval to set `webfutbol/api/ad_config.json -> ads_enabled: true`.
    - Pending user sign-off: `ebstudyo.com` FTP deploy, Google Play production AAB releases, 28 Dec 2026 AdMob unlock, DashDog Google Play full launch, and App #3 MVP selection.
 
+6. **Custom VS / Konsept Video Top Görselleri Kuralı (Strict Permanent Rule, Added 2026-12-28):**
+   - Konsept / Pillar B (`custom_vs`, `popvs`) videolarında topların üstüne **ASLA** `BKLV`, `KNF`, `MC`, `RBX`, `GTA6`, `iOS`, `AND` gibi kısaltma/harf yazıları (`make_emblem` metin etiketleri) koyma.
+   - Her konsept topu için mutlaka o kavramı doğrudan temsil eden **gerçek, yüksek kaliteli görsel / illüstrasyon** (`image-generator` / Nano Banana ile üretilip `process_raw_to_circle()` ile 800x800 dairesel RGBA'ya çevrilmiş `*_raw.png` -> `assets/custom_fighters/*.png`) kullan. Metin tabanlı geçici amblemle video render etme ve yayınlama.
+
+
 
 
 
