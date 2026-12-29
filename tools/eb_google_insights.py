@@ -41,7 +41,7 @@ REPORT_JSON_PATH = os.path.join(OUTPUT_DIR, "GOOGLE_INSIGHTS_REPORT.json")
 REPORT_MD_PATH = os.path.join(OUTPUT_DIR, "GOOGLE_INSIGHTS_REPORT.md")
 
 DEFAULT_GA4_PROPERTY_ID = "528474395"
-DEFAULT_SEARCH_CONSOLE_SITE = "https://ebstudyo.com/"
+DEFAULT_SEARCH_CONSOLE_SITE = "https://www.ebstudyo.com/"
 
 READONLY_SCOPES = [
     "https://www.googleapis.com/auth/analytics.readonly",
@@ -554,7 +554,7 @@ def fetch_search_console(creds: Credentials, site_url: str, days: int) -> Dict[s
         verified_urls = [e["siteUrl"] for e in verified_entries]
 
         chosen_site = ""
-        for preferred in ("sc-domain:ebstudyo.com", "https://ebstudyo.com/", "https://www.ebstudyo.com/"):
+        for preferred in ("sc-domain:ebstudyo.com", "https://www.ebstudyo.com/", "https://ebstudyo.com/"):
             if preferred in verified_urls:
                 chosen_site = preferred
                 break
