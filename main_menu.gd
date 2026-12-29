@@ -3165,6 +3165,15 @@ func setup_settings_overlay():
 	lb_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lb_hbox.add_theme_constant_override("separation", 10)
 	lb_btn.add_child(lb_hbox)
+	var lb_icon = TextureRect.new()
+	lb_icon.name = "PlayLbIcon"
+	if ResourceLoader.exists("res://google_play_logo.svg"):
+		lb_icon.texture = TEX_GOOGLE_PLAY
+	lb_icon.custom_minimum_size = Vector2(26, 26)
+	lb_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	lb_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	lb_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb_hbox.add_child(lb_icon)
 	var lb_lbl = Label.new()
 	lb_lbl.name = "PlayLbLabel"
 	lb_lbl.text = LANG[Global.current_lang].get("PLAY_LEADERBOARDS_BTN", "Google Play Sıralamaları")
@@ -8866,8 +8875,11 @@ func _refresh_shop_tab():
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:
-		if billing != null and is_instance_valid(billing) and billing.has_method("query_purchases"):
-			billing.query_purchases(BillingClient.ProductType.INAPP)
+		if billing != null and is_instance_valid(billing):
+			if billing.has_method("is_ready") and billing.is_ready():
+				billing.query_purchases(BillingClient.ProductType.INAPP)
+			elif billing.has_method("get_connection_state") and billing.get_connection_state() == BillingClient.ConnectionState.DISCONNECTED:
+				billing.start_connection()
 		var dl_res = Global.apply_pending_deep_link()
 		if bool(dl_res.get("applied", false)):
 			_sync_league_dropdown_to_team(Global.home_team_name, true, false)

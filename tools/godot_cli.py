@@ -149,7 +149,9 @@ def export_android(target_type="aab", preset_name=None, bump=True, is_debug=Fals
         output_file
     ]
 
-    res = subprocess.run(cmd)
+    env = os.environ.copy()
+    env.setdefault("GRADLE_OPTS", "-Dorg.gradle.daemon=false")
+    res = subprocess.run(cmd, env=env)
     if res.returncode == 0 and os.path.exists(output_file):
         print(f"[Export Success] File generated: {output_file} ({os.path.getsize(output_file):,} bytes)")
         return output_file

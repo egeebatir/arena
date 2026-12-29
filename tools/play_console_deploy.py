@@ -20,7 +20,7 @@ EXPORT_PRESETS_PATH = os.path.join(PROJECT_DIR, "export_presets.cfg")
 def get_android_version_from_export_presets(presets_path=None):
     """Read Android version_code and version_name from Godot export_presets.cfg."""
     path = presets_path or EXPORT_PRESETS_PATH
-    fallback_code, fallback_name = 45, "1.2.4"
+    fallback_code, fallback_name = 46, "1.2.5"
     if not os.path.exists(path):
         return fallback_code, fallback_name
     try:
@@ -214,23 +214,23 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             release_notes = [
                 {
                     "language": "tr-TR",
-                    "text": "• Yenilenen Fizik ve Alt Sınır Yerçekimi: Daha akıcı, tempolu ve bol gollü maçlar.\n• Otomatik Bölge ve Dil Algılama: İlk açılışta cihaz dilinize göre 5 dilden (TR, EN, ES, PT, IT) uygun olanla başlar.\n• Hızlı Google Play Girişi: Öne çıkarılan Google Play bağlantısı ve kayıtlı oyuncular için tek dokunuşsuz otomatik geçiş.\n• Direk sekme sesi %10 dengelendi ve maç sonu butonları en üst katmana alındı."
+                    "text": "• Google Play Sıralamaları: Ayarlar'dan küresel Play liderlik tablosuna tek dokunuşla erişim.\n• Doğrudan Derbi Linkleri (App Links): ebstudyo.com maç bağlantıları oyunu ilgili derbiyle açar.\n• Oyun İçi Güncelleme: Yeni sürümler oyundan çıkmadan arka planda indirilebilir.\n• İndirim & Promosyon Kodu: Aktif Play Store teklifleri ve promosyon kodları anında tanımlanır.\n• Performans ve Android Vitals iyileştirmeleri."
                 },
                 {
                     "language": "en-US",
-                    "text": "• Upgraded Match Physics & Bottom-Edge Gravity: Faster, more natural ball motion and higher-scoring matches.\n• Automatic Language Detection: Launches directly in your device language across 5 supported languages (EN, TR, ES, PT, IT).\n• Streamlined Google Play Sign-In: Prominent sign-in button and instant auto-entry for returning players.\n• Balanced goalpost bounce volume (-10%) and top-layer post-match buttons."
+                    "text": "• Google Play Leaderboards: Open global Play rankings directly from Settings.\n• Verified App Links: Match links from ebstudyo.com launch directly into that derby.\n• Native In-App Updates: Download and install updates smoothly without leaving the game.\n• Store Offers & Promo Codes: Active Google Play discounts and promo codes unlock automatically on resume.\n• Stability and Android Vitals improvements."
                 },
                 {
                     "language": "es-ES",
-                    "text": "• Física Mejorada y Gravedad Inferior: Partidos más dinámicos, naturales y con más goles.\n• Detección Automática de Idioma: Inicia en el idioma de tu dispositivo entre 5 idiomas (ES, EN, TR, PT, IT).\n• Acceso Rápido con Google Play: Botón principal destacado y entrada automática para jugadores conectados.\n• Volumen del poste equilibrado (-10%) y botones finales siempre visibles."
+                    "text": "• Clasificaciones Google Play: Abre el ranking global directamente desde Ajustes.\n• Enlaces Directos (App Links): Los links de ebstudyo.com abren ese clásico en el juego.\n• Actualizaciones In-App: Descarga nuevas versiones sin salir de la partida.\n• Ofertas y Códigos Promo: Descuentos y códigos canjeados en Google Play se activan al instante.\n• Mejoras de estabilidad y rendimiento."
                 },
                 {
                     "language": "pt-BR",
-                    "text": "• Física Aprimorada e Gravidade na Base: Partidas mais rápidas, naturais e com mais gols.\n• Detecção Automática de Idioma: Abre no idioma do seu aparelho entre 5 idiomas (PT, EN, TR, ES, IT).\n• Login Rápido no Google Play: Botão principal em destaque e entrada automática para jogadores conectados.\n• Som da trave equilibrado (-10%) e botões finais sempre em primeiro plano."
+                    "text": "• Ranking Google Play: Acesse a classificação global direto em Configurações.\n• Links Diretos (App Links): Links de ebstudyo.com abrem o clássico direto no jogo.\n• Atualizações no App: Baixe e instale novas versões sem sair da partida.\n• Ofertas e Códigos Promo: Descontos e códigos resgatados no Google Play ativam na hora.\n• Melhorias de estabilidade e desempenho."
                 },
                 {
                     "language": "it-IT",
-                    "text": "• Fisica Migliorata e Gravità Inferiore: Partite più fluide, naturali e ricche di gol.\n• Rilevamento Automatico della Lingua: Si avvia nella lingua del dispositivo tra 5 lingue (IT, EN, TR, ES, PT).\n• Accesso Rapido Google Play: Pulsante principale in evidenza e ingresso automatico per giocatori connessi.\n• Suono del palo bilanciato (-10%) e pulsanti finali sempre in primo piano."
+                    "text": "• Classifiche Google Play: Apri la classifica globale direttamente dalle Impostazioni.\n• Link Diretti (App Links): I link di ebstudyo.com aprono subito quel derby nell'app.\n• Aggiornamenti In-App: Scarica le nuove versioni senza uscire dal gioco.\n• Offerte e Codici Promo: Sconti e codici Google Play si attivano subito al ritorno.\n• Miglioramenti di stabilità e prestazioni."
                 }
             ]
 

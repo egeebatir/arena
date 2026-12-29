@@ -262,8 +262,8 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.2.4"
-const CURRENT_VERSION_CODE: int = 45
+const CURRENT_GAME_VERSION: String = "1.2.5"
+const CURRENT_VERSION_CODE: int = 46
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
@@ -2893,19 +2893,24 @@ func _resolve_team_by_slug(slug: String) -> String:
 	var aliases = {
 		"galatasaray": "GALATA FK", "gs": "GALATA FK", "cimbom": "GALATA FK",
 		"fenerbahce": "FENER FK", "fb": "FENER FK", "fener": "FENER FK",
-		"besiktas": "BEŞİKTAŞ FK", "bjk": "BEŞİKTAŞ FK",
+		"besiktas": "BEŞIKTAŞ FK", "bjk": "BEŞIKTAŞ FK",
 		"trabzonspor": "TRABZON FK", "ts": "TRABZON FK",
-		"realmadrid": "REAL MADRID", "rma": "REAL MADRID",
-		"barcelona": "BARCELONA SC", "barca": "BARCELONA SC", "bar": "BARCELONA SC",
+		"realmadrid": "R. MADRID", "rma": "R. MADRID",
+		"atleticomadrid": "A. MADRID", "atletico": "A. MADRID", "atm": "A. MADRID",
+		"barcelona": "BARSELONA SC", "barca": "BARSELONA SC", "bar": "BARSELONA SC",
 		"manchestercity": "MANCHESTER C.", "mancity": "MANCHESTER C.", "mci": "MANCHESTER C.",
 		"manchesterunited": "MANCHESTER U.", "manutd": "MANCHESTER U.",
 		"liverpool": "LIVERPOOL SC", "liv": "LIVERPOOL SC",
 		"arsenal": "ARSENAL SC", "chelsea": "CHELSEA SC",
 		"bayernmunich": "MÜNIH B.", "bayern": "MÜNIH B.", "bay": "MÜNIH B.",
-		"dortmund": "DORTMUND B.", "bvb": "DORTMUND B.",
+		"dortmund": "DORTMUND SC", "borussiadortmund": "DORTMUND SC", "bvb": "DORTMUND SC",
 		"psg": "PARIS SC", "parissaintgermain": "PARIS SC",
-		"intermilan": "INTER SC", "inter": "INTER SC", "acmilan": "MILAN SC", "milan": "MILAN SC",
-		"juventus": "JUVENTUS SC", "intermiami": "MIAMI INTER", "turkiye": "TÜRKİYE", "turkey": "TÜRKİYE"
+		"intermilan": "INTER M.", "inter": "INTER M.", "acmilan": "AC MILANO", "milan": "AC MILANO",
+		"juventus": "JUVE SC", "napoli": "NAPOLI SC", "roma": "ROMA SC",
+		"intermiami": "MIAMI INTER", "turkiye": "TÜRKİYE", "turkey": "TÜRKİYE",
+		"brazil": "BREZİLYA", "brezilya": "BREZİLYA", "argentina": "ARJANTİN", "arjantin": "ARJANTİN",
+		"france": "FRANSA", "spain": "İSPANYA", "germany": "ALMANYA",
+		"england": "İNGİLTERE", "italy": "İTALYA", "portugal": "PORTEKİZ"
 	}
 	if aliases.has(target) and TEAMS.has(aliases[target]):
 		return aliases[target]
