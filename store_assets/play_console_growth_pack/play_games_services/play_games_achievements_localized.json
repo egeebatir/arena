@@ -1,0 +1,227 @@
+[
+  {
+    "key": "FIRST_WIN",
+    "id": "CgkI2eP165kXEAIQAQ",
+    "points": 50,
+    "tr-TR": [
+      "İlk Galibiyet",
+      "İlk maçını kazan"
+    ],
+    "en-US": [
+      "First Victory",
+      "Win your first match"
+    ],
+    "es-ES": [
+      "Primera Victoria",
+      "Gana tu primer partido"
+    ],
+    "pt-BR": [
+      "Primeira Vitória",
+      "Vença sua primeira partida"
+    ],
+    "it-IT": [
+      "Prima Vittoria",
+      "Vinci la tua prima partita"
+    ]
+  },
+  {
+    "key": "CLEAN_SHEET",
+    "id": "CgkI2eP165kXEAIQAg",
+    "points": 100,
+    "tr-TR": [
+      "Gol Yemeden",
+      "Gol yemeden maç kazan"
+    ],
+    "en-US": [
+      "Clean Sheet",
+      "Win a match without conceding"
+    ],
+    "es-ES": [
+      "Portería a Cero",
+      "Gana un partido sin encajar goles"
+    ],
+    "pt-BR": [
+      "Sem Sofrer Gols",
+      "Vença uma partida sem sofrer gols"
+    ],
+    "it-IT": [
+      "Porta Inviolata",
+      "Vinci una partita senza subire gol"
+    ]
+  },
+  {
+    "key": "FIVE_GOALS",
+    "id": "CgkI2eP165kXEAIQAw",
+    "points": 150,
+    "tr-TR": [
+      "Gol Yağmuru",
+      "Bir maçta 5 gol at"
+    ],
+    "en-US": [
+      "Goal Storm",
+      "Score 5 goals in a single match"
+    ],
+    "es-ES": [
+      "Lluvia de Goles",
+      "Anota 5 goles en un solo partido"
+    ],
+    "pt-BR": [
+      "Chuva de Gols",
+      "Marque 5 gols em uma partida"
+    ],
+    "it-IT": [
+      "Pioggia di Gol",
+      "Segna 5 gol in una sola partita"
+    ]
+  },
+  {
+    "key": "HAT_TRICK",
+    "id": "CgkI2eP165kXEAIQBA",
+    "points": 100,
+    "tr-TR": [
+      "Hat-Trick",
+      "Bir maçta 3 gol at"
+    ],
+    "en-US": [
+      "Hat-Trick",
+      "Score 3 goals in a single match"
+    ],
+    "es-ES": [
+      "Hat-Trick",
+      "Marca 3 goles en un solo partido"
+    ],
+    "pt-BR": [
+      "Hat-Trick",
+      "Marque 3 gols em uma partida"
+    ],
+    "it-IT": [
+      "Tripletta",
+      "Segna 3 gol in una partita"
+    ]
+  },
+  {
+    "key": "COMEBACK_KING",
+    "id": "CgkI2eP165kXEAIQBQ",
+    "points": 150,
+    "tr-TR": [
+      "Geri Dönüş Kralı",
+      "Geriye düştüğün maçı kazan"
+    ],
+    "en-US": [
+      "Comeback King",
+      "Win a match after trailing behind"
+    ],
+    "es-ES": [
+      "Rey de la Remontada",
+      "Remonta y gana un partido"
+    ],
+    "pt-BR": [
+      "Rei da Virada",
+      "Vença uma partida de virada"
+    ],
+    "it-IT": [
+      "Re della Rimonta",
+      "Vinci una partita in rimonta"
+    ]
+  },
+  {
+    "key": "ROYALTY",
+    "id": "CgkI2eP165kXEAIQBg",
+    "points": 50,
+    "tr-TR": [
+      "Kraliyet Tacı",
+      "Favori takımına bir taç kuşandır"
+    ],
+    "en-US": [
+      "Royal Crown",
+      "Equip a crown on your favorite team"
+    ],
+    "es-ES": [
+      "Corona Real",
+      "Equipa una corona en tu equipo favorito"
+    ],
+    "pt-BR": [
+      "Coroa Real",
+      "Equipe uma coroa no seu time favorito"
+    ],
+    "it-IT": [
+      "Corona Reale",
+      "Indossa una corona sulla tua squadra preferita"
+    ]
+  },
+  {
+    "key": "COLLECTOR",
+    "id": "CgkI2eP165kXEAIQBw",
+    "points": 100,
+    "tr-TR": [
+      "Koleksiyoncu",
+      "3 farklı top görünümü aç"
+    ],
+    "en-US": [
+      "Collector",
+      "Unlock 3 different ball skins"
+    ],
+    "es-ES": [
+      "Coleccionista",
+      "Desbloquea 3 aspectos de balón"
+    ],
+    "pt-BR": [
+      "Colecionador",
+      "Desbloqueie 3 skins de bola"
+    ],
+    "it-IT": [
+      "Collezionista",
+      "Sblocca 3 skin pallone diverse"
+    ]
+  },
+  {
+    "key": "TEN_MATCHES",
+    "id": "CgkI2eP165kXEAIQCA",
+    "points": 200,
+    "tr-TR": [
+      "Sadık Futbolcu",
+      "10 maç tamamla"
+    ],
+    "en-US": [
+      "Dedicated Player",
+      "Complete 10 matches"
+    ],
+    "es-ES": [
+      "Jugador Dedicado",
+      "Completa 10 partidos"
+    ],
+    "pt-BR": [
+      "Jogador Dedicado",
+      "Complete 10 partidas"
+    ],
+    "it-IT": [
+      "Giocatore Fedele",
+      "Completa 10 partite"
+    ]
+  },
+  {
+    "key": "FAVORITE_CHAMPION",
+    "id": "CgkI2eP165kXEAIQCQ",
+    "points": 100,
+    "tr-TR": [
+      "Sadık Taraftar",
+      "Favori takımınla maç kazan"
+    ],
+    "en-US": [
+      "True Supporter",
+      "Win a match with your favorite team"
+    ],
+    "es-ES": [
+      "Verdadero Hincha",
+      "Gana con tu equipo favorito"
+    ],
+    "pt-BR": [
+      "Torcedor Fiel",
+      "Vença com seu time favorito"
+    ],
+    "it-IT": [
+      "Tifoso Autentico",
+      "Vinci con la tua squadra preferita"
+    ]
+  }
+]

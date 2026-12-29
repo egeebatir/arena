@@ -1,0 +1,57 @@
+{
+  "experiments": [
+    {
+      "id": "exp_01_app_icon_tr_en",
+      "name": "Round 1 Icon CTR Test (Strict 50/50 2-Way): Clean No-Year vs Control 2027",
+      "target": "Main Store Listing (50/50 2-way split, 14 days, 90% confidence, Retained First-Time Installers)",
+      "variants": [
+        {
+          "name": "Control (50%)",
+          "asset": "store_assets/icons_localized/<loc>/icon_512x512.png"
+        },
+        {
+          "name": "Variant B (50% Clean No-Year)",
+          "asset_tr": "exp1_icon_variant_b_tr_no_year_512x512.png",
+          "asset_en": "exp1_icon_variant_b_en_no_year_512x512.png"
+        }
+      ],
+      "round_2_challenger": {
+        "name": "Variant C (Gold-Glow Centered Arena)",
+        "asset": "exp1_icon_variant_c_gold_arena_512x512.png"
+      },
+      "hypothesis": "Running a strict 2-way 50/50 split reaches 90% confidence faster; removing small '2027' corner text improves clarity at 48dp search thumbnails and lifts CVR by +8-15%."
+    },
+    {
+      "id": "exp_02_feature_graphic",
+      "name": "Feature Graphic Test: Pure Action Arena vs Text Wordmark",
+      "target": "Global Default (50/50 split, 14 days)",
+      "variants": [
+        {
+          "name": "Control",
+          "asset": "store_assets/feature_graphics_localized/<loc>/feature_graphic_1024x500.png"
+        },
+        {
+          "name": "Variant B (Pure Action Centered Arena)",
+          "asset": "exp2_feature_graphic_variant_b_clean_arena_1024x500.png"
+        }
+      ],
+      "hypothesis": "Because Google Play overlays the app title and Play video button over the feature graphic, a clean centered action arena maximizes video tap-through."
+    },
+    {
+      "id": "exp_03_short_description_tr_en",
+      "name": "Short Description Conversion Test (Offline vs Derby Physics Hook)",
+      "target": "tr-TR & en-US (50/50 split, 14 days)",
+      "variants": {
+        "tr-TR": {
+          "control": "İnternetsiz 2D fizik futbol oyunu: 232 takım, 46 milli takım ve hızlı derbiler!",
+          "variant_b": "36 saniyede bol gollü derbiler! 232 takım, 46 milli takım, %100 internetsiz!"
+        },
+        "en-US": {
+          "control": "Offline 2D physics soccer game & match simulator: 232 clubs, 46 national teams!",
+          "variant_b": "36-second 2D physics soccer derbies! 232 clubs, 46 nations, 100% offline play!"
+        }
+      },
+      "hypothesis": "Leading with the 36-second instant gratification hook paired with 100% offline proof increases store page conversion."
+    }
+  ]
+}

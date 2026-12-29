@@ -374,6 +374,7 @@ def cmd_audit() -> int:
         ("futbol/test_version_integrity", FUTBOL_DIR, os.path.join(FUTBOL_DIR, "tests", "test_version_integrity.py")),
         ("futbol/test_ecosystem_health", FUTBOL_DIR, os.path.join(FUTBOL_DIR, "tests", "test_ecosystem_health.py")),
         ("futbol/test_aso_listings", FUTBOL_DIR, os.path.join(FUTBOL_DIR, "tests", "test_aso_listings.py")),
+        ("futbol/test_play_console_growth", FUTBOL_DIR, os.path.join(FUTBOL_DIR, "tests", "test_play_console_growth.py")),
         ("automation/test_dynamic_metadata", AUTO_DIR, os.path.join(AUTO_DIR, "tests", "test_dynamic_metadata.py")),
     ]
 
@@ -514,6 +515,14 @@ def main() -> int:
         import eb_google_insights
         return eb_google_insights.main(sys.argv[2:])
 
+    if len(sys.argv) >= 2 and sys.argv[1] == "play-audit":
+        tools_dir = os.path.dirname(os.path.abspath(__file__))
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import play_console_audit
+        play_console_audit.main()
+        return 0
+
     delegated_cmds = {"release", "doctor", "archive-builds"}
     if len(sys.argv) >= 2 and sys.argv[1] in delegated_cmds:
         tools_dir = os.path.dirname(os.path.abspath(__file__))
@@ -537,6 +546,7 @@ def main() -> int:
     sub.add_parser("archive-builds", help="Safely archive compiled .aab/.apk/.idsig builds with SHA-256 manifest")
     sub.add_parser("autopilot", help="Run zero-token 100% ecosystem audit and emit 5-section AUTOPILOT_REPORT.md")
     sub.add_parser("insights", help="Sync read-only GA4, AdSense, AdMob, and Search Console insights")
+    sub.add_parser("play-audit", help="Run zero-token live Google Play Console visibility, IAP, reviews & Vitals audit")
 
     args = parser.parse_args()
     if args.command == "status":

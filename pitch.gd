@@ -1936,7 +1936,7 @@ func _physics_process(delta):
 					Global.last_match_was_win = (score1 != score2)
 				
 				# --- GOOGLE PLAY ACHIEVEMENTS TRIGGERS ---
-				var total_matches = Global.match_history.size()
+				var total_matches = max(Global.lifetime_matches_played, Global.match_history.size())
 				if total_matches >= 10:
 					Global.unlock_achievement("TEN_MATCHES")
 				if score1 > score2 or score2 > score1:

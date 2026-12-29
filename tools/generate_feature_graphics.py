@@ -35,7 +35,7 @@ from generate_bolgol_app_icon import (
     draw_tapered_trail,
     make_team_disc,
 )
-from rtl_text_renderer import render_rtl_text_block
+from rtl_text_renderer import render_rtl_text_block, render_script_text_block
 
 OUT_LOCALIZED_DIR = os.path.join(REPO_ROOT, "store_assets", "feature_graphics_localized")
 EB_HORIZ_LOGO = os.path.join(
@@ -58,6 +58,7 @@ FEATURE_TAGLINES = {
     "en-IN": "2D PHYSICS FOOTBALL",
     "es-ES": "ARENA DE FÍSICA 2D",
     "es-419": "ARENA DE FÍSICA 2D",
+    "es-US": "ARENA DE FÚTBOL 2D",
     "pt-BR": "ARENA DE FÍSICA 2D",
     "pt-PT": "ARENA DE FÍSICA 2D",
     "it-IT": "ARENA FISICA 2D",
@@ -67,8 +68,18 @@ FEATURE_TAGLINES = {
     "ar": "ساحة الفيزياء 2D",
     "nl-NL": "2D FYSICA-ARENA",
     "ru-RU": "2D ФИЗИЧЕСКАЯ АРЕНА",
+    "az-AZ": "2D FİZİKA ARENASI",
+    "pl-PL": "ARENA FIZYKI 2D",
+    "vi": "ĐẤU TRƯỜNG VẬT LÝ 2D",
+    "th": "อารีน่าฟุตบอลฟิสิกส์ 2D",
+    "hi-IN": "2D फिजिक्स फुटबॉल एरीना",
+    "ms": "ARENA BOLA FIZIK 2D",
+    "ja-JP": "2D物理サッカーアリーナ",
+    "ko-KR": "2D 물리 축구 아레나",
     "uz": "2D FIZIKA ARENASI",
 }
+
+COMPLEX_SCRIPT_LOCALES = {"ar", "hi-IN", "th", "ja-JP", "ko-KR", "vi", "az-AZ", "pl-PL"}
 
 
 def load_font(candidates, size):
@@ -271,14 +282,15 @@ def render_feature_graphic(locale: str) -> Image.Image:
     ImageDraw.Draw(rule_layer).rounded_rectangle([right_x - 300, rule_y, right_x, rule_y + 8], radius=4, fill=(247, 195, 95, 235))
     canvas.alpha_composite(rule_layer)
 
-    # Localized Tagline (Native Edge RTL for Arabic, Segoe UI Bold for Latin scripts)
+    # Localized Tagline (Native Edge DirectWrite/HarfBuzz for complex scripts, Segoe UI Bold for Latin)
     tag_y = rule_y + 24
-    if locale == "ar":
-        ar_block = render_rtl_text_block(
-            [{"text": tagline, "size": 64, "color": "#BCE2FF", "weight": 800, "shadow": "0 4px 12px rgba(6,12,24,0.9)"}],
-            width=740, height=120, align="right",
+    if locale in COMPLEX_SCRIPT_LOCALES:
+        sz_px = 54 if locale in {"ja-JP", "ko-KR", "th", "hi-IN", "vi"} else 62
+        script_block = render_script_text_block(
+            [{"text": tagline, "size": sz_px, "color": "#BCE2FF", "weight": 800, "shadow": "0 4px 12px rgba(6,12,24,0.9)"}],
+            width=760, height=120, locale=locale, align="right",
         )
-        canvas.alpha_composite(ar_block, (right_x - 724, tag_y - 16))
+        canvas.alpha_composite(script_block, (right_x - 744, tag_y - 16))
     else:
         sub_sz = 56
         sub_font = load_font(SUB_FONT_CANDIDATES, sub_sz)

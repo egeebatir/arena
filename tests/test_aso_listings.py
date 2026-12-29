@@ -11,8 +11,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASO_PATH = os.path.join(ROOT, "store_assets", "aso_listings.json")
 
 EXPECTED_LOCALES = {
-    "tr-TR", "en-US", "en-GB", "en-IN", "es-ES", "es-419", "pt-BR", "pt-PT",
-    "it-IT", "de-DE", "fr-FR", "id", "ar", "nl-NL", "ru-RU"
+    "tr-TR", "en-US", "en-GB", "en-IN", "es-ES", "es-419", "es-US",
+    "pt-BR", "pt-PT", "it-IT", "de-DE", "fr-FR", "id", "ar", "nl-NL", "ru-RU",
+    "az-AZ", "pl-PL", "vi", "th", "hi-IN", "ms", "ja-JP", "ko-KR",
 }
 
 BANNED_BUZZWORDS = [

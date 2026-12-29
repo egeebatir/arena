@@ -684,12 +684,24 @@ def deploy_storefront_atomic(
             errors.append(f"No matching locales found for --lang '{only_lang}'")
 
     promo_video_url = data.get("promo_video_url", "").strip()
+    promo_video_map = data.get("promo_video_urls", {}) or {}
     if video_locales:
         video_target_locales = {x.strip() for x in video_locales.split(",") if x.strip()}
     elif include_video:
         video_target_locales = set(locales.keys())
     else:
         video_target_locales = set()
+
+    def _resolve_promo_video(loc_code: str) -> str:
+        if loc_code not in video_target_locales:
+            return ""
+        v = str(promo_video_map.get(loc_code, "")).strip()
+        if v:
+            return v
+        v_def = str(promo_video_map.get("default", "")).strip()
+        if v_def:
+            return v_def
+        return promo_video_url
 
     asset_plan = {}
     landscape_plan = {}
@@ -798,15 +810,16 @@ def deploy_storefront_atomic(
                 "shortDescription": item["shortDescription"].strip(),
                 "fullDescription": item["fullDescription"].strip(),
             }
-            if loc in video_target_locales and promo_video_url:
-                body["video"] = promo_video_url
+            resolved_vid = _resolve_promo_video(loc)
+            if resolved_vid:
+                body["video"] = resolved_vid
             _execute_with_retry(
                 lambda l=loc, b=body: service.edits().listings().update(
                     packageName=PACKAGE_NAME, editId=edit_id, language=l, body=b
                 ),
                 f"listings.update({loc})",
             )
-            print(f"  - Staged listing: {loc} (video={'YES' if 'video' in body else 'OMITTED'})")
+            print(f"  - Staged listing: {loc} (video={'YES:' + resolved_vid[-11:] if 'video' in body else 'OMITTED'})")
         sys.stdout.flush()
 
         # Step 2: Stage localized icons
@@ -933,6 +946,55 @@ def deploy_storefront_atomic(
         return False
 
 
+def sync_iap_listings(iap_json_path=None, dry_run=False, key_path=None):
+    """Localize Bol Gol Futbol one-time products across all 24 Google Play locales via monetization.onetimeproducts.patch."""
+    path = iap_json_path or os.path.join(PROJECT_DIR, "store_assets", "play_console_growth_pack", "iap_listings_localized.json")
+    if not os.path.isfile(path):
+        print(f"[IAP Sync] Missing localized IAP JSON: {path}")
+        return False
+    with open(path, "r", encoding="utf-8") as f:
+        iap_data = json.load(f)
+
+    for pid, listings in iap_data.items():
+        for entry in listings:
+            assert 2 <= len(entry["title"]) <= 55, f"IAP {pid} {entry['languageCode']} title length invalid"
+            assert 5 <= len(entry["description"]) <= 200, f"IAP {pid} {entry['languageCode']} description length invalid"
+        print(f"[IAP Preflight PASS] {pid}: {len(listings)} localized listings verified.")
+
+    if dry_run:
+        print("[Dry Run] Skipping monetization.onetimeproducts.patch write.")
+        return True
+
+    key = check_credentials(key_path)
+    if not key:
+        return False
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build
+
+    credentials = service_account.Credentials.from_service_account_file(
+        key, scopes=["https://www.googleapis.com/auth/androidpublisher"]
+    )
+    service = build("androidpublisher", "v3", credentials=credentials, cache_discovery=False)
+
+    for pid, listings in iap_data.items():
+        current = service.monetization().onetimeproducts().get(packageName=PACKAGE_NAME, productId=pid).execute()
+        reg_ver = current.get("regionsVersion", {}).get("version", "2026/01")
+        body = {
+            "packageName": PACKAGE_NAME,
+            "productId": pid,
+            "listings": listings,
+        }
+        service.monetization().onetimeproducts().patch(
+            packageName=PACKAGE_NAME,
+            productId=pid,
+            updateMask="listings",
+            regionsVersion_version=reg_ver,
+            body=body,
+        ).execute()
+        print(f"[Play Console] Patched IAP '{pid}' listings -> {len(listings)} locales LIVE!")
+    return True
+
+
 if __name__ == "__main__":
     default_v_code, default_v_name = get_android_version_from_export_presets()
     parser = argparse.ArgumentParser(description="Google Play Console Deploy Tool")
@@ -948,6 +1010,7 @@ if __name__ == "__main__":
             "check_store",
             "sync_web_version",
             "deploy_storefront_atomic",
+            "sync_iap_listings",
         ],
         default="check",
     )
@@ -999,6 +1062,10 @@ if __name__ == "__main__":
             only_lang=args.lang,
             key_path=args.key,
         )
+        if not ok:
+            sys.exit(1)
+    elif args.action == "sync_iap_listings":
+        ok = sync_iap_listings(dry_run=args.dry_run, key_path=args.key)
         if not ok:
             sys.exit(1)
     elif args.action == "sync_web_version":

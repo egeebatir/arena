@@ -1,0 +1,99 @@
+[
+  {
+    "listing_id": "youtube-shorts-tr",
+    "targeting_type": "UNIQUE_URL",
+    "play_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=youtube-shorts-tr",
+    "utm_play_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=youtube-shorts-tr&referrer=utm_source%3Dyoutube_shorts%26utm_medium%3Dvideo%26utm_campaign%3Deb_studyo_tr",
+    "locale": "tr-TR",
+    "title": "Bol Gol Futbol: Derbi Arena",
+    "shortDescription": "YouTube'da izlediğin 2D fizik maç simülatörü! 232 takım, 46 milli takım, oyna!",
+    "screenshot_order": [
+      "01_live_derby_physics.png (GS vs FB)",
+      "02_european_giants.png (PSG vs RMA)",
+      "03_232_teams_8_leagues.png",
+      "04_dynamic_match_events.png",
+      "05_career_and_leaderboard.png",
+      "06_daily_rewards_skins.png"
+    ],
+    "note": "Use on @EB_Studyoo TR bio, pinned comments, and ebstudyo.com TR visitors arriving from YouTube."
+  },
+  {
+    "listing_id": "youtube-shorts-en",
+    "targeting_type": "UNIQUE_URL",
+    "play_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=youtube-shorts-en",
+    "utm_play_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=youtube-shorts-en&referrer=utm_source%3Dyoutube_shorts%26utm_medium%3Dvideo%26utm_campaign%3Deb_studio_en",
+    "locale": "en-US",
+    "title": "Bol Gol Futbol: 2D Match Sim",
+    "shortDescription": "The viral 2D physics football simulator! 232 clubs, 46 nations, play offline!",
+    "screenshot_order": [
+      "01_live_match_physics.png",
+      "03_intense_derby_sim.png",
+      "02_232_teams_8_leagues.png",
+      "04_career_and_leaderboard.png",
+      "05_custom_arenas_skins.png",
+      "06_daily_wheel_offline.png"
+    ],
+    "note": "Use on @EB_Studioo EN channel bio, Shorts pinned comments, and showcase video description."
+  },
+  {
+    "listing_id": "tiktok-reels-tr",
+    "targeting_type": "UNIQUE_URL",
+    "play_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=tiktok-reels-tr",
+    "utm_tiktok_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=tiktok-reels-tr&referrer=utm_source%3Dtiktok%26utm_medium%3Dsocial%26utm_campaign%3Deb_studyo_bio",
+    "utm_instagram_url": "https://play.google.com/store/apps/details?id=com.ebstudyo.bolgol&listing=tiktok-reels-tr&referrer=utm_source%3Dinstagram%26utm_medium%3Dsocial%26utm_campaign%3Deb_studyo_bio",
+    "locale": "tr-TR",
+    "title": "Bol Gol Futbol: 2D Fizik Maç",
+    "shortDescription": "Kendi derbini 36 saniyede kur! 232 kulüp, 46 milli takım, %100 internetsiz!",
+    "screenshot_order": [
+      "01_live_derby_physics.png",
+      "03_232_teams_8_leagues.png",
+      "04_dynamic_match_events.png",
+      "06_daily_rewards_skins.png",
+      "02_european_giants.png",
+      "05_career_and_leaderboard.png"
+    ],
+    "note": "Use in Instagram (@eb_studyo) & TikTok (@eb_studyo) link-in-bio funnel."
+  },
+  {
+    "listing_id": "kw-offline-football",
+    "targeting_type": "SEARCH_KEYWORDS",
+    "target_keywords": [
+      "internetsiz futbol oyunu",
+      "offline football game",
+      "offline soccer game",
+      "juego de futbol sin internet",
+      "jogo de futebol sem internet",
+      "game sepak bola offline"
+    ],
+    "locale": "en-US / tr-TR / es-419 / pt-BR / id",
+    "title_tr": "Bol Gol: İnternetsiz Futbol",
+    "shortDescription_tr": "%100 internetsiz 2D fizik futbol oyunu: 232 takım, 46 milli takım, düşük boyut!",
+    "title_en": "Bol Gol: Offline Soccer Game",
+    "shortDescription_en": "100% offline 2D physics football game! Lightweight, 232 clubs, zero Wi-Fi!",
+    "title_es419": "Bol Gol: Fútbol Sin Internet",
+    "shortDescription_es419": "Juego de fútbol 100% offline con física 2D: 232 clubes, 46 selecciones, 36s!",
+    "title_ptBR": "Bol Gol: Futebol Sem Internet",
+    "shortDescription_ptBR": "Jogo de futebol 100% offline com física 2D: 232 clubes, 46 seleções, sem Wi-Fi!",
+    "title_id": "Bol Gol: Sepak Bola Offline",
+    "shortDescription_id": "Game sepak bola 100% offline fisika 2D: 232 klub, 46 timnas, ringan tanpa kuota!",
+    "note": "Configure under Grow users > Custom store listings > Target by search keywords (new Play Console AI keyword CSL)."
+  },
+  {
+    "listing_id": "kw-match-simulator",
+    "targeting_type": "SEARCH_KEYWORDS",
+    "target_keywords": [
+      "maç simülatörü",
+      "derbi simülatörü",
+      "skor tahmini",
+      "football match simulator",
+      "soccer score predictor",
+      "simulador de partidos de futbol"
+    ],
+    "locale": "en-US / tr-TR",
+    "title_tr": "Bol Gol: Maç Simülatörü 2D",
+    "shortDescription_tr": "Gerçek 2D fizikle derbi ve skor simülatörü: 232 kulüp ve 46 milli takım!",
+    "title_en": "Bol Gol: Football Match Sim",
+    "shortDescription_en": "Real 2D physics match simulator & score predictor: 232 clubs, 46 national teams!",
+    "note": "Captures high-intent match-predictor and derby-simulator searchers on Google Play."
+  }
+]

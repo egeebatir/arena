@@ -25,13 +25,21 @@ def find_browser() -> str:
     raise FileNotFoundError("Microsoft Edge / Chrome not found for RTL text rendering.")
 
 
-def render_html_rgba(html_body: str, width: int, height: int, css_extra: str = "") -> Image.Image:
+def render_html_rgba(
+    html_body: str,
+    width: int,
+    height: int,
+    css_extra: str = "",
+    dir_attr: str = "rtl",
+    lang_attr: str = "ar",
+    font_family: str = "'Segoe UI', 'Tahoma', 'Arial', sans-serif",
+) -> Image.Image:
     browser = find_browser()
     with tempfile.TemporaryDirectory() as td:
         html_path = os.path.join(td, "render.html")
         png_path = os.path.join(td, "out.png")
         html = f"""<!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html dir="{dir_attr}" lang="{lang_attr}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -41,7 +49,7 @@ def render_html_rgba(html_body: str, width: int, height: int, css_extra: str = "
     height: {height}px;
     overflow: hidden;
     background: transparent;
-    font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+    font-family: {font_family};
     -webkit-font-smoothing: antialiased;
   }}
   {css_extra}
@@ -76,18 +84,36 @@ def render_html_rgba(html_body: str, width: int, height: int, css_extra: str = "
         return im
 
 
-def render_rtl_text_block(
+SCRIPT_FONT_STACKS = {
+    "ar": ("rtl", "ar", "'Segoe UI', 'Tahoma', 'Arial', sans-serif"),
+    "hi-IN": ("ltr", "hi", "'Nirmala UI', 'Mangal', 'Segoe UI', sans-serif"),
+    "th": ("ltr", "th", "'Leelawadee UI', 'Tahoma', 'Segoe UI', sans-serif"),
+    "ja-JP": ("ltr", "ja", "'Yu Gothic UI', 'Meiryo', 'MS PGothic', sans-serif"),
+    "ko-KR": ("ltr", "ko", "'Malgun Gothic', 'Segoe UI', sans-serif"),
+    "vi": ("ltr", "vi", "'Segoe UI', 'Arial', sans-serif"),
+    "az-AZ": ("ltr", "az", "'Segoe UI', 'Arial', sans-serif"),
+    "pl-PL": ("ltr", "pl", "'Segoe UI', 'Arial', sans-serif"),
+}
+
+
+def render_script_text_block(
     lines: list,
     width: int,
     height: int,
+    locale: str = "ar",
     align: str = "center",
 ) -> Image.Image:
     """
-    lines: list of dicts with keys:
-      text (str), size (int px), color (hex str), weight (int, default 800),
-      margin_top (int, default 0), shadow (str optional)
+    Renders complex-script (Arabic RTL, Devanagari, Thai, Japanese, Korean, Vietnamese, etc.)
+    text using Chromium/DirectWrite/HarfBuzz into a transparent RGBA image with zero tofu glyphs.
     """
-    justify = {"center": "center", "right": "flex-start", "left": "flex-end"}.get(align, "center")
+    dir_attr, lang_attr, font_family = SCRIPT_FONT_STACKS.get(
+        locale, ("ltr", locale, "'Segoe UI', 'Arial', sans-serif")
+    )
+    if dir_attr == "rtl":
+        justify = {"center": "center", "right": "flex-start", "left": "flex-end"}.get(align, "center")
+    else:
+        justify = {"center": "center", "left": "flex-start", "right": "flex-end"}.get(align, "center")
     t_align = align
     parts = []
     for ln in lines:
@@ -109,4 +135,20 @@ def render_rtl_text_block(
         + "".join(parts)
         + "</div>"
     )
-    return render_html_rgba(body, width, height)
+    return render_html_rgba(
+        body,
+        width,
+        height,
+        dir_attr=dir_attr,
+        lang_attr=lang_attr,
+        font_family=font_family,
+    )
+
+
+def render_rtl_text_block(
+    lines: list,
+    width: int,
+    height: int,
+    align: str = "center",
+) -> Image.Image:
+    return render_script_text_block(lines, width, height, locale="ar", align=align)

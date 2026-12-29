@@ -1,0 +1,230 @@
+[
+  {
+    "id": "01_major_update_physics_232_teams",
+    "type": "MAJOR_UPDATE",
+    "recommended_duration_days": 28,
+    "request_featuring": true,
+    "primary_16x9_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\01_major_update_physics_232_teams\\primary_1920x1080_no_text.png",
+    "square_1x1_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\01_major_update_physics_232_teams\\square_1080x1080_no_text.png",
+    "copy": {
+      "tr-TR": {
+        "event_name": "Yeni Fizik Motoru ve 232 Takım Güncellemesi",
+        "tagline": "Yenilenen 2D fizik, 232 kulüp ve 46 milli takım yayında!",
+        "spotlight_tagline": "Yeni 2D fizik ve 232 kulüp yayında!",
+        "description": "Bol Gol Futbol v1.2 güncellemesiyle alt sınır yerçekimi, daha tempolu bol gollü 36 saniyelik derbiler, 232 dünya kulübü, 46 milli takım ve anlık Google Play girişi seni bekliyor. Hemen maçını kur, internetsiz oyna ve kulübünü küresel liderlik tablosunda zirveye taşı."
+      },
+      "en-US": {
+        "event_name": "Upgraded 2D Physics & 232 Clubs Update",
+        "tagline": "Faster 2D match physics, 232 clubs & 46 nations now live!",
+        "spotlight_tagline": "New 2D physics & 232 clubs live!",
+        "description": "Experience Bol Gol Futbol v1.2 with upgraded bottom-edge gravity for faster, higher-scoring 36-second clashes, 232 clubs across 8 world leagues, 46 national teams, rotating goals, and instant offline play. Name your captain and push your club up the global standings."
+      },
+      "es-ES": {
+        "event_name": "Actualización Física 2D y 232 Clubes",
+        "tagline": "¡Nueva física 2D más rápida, 232 clubes y 46 selecciones!",
+        "spotlight_tagline": "¡Nueva física 2D y 232 clubes!",
+        "description": "Juega la actualización v1.2 de Bol Gol Futbol con física mejorada, partidos de 36 segundos llenos de goles, 232 clubes de 8 ligas, 46 selecciones y modo 100% sin internet. Personaliza tu capitán y suma goles en la clasificación global."
+      },
+      "es-419": {
+        "event_name": "Actualización Física 2D y 232 Clubes",
+        "tagline": "¡Nueva física 2D más rápida, 232 clubes y 46 selecciones!",
+        "spotlight_tagline": "¡Nueva física 2D y 232 clubes!",
+        "description": "Vive Bol Gol Futbol v1.2 con física 2D mejorada para clásicos de 36 segundos llenos de goles, 232 clubes de 8 ligas, 46 selecciones y modo 100% offline. Pon tu nombre de capitán y suma goles en el ranking mundial."
+      },
+      "pt-BR": {
+        "event_name": "Atualização Física 2D e 232 Clubes",
+        "tagline": "Nova física 2D acelerada, 232 times e 46 seleções no ar!",
+        "spotlight_tagline": "Nova física 2D e 232 clubes!",
+        "description": "Curta a atualização v1.2 do Bol Gol Futbol com física mais rápida para partidas de 36s cheias de gols, 232 clubes em 8 ligas mundiais, 46 seleções e jogo 100% offline. Escolha seu capitão e leve seu clube ao topo do ranking global."
+      },
+      "it-IT": {
+        "event_name": "Aggiornamento Fisica 2D e 232 Club",
+        "tagline": "Fisica 2D rinnovata, 232 club e 46 nazionali ora live!",
+        "spotlight_tagline": "Nuova fisica 2D e 232 club live!",
+        "description": "Scopri Bol Gol Futbol v1.2 con fisica elastica potenziata per sfide da 36 secondi ricche di gol, 232 squadre di 8 campionati, 46 nazionali e gioco offline immediato. Scegli il capitano e scala la classifica globale."
+      },
+      "de-DE": {
+        "event_name": "2D-Physik-Update & 232 Vereine",
+        "tagline": "Schnellere 2D-Physik, 232 Klubs & 46 Nationalteams live!",
+        "spotlight_tagline": "Neue 2D-Physik & 232 Klubs live!",
+        "description": "Erlebe Bol Gol Futbol v1.2 mit verbesserter 2D-Physik für torreichtere 36-Sekunden-Derbys, 232 Vereinen aus 8 Ligen, 46 Nationalteams und echtem Offline-Modus. Wähle deinen Kapitän und führe deinen Klub an die Spitze."
+      },
+      "fr-FR": {
+        "event_name": "Mise à jour Physique 2D & 232 Clubs",
+        "tagline": "Physique 2D boostée, 232 clubs et 46 sélections en ligne !",
+        "spotlight_tagline": "Nouvelle physique 2D & 232 clubs !",
+        "description": "Découvrez Bol Gol Futbol v1.2 avec une physique 2D plus rapide pour des derbys de 36 secondes pleins de buts, 232 clubs de 8 ligues, 46 équipes nationales et un mode hors ligne instantané."
+      },
+      "id": {
+        "event_name": "Update Fisika 2D & 232 Klub Dunia",
+        "tagline": "Fisika 2D lebih cepat, 232 klub & 46 timnas kini hadir!",
+        "spotlight_tagline": "Fisika 2D baru & 232 klub hadir!",
+        "description": "Mainkan Bol Gol Futbol v1.2 dengan fisika bola 2D yang lebih seru untuk laga 36 detik penuh gol, 232 klub dari 8 liga dunia, 46 tim nasional, dan 100% offline. Atur kaptenmu dan raih puncak klasemen global."
+      },
+      "ar": {
+        "event_name": "تحديث الفيزياء 2D و232 نادياً",
+        "tagline": "فيزياء 2D أسرع مع 232 نادياً و46 منتخباً الآن!",
+        "spotlight_tagline": "فيزياء 2D جديدة و232 نادياً!",
+        "description": "جرّب تحديث Bol Gol Futbol v1.2 بفيزياء 2D محسّنة لمباريات 36 ثانية مليئة بالأهداف مع 232 نادياً من 8 دوريات و46 منتخباً عالمياً ولعب أوفلاين بالكامل."
+      },
+      "ru-RU": {
+        "event_name": "Обновление 2D-физики и 232 клуба",
+        "tagline": "Ускоренная 2D-физика, 232 клуба и 46 сборных уже в игре!",
+        "spotlight_tagline": "Новая 2D-физика и 232 клуба!",
+        "description": "Оцените Bol Gol Futbol v1.2 с улучшенной 2D-физикой для динамичных 36-секундных матчей, 232 клубами из 8 лиг, 46 сборными и полным офлайн-режимом."
+      }
+    }
+  },
+  {
+    "id": "02_event_champions_derby_cup",
+    "type": "EVENT",
+    "recommended_duration_days": 14,
+    "request_featuring": true,
+    "primary_16x9_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\02_event_champions_derby_cup\\primary_1920x1080_no_text.png",
+    "square_1x1_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\02_event_champions_derby_cup\\square_1080x1080_no_text.png",
+    "copy": {
+      "tr-TR": {
+        "event_name": "Avrupa Derbi Haftası: Küresel Kulüp Yarışı",
+        "tagline": "Favori takımınla gol at, dünya liderlik tablosunu fethet!",
+        "spotlight_tagline": "Favori kulübünü zirveye taşı!",
+        "description": "Avrupa ve Süper Lig devlerinin çarpışmasına katıl! Favori takımını seç, 3 saniyelik Penaltı Bonusu ile fark yarat, Günlük Görevlerden özel top görünümleri kazan ve her golünü canlı küresel kulüp sıralamasına ekle."
+      },
+      "en-US": {
+        "event_name": "Champions Derby Week: Global Club Standings",
+        "tagline": "Score for your favorite club in the Global Club Standings!",
+        "spotlight_tagline": "Score for your club globally!",
+        "description": "Pick your favorite club from 232 teams across Europe and the world, trigger the 3-second Penalty Bonus, complete Daily Quests for exclusive ball skins, and sync every goal to the live Global Club Leaderboard."
+      },
+      "es-ES": {
+        "event_name": "Semana de Clásicos: Ranking Mundial de Clubes",
+        "tagline": "¡Anota con tu club favorito y sube en el Ranking Mundial!",
+        "spotlight_tagline": "¡Lleva tu club al #1 mundial!",
+        "description": "Elige tu club favorito entre 232 equipos, activa el Bono de Penalti de 3 segundos, desbloquea balones especiales en Misiones Diarias y suma cada gol al Ranking Mundial en vivo."
+      },
+      "es-419": {
+        "event_name": "Semana de Clásicos: Ranking Mundial",
+        "tagline": "¡Mete goles por tu club y lidera el Ranking Mundial live!",
+        "spotlight_tagline": "¡Lleva tu club a la cima mundial!",
+        "description": "Elige tu club favorito entre 232 equipos, activa el Bono de Penal de 3 segundos, gana balones especiales en Misiones Diarias y suma cada gol al Ranking Global de Hinchadas."
+      },
+      "pt-BR": {
+        "event_name": "Semana dos Clássicos: Ranking Mundial",
+        "tagline": "Marque gols pelo seu clube no Ranking Mundial ao vivo!",
+        "spotlight_tagline": "Leve seu clube ao topo mundial!",
+        "description": "Escolha seu time entre 232 clubes mundiais, aproveite o Bônus de Pênalti de 3 segundos, ganhe bolas exclusivas nas Missões Diárias e envie cada gol para o Ranking Global de Torcidas."
+      },
+      "it-IT": {
+        "event_name": "Settimana dei Derby: Classifica Mondiale Club",
+        "tagline": "Segna per il tuo club nella Classifica Mondiale live!",
+        "spotlight_tagline": "Porta il tuo club in vetta!",
+        "description": "Scegli la tua squadra tra 232 club, sfrutta il Bonus Rigore di 3 secondi, completa le Missioni Giornaliere per nuovi palloni e sincronizza i gol nella Classifica Globale."
+      },
+      "de-DE": {
+        "event_name": "Derby-Woche: Globale Klub-Rangliste",
+        "tagline": "Schieße Tore für deinen Verein in der Weltrangliste!",
+        "spotlight_tagline": "Bring deinen Klub an die Spitze!",
+        "description": "Wähle deinen Lieblingsverein aus 232 Klubs, nutze den 3-Sekunden-Elfmeter-Bonus, sammle Ball-Skins über Tägliche Missionen und synchronisiere jedes Tor für die globale Klub-Rangliste."
+      },
+      "fr-FR": {
+        "event_name": "Semaine des Derbys : Classement Mondial",
+        "tagline": "Marquez pour votre club dans le Classement Mondial live !",
+        "spotlight_tagline": "Propulsez votre club au sommet !",
+        "description": "Choisissez votre club parmi 232 équipes, déclenchez le Bonus Penalty de 3 secondes, débloquez des ballons uniques et envoyez chaque but au Classement Mondial des Clubs."
+      },
+      "id": {
+        "event_name": "Pekan Derby: Klasemen Klub Global",
+        "tagline": "Cetak gol untuk klub favoritmu di Klasemen Global live!",
+        "spotlight_tagline": "Bawa klubmu ke puncak global!",
+        "description": "Pilih klub favoritmu dari 232 tim dunia, aktifkan Bonus Penalti 3 detik, selesaikan Misi Harian untuk skin bola unik, dan kirim setiap gol ke Papan Peringkat Global."
+      },
+      "ar": {
+        "event_name": "أسبوع الديربي: تصنيف الأندية العالمي",
+        "tagline": "سجّل الأهداف لناديك المفضل في التصنيف العالمي المباشر!",
+        "spotlight_tagline": "ارفع ناديك لصدارة العالم!",
+        "description": "اختر ناديك المفضل من بين 232 نادياً، استغل مكافأة ركلة الجزاء لمدة 3 ثوانٍ، أكمل المهام اليومية لفتح كرات حصرية وزامن أهدافك في الترتيب العالمي."
+      },
+      "ru-RU": {
+        "event_name": "Неделя Дерби: Мировой Рейтинг Клубов",
+        "tagline": "Забивай за любимый клуб в живом Мировом Рейтинге!",
+        "spotlight_tagline": "Выведи свой клуб в топ мира!",
+        "description": "Выбери любимый клуб из 232 команд, используй 3-секундный бонус пенальти, открывай скины мячей в ежедневных заданиях и добавляй каждый гол в мировой рейтинг."
+      }
+    }
+  },
+  {
+    "id": "03_offer_elite_club_launch_discount",
+    "type": "OFFER",
+    "recommended_duration_days": 7,
+    "request_featuring": false,
+    "primary_16x9_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\03_offer_elite_club_launch_discount\\primary_1920x1080_no_text.png",
+    "square_1x1_png": "c:\\Users\\egebatir\\Documents\\futbol\\store_assets\\play_console_growth_pack\\promotional_content_liveops\\03_offer_elite_club_launch_discount\\square_1080x1080_no_text.png",
+    "copy": {
+      "tr-TR": {
+        "event_name": "Elit Kulüp Hafta Sonu İndirimi (%25 Fırsat)",
+        "tagline": "Sınırlı süreli %25 indirimle Elit Kulüp: Reklamsız + tüm toplar!",
+        "spotlight_tagline": "Elit Kulüp %25 indirimli!",
+        "description": "7 gün geçerli lansman fırsatıyla Elit Kulüp paketinde %25 indirim! Tüm reklamları kalıcı olarak kaldır, sınırsız maç hakkı kazan ve Altın, Neon, Krom, Lav, Buz ile Obsidyen top görünümlerini ve Kral Taçlarını anında aç."
+      },
+      "en-US": {
+        "event_name": "Elite Club Limited Offer (25% Off)",
+        "tagline": "25% off Elite Club for 7 days: Ad-Free, all skins & unlimited play!",
+        "spotlight_tagline": "25% off Elite Club (7 days)!",
+        "description": "Save 25% on the Elite Club one-time pack during this 7-day offer! Permanently remove all ads, unlock unlimited matches, and instantly get Gold, Neon, Chrome, Lava, Ice, and Obsidian ball skins plus Royal Crowns."
+      },
+      "es-ES": {
+        "event_name": "Oferta Limitada Club Élite (-25%)",
+        "tagline": "¡25% de descuento en Club Élite: Sin anuncios y todos los balones!",
+        "spotlight_tagline": "¡Club Élite con 25% dto.!",
+        "description": "Ahorra un 25% en el paquete Club Élite durante 7 días. Elimina todos los anuncios para siempre, juega partidos ilimitados y desbloquea al instante los balones Oro, Neón, Cromo, Lava, Hielo y Obsidiana."
+      },
+      "es-419": {
+        "event_name": "Oferta Club Élite por 7 Días (-25%)",
+        "tagline": "¡25% menos en Club Élite: Sin anuncios, todos los balones y coronas!",
+        "spotlight_tagline": "¡25% dto. en Club Élite!",
+        "description": "Aprovecha 25% de descuento por 7 días en el paquete Club Élite. Quita todos los anuncios para siempre, juega sin límites y desbloquea al instante los balones Oro, Neón, Cromo, Lava, Hielo y Obsidiana."
+      },
+      "pt-BR": {
+        "event_name": "Oferta Limitada Clube Elite (25% OFF)",
+        "tagline": "25% OFF no Clube Elite por 7 dias: Sem anúncios e todas as bolas!",
+        "spotlight_tagline": "Clube Elite com 25% OFF!",
+        "description": "Garanta 25% de desconto por 7 dias no pacote único Clube Elite. Remova todos os anúncios para sempre, libere partidas ilimitadas e desbloqueie na hora as bolas Ouro, Neon, Cromo, Lava, Gelo e Obsidiana."
+      },
+      "it-IT": {
+        "event_name": "Offerta Limitata Club Élite (-25%)",
+        "tagline": "25% di sconto su Club Élite: Zero pubblicità e tutti i palloni!",
+        "spotlight_tagline": "Club Élite scontato del 25%!",
+        "description": "Risparmia il 25% per 7 giorni sul pacchetto Club Élite! Rimuovi per sempre la pubblicità, sblocca partite illimitate e ottieni subito i palloni Oro, Neon, Cromo, Lava, Ghiaccio e Ossidiana."
+      },
+      "de-DE": {
+        "event_name": "Elite-Klub Aktion (25% Rabatt)",
+        "tagline": "7 Tage 25% Rabatt auf Elite-Klub: Werbefrei & alle Ball-Skins!",
+        "spotlight_tagline": "25% Rabatt auf Elite-Klub!",
+        "description": "Sichere dir 7 Tage lang 25% Rabatt auf das Elite-Klub-Paket! Dauerhaft werbefrei spielen, unbegrenzte Matches freischalten und sofort Gold-, Neon-, Chrom-, Lava-, Eis- und Obsidian-Bälle erhalten."
+      },
+      "fr-FR": {
+        "event_name": "Offre Limitée Club Élite (-25%)",
+        "tagline": "-25% sur le Pack Club Élite : Sans pub et tous les ballons !",
+        "spotlight_tagline": "Pack Club Élite à -25% !",
+        "description": "Profitez de 25% de réduction pendant 7 jours sur le Pack Club Élite ! Supprimez définitivement les publicités, jouez en illimité et débloquez instantanément les ballons Or, Néon, Chrome, Lave, Glace et Obsidienne."
+      },
+      "id": {
+        "event_name": "Promo Terbatas Klub Elit (Diskon 25%)",
+        "tagline": "Diskon 25% Paket Klub Elit 7 hari: Tanpa iklan & semua skin bola!",
+        "spotlight_tagline": "Diskon 25% Paket Klub Elit!",
+        "description": "Hemat 25% selama 7 hari untuk paket sekali beli Klub Elit! Hapus semua iklan selamanya, main tanpa batas, dan langsung buka skin bola Emas, Neon, Krom, Lava, Es, Obsidian serta Mahkota."
+      },
+      "ar": {
+        "event_name": "عرض نادي النخبة المحدود (خصم 25%)",
+        "tagline": "خصم 25% على نادي النخبة لـ7 أيام: بدون إعلانات وكل الكرات!",
+        "spotlight_tagline": "خصم 25% على نادي النخبة!",
+        "description": "وفر 25% لمدة 7 أيام على باقة نادي النخبة! أزل جميع الإعلانات نهائياً، العب مباريات غير محدودة وافتح فوراً كرات الذهب والنيون والكروم والحمم والجليد والأوبسيديان والتيجان الملكية."
+      },
+      "ru-RU": {
+        "event_name": "Скидка 25% на Пакет Элитный Клуб",
+        "tagline": "Скидка 25% на 7 дней: Без рекламы, безлимит и все скины мячей!",
+        "spotlight_tagline": "Элитный Клуб со скидкой 25%!",
+        "description": "Сэкономьте 25% в течение 7 дней на разовом пакете Элитный Клуб! Отключите всю рекламу навсегда, играйте без ограничений и сразу откройте мячи Золото, Неон, Хром, Лава, Лёд и Обсидиан."
+      }
+    }
+  }
+]

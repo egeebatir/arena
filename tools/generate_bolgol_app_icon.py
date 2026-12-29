@@ -93,7 +93,7 @@ def _derby(label, left_key, right_key):
     }
 
 
-# 16 Official Google Play Store Localized Derbies
+# 24 Official Google Play Store Localized Derbies (+ local uz)
 LOCALE_DERBIES = {
     "tr-TR": _derby("Turkiye (GS vs FB)", "GS", "FB"),
     "en-US": _derby("USA (RMA vs MIA)", "RMA", "MIA"),
@@ -101,6 +101,7 @@ LOCALE_DERBIES = {
     "en-IN": _derby("India (ARG vs BRA)", "ARG", "BRA"),
     "es-ES": _derby("Spain (BAR vs RMA)", "BAR", "RMA"),
     "es-419": _derby("LATAM (ARG vs BRA)", "ARG", "BRA"),
+    "es-US": _derby("US Spanish (RMA vs MIA)", "RMA", "MIA"),
     "pt-BR": _derby("Brazil (BRA vs ARG)", "BRA", "ARG"),
     "pt-PT": _derby("Portugal (POR vs ESP)", "POR", "ESP"),
     "it-IT": _derby("Italy (MIL vs INT)", "MIL", "INT"),
@@ -110,6 +111,14 @@ LOCALE_DERBIES = {
     "ar": _derby("MENA (KSA vs MAR)", "KSA", "MAR"),
     "nl-NL": _derby("Netherlands (NED vs GER)", "NED", "GER"),
     "ru-RU": _derby("CIS / Russia (RMA vs BAR)", "RMA", "BAR"),
+    "az-AZ": _derby("Azerbaijan (GS vs FB)", "GS", "FB"),
+    "pl-PL": _derby("Poland (BAR vs BAY)", "BAR", "BAY"),
+    "vi": _derby("Vietnam (LIV vs MCI)", "LIV", "MCI"),
+    "th": _derby("Thailand (LIV vs MCI)", "LIV", "MCI"),
+    "hi-IN": _derby("India Hindi (ARG vs BRA)", "ARG", "BRA"),
+    "ms": _derby("Malaysia (LIV vs MCI)", "LIV", "MCI"),
+    "ja-JP": _derby("Japan (RMA vs BAR)", "RMA", "BAR"),
+    "ko-KR": _derby("South Korea (LIV vs MCI)", "LIV", "MCI"),
     "uz": _derby("Uzbekistan (MCI vs RMA)", "MCI", "RMA"),
 }
 

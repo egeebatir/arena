@@ -2861,10 +2861,127 @@ func compare_semver(remote_v: String, local_v: String) -> int:
 			return -1
 	return 0
 
+func trigger_native_in_app_update() -> bool:
+	if is_automation_mode or OS.get_name() != "Android":
+		return false
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return false
+	return bool(godot_app.checkForInAppUpdate())
+
+func _normalize_team_slug(raw: String) -> String:
+	var s = raw.strip_edges().to_lower()
+	var repl = {
+		"ğ": "g", "ü": "u", "ş": "s", "ı": "i", "ö": "o", "ç": "c",
+		"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ñ": "n",
+		"ä": "a", "ë": "e", "ï": "i", "ß": "ss", "ã": "a", "õ": "o",
+		"â": "a", "ê": "e", "ô": "o", "à": "a", "è": "e", "ì": "i"
+	}
+	for k in repl.keys():
+		s = s.replace(k, repl[k])
+	var out = ""
+	for i in range(s.length()):
+		var c = s.unicode_at(i)
+		if (c >= 97 and c <= 122) or (c >= 48 and c <= 57):
+			out += s.substr(i, 1)
+	return out
+
+func _resolve_team_by_slug(slug: String) -> String:
+	var target = _normalize_team_slug(slug)
+	if target == "":
+		return ""
+	var aliases = {
+		"galatasaray": "GALATA FK", "gs": "GALATA FK", "cimbom": "GALATA FK",
+		"fenerbahce": "FENER FK", "fb": "FENER FK", "fener": "FENER FK",
+		"besiktas": "BEŞİKTAŞ FK", "bjk": "BEŞİKTAŞ FK",
+		"trabzonspor": "TRABZON FK", "ts": "TRABZON FK",
+		"realmadrid": "REAL MADRID", "rma": "REAL MADRID",
+		"barcelona": "BARCELONA SC", "barca": "BARCELONA SC", "bar": "BARCELONA SC",
+		"manchestercity": "MANCHESTER C.", "mancity": "MANCHESTER C.", "mci": "MANCHESTER C.",
+		"manchesterunited": "MANCHESTER U.", "manutd": "MANCHESTER U.",
+		"liverpool": "LIVERPOOL SC", "liv": "LIVERPOOL SC",
+		"arsenal": "ARSENAL SC", "chelsea": "CHELSEA SC",
+		"bayernmunich": "MÜNIH B.", "bayern": "MÜNIH B.", "bay": "MÜNIH B.",
+		"dortmund": "DORTMUND B.", "bvb": "DORTMUND B.",
+		"psg": "PARIS SC", "parissaintgermain": "PARIS SC",
+		"intermilan": "INTER SC", "inter": "INTER SC", "acmilan": "MILAN SC", "milan": "MILAN SC",
+		"juventus": "JUVENTUS SC", "intermiami": "MIAMI INTER", "turkiye": "TÜRKİYE", "turkey": "TÜRKİYE"
+	}
+	if aliases.has(target) and TEAMS.has(aliases[target]):
+		return aliases[target]
+	for team_key in TEAMS.keys():
+		var norm_k = _normalize_team_slug(str(team_key))
+		if norm_k == target:
+			return str(team_key)
+		var short_val = _normalize_team_slug(str(TEAMS[team_key].get("short", "")))
+		if short_val != "" and short_val == target:
+			return str(team_key)
+	for team_key in TEAMS.keys():
+		var norm_k = _normalize_team_slug(str(team_key))
+		if norm_k.begins_with(target) or (target.length() >= 4 and norm_k.contains(target)):
+			return str(team_key)
+	return ""
+
+func apply_pending_deep_link() -> Dictionary:
+	var result := {"applied": false, "url": "", "home": "", "away": ""}
+	if is_automation_mode or OS.get_name() != "Android":
+		return result
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return result
+	var raw_url := str(godot_app.consumePendingDeepLink()).strip_edges()
+	if raw_url == "":
+		return result
+	result["url"] = raw_url
+	var home_cand := ""
+	var away_cand := ""
+	var q_idx := raw_url.find("?")
+	if q_idx != -1:
+		var query_str := raw_url.substr(q_idx + 1)
+		for pair in query_str.split("&"):
+			var kv := pair.split("=", true, 1)
+			if kv.size() == 2:
+				var k := kv[0].to_lower().strip_edges()
+				var v := kv[1].uri_decode().strip_edges()
+				if k == "home" or k == "t1":
+					home_cand = v
+				elif k == "away" or k == "t2":
+					away_cand = v
+	var sim_idx := raw_url.to_lower().find("/simulasyon/")
+	if home_cand == "" and away_cand == "" and sim_idx != -1:
+		var path_part := raw_url.substr(sim_idx + "/simulasyon/".length())
+		if path_part.find("?") != -1:
+			path_part = path_part.split("?")[0]
+		path_part = path_part.strip_edges().trim_prefix("/").trim_suffix("/")
+		var segs := path_part.split("/")
+		if segs.size() > 0 and segs[0].contains("-"):
+			var parts := segs[0].split("-")
+			for split_i in range(1, parts.size()):
+				var left_slug := "-".join(parts.slice(0, split_i))
+				var right_slug := "-".join(parts.slice(split_i, parts.size()))
+				var h_try := _resolve_team_by_slug(left_slug)
+				var a_try := _resolve_team_by_slug(right_slug)
+				if h_try != "" and a_try != "" and h_try != a_try:
+					home_cand = h_try
+					away_cand = a_try
+					break
+	var resolved_h := home_cand if TEAMS.has(home_cand) else _resolve_team_by_slug(home_cand)
+	var resolved_a := away_cand if TEAMS.has(away_cand) else _resolve_team_by_slug(away_cand)
+	if resolved_h != "" and resolved_a != "" and resolved_h != resolved_a:
+		home_team_name = resolved_h
+		away_team_name = resolved_a
+		result["applied"] = true
+		result["home"] = resolved_h
+		result["away"] = resolved_a
+		print("[Global] Deep link applied matchup: ", resolved_h, " vs ", resolved_a)
+	return result
+
 func check_for_app_update():
 	if update_check_started or OS.get_name() == "Web":
 		return
 	update_check_started = true
+	if OS.get_name() == "Android":
+		trigger_native_in_app_update()
 	var http = HTTPRequest.new()
 	http.timeout = 4.5
 	add_child(http)

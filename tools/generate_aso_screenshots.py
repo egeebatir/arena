@@ -32,7 +32,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from rtl_text_renderer import render_rtl_text_block
+from rtl_text_renderer import render_rtl_text_block, render_script_text_block
+
+COMPLEX_SCRIPT_LOCALES = {"ar", "hi-IN", "th", "ja-JP", "ko-KR", "vi", "az-AZ", "pl-PL"}
 
 RAW_DIR = os.path.join(ROOT, "store_assets", "screenshots")
 OUT_PORTRAIT_DIR = os.path.join(ROOT, "store_assets", "screenshots_captioned")
@@ -219,6 +221,78 @@ CAPTIONS = {
         ("JAHON KLUBLAR\nREYTINGI", "Sardor tanlang va ebstudyo.com da gol qo'shing"),
         ("MAXSUS ARENA\nVA TO'P SKINLARI", "Lava, Muz, Neon va Obsidian stadionlarini oching"),
         ("INTERNETSIZ\nOFLAYN O'YNANG", "Kunlik vazifalar va Omad G'ildiragi Wi-Fi siz"),
+    ],
+    "az-AZ": [
+        ("GERÇƏK 2D\nFİZİKA ARENASI", "36 saniyədə bol qollu sürətli derbi matçları"),
+        ("232 KLUB VƏ\n46 MİLLİ KOMANDA", "8 dünya liqasından istədiyin derbini qur"),
+        ("PENALTİ BONUSU\nVƏ KARTOÇKALAR", "Son dəqiqə qolları və fırlanan qapı həyəcanı"),
+        ("DÜNYA KLUBLAR\nREYTİNQİ", "Kapitanını seç, qollarını ebstudyo.com-a daşı"),
+        ("XÜSUSİ ARENALAR\nVƏ TOP SKİNLƏRİ", "Lava, Buz, Neon və Obsidian dizaynlarını aç"),
+        ("100% İNTERNETSİZ\nOFLAYN OYNA", "Gündəlik tapşırıqlar və Şans Çarxı Wi-Fi-sız"),
+    ],
+    "pl-PL": [
+        ("PRAWDZIWA FIZYKA\n2D NA ARENIE", "Szybkie 36-sekundowe mecze pełne goli"),
+        ("232 KLUBY I\n46 REPREZENTACJI", "Twórz dowolne derby z 8 lig świata"),
+        ("BONUS KARNY I\nKARTKI W MECZU", "Ruchome bramki, doliczony czas i powroty"),
+        ("ŚWIATOWY RANKING\nKLUBÓW LIVE", "Wybierz kapitana i punktuj na ebstudyo.com"),
+        ("UNIKALNE ARENY\nI SKÓRKI PIŁEK", "Odblokuj style Lawa, Lód, Neon i Obsydian"),
+        ("GRAJ OFFLINE\nBEZ INTERNETU", "Codzienne misje i Koło Fortuny bez Wi-Fi"),
+    ],
+    "es-US": [
+        ("FÍSICA 2D EN\nTIEMPO REAL", "Partidos rápidos de 36s llenos de goles"),
+        ("232 CLUBES Y\n46 SELECCIONES", "Arma cualquier clásico en 8 ligas mundiales"),
+        ("REMONTADAS Y\nBONO DE PENAL", "Tarjetas, tiempo extra y porterías móviles"),
+        ("RANKING MUNDIAL\nDE CLUBES", "Nombra a tu capitán y suma en ebstudyo.com"),
+        ("ARENAS Y BALONES\nEXCLUSIVOS", "Desbloquea Lava, Hielo, Neón y Obsidiana"),
+        ("JUEGA OFFLINE\nSIN INTERNET", "Misiones diarias y Ruleta sin Wi-Fi ni datos"),
+    ],
+    "vi": [
+        ("VẬT LÝ 2D THỰC\nĐẤU TRƯỜNG BÓNG", "Trận đấu 36 giây bùng nổ bàn thắng mọi lúc"),
+        ("232 CÂU LẠC BỘ &\n46 ĐỘI TUYỂN", "Tự chọn mọi trận derby từ 8 giải đấu lớn"),
+        ("THẺ PHẠT & THƯỞNG\nPENALTY 3 GIÂY", "Khung thành xoay, bù giờ và màn lội ngược dòng"),
+        ("BẢNG XẾP HẠNG\nCLB TOÀN CẦU", "Đặt tên đội trưởng & ghi điểm tại ebstudyo.com"),
+        ("SÂN ĐẤU & SKIN\nBÓNG ĐỘC ĐÁO", "Mở khóa Lava, Băng, Neon & Hắc Diện Thạch"),
+        ("CHƠI OFFLINE\nKHÔNG CẦN MẠNG", "Nhiệm vụ hàng ngày & Vòng Quay không cần Wi-Fi"),
+    ],
+    "th": [
+        ("ฟิสิกส์ 2D สมจริง\nสนามฟุตบอลเดือด", "แมตช์เร็ว 36 วินาที ยิงประตูมันส์แบบไร้สคริปต์"),
+        ("232 สโมสร และ\n46 ทีมชาติทั่วโลก", "จัดศึกดาร์บี้ในฝันจาก 8 ลีกดังได้ทันที"),
+        ("โบนัสจุดโทษ และ\nใบเหลืองใบแดง", "ประตูหมุน ทดเวลาบาดเจ็บ และคัมแบ็กสุดมันส์"),
+        ("อันดับสโมสร\nระดับโลกแบบสด", "ตั้งชื่อกัปตันและสะสมประตูที่ ebstudyo.com"),
+        ("ธีมสนาม และ\nสกินลูกบอลสุดเท่", "ปลดล็อกลาวา น้ำแข็ง นีออน และออบซิเดียน"),
+        ("เล่นออฟไลน์ได้\nไม่ต้องใช้เน็ต", "ภารกิจรายวันและวงล้อนำโชค เล่นได้ทุกที่"),
+    ],
+    "hi-IN": [
+        ("असली 2D फिजिक्स\nफुटबॉल एरीना", "36 सेकंड के तेज़ और गोल से भरे मैच"),
+        ("232 क्लब और\n46 राष्ट्रीय टीमें", "8 विश्व लीग से अपना ड्रीम मैच बनाएं"),
+        ("पेनल्टी बोनस और\nरोमांचक कार्ड्स", "घूमते गोल, एक्स्ट्रा टाइम और आखिरी कमबैक"),
+        ("ग्लोबल क्लब\nलीडरबोर्ड लाइव", "कप्तान चुनें और ebstudyo.com पर स्कोर बढ़ाएं"),
+        ("कस्टम एरीना और\nयूनिक बॉल स्किन", "लावा, आइस, नियॉन और ऑब्सीडियन अनलॉक करें"),
+        ("100% ऑफलाइन\nबिना इंटरनेट खेलें", "डेली मिशन और लकी व्हील बिना वाई-फाई के"),
+    ],
+    "ms": [
+        ("FIZIK 2D SEBENAR\nARENA BOLA SEPAK", "Perlawanan 36 saat penuh gol tanpa skrip"),
+        ("232 KELAB &\n46 PASUKAN NEGARA", "Cipta aksi derbi daripada 8 liga terkemuka"),
+        ("BONUS PENALTI &\nKAD PERLAWANAN", "Gol berputar, masa tambahan & kebangkitan dramatik"),
+        ("KEDUDUKAN KELAB\nGLOBAL LANGSUNG", "Pilih kapten & kumpul gol di ebstudyo.com"),
+        ("TEMA ARENA &\nSKIN BOLA UNIK", "Buka tema Lava, Ais, Neon & Obsidian"),
+        ("MAIN OFFLINE\nBILA-BILA MASA", "Misi harian & Roda Bertuah tanpa internet"),
+    ],
+    "ja-JP": [
+        ("本格2D物理\nサッカーアリーナ", "36秒でゴール連発のノンストップ試合"),
+        ("232クラブ＆\n46代表チーム", "世界8リーグから好きなカードを作成"),
+        ("PKボーナス＆\n回転ゴール演出", "カード判定と劇的な逆転ゴールを体験"),
+        ("世界クラブ\nランキング連動", "キャプテン登録でebstudyo.comへ同期"),
+        ("限定アリーナ＆\nボールスキン", "溶岩・氷・ネオン・黒曜石スキンを解放"),
+        ("完全オフライン\nいつでも対戦", "通信不要でデイリー任務＆ルーレット"),
+    ],
+    "ko-KR": [
+        ("리얼 2D 물리\n축구 아레나", "36초 만에 터지는 논스톱 골 대결"),
+        ("232개 클럽 &\n46개 국가대표", "세계 8대 리그 드림 매치를 자유롭게 구성"),
+        ("페널티 보너스 &\n회전 골대 연출", "옐로·레드카드와 짜릿한 추가시간 역전"),
+        ("글로벌 클럽\n실시간 순위표", "주장 설정 후 ebstudyo.com 순위 도전"),
+        ("커스텀 아레나 &\n특수 볼 스킨", "용암·얼음·네온·흑요석 디자인 잠금 해제"),
+        ("100% 오프라인\n언제든 플레이", "와이파이 없이 일일 퀘스트와 럭키 휠"),
     ],
 }
 
@@ -553,29 +627,31 @@ def render_portrait_card(raw_path: str, out_path: str, headline: str, subline: s
     draw = ImageDraw.Draw(canvas)
 
     header_bottom = 358
-    if locale == "ar":
-        # Native DirectWrite/HarfBuzz RTL rendering via headless Edge
+    if locale in COMPLEX_SCRIPT_LOCALES:
+        # Native DirectWrite/HarfBuzz rendering via headless Edge (zero tofu boxes for AR/HI/TH/JA/KO/VI/AZ/PL)
         h_lines = headline.split("\n")
+        h_sz = 62 if locale in {"th", "hi-IN", "ja-JP", "ko-KR", "vi"} else 68
+        s_sz = 30 if locale in {"th", "hi-IN", "ja-JP", "ko-KR", "vi"} else 34
         block_lines = []
         for idx, hl in enumerate(h_lines):
             block_lines.append({
                 "text": hl,
-                "size": 68,
+                "size": h_sz,
                 "color": "#F5F3EA" if idx == 0 else "#F7C35F",
                 "weight": 900,
                 "margin_top": 0 if idx == 0 else 4,
-                "line_height": 1.15,
+                "line_height": 1.18,
             })
         block_lines.append({
             "text": subline,
-            "size": 34,
+            "size": s_sz,
             "color": "#BCE2FF",
             "weight": 700,
             "margin_top": 18,
             "line_height": 1.25,
         })
-        ar_im = render_rtl_text_block(block_lines, width=980, height=310, align="center")
-        canvas.alpha_composite(ar_im, (50, 34))
+        script_im = render_script_text_block(block_lines, width=980, height=318, locale=locale, align="center")
+        canvas.alpha_composite(script_im, (50, 28))
     else:
         max_w = CANVAS_W - 110
         h_lines = headline.split("\n")
@@ -643,54 +719,84 @@ def render_landscape_card(locale: str, out_path: str, raw_folder: str, fg_file: 
     left_x = 92
     eyebrow_font = load_font(FONT_HEADLINE_CANDIDATES, 54)
     h_lines = headline.split("\n")
-    h_candidates = FONT_HEADLINE_CYRILLIC_CANDIDATES if locale == "ru-RU" else FONT_HEADLINE_CANDIDATES
-    h_font = fit_multiline_font(draw, h_lines, h_candidates, start_size=124, min_size=72, max_width=810)
-    s_font = load_font(FONT_SUB_CANDIDATES, 34)
 
-    txt = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
-    td = ImageDraw.Draw(txt)
-    sh = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sh)
+    if locale in COMPLEX_SCRIPT_LOCALES:
+        txt = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
+        td = ImageDraw.Draw(txt)
+        td.text((left_x, 146), "BOL GOL FUTBOL", font=eyebrow_font, fill=(*accent_rgb, 255))
+        canvas.alpha_composite(txt)
+        h_sz = 68 if locale in {"th", "hi-IN", "ja-JP", "ko-KR", "vi"} else 76
+        s_sz = 32 if locale in {"th", "hi-IN", "ja-JP", "ko-KR", "vi"} else 36
+        block_lines = []
+        for idx, hl in enumerate(h_lines):
+            block_lines.append({
+                "text": hl,
+                "size": h_sz,
+                "color": "#F5F3EA" if idx == 0 else "#F7C35F",
+                "weight": 900,
+                "margin_top": 0 if idx == 0 else 6,
+                "line_height": 1.18,
+            })
+        block_lines.append({
+            "text": subline,
+            "size": s_sz,
+            "color": "#BCE2FF",
+            "weight": 700,
+            "margin_top": 28,
+            "line_height": 1.32,
+        })
+        al = "right" if locale == "ar" else "left"
+        script_im = render_script_text_block(block_lines, width=810, height=560, locale=locale, align=al)
+        canvas.alpha_composite(script_im, (left_x - 16, 224))
+    else:
+        h_candidates = FONT_HEADLINE_CYRILLIC_CANDIDATES if locale == "ru-RU" else FONT_HEADLINE_CANDIDATES
+        h_font = fit_multiline_font(draw, h_lines, h_candidates, start_size=124, min_size=72, max_width=810)
+        s_font = load_font(FONT_SUB_CANDIDATES, 34)
 
-    # Brand eyebrow wordmark (plain typography, NO AI pill badge)
-    td.text((left_x, 152), "BOL GOL FUTBOL", font=eyebrow_font, fill=(*accent_rgb, 255))
+        txt = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
+        td = ImageDraw.Draw(txt)
+        sh = Image.new("RGBA", (LAND_W, LAND_H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
 
-    cur_y = 228
-    for idx, ln in enumerate(h_lines):
-        hb = td.textbbox((0, 0), ln, font=h_font, stroke_width=4)
-        hh = hb[3] - hb[1]
-        hy = cur_y - hb[1]
-        col = (*TEXT_CREAM, 255) if idx == 0 else (*TEXT_GOLD, 255)
-        sd.text((left_x, hy + 8), ln, font=h_font, fill=(6, 12, 24, 210), stroke_width=6, stroke_fill=(6, 12, 24, 210))
-        td.text((left_x, hy), ln, font=h_font, fill=col, stroke_width=4, stroke_fill=(10, 18, 38, 255))
-        cur_y += hh + 14
+        # Brand eyebrow wordmark (plain typography, NO AI pill badge)
+        td.text((left_x, 152), "BOL GOL FUTBOL", font=eyebrow_font, fill=(*accent_rgb, 255))
 
-    # Accent divider bar
-    bar_y = cur_y + 18
-    td.rounded_rectangle([left_x, bar_y, left_x + 190, bar_y + 7], radius=3, fill=(*accent_rgb, 240))
+        cur_y = 228
+        for idx, ln in enumerate(h_lines):
+            hb = td.textbbox((0, 0), ln, font=h_font, stroke_width=4)
+            hh = hb[3] - hb[1]
+            hy = cur_y - hb[1]
+            col = (*TEXT_CREAM, 255) if idx == 0 else (*TEXT_GOLD, 255)
+            sd.text((left_x, hy + 8), ln, font=h_font, fill=(6, 12, 24, 210), stroke_width=6, stroke_fill=(6, 12, 24, 210))
+            td.text((left_x, hy), ln, font=h_font, fill=col, stroke_width=4, stroke_fill=(10, 18, 38, 255))
+            cur_y += hh + 14
 
-    # Wrapped subline cleanly under bar (max width 760px)
-    words = subline.split()
-    wrapped = []
-    line = ""
-    for w in words:
-        test = (line + " " + w).strip()
-        if td.textbbox((0, 0), test, font=s_font)[2] <= 760:
-            line = test
-        else:
+        # Accent divider bar
+        bar_y = cur_y + 18
+        td.rounded_rectangle([left_x, bar_y, left_x + 190, bar_y + 7], radius=3, fill=(*accent_rgb, 240))
+
+        # Wrapped subline cleanly under bar (max width 760px)
+        words = subline.split()
+        wrapped = []
+        line = ""
+        for w in words:
+            test = (line + " " + w).strip()
+            if td.textbbox((0, 0), test, font=s_font)[2] <= 760:
+                line = test
+            else:
+                wrapped.append(line)
+                line = w
+        if line:
             wrapped.append(line)
-            line = w
-    if line:
-        wrapped.append(line)
 
-    sy = bar_y + 34
-    for wln in wrapped:
-        sd.text((left_x, sy + 3), wln, font=s_font, fill=(6, 12, 24, 195))
-        td.text((left_x, sy), wln, font=s_font, fill=(*TEXT_BABY_BLUE, 255))
-        sy += 48
+        sy = bar_y + 34
+        for wln in wrapped:
+            sd.text((left_x, sy + 3), wln, font=s_font, fill=(6, 12, 24, 195))
+            td.text((left_x, sy), wln, font=s_font, fill=(*TEXT_BABY_BLUE, 255))
+            sy += 48
 
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=8)))
-    canvas.alpha_composite(txt)
+        canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=8)))
+        canvas.alpha_composite(txt)
 
     # Official transparent EB Stüdyo seal bottom-left
     if os.path.exists(EB_HORIZ_LOGO):
@@ -757,41 +863,66 @@ def refresh_webfutbol_screens():
     print(f"[SYNC] Refreshed uncropped webfutbol store-screen-1..6 (.jpg + responsive .webp/.avif) in {WEBFUTBOL_ASSETS}")
 
 
-def generate_all():
-    p_count = 0
-    for locale, caption_list in CAPTIONS.items():
-        slots = SLOTS_TR if locale == "tr-TR" else SLOTS_GLOBAL
-        assert len(slots) == len(caption_list), f"Slot mismatch for {locale}"
-        # Clean obsolete slug filenames if any (e.g. old 05_custom_balls_crowns.png)
-        loc_dir = os.path.join(OUT_PORTRAIT_DIR, locale)
-        os.makedirs(loc_dir, exist_ok=True)
-        expected_names = {s[2] for s in slots}
-        for existing in os.listdir(loc_dir):
-            if existing.endswith(".png") and existing not in expected_names:
-                os.remove(os.path.join(loc_dir, existing))
+def _build_landscape_specs_for_locale(locale: str) -> list:
+    if locale in LANDSCAPE_SPECS:
+        return LANDSCAPE_SPECS[locale]
+    caps = CAPTIONS[locale]
+    raw_folder = "tr-TR" if locale in {"tr-TR", "az-AZ"} else "en-IN"
+    return [
+        ("01_landscape_physics_arena.png", raw_folder, "07_match_psg_rma_lava.png", "05_match_fb_gs_obsidian.png", caps[0][0], caps[0][1], (247, 195, 95)),
+        ("02_landscape_232_clubs.png", raw_folder, "01_home_match_setup.png", "06_match_bjk_ts_ice.png", caps[1][0], caps[1][1], (74, 222, 128)),
+        ("03_landscape_leaderboard_wheel.png", raw_folder, "02_stats_career.png", "04_lucky_wheel.png", caps[3][0], caps[3][1], (188, 226, 255)),
+    ]
 
-        for idx, (src_folder, src_file, out_name, tilt_deg, accent_rgb, pan_idx) in enumerate(slots):
-            raw_path = os.path.join(RAW_DIR, src_folder, src_file)
-            if not os.path.exists(raw_path):
-                raise FileNotFoundError(f"Missing raw screenshot: {raw_path}")
-            out_path = os.path.join(loc_dir, out_name)
-            headline, subline = caption_list[idx]
-            render_portrait_card(raw_path, out_path, headline, subline, locale, tilt_deg, accent_rgb, pan_idx)
-            p_count += 1
-        print(f"[{locale:6s}] Rendered 6 portrait 1080x1920 RGB screenshots -> {loc_dir}")
+
+def generate_all(only_locales=None, skip_portrait=False):
+    target_locales = list(CAPTIONS.keys())
+    if only_locales:
+        wanted = {x.strip() for x in only_locales.split(",") if x.strip()}
+        target_locales = [l for l in target_locales if l in wanted]
+
+    p_count = 0
+    if not skip_portrait:
+        for locale in target_locales:
+            caption_list = CAPTIONS[locale]
+            slots = SLOTS_TR if locale in {"tr-TR", "az-AZ"} else SLOTS_GLOBAL
+            assert len(slots) == len(caption_list), f"Slot mismatch for {locale}"
+            loc_dir = os.path.join(OUT_PORTRAIT_DIR, locale)
+            os.makedirs(loc_dir, exist_ok=True)
+            expected_names = {s[2] for s in slots}
+            for existing in os.listdir(loc_dir):
+                if existing.endswith(".png") and existing not in expected_names:
+                    os.remove(os.path.join(loc_dir, existing))
+
+            for idx, (src_folder, src_file, out_name, tilt_deg, accent_rgb, pan_idx) in enumerate(slots):
+                raw_path = os.path.join(RAW_DIR, src_folder, src_file)
+                if not os.path.exists(raw_path):
+                    raise FileNotFoundError(f"Missing raw screenshot: {raw_path}")
+                out_path = os.path.join(loc_dir, out_name)
+                headline, subline = caption_list[idx]
+                render_portrait_card(raw_path, out_path, headline, subline, locale, tilt_deg, accent_rgb, pan_idx)
+                p_count += 1
+            print(f"[{locale:6s}] Rendered 6 portrait 1080x1920 RGB screenshots -> {loc_dir}", flush=True)
 
     l_count = 0
-    for locale, specs in LANDSCAPE_SPECS.items():
+    for locale in target_locales:
+        specs = _build_landscape_specs_for_locale(locale)
         loc_dir = os.path.join(OUT_LANDSCAPE_DIR, locale)
         for out_name, raw_folder, fg_file, bg_file, headline, subline, accent_rgb in specs:
             out_path = os.path.join(loc_dir, out_name)
             render_landscape_card(locale, out_path, raw_folder, fg_file, bg_file, headline, subline, accent_rgb)
             l_count += 1
-        print(f"[{locale:6s}] Rendered {len(specs)} landscape 1920x1080 RGB screenshots -> {loc_dir}")
+        print(f"[{locale:6s}] Rendered {len(specs)} landscape 1920x1080 RGB screenshots -> {loc_dir}", flush=True)
 
-    refresh_webfutbol_screens()
-    print(f"[PASS] Generated {p_count} portrait ({len(CAPTIONS)}x6) + {l_count} landscape ({len(LANDSCAPE_SPECS)}x3) RGB screenshots.")
+    if not only_locales:
+        refresh_webfutbol_screens()
+    print(f"[PASS] Generated {p_count} portrait + {l_count} landscape RGB screenshots across {len(target_locales)} locales.")
 
 
 if __name__ == "__main__":
-    generate_all()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--locales", default=None, help="Comma-separated locales to render")
+    parser.add_argument("--landscape-only", action="store_true", help="Only render 1920x1080 landscape tablet screenshots")
+    args = parser.parse_args()
+    generate_all(only_locales=args.locales, skip_portrait=args.landscape_only)

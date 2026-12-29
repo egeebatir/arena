@@ -102,7 +102,7 @@ var LANG = {
 		"HAT_VIKING": "Viking Miğferi", "HAT_MAGIC": "Büyücü Şapkası", "HAT_PLAYER_MASK": "Futbolcu Maskesi",
 		"HAT_NONE": "Taç Yok", "HAT_FAV_NOTICE": "Taçlar yalnızca favori takımının topunda görünür.",
 		"SHOP_UNEQUIP": "ÇIKAR", "NEED_MORE_COINS": "Yetersiz Jeton!",
-		"ACHIEVEMENTS_BTN": "Google Play Başarımları", "AD_PREPARING": "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin...",
+		"ACHIEVEMENTS_BTN": "Google Play Başarımları", "PLAY_LEADERBOARDS_BTN": "Google Play Sıralamaları", "AD_PREPARING": "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin...",
 		"DAILY_QUESTS_TITLE": "GÜNLÜK GÖREVLER", "DAILY_QUESTS_BTN": "Günlük Görevler",
 		"QUEST_CLAIM": "AL", "QUEST_CLAIMED": "ALINDI", "QUEST_IN_PROGRESS": "Devam Ediyor",
 		"LUCKY_WHEEL_TITLE": "ŞANS ÇARKI", "LUCKY_WHEEL_BTN": "Şans Çarkı",
@@ -225,7 +225,7 @@ var LANG = {
 		"HAT_VIKING": "Viking Helmet", "HAT_MAGIC": "Magic Hat", "HAT_PLAYER_MASK": "Player Mask",
 		"HAT_NONE": "No Crown", "HAT_FAV_NOTICE": "Crowns only appear on your favorite team's ball.",
 		"SHOP_UNEQUIP": "UNEQUIP", "NEED_MORE_COINS": "Insufficient Coins!",
-		"ACHIEVEMENTS_BTN": "Google Play Achievements", "AD_PREPARING": "Ad is preparing, please try again in a few seconds...",
+		"ACHIEVEMENTS_BTN": "Google Play Achievements", "PLAY_LEADERBOARDS_BTN": "Google Play Leaderboards", "AD_PREPARING": "Ad is preparing, please try again in a few seconds...",
 		"DAILY_QUESTS_TITLE": "DAILY QUESTS", "DAILY_QUESTS_BTN": "Daily Quests",
 		"QUEST_CLAIM": "CLAIM", "QUEST_CLAIMED": "CLAIMED", "QUEST_IN_PROGRESS": "In Progress",
 		"LUCKY_WHEEL_TITLE": "LUCKY WHEEL", "LUCKY_WHEEL_BTN": "Lucky Wheel",
@@ -348,7 +348,7 @@ var LANG = {
 		"HAT_VIKING": "Casco Vikingo", "HAT_MAGIC": "Sombrero Mágico", "HAT_PLAYER_MASK": "Máscara de Jugador",
 		"HAT_NONE": "Sin Corona", "HAT_FAV_NOTICE": "Las coronas solo aparecen en el balón favorito.",
 		"SHOP_UNEQUIP": "QUITAR", "NEED_MORE_COINS": "¡Monedas insuficientes!",
-		"ACHIEVEMENTS_BTN": "Logros de Google Play", "AD_PREPARING": "El anuncio se está preparando, por favor intenta en unos segundos...",
+		"ACHIEVEMENTS_BTN": "Logros de Google Play", "PLAY_LEADERBOARDS_BTN": "Clasificación Google Play", "AD_PREPARING": "El anuncio se está preparando, por favor intenta en unos segundos...",
 		"DAILY_QUESTS_TITLE": "MISIONES DIARIAS", "DAILY_QUESTS_BTN": "Misiones Diarias",
 		"QUEST_CLAIM": "RECLAMAR", "QUEST_CLAIMED": "RECLAMADO", "QUEST_IN_PROGRESS": "En Progreso",
 		"LUCKY_WHEEL_TITLE": "RULETA DE LA SUERTE", "LUCKY_WHEEL_BTN": "Ruleta",
@@ -471,7 +471,7 @@ var LANG = {
 		"HAT_VIKING": "Capacete Viking", "HAT_MAGIC": "Chapéu Mágico", "HAT_PLAYER_MASK": "Máscara de Jogador",
 		"HAT_NONE": "Sem Coroa", "HAT_FAV_NOTICE": "As coroas só aparecem na bola favorita.",
 		"SHOP_UNEQUIP": "REMOVER", "NEED_MORE_COINS": "Moedas insuficientes!",
-		"ACHIEVEMENTS_BTN": "Conquistas do Google Play", "AD_PREPARING": "O anúncio está a preparar-se, tente novamente em algun segundos...",
+		"ACHIEVEMENTS_BTN": "Conquistas do Google Play", "PLAY_LEADERBOARDS_BTN": "Ranking Google Play", "AD_PREPARING": "O anúncio está a preparar-se, tente novamente em algun segundos...",
 		"DAILY_QUESTS_TITLE": "MISSÕES DIÁRIAS", "DAILY_QUESTS_BTN": "Missões Diárias",
 		"QUEST_CLAIM": "RESCATAR", "QUEST_CLAIMED": "RESCATADO", "QUEST_IN_PROGRESS": "Em Progresso",
 		"LUCKY_WHEEL_TITLE": "RODA DA SORTE", "LUCKY_WHEEL_BTN": "Roda da Sorte",
@@ -594,7 +594,7 @@ var LANG = {
 		"HAT_VIKING": "Elmo Vichingo", "HAT_MAGIC": "Cappello Magico", "HAT_PLAYER_MASK": "Maschera da Giocatore",
 		"HAT_NONE": "Nessuna Corona", "HAT_FAV_NOTICE": "Le corone appaiono solo sul pallone della squadra preferita.",
 		"SHOP_UNEQUIP": "RIMUOVI", "NEED_MORE_COINS": "Monete insufficienti!",
-		"ACHIEVEMENTS_BTN": "Obiettivi Google Play", "AD_PREPARING": "Annuncio in preparazione, riprova tra qualche secondo...",
+		"ACHIEVEMENTS_BTN": "Obiettivi Google Play", "PLAY_LEADERBOARDS_BTN": "Classifiche Google Play", "AD_PREPARING": "Annuncio in preparazione, riprova tra qualche secondo...",
 		"DAILY_QUESTS_TITLE": "MISSIONI GIORNALIERE", "DAILY_QUESTS_BTN": "Missioni Giornaliere",
 		"QUEST_CLAIM": "RISCATTA", "QUEST_CLAIMED": "RISCATTATO", "QUEST_IN_PROGRESS": "In Corso",
 		"LUCKY_WHEEL_TITLE": "RUOTA DELLA FORTUNA", "LUCKY_WHEEL_BTN": "Ruota della Fortuna",
@@ -1316,6 +1316,7 @@ func _ready():
 	away_list.add_theme_constant_override("separation", 6 if is_tablet else 8)
 	away_scroll.add_child(away_list)
 	
+	Global.apply_pending_deep_link()
 	TEAM_NAMES = Global.TEAMS.keys()
 	home_selected = Global.home_selected
 	away_selected = Global.away_selected
@@ -2309,15 +2310,20 @@ func _on_billing_query_product_details_response(response: Dictionary):
 					var ot_list = p.get("one_time_purchase_offer_details_list")
 					if ot_list is Array and ot_list.size() > 0:
 						var chosen_offer = null
+						var chosen_micros: int = -1
 						for offer_item in ot_list:
 							if offer_item is Dictionary:
 								var fp_cand = _safe_billing_str(offer_item.get("formatted_price", offer_item.get("formattedPrice", "")))
-								var oid_cand = _safe_billing_str(offer_item.get("offer_id", offer_item.get("offerId", "")))
+								var micros_cand = int(offer_item.get("price_amount_micros", offer_item.get("priceAmountMicros", 0)))
+								if fp_cand == "" and micros_cand <= 0:
+									continue
 								if chosen_offer == null:
 									chosen_offer = offer_item
-								if fp_cand != "" and oid_cand == "":
+									chosen_micros = micros_cand
+								elif micros_cand > 0 and (chosen_micros <= 0 or micros_cand < chosen_micros):
+									# Prefer eligible Play Console promotional/discounted offer (lowest price)
 									chosen_offer = offer_item
-									break
+									chosen_micros = micros_cand
 						if chosen_offer is Dictionary:
 							price_str = _safe_billing_str(chosen_offer.get("formatted_price", chosen_offer.get("formattedPrice", "")))
 							currency_code = _safe_billing_str(chosen_offer.get("price_currency_code", chosen_offer.get("priceCurrencyCode", "")))
@@ -3149,6 +3155,44 @@ func setup_settings_overlay():
 	)
 	acc_vbox.add_child(ach_btn)
 	ui_labels.append({"node": ach_lbl, "key": "ACHIEVEMENTS_BTN", "type": "label"})
+
+	var lb_btn = Button.new()
+	lb_btn.name = "PlayLeaderboardsButton"
+	lb_btn.custom_minimum_size = Vector2(400, 60)
+	var lb_hbox = HBoxContainer.new()
+	lb_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	lb_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lb_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb_hbox.add_theme_constant_override("separation", 10)
+	lb_btn.add_child(lb_hbox)
+	var lb_lbl = Label.new()
+	lb_lbl.name = "PlayLbLabel"
+	lb_lbl.text = LANG[Global.current_lang].get("PLAY_LEADERBOARDS_BTN", "Google Play Sıralamaları")
+	lb_lbl.add_theme_font_override("font", custom_font)
+	lb_lbl.add_theme_font_size_override("font_size", 26)
+	lb_lbl.add_theme_color_override("font_color", Color.WHITE)
+	lb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb_hbox.add_child(lb_lbl)
+	var lb_s = StyleBoxFlat.new()
+	lb_s.bg_color = Color8(20, 52, 74, 230)
+	lb_s.corner_radius_top_left = 14; lb_s.corner_radius_top_right = 14
+	lb_s.corner_radius_bottom_left = 14; lb_s.corner_radius_bottom_right = 14
+	lb_s.border_width_bottom = 3; lb_s.border_color = Color8(45, 190, 245)
+	lb_btn.add_theme_stylebox_override("normal", lb_s)
+	var lb_hover = lb_s.duplicate()
+	lb_hover.bg_color = Color8(30, 76, 108, 240)
+	lb_btn.add_theme_stylebox_override("hover", lb_hover)
+	var lb_pressed = lb_s.duplicate()
+	lb_pressed.border_width_bottom = 0
+	lb_pressed.content_margin_top = 3
+	lb_btn.add_theme_stylebox_override("pressed", lb_pressed)
+	lb_btn.add_theme_stylebox_override("focus", lb_s)
+	lb_btn.pressed.connect(func():
+		Global.play_click()
+		Global.show_leaderboards()
+	)
+	acc_vbox.add_child(lb_btn)
+	ui_labels.append({"node": lb_lbl, "key": "PLAY_LEADERBOARDS_BTN", "type": "label"})
 
 	var rest_btn = Button.new()
 	rest_btn.text = LANG[Global.current_lang].get("RESTORE_PURCHASES", "Satın Alımları Geri Yükle")
@@ -8821,6 +8865,16 @@ func _refresh_shop_tab():
 	_last_displayed_credits = Global.ad_credits
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		if billing != null and is_instance_valid(billing) and billing.has_method("query_purchases"):
+			billing.query_purchases(BillingClient.ProductType.INAPP)
+		var dl_res = Global.apply_pending_deep_link()
+		if bool(dl_res.get("applied", false)):
+			_sync_league_dropdown_to_team(Global.home_team_name, true, false)
+			_sync_league_dropdown_to_team(Global.away_team_name, false, false)
+			populate_teams()
+			call_deferred("_scroll_team_lists_to_selected", true, true, false)
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if is_instance_valid(daily_login_overlay):
 			daily_login_overlay.queue_free()

@@ -8,6 +8,7 @@ build/
 *.bak
 *.zip
 store_assets/itchio_build/pkg/
+store_assets/play_console_growth_pack/trailers/*.mp4
 tools/service_account.json
 tools/automation_config.json
 tools/automation_result.json
