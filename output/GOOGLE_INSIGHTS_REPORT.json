@@ -1,0 +1,857 @@
+{
+  "generated_at_utc": "2026-12-29T16:26:23Z",
+  "window_days": 28,
+  "ga4": {
+    "status": "ok",
+    "property_id": "528474395",
+    "window_days": 28,
+    "summary_window": {
+      "activeUsers": 178,
+      "newUsers": 172,
+      "sessions": 223,
+      "engagedSessions": 65,
+      "engagementRate": 0.2915,
+      "screenPageViews": 347,
+      "averageSessionDuration": 96.6851
+    },
+    "summary_7d": {
+      "activeUsers": 87,
+      "newUsers": 84,
+      "sessions": 104,
+      "screenPageViews": 164
+    },
+    "top_pages": [
+      {
+        "pagePath": "/",
+        "screenPageViews": 208,
+        "activeUsers": 133,
+        "engagedSessions": 53,
+        "averageSessionDuration": 68.0884,
+        "play_store_clicks": 11,
+        "play_store_users": 6
+      },
+      {
+        "pagePath": "/bol-gol-futbol/",
+        "screenPageViews": 26,
+        "activeUsers": 13,
+        "engagedSessions": 19,
+        "averageSessionDuration": 64.2101,
+        "play_store_clicks": 2,
+        "play_store_users": 2
+      },
+      {
+        "pagePath": "/canli/",
+        "screenPageViews": 25,
+        "activeUsers": 18,
+        "engagedSessions": 8,
+        "averageSessionDuration": 88.4198,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/liderlik-tablosu/",
+        "screenPageViews": 23,
+        "activeUsers": 7,
+        "engagedSessions": 13,
+        "averageSessionDuration": 196.0326,
+        "play_store_clicks": 1,
+        "play_store_users": 1
+      },
+      {
+        "pagePath": "/simulasyon/",
+        "screenPageViews": 18,
+        "activeUsers": 11,
+        "engagedSessions": 10,
+        "averageSessionDuration": 25.0532,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/fikstur/",
+        "screenPageViews": 11,
+        "activeUsers": 3,
+        "engagedSessions": 9,
+        "averageSessionDuration": 96.2501,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/simulasyon/arsenal-chelsea/",
+        "screenPageViews": 9,
+        "activeUsers": 4,
+        "engagedSessions": 3,
+        "averageSessionDuration": 105.2254,
+        "play_store_clicks": 3,
+        "play_store_users": 2
+      },
+      {
+        "pagePath": "/oyunlar/",
+        "screenPageViews": 4,
+        "activeUsers": 2,
+        "engagedSessions": 3,
+        "averageSessionDuration": 187.6671,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/privacy.html",
+        "screenPageViews": 4,
+        "activeUsers": 4,
+        "engagedSessions": 1,
+        "averageSessionDuration": 0.7406,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/guncellemeler/",
+        "screenPageViews": 3,
+        "activeUsers": 3,
+        "engagedSessions": 2,
+        "averageSessionDuration": 140.2222,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/simulasyon/real-madrid-barcelona/",
+        "screenPageViews": 3,
+        "activeUsers": 3,
+        "engagedSessions": 1,
+        "averageSessionDuration": 6.604,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/takimlar/",
+        "screenPageViews": 3,
+        "activeUsers": 1,
+        "engagedSessions": 2,
+        "averageSessionDuration": 13.1809,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/iletisim/",
+        "screenPageViews": 2,
+        "activeUsers": 2,
+        "engagedSessions": 1,
+        "averageSessionDuration": 14.5168,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/simulasyon/fenerbahce-besiktas/",
+        "screenPageViews": 2,
+        "activeUsers": 2,
+        "engagedSessions": 0,
+        "averageSessionDuration": 0,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/devlog/",
+        "screenPageViews": 1,
+        "activeUsers": 1,
+        "engagedSessions": 1,
+        "averageSessionDuration": 3.7159,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      }
+    ],
+    "top_sources": [
+      {
+        "sessionSourceMedium": "youtube_shorts / short_video",
+        "sessions": 77,
+        "activeUsers": 77,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "(direct) / (none)",
+        "sessions": 72,
+        "activeUsers": 36,
+        "engagedSessions": 36
+      },
+      {
+        "sessionSourceMedium": "google / organic",
+        "sessions": 34,
+        "activeUsers": 27,
+        "engagedSessions": 15
+      },
+      {
+        "sessionSourceMedium": "Antigravity_AI_Agent / ai_qa_check",
+        "sessions": 9,
+        "activeUsers": 7,
+        "engagedSessions": 7
+      },
+      {
+        "sessionSourceMedium": "youtube / shorts",
+        "sessions": 8,
+        "activeUsers": 8,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "chatgpt.com / ai-assistant",
+        "sessions": 7,
+        "activeUsers": 7,
+        "engagedSessions": 4
+      },
+      {
+        "sessionSourceMedium": "youtube / video",
+        "sessions": 4,
+        "activeUsers": 4,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "youtube_shorts / devlog",
+        "sessions": 4,
+        "activeUsers": 4,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "youtube.com / referral",
+        "sessions": 3,
+        "activeUsers": 3,
+        "engagedSessions": 2
+      },
+      {
+        "sessionSourceMedium": "ig / social",
+        "sessions": 2,
+        "activeUsers": 2,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "m.facebook.com / referral",
+        "sessions": 2,
+        "activeUsers": 2,
+        "engagedSessions": 1
+      },
+      {
+        "sessionSourceMedium": " / Scamadviser.com",
+        "sessions": 1,
+        "activeUsers": 1,
+        "engagedSessions": 0
+      }
+    ],
+    "top_countries": [
+      {
+        "country": "Italy",
+        "activeUsers": 110,
+        "sessions": 152
+      },
+      {
+        "country": "Türkiye",
+        "activeUsers": 33,
+        "sessions": 34
+      },
+      {
+        "country": "China",
+        "activeUsers": 10,
+        "sessions": 10
+      },
+      {
+        "country": "Netherlands",
+        "activeUsers": 5,
+        "sessions": 5
+      },
+      {
+        "country": "United States",
+        "activeUsers": 5,
+        "sessions": 5
+      },
+      {
+        "country": "South Africa",
+        "activeUsers": 3,
+        "sessions": 3
+      },
+      {
+        "country": "Mexico",
+        "activeUsers": 2,
+        "sessions": 2
+      },
+      {
+        "country": "United Kingdom",
+        "activeUsers": 2,
+        "sessions": 2
+      },
+      {
+        "country": "Austria",
+        "activeUsers": 1,
+        "sessions": 1
+      },
+      {
+        "country": "Belgium",
+        "activeUsers": 1,
+        "sessions": 1
+      }
+    ],
+    "top_events": [
+      {
+        "eventName": "page_view",
+        "eventCount": 347,
+        "totalUsers": 179
+      },
+      {
+        "eventName": "session_start",
+        "eventCount": 223,
+        "totalUsers": 179
+      },
+      {
+        "eventName": "first_visit",
+        "eventCount": 172,
+        "totalUsers": 172
+      },
+      {
+        "eventName": "user_engagement",
+        "eventCount": 164,
+        "totalUsers": 33
+      },
+      {
+        "eventName": "scroll",
+        "eventCount": 42,
+        "totalUsers": 21
+      },
+      {
+        "eventName": "run_quick_sim",
+        "eventCount": 38,
+        "totalUsers": 10
+      },
+      {
+        "eventName": "ai_agent_visit",
+        "eventCount": 27,
+        "totalUsers": 7
+      },
+      {
+        "eventName": "click_google_play",
+        "eventCount": 17,
+        "totalUsers": 8
+      },
+      {
+        "eventName": "click",
+        "eventCount": 14,
+        "totalUsers": 7
+      },
+      {
+        "eventName": "randomize_sim_teams",
+        "eventCount": 10,
+        "totalUsers": 5
+      },
+      {
+        "eventName": "start_web_game",
+        "eventCount": 5,
+        "totalUsers": 5
+      },
+      {
+        "eventName": "click_social_channel",
+        "eventCount": 3,
+        "totalUsers": 3
+      },
+      {
+        "eventName": "click_fixture_simulate",
+        "eventCount": 1,
+        "totalUsers": 1
+      },
+      {
+        "eventName": "click_google_play_test",
+        "eventCount": 1,
+        "totalUsers": 1
+      },
+      {
+        "eventName": "form_start",
+        "eventCount": 1,
+        "totalUsers": 1
+      }
+    ],
+    "human_filtered": {
+      "buckets": {
+        "clean_human": {
+          "sessions": 58,
+          "activeUsers": 48,
+          "engagedSessions": 32,
+          "engagement_rate_pct": 55.2,
+          "weighted_avg_duration_sec": 109.5
+        },
+        "owner_internal_estimate": {
+          "sessions": 41,
+          "activeUsers": 8,
+          "engagedSessions": 27,
+          "engagement_rate_pct": 65.9,
+          "weighted_avg_duration_sec": 313.6
+        },
+        "automation_or_qa": {
+          "sessions": 98,
+          "activeUsers": 96,
+          "engagedSessions": 7,
+          "engagement_rate_pct": 7.1,
+          "weighted_avg_duration_sec": 24.0
+        },
+        "zero_sec_bots": {
+          "sessions": 28,
+          "activeUsers": 28,
+          "engagedSessions": 0,
+          "engagement_rate_pct": 0.0,
+          "weighted_avg_duration_sec": 0.0
+        }
+      },
+      "clean_human_channels": [
+        {
+          "source_medium": "google / organic",
+          "country": "Türkiye",
+          "device": "mobile",
+          "sessions": 18,
+          "activeUsers": 17,
+          "engagedSessions": 5,
+          "avg_sec": 98.8
+        },
+        {
+          "source_medium": "(direct) / (none)",
+          "country": "Italy",
+          "device": "mobile",
+          "sessions": 7,
+          "activeUsers": 5,
+          "engagedSessions": 4,
+          "avg_sec": 84.7
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Italy",
+          "device": "mobile",
+          "sessions": 5,
+          "activeUsers": 2,
+          "engagedSessions": 3,
+          "avg_sec": 99.9
+        },
+        {
+          "source_medium": "(direct) / (none)",
+          "country": "Türkiye",
+          "device": "mobile",
+          "sessions": 3,
+          "activeUsers": 3,
+          "engagedSessions": 2,
+          "avg_sec": 63.6
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Italy",
+          "device": "tablet",
+          "sessions": 3,
+          "activeUsers": 1,
+          "engagedSessions": 2,
+          "avg_sec": 41.4
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Türkiye",
+          "device": "desktop",
+          "sessions": 3,
+          "activeUsers": 3,
+          "engagedSessions": 3,
+          "avg_sec": 350.4
+        },
+        {
+          "source_medium": "(direct) / (none)",
+          "country": "Sweden",
+          "device": "mobile",
+          "sessions": 2,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 7.7
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Poland",
+          "device": "desktop",
+          "sessions": 2,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 13.3
+        },
+        {
+          "source_medium": "(direct) / (none)",
+          "country": "Türkiye",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 21.8
+        },
+        {
+          "source_medium": "(direct) / (none)",
+          "country": "United States",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 142.5
+        },
+        {
+          "source_medium": "(not set)",
+          "country": "Italy",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 694.4
+        },
+        {
+          "source_medium": "chatgpt.com / ai-assistant",
+          "country": "Canada",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 239.4
+        },
+        {
+          "source_medium": "chatgpt.com / ai-assistant",
+          "country": "Mexico",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 179.3
+        },
+        {
+          "source_medium": "chatgpt.com / ai-assistant",
+          "country": "Mexico",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 116.0
+        },
+        {
+          "source_medium": "chatgpt.com / ai-assistant",
+          "country": "Türkiye",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 2.7
+        },
+        {
+          "source_medium": "chatgpt.com / ai-assistant",
+          "country": "Uzbekistan",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 138.7
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Italy",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 143.5
+        },
+        {
+          "source_medium": "google / organic",
+          "country": "Netherlands",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 7.9
+        },
+        {
+          "source_medium": "m.facebook.com / referral",
+          "country": "United States",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 17.4
+        },
+        {
+          "source_medium": "m.facebook.com / referral",
+          "country": "United States",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 0.0
+        },
+        {
+          "source_medium": "youtube.com / referral",
+          "country": "Austria",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 8.2
+        },
+        {
+          "source_medium": "youtube.com / referral",
+          "country": "Netherlands",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 136.0
+        },
+        {
+          "source_medium": "youtube.com / referral",
+          "country": "Türkiye",
+          "device": "mobile",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 1,
+          "avg_sec": 224.9
+        }
+      ],
+      "rows_scanned": 47
+    },
+    "conversion_funnel": {
+      "events": {
+        "click_google_play": {
+          "count": 17,
+          "users": 8
+        },
+        "run_quick_sim": {
+          "count": 38,
+          "users": 10
+        },
+        "start_web_game": {
+          "count": 5,
+          "users": 5
+        },
+        "randomize_sim_teams": {
+          "count": 10,
+          "users": 5
+        },
+        "click_fixture_simulate": {
+          "count": 1,
+          "users": 1
+        },
+        "click_social_channel": {
+          "count": 3,
+          "users": 3
+        }
+      },
+      "clean_human_users": 48,
+      "play_store_click_rate_vs_clean_human_pct": 16.7,
+      "quick_sim_rate_vs_clean_human_pct": 20.8
+    }
+  },
+  "adsense": {
+    "status": "ok",
+    "account_name": "accounts/pub-7323450546679743",
+    "display_name": "ege BATIR",
+    "state": "NEEDS_ATTENTION",
+    "currency_code": "USD",
+    "sites": [],
+    "alerts": [],
+    "report_window": {},
+    "sites_error": "HTTP 400: User's account has been disapproved.",
+    "alerts_error": "HTTP 400: User's account has been disapproved."
+  },
+  "admob": {
+    "status": "error",
+    "error": "HTTP 401: The publisher could not be authenticated. Publisher Id: pub-7323450546679743"
+  },
+  "search_console": {
+    "status": "ok",
+    "site_url": "https://www.ebstudyo.com/",
+    "site_entries": [
+      {
+        "siteUrl": "sc-creator-profile:youtube.com/channel/ft0071yudvzpfad0x-wxnq",
+        "permissionLevel": "siteFullUser"
+      },
+      {
+        "siteUrl": "https://ebstudyo.com/",
+        "permissionLevel": "siteOwner"
+      },
+      {
+        "siteUrl": "sc-creator-profile:youtube.com/channel/pkqfkb1358oxyso25ndloq",
+        "permissionLevel": "siteOwner"
+      },
+      {
+        "siteUrl": "https://www.ebstudyo.com/",
+        "permissionLevel": "siteOwner"
+      }
+    ],
+    "verified_sites": [
+      "sc-creator-profile:youtube.com/channel/ft0071yudvzpfad0x-wxnq",
+      "https://ebstudyo.com/",
+      "sc-creator-profile:youtube.com/channel/pkqfkb1358oxyso25ndloq",
+      "https://www.ebstudyo.com/"
+    ],
+    "start_date": "2026-11-29",
+    "end_date": "2026-12-27",
+    "top_queries": [
+      {
+        "query": "bolgol",
+        "clicks": 2,
+        "impressions": 23,
+        "ctr_pct": 8.7,
+        "position": 20.65
+      },
+      {
+        "query": "ve gol maç izle",
+        "clicks": 2,
+        "impressions": 24,
+        "ctr_pct": 8.33,
+        "position": 6.71
+      },
+      {
+        "query": "bol gol",
+        "clicks": 1,
+        "impressions": 9,
+        "ctr_pct": 11.11,
+        "position": 5.33
+      },
+      {
+        "query": "canli maç",
+        "clicks": 1,
+        "impressions": 16,
+        "ctr_pct": 6.25,
+        "position": 48.94
+      },
+      {
+        "query": "canlı maç izle",
+        "clicks": 1,
+        "impressions": 1,
+        "ctr_pct": 100.0,
+        "position": 26.0
+      },
+      {
+        "query": "taraftar 24 canlı yayın",
+        "clicks": 1,
+        "impressions": 1,
+        "ctr_pct": 100.0,
+        "position": 8.0
+      },
+      {
+        "query": "24 canlı yayın",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 9.0
+      },
+      {
+        "query": "2d futbol",
+        "clicks": 0,
+        "impressions": 5,
+        "ctr_pct": 0.0,
+        "position": 5.6
+      },
+      {
+        "query": "2d futbol oyunu",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr_pct": 0.0,
+        "position": 8.0
+      },
+      {
+        "query": "7 24 canlı maç",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 3.0
+      },
+      {
+        "query": "7/24 canlı maç",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 7.0
+      },
+      {
+        "query": "7/24 maç",
+        "clicks": 0,
+        "impressions": 6,
+        "ctr_pct": 0.0,
+        "position": 8.5
+      },
+      {
+        "query": "7/24 taraftar",
+        "clicks": 0,
+        "impressions": 8,
+        "ctr_pct": 0.0,
+        "position": 7.12
+      },
+      {
+        "query": "aktif maç",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr_pct": 0.0,
+        "position": 11.0
+      },
+      {
+        "query": "bol l gol",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 8.0
+      }
+    ],
+    "top_pages": [
+      {
+        "page": "https://www.ebstudyo.com/canli/",
+        "clicks": 21,
+        "impressions": 315,
+        "ctr_pct": 6.67,
+        "position": 12.87
+      },
+      {
+        "page": "https://www.ebstudyo.com/",
+        "clicks": 15,
+        "impressions": 173,
+        "ctr_pct": 8.67,
+        "position": 7.98
+      },
+      {
+        "page": "https://www.ebstudyo.com/guncellemeler/",
+        "clicks": 2,
+        "impressions": 10,
+        "ctr_pct": 20.0,
+        "position": 4.5
+      },
+      {
+        "page": "https://www.ebstudyo.com/devlog/",
+        "clicks": 1,
+        "impressions": 11,
+        "ctr_pct": 9.09,
+        "position": 16.18
+      },
+      {
+        "page": "https://www.ebstudyo.com/nasil-oynanir/",
+        "clicks": 1,
+        "impressions": 22,
+        "ctr_pct": 4.55,
+        "position": 10.23
+      },
+      {
+        "page": "https://www.ebstudyo.com/devlog/136-takim-ve-7-dunya-ligi/",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr_pct": 0.0,
+        "position": 7.0
+      },
+      {
+        "page": "https://www.ebstudyo.com/iletisim/",
+        "clicks": 0,
+        "impressions": 11,
+        "ctr_pct": 0.0,
+        "position": 5.45
+      },
+      {
+        "page": "https://www.ebstudyo.com/liderlik-tablosu/",
+        "clicks": 0,
+        "impressions": 54,
+        "ctr_pct": 0.0,
+        "position": 10.09
+      }
+    ]
+  },
+  "growth_actions": [
+    "Temiz insan trafigi: 48 kullanici / 58 oturum (%55.2 etkilesim, ort 109.5 sn).",
+    "Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
+    "ChatGPT AI arama 7 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.",
+    "En cok goruntulenen pSEO mac sayfasi /simulasyon/arsenal-chelsea/ (9 goruntuleme); benzer derbi sayfalarina Play Store CTA guclendirmesi ekle.",
+    "Google Play tiklama donusumu: 17 tiklama / 8 kullanici (temiz insan oranina gore %16.7).",
+    "AdSense durumu NEEDS_ATTENTION: aski kalkana kadar ad_config.json ads_enabled=false kalmali.",
+    "AdMob API erisimi askida; aski kalkinca once test cihazlarini ekle, sonra ads_enabled=true onayi al."
+  ]
+}

@@ -674,9 +674,9 @@
 - [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-29T16:47:53Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-29T17:01:06Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: -1 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (21), futbol_automation (13), webfutbol (1). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (12), futbol_automation (13). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->

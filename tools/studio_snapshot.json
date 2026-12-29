@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T20:46:21Z",
+  "generated_at_utc": "2026-12-29T12:20:00Z",
   "master_goal": {
     "deadline": "2027-02-13",
     "target_play_store_apps": 3,
@@ -14,12 +14,12 @@
     ]
   },
   "versions": {
-    "futbol": "1.2.0 (code 41)",
-    "DashDog": "Android 1.2.2 (5) | Bridge 1.0.0",
+    "futbol": "1.2.5 (code 46)",
+    "DashDog": "Android 1.2.9 (12) | Bridge 1.2.9",
     "futbol_automation": "queue v4.2",
-    "futbol_live": "1.1.8 (code 39)",
+    "futbol_live": "1.2.0 (code 41)",
     "bolgol-live-youtube": "2.1.0-live",
-    "webfutbol": "1.1.9 (code 40)"
+    "webfutbol": "1.2.4 (code 45)"
   },
   "repos": [
     {
@@ -29,9 +29,9 @@
       "exists": true,
       "is_git": true,
       "branch": "master",
-      "dirty_count": 0,
-      "untracked_count": 0,
-      "version": "1.2.0 (code 41)",
+      "dirty_count": 4,
+      "untracked_count": 10,
+      "version": "1.2.5 (code 46)",
       "tracked_secrets": [],
       "root_binary_bloat": {
         "count": 1,
@@ -51,7 +51,7 @@
       "branch": "main",
       "dirty_count": 0,
       "untracked_count": 0,
-      "version": "Android 1.2.2 (5) | Bridge 1.0.0",
+      "version": "Android 1.2.9 (12) | Bridge 1.2.9",
       "tracked_secrets": [],
       "root_binary_bloat": {
         "count": 0,
@@ -67,8 +67,8 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 0,
-      "untracked_count": 0,
+      "dirty_count": 1,
+      "untracked_count": 12,
       "version": "queue v4.2",
       "tracked_secrets": [],
       "root_binary_bloat": {
@@ -87,7 +87,7 @@
       "branch": "n/a",
       "dirty_count": 0,
       "untracked_count": 0,
-      "version": "1.1.8 (code 39)",
+      "version": "1.2.0 (code 41)",
       "tracked_secrets": [],
       "root_binary_bloat": {
         "count": 0,
@@ -103,8 +103,8 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 21,
-      "untracked_count": 3,
+      "dirty_count": 0,
+      "untracked_count": 0,
       "version": "2.1.0-live",
       "tracked_secrets": [],
       "root_binary_bloat": {
@@ -121,9 +121,9 @@
       "exists": true,
       "is_git": true,
       "branch": "main",
-      "dirty_count": 0,
+      "dirty_count": 1,
       "untracked_count": 0,
-      "version": "1.1.9 (code 40)",
+      "version": "1.2.4 (code 45)",
       "tracked_secrets": [],
       "root_binary_bloat": {
         "count": 0,
@@ -136,14 +136,12 @@
   "fixtures": {
     "exists": true,
     "queue_version": "4.2",
-    "total": 335,
-    "upcoming": 94,
-    "stale": 241,
+    "total": 107,
+    "upcoming": 107,
+    "stale": 0,
     "unparseable": 0,
     "played_count": 2
   },
-  "overall_health": "WARN",
-  "warnings": [
-    "Fixture queue has 241 stale / past-date fixture(s) vs 94 upcoming"
-  ]
+  "overall_health": "HEALTHY",
+  "warnings": []
 }

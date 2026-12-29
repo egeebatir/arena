@@ -1,17 +1,17 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-29T16:47:53Z
+- Generated (UTC): 2026-12-29T17:01:06Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=21 |
+| Repo | futbol | OK | dirty=12 |
 | Repo | DashDog | OK | dirty=0 |
 | Repo | futbol_automation | OK | dirty=13 |
 | Repo | futbol_live | OK | no-git |
 | Repo | bolgol-live-youtube | OK | dirty=0 |
 | Repo | bolgol-live-tiktok | OK | dirty=0 |
-| Repo | webfutbol | OK | dirty=1 |
+| Repo | webfutbol | OK | dirty=0 |
 | Social | YouTube @EB_Studyoo (TR) | ready | OAuth=OK, UpcomingFixtures=107, CommunitySeriesReady=7 |
 | Social | YouTube @EB_Studioo (EN) | ready | OAuth=OK, UpcomingFixtures=107, CommunitySeriesReady=7 |
 | Social | Instagram Reels @eb_studyo | idle_no_bundle_today | TodayBundles=0, CalendarDays=30, EnvToken=MANUAL_DISPATCH |
@@ -20,8 +20,8 @@
 | Web/Revenue | ebstudyo.com | GUARD_OK | views=2,295,325, downloads=68, ads=False |
 | Live Sync | 3 Live Repos | SYNCED | runner=True, parser=True |
 | Experiments | matrix v2.1 | ACTIVE | logged=36, winners=0, queued=6 |
-| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=48u/58s, play_clicks=17, AdSense=NEEDS_ATTENTION, AdMob=error, GSC=ok, age=0.4h |
-| Play Console | BolGol & DashDog | OK | bolgol_prod=46 (1.2.5) (completed), dashdog_alpha=1.2.2 (completed), age=0.01h |
+| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=48u/58s, play_clicks=17, AdSense=NEEDS_ATTENTION, AdMob=error, GSC=ok, age=0.6h |
+| Play Console | BolGol & DashDog | OK | bolgol_prod=46 (1.2.5) (completed), dashdog_alpha=1.2.2 (completed), age=0.23h |
 
 ## 1. Yapılmış (Completed)
 - Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).
@@ -47,14 +47,13 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 21 degisiklik var.
+- futbol reposunda commitlenmemis 12 degisiklik var.
 - futbol_automation reposunda commitlenmemis 13 degisiklik var.
-- webfutbol reposunda commitlenmemis 1 degisiklik var.
 - Instagram Reels (@eb_studyo) icin bugune ait ready_to_post gonderi paketi henuz uretilmemis.
 - TikTok (@eb_studyo) icin bugune ait ready_to_post gonderi paketi henuz uretilmemis.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
-- Git commit & push onayi gerekiyor: futbol (21), futbol_automation (13), webfutbol (1).
+- Git commit & push onayi gerekiyor: futbol (12), futbol_automation (13).
 - YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.
 - Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).

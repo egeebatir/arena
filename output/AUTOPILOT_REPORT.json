@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-29T16:47:53Z",
+  "generated_at_utc": "2026-12-29T17:01:06Z",
   "date": "2026-12-29",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 21,
+        "dirty_files": 12,
         "audited": true
       },
       {
@@ -57,7 +57,7 @@
         "name": "ebstudyo.com Web",
         "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 1,
+        "dirty_files": 0,
         "audited": true
       }
     ],
@@ -121,7 +121,7 @@
   "web_and_revenue": {
     "total_views": 2295325,
     "total_downloads": 68,
-    "stats_age_hours": 4.5,
+    "stats_age_hours": 4.7,
     "ads_enabled": false,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -1,
@@ -129,7 +129,7 @@
     "audited": true
   },
   "experiments": {
-    "ran_analyzer": false,
+    "ran_analyzer": true,
     "matrix_version": "2.1",
     "total_logged_videos": 36,
     "anti_sameness_compliant": false,
@@ -179,7 +179,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-29T16:26:23Z",
-    "age_hours": 0.4,
+    "age_hours": 0.6,
     "ga4_status": "ok",
     "clean_human_users": 48,
     "clean_human_sessions": 58,
@@ -206,7 +206,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-29T16:45:23Z",
-    "age_hours": 0.01,
+    "age_hours": 0.23,
     "stale": false,
     "bolgol_production": "46 (1.2.5) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
@@ -241,14 +241,13 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 21 degisiklik var.",
+      "futbol reposunda commitlenmemis 12 degisiklik var.",
       "futbol_automation reposunda commitlenmemis 13 degisiklik var.",
-      "webfutbol reposunda commitlenmemis 1 degisiklik var.",
       "Instagram Reels (@eb_studyo) icin bugune ait ready_to_post gonderi paketi henuz uretilmemis.",
       "TikTok (@eb_studyo) icin bugune ait ready_to_post gonderi paketi henuz uretilmemis."
     ],
     "approvals_needed": [
-      "Git commit & push onayi gerekiyor: futbol (21), futbol_automation (13), webfutbol (1).",
+      "Git commit & push onayi gerekiyor: futbol (12), futbol_automation (13).",
       "YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.",
       "Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.",
       "ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).",
