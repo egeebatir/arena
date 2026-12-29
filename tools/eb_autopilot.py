@@ -44,6 +44,7 @@ OUTPUT_DIR = os.path.join(FUTBOL_DIR, "output")
 REPORT_MD_PATH = os.path.join(OUTPUT_DIR, "AUTOPILOT_REPORT.md")
 REPORT_JSON_PATH = os.path.join(OUTPUT_DIR, "AUTOPILOT_REPORT.json")
 GOOGLE_INSIGHTS_JSON = os.path.join(OUTPUT_DIR, "GOOGLE_INSIGHTS_REPORT.json")
+PLAY_CONSOLE_AUDIT_JSON = os.path.join(OUTPUT_DIR, "PLAY_CONSOLE_AUDIT.json")
 COUNCIL_BOARD_PATH = os.path.join(FUTBOL_DIR, "COUNCIL_BOARD.md")
 
 ADMOB_UNLOCK_DATE = datetime.date(2026, 12, 28)
@@ -376,6 +377,66 @@ def _audit_google_insights(refresh: bool = False) -> Dict[str, Any]:
     }
 
 
+def _audit_play_console(refresh: bool = False) -> Dict[str, Any]:
+    refreshed = False
+    if refresh:
+        script = os.path.join(FUTBOL_DIR, "tools", "play_console_audit.py")
+        if os.path.isfile(script):
+            try:
+                subprocess.run(
+                    [sys.executable, script],
+                    cwd=FUTBOL_DIR,
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
+                refreshed = True
+            except Exception:
+                pass
+
+    if not os.path.isfile(PLAY_CONSOLE_AUDIT_JSON):
+        return {
+            "exists": False,
+            "refreshed": refreshed,
+            "generated_at_utc": None,
+            "age_hours": None,
+            "stale": True,
+            "bolgol_production": "unknown",
+            "dashdog_alpha": "unknown",
+            "audited": True,
+        }
+
+    data = _load_json(PLAY_CONSOLE_AUDIT_JSON, {})
+    age_hours = round((datetime.datetime.now().timestamp() - os.path.getmtime(PLAY_CONSOLE_AUDIT_JSON)) / 3600.0, 2)
+    apps = data.get("apps") or {}
+    bolgol_tracks = (apps.get("com.ebstudyo.bolgol") or {}).get("tracks") or {}
+    dashdog_tracks = (apps.get("com.ebstudyo.dashdog") or {}).get("tracks") or {}
+
+    def _fmt_track(tracks_obj: Any, name: str) -> str:
+        if isinstance(tracks_obj, list):
+            for item in tracks_obj:
+                if isinstance(item, dict) and item.get("track") == name:
+                    return f"{item.get('name', '?')} ({item.get('status', '?')})"
+            return "none"
+        if isinstance(tracks_obj, dict):
+            rels = tracks_obj.get(name) or []
+            if rels:
+                r0 = rels[0]
+                return f"{r0.get('name', '?')} ({r0.get('status', '?')})"
+        return "none"
+
+    return {
+        "exists": True,
+        "refreshed": refreshed,
+        "generated_at_utc": data.get("generated_at_utc"),
+        "age_hours": age_hours,
+        "stale": age_hours > 2.0,
+        "bolgol_production": _fmt_track(bolgol_tracks, "production"),
+        "dashdog_alpha": _fmt_track(dashdog_tracks, "alpha"),
+        "audited": True,
+    }
+
+
 def _build_5_sections(
     repos: List[Dict[str, Any]],
     live_parity: Dict[str, Any],
@@ -384,6 +445,7 @@ def _build_5_sections(
     experiments: Dict[str, Any],
     tests_res: Dict[str, Any],
     google_insights: Optional[Dict[str, Any]] = None,
+    play_console: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, List[str]]:
     completed: List[str] = []
     next_actions: List[str] = []
@@ -391,6 +453,7 @@ def _build_5_sections(
     overdue_gaps: List[str] = []
     approvals_needed: List[str] = []
     gi = google_insights or {}
+    pc = play_console or {}
 
     # 1. Completed (Yapilmis)
     existing_repos = sum(1 for r in repos if r["exists"])
@@ -435,8 +498,12 @@ def _build_5_sections(
 
     if not gi.get("exists"):
         overdue_gaps.append("GOOGLE_INSIGHTS_REPORT.json henuz olusturulmamis; 'python tools/eb_studio.py insights' calistirilmali.")
-    elif gi.get("age_hours") is not None and gi["age_hours"] > 72.0:
+    elif gi.get("age_hours") is not None and gi["age_hours"] > 12.0:
         overdue_gaps.append(f"GOOGLE_INSIGHTS_REPORT.json eskidi ({gi['age_hours']} saat); '--refresh-insights' ile yenilenmeli.")
+    if not pc.get("exists"):
+        overdue_gaps.append("PLAY_CONSOLE_AUDIT.json henuz olusturulmamis; 'python tools/play_console_audit.py' calistirilmali.")
+    elif pc.get("stale"):
+        overdue_gaps.append(f"PLAY_CONSOLE_AUDIT.json eskidi ({pc['age_hours']} saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli.")
     if gi.get("exists") and gi.get("gsc_status") != "ok":
         overdue_gaps.append(f"Google Search Console durumu '{gi.get('gsc_status')}'; organik arama kelimeleri okunamiyor.")
 
@@ -490,6 +557,7 @@ def _render_markdown(payload: Dict[str, Any]) -> str:
     live = payload["live_parity"]
     exps = payload["experiments"]
     gi = payload.get("google_insights") or {}
+    pc = payload.get("play_console") or {}
 
     lines: List[str] = [
         "# EB Stüdyo Zero-Token Autopilot Report",
@@ -518,13 +586,20 @@ def _render_markdown(payload: Dict[str, Any]) -> str:
         f"| Experiments | matrix v{exps['matrix_version']} | ACTIVE | "
         f"logged={exps['total_logged_videos']}, winners={exps['winners_count']}, queued={len(exps['next_experiments'])} |"
     )
+    gi_age = f", age={gi.get('age_hours')}h" if gi.get("age_hours") is not None else ""
     gi_status = (
         f"GA4={gi.get('ga4_status', 'missing')}, clean_human={gi.get('clean_human_users', 0)}u/"
         f"{gi.get('clean_human_sessions', 0)}s, play_clicks={gi.get('play_store_clicks', 0)}, "
-        f"AdSense={gi.get('adsense_state', '?')}, AdMob={gi.get('admob_status', '?')}, GSC={gi.get('gsc_status', '?')}"
+        f"AdSense={gi.get('adsense_state', '?')}, AdMob={gi.get('admob_status', '?')}, GSC={gi.get('gsc_status', '?')}{gi_age}"
     )
-    gi_label = "OK" if gi.get("ga4_status") == "ok" else "MISSING"
+    gi_label = "STALE" if (gi.get("age_hours") is not None and gi["age_hours"] > 12.0) else ("OK" if gi.get("ga4_status") == "ok" else "MISSING")
     lines.append(f"| Google Insights | GA4/AdSense/AdMob/GSC | {gi_label} | {gi_status} |")
+    pc_age = f"age={pc.get('age_hours')}h" if pc.get("age_hours") is not None else "missing"
+    pc_label = "MISSING" if not pc.get("exists") else ("STALE" if pc.get("stale") else "OK")
+    lines.append(
+        f"| Play Console | BolGol & DashDog | {pc_label} | "
+        f"bolgol_prod={pc.get('bolgol_production', '?')}, dashdog_alpha={pc.get('dashdog_alpha', '?')}, {pc_age} |"
+    )
 
     section_titles = [
         ("1. Yapılmış (Completed)", "completed"),
@@ -578,6 +653,7 @@ def run_autopilot(
     with_tests: bool = False,
     update_board: bool = True,
     refresh_insights: bool = False,
+    refresh_play: bool = False,
 ) -> Dict[str, Any]:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     today = datetime.date.today()
@@ -589,9 +665,10 @@ def run_autopilot(
     web_rev = _audit_web_and_revenue(today)
     experiments = _audit_experiments(skip_subtasks=skip_subtasks)
     google_insights = _audit_google_insights(refresh=refresh_insights)
+    play_console = _audit_play_console(refresh=refresh_play)
     tests_res = _run_optional_tests() if with_tests else {"ran": False, "passed": None}
 
-    sections = _build_5_sections(repos, live_parity, social, web_rev, experiments, tests_res, google_insights)
+    sections = _build_5_sections(repos, live_parity, social, web_rev, experiments, tests_res, google_insights, play_console)
     payload: Dict[str, Any] = {
         "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "date": today_str,
@@ -604,6 +681,7 @@ def run_autopilot(
         "web_and_revenue": web_rev,
         "experiments": experiments,
         "google_insights": google_insights,
+        "play_console": play_console,
         "tests": tests_res,
         "sections": sections,
     }
@@ -628,13 +706,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--with-tests", action="store_true", help="Run core backend logic tests as part of audit")
     parser.add_argument("--no-board-sync", action="store_true", help="Do not update COUNCIL_BOARD.md summary block")
     parser.add_argument("--refresh-insights", action="store_true", help="Refresh GOOGLE_INSIGHTS_REPORT.json via read-only Google APIs")
+    parser.add_argument("--refresh-play", action="store_true", help="Refresh PLAY_CONSOLE_AUDIT.json via Google Play Console API")
+    parser.add_argument("--refresh-all", action="store_true", help="Refresh both Play Console and Google Insights live reports")
     args = parser.parse_args(argv)
 
     payload = run_autopilot(
         skip_subtasks=args.skip_subtasks,
         with_tests=args.with_tests,
         update_board=not args.no_board_sync,
-        refresh_insights=args.refresh_insights,
+        refresh_insights=args.refresh_insights or args.refresh_all,
+        refresh_play=args.refresh_play or args.refresh_all,
     )
     print(f"[Autopilot] Audit Complete | Skipped: {payload['skipped_count']} | Report: {REPORT_MD_PATH}")
     print(f"  Repos Audited : {len(payload['coverage']['repos'])}/7")

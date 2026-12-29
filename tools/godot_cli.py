@@ -122,12 +122,73 @@ def validate_project():
         print(f"[Validation Error] {e}")
         return False
 
-def export_android(target_type="aab", preset_name=None, bump=True, is_debug=False):
+def _get_live_play_max_version_code():
+    """Pre-flight check: query live Google Play Console max uploaded versionCode (fallback to PLAY_CONSOLE_AUDIT.json)."""
+    key_path = os.path.join(PROJECT_DIR, "tools", "service_account.json")
+    if os.path.isfile(key_path):
+        try:
+            from google.oauth2 import service_account
+            from googleapiclient.discovery import build
+            creds = service_account.Credentials.from_service_account_file(
+                key_path,
+                scopes=["https://www.googleapis.com/auth/androidpublisher"],
+            )
+            svc = build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
+            edit = svc.edits().insert(packageName="com.ebstudyo.bolgol", body={}).execute()
+            eid = edit["id"]
+            try:
+                bundles = svc.edits().bundles().list(packageName="com.ebstudyo.bolgol", editId=eid).execute()
+                codes = [int(b.get("versionCode", 0)) for b in bundles.get("bundles", []) if b.get("versionCode")]
+                return max(codes) if codes else 0, "live_api"
+            finally:
+                try:
+                    svc.edits().delete(packageName="com.ebstudyo.bolgol", editId=eid).execute()
+                except Exception:
+                    pass
+        except Exception as e:
+            print(f"[Pre-Flight] Live Play API check unavailable ({e}); falling back to PLAY_CONSOLE_AUDIT.json.")
+
+    audit_path = os.path.join(PROJECT_DIR, "output", "PLAY_CONSOLE_AUDIT.json")
+    if os.path.isfile(audit_path):
+        try:
+            with open(audit_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            bolgol = (data.get("apps") or {}).get("com.ebstudyo.bolgol") or {}
+            max_code = 0
+            tracks_obj = bolgol.get("tracks") or []
+            if isinstance(tracks_obj, list):
+                for item in tracks_obj:
+                    for vc in (item.get("versionCodes") or []):
+                        if str(vc).isdigit():
+                            max_code = max(max_code, int(vc))
+            elif isinstance(tracks_obj, dict):
+                for rel_list in tracks_obj.values():
+                    for rel in rel_list or []:
+                        for vc in (rel.get("versionCodes") or []):
+                            if str(vc).isdigit():
+                                max_code = max(max_code, int(vc))
+            return max_code, "audit_cache"
+        except Exception:
+            pass
+    return 0, "none"
+
+
+def export_android(target_type="aab", preset_name=None, bump=True, is_debug=False, force=False):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     if bump:
         code, name = bump_version()
     else:
         code, name = get_current_version()
+
+    if target_type.lower() == "aab" and not is_debug and not force:
+        max_live_code, source = _get_live_play_max_version_code()
+        if max_live_code > 0 and code <= max_live_code:
+            print(
+                f"[Pre-Flight Guard] BLOCKED: versionCode {code} ({name}) is already uploaded/live on Google Play "
+                f"(max live={max_live_code}, source={source})."
+            )
+            print("[Pre-Flight Guard] Bump version first (omit --no-bump or run '--action bump') or pass --force for local-only rebuild.")
+            sys.exit(2)
 
     ext = "aab" if target_type.lower() == "aab" else "apk"
     mode_str = "debug" if is_debug else "release"
@@ -289,6 +350,7 @@ if __name__ == "__main__":
     parser.add_argument("--code", type=int, default=None, help="Explicit Android version code for --action bump")
     parser.add_argument("--name", type=str, default=None, help="Explicit semantic version name for --action bump")
     parser.add_argument("--sync-web", action="store_true", help="Also sync webfutbol/api/version.json during version bump")
+    parser.add_argument("--force", action="store_true", help="Bypass live Play Console duplicate versionCode guard for local-only AAB rebuilds")
     args = parser.parse_args()
 
     if args.action == "version":
@@ -301,7 +363,7 @@ if __name__ == "__main__":
     elif args.action == "bump":
         bump_version(new_code=args.code, new_name=args.name, sync_web=args.sync_web)
     elif args.action == "export-aab":
-        export_android(target_type="aab", preset_name=args.preset, bump=not args.no_bump, is_debug=args.debug)
+        export_android(target_type="aab", preset_name=args.preset, bump=not args.no_bump, is_debug=args.debug, force=args.force)
     elif args.action == "export-apk":
-        export_android(target_type="apk", preset_name=args.preset, bump=not args.no_bump, is_debug=args.debug)
+        export_android(target_type="apk", preset_name=args.preset, bump=not args.no_bump, is_debug=args.debug, force=args.force)
 

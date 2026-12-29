@@ -146,6 +146,32 @@ def check_credentials(key_path=None):
         print(f"[Play Console] Error reading Service Account key: {e}")
         return None
 
+def _refresh_post_action_reports(reason: str = "play_console_action"):
+    """Automatically refresh PLAY_CONSOLE_AUDIT and AUTOPILOT_REPORT after any live Play Console mutation."""
+    audit_script = os.path.join(PROJECT_DIR, "tools", "play_console_audit.py")
+    autopilot_script = os.path.join(PROJECT_DIR, "tools", "eb_autopilot.py")
+    print(f"[Post-Action Sync] Refreshing Play Console & Autopilot reports after {reason}...")
+    sys.stdout.flush()
+    if os.path.isfile(audit_script):
+        try:
+            subprocess.run([sys.executable, audit_script], cwd=PROJECT_DIR, timeout=90, check=False)
+        except Exception as e:
+            print(f"[Post-Action Sync] Warning: play_console_audit.py failed: {e}")
+    if os.path.isfile(autopilot_script):
+        try:
+            subprocess.run([sys.executable, autopilot_script, "--skip-subtasks"], cwd=PROJECT_DIR, timeout=60, check=False)
+        except Exception as e:
+            print(f"[Post-Action Sync] Warning: eb_autopilot.py failed: {e}")
+
+
+def _extract_expected_version_code(aab_path: str):
+    m = re.search(r'_v(\d+)_', os.path.basename(aab_path or ""))
+    if m:
+        return int(m.group(1))
+    code, _ = get_android_version_from_export_presets()
+    return code
+
+
 def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, release_notes=None, key_path=None):
     key = check_credentials(key_path)
     if not key:
@@ -183,6 +209,27 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
     print(f"[Play Console] Created edit transaction: {edit_id}")
 
     try:
+        # 1.5 Pre-flight live versionCode guard: NEVER upload a duplicate or older versionCode
+        expected_code = _extract_expected_version_code(aab_path)
+        live_bundles = service.edits().bundles().list(packageName=PACKAGE_NAME, editId=edit_id).execute()
+        existing_codes = sorted({int(b.get("versionCode", 0)) for b in live_bundles.get("bundles", []) if b.get("versionCode")})
+        max_live_code = max(existing_codes) if existing_codes else 0
+        if expected_code and (expected_code in existing_codes or expected_code <= max_live_code):
+            live_tracks = service.edits().tracks().list(packageName=PACKAGE_NAME, editId=edit_id).execute()
+            track_summary = [
+                f"{t.get('track')}={[(r.get('name'), r.get('status')) for r in t.get('releases', [])]}"
+                for t in live_tracks.get("tracks", [])
+                if t.get("releases")
+            ]
+            print(f"[Pre-Flight Guard] ABORTED: versionCode {expected_code} is already uploaded/live on Play Console (max live={max_live_code}).")
+            print(f"[Pre-Flight Guard] Live tracks: {' | '.join(track_summary)}")
+            try:
+                service.edits().delete(packageName=PACKAGE_NAME, editId=edit_id).execute()
+            except Exception:
+                pass
+            _refresh_post_action_reports("preflight_duplicate_block")
+            return False
+
         # 2. Upload bundle
         chunk_size = 10 * 1024 * 1024  # 10MB chunks
         media = MediaFileUpload(aab_path, mimetype="application/octet-stream", chunksize=chunk_size, resumable=True)
@@ -262,6 +309,7 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
         commit_res = _commit_edit_with_fallback(service, edit_id)
         print(f"[Play Console] Successfully committed and published to tracks: {tracks}!")
         print(f"[Play Console] Edit Commit ID: {commit_res.get('id', edit_id)}")
+        _refresh_post_action_reports(f"upload_v{version_code}")
         return True
 
     except Exception as e:
@@ -1045,10 +1093,14 @@ if __name__ == "__main__":
         ok = update_listings(aso_json_path=args.aso_json, dry_run=args.dry_run, include_video=args.include_video, only_lang=args.lang, key_path=args.key)
         if not ok:
             sys.exit(1)
+        if not args.dry_run:
+            _refresh_post_action_reports("update_listings")
     elif args.action == "update_screenshots_batch":
         ok = update_screenshots_batch(captioned_root=args.screenshots, dry_run=args.dry_run, only_lang=args.lang, key_path=args.key)
         if not ok:
             sys.exit(1)
+        if not args.dry_run:
+            _refresh_post_action_reports("update_screenshots_batch")
     elif args.action == "deploy_storefront_atomic":
         ok = deploy_storefront_atomic(
             aso_json_path=args.aso_json,
@@ -1064,21 +1116,28 @@ if __name__ == "__main__":
         )
         if not ok:
             sys.exit(1)
+        if not args.dry_run:
+            _refresh_post_action_reports("deploy_storefront_atomic")
     elif args.action == "sync_iap_listings":
         ok = sync_iap_listings(dry_run=args.dry_run, key_path=args.key)
         if not ok:
             sys.exit(1)
+        if not args.dry_run:
+            _refresh_post_action_reports("sync_iap_listings")
     elif args.action == "sync_web_version":
         sync_web_version(args.version_code, args.version_name, force=args.force)
     elif args.action == "upload":
         if not args.aab or not os.path.exists(args.aab):
             print(f"Error: AAB file not found at '{args.aab}'")
             sys.exit(1)
-        upload_aab(args.aab, tracks=args.track, release_name=args.name, key_path=args.key)
+        ok = upload_aab(args.aab, tracks=args.track, release_name=args.name, key_path=args.key)
+        if not ok:
+            sys.exit(1)
     elif args.action == "update_graphics":
         target_lang = args.lang or "tr-TR"
         ok = update_graphics(icon_path=args.icon, feature_graphic_path=args.feature, screenshots_dir=args.screenshots, tablet_screenshots_dir=args.tablet_screenshots, language=target_lang, key_path=args.key)
         if not ok:
             sys.exit(1)
+        _refresh_post_action_reports("update_graphics")
 
 

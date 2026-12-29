@@ -3,6 +3,15 @@
 > *Son Güncelleme: 2026-12-14* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
 
 > [!CAUTION]
+> **🌐 14 MART 2027 — `ebstudyo.com` DOMAIN TRANSFER PROTOKOLÜ (76.43 EUR YENİLEME TUZAĞI)**
+> - **Mevcut Durum:** `ebstudyo.com` (`ID: #32984414`) Register.it üzerinde, `Manual renewal` aktif, bitiş tarihi **14 Mart 2027**. Register.it 2. yıl yenileme için **€76.43** (€62.65 + %22 KDV) istiyor. **ÖDENMEYECEK ve expire olmasına izin verilmeyecek.**
+> - **Güvenli Transfer Penceresi:** **15 Şubat 2027 - 25 Şubat 2027** (en geç 1 Mart 2027; ICANN transferi ~5 gün sürer, kalan günler yanmaz, 14 Mart 2028'e uzar).
+> - **Hedef Firmalar & Kuponlar:**
+>   1. Önce **Spaceship.com** (`SPSCOMTR` transfer kuponu ~\$3.94) veya [tldes.com/com](https://tldes.com/com) / [tld-list.com](https://tld-list.com) canlı `.com` transfer kampanyaları kontrol edilecek.
+>   2. Alternatif (sabit toptan fiyat, zam yok): **Cloudflare Registrar** (~\$11.17) veya **Porkbun** (~\$11.81).
+> - **Adımlar:** Register.it panelinde Transfer Lock kapat -> Auth Code (EPP) al -> yeni firmada Transfer Domain başlat -> DNS kesintisiz geçişi doğrula.
+
+> [!CAUTION]
 > **⏰ 28 ARALIK 2026 — ADMOB ASKI BİTİŞİ & GÜVENLİ REKLAM AÇILIŞ PROTOKOLÜ (AJAN GÖREVİ)**
 > - **Mevcut Durum:** `studyoeb@gmail.com` (`pub-7323450546679743`) AdMob/AdSense hesabı *28 Kas 2026 – 28 Ara 2026* arası geçici askıda (Neden: kendi reklamlarını tıklama). İkinci ihlalde kalıcı ban riski var.
 > - **28 Aralık 2026'ya kadar:** `webfutbol/api/ad_config.json` içinde `ads_enabled: false` kalacak.
@@ -665,9 +674,9 @@
 - [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-26T12:09:39Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-29T16:47:53Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
-- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: 2 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (3), futbol_automation (8). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: -1 gün.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (21), futbol_automation (13), webfutbol (1). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->

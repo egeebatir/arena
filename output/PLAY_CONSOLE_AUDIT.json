@@ -1,0 +1,658 @@
+{
+  "generated_at_utc": "2026-12-29T16:45:23Z",
+  "apps": {
+    "com.ebstudyo.bolgol": {
+      "package": "com.ebstudyo.bolgol",
+      "details": {
+        "defaultLanguage": "tr-TR",
+        "contactWebsite": "https://ebstudyo.com/",
+        "contactEmail": "studyoeb@gmail.com"
+      },
+      "tracks": [
+        {
+          "track": "production",
+          "name": "46 (1.2.5)",
+          "versionCodes": [
+            "46"
+          ],
+          "status": "completed"
+        },
+        {
+          "track": "alpha",
+          "name": "46 (1.2.5)",
+          "versionCodes": [
+            "46"
+          ],
+          "status": "completed"
+        },
+        {
+          "track": "internal",
+          "name": "46 (1.2.5)",
+          "versionCodes": [
+            "46"
+          ],
+          "status": "completed"
+        }
+      ],
+      "listings": [
+        {
+          "language": "tr-TR",
+          "title": "Bol Gol Futbol: Maç Simülatörü",
+          "title_len": 30,
+          "short_len": 79,
+          "full_len": 2748,
+          "video": "https://www.youtube.com/watch?v=ryiay5ZITMk",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "en-IN",
+          "title": "Bol Gol Futbol: Football Sim",
+          "title_len": 28,
+          "short_len": 79,
+          "full_len": 1886,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "en-US",
+          "title": "Bol Gol Futbol: Soccer Sim",
+          "title_len": 26,
+          "short_len": 79,
+          "full_len": 2418,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "en-GB",
+          "title": "Bol Gol Futbol: Football Sim",
+          "title_len": 28,
+          "short_len": 78,
+          "full_len": 2230,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "es-ES",
+          "title": "Bol Gol Futbol: Simulador 2D",
+          "title_len": 28,
+          "short_len": 80,
+          "full_len": 2216,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "es-419",
+          "title": "Bol Gol Futbol: Fútbol Offline",
+          "title_len": 30,
+          "short_len": 79,
+          "full_len": 2014,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "pt-BR",
+          "title": "Bol Gol Futbol: Futebol Sim",
+          "title_len": 27,
+          "short_len": 79,
+          "full_len": 2069,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "it-IT",
+          "title": "Bol Gol Futbol: Calcio 2D Sim",
+          "title_len": 29,
+          "short_len": 77,
+          "full_len": 2041,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "de-DE",
+          "title": "Bol Gol Futbol: Fußball Sim",
+          "title_len": 27,
+          "short_len": 78,
+          "full_len": 2203,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "fr-FR",
+          "title": "Bol Gol Futbol: Foot 2D Sim",
+          "title_len": 27,
+          "short_len": 77,
+          "full_len": 2173,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "pt-PT",
+          "title": "Bol Gol Futbol: Futebol Sim",
+          "title_len": 27,
+          "short_len": 77,
+          "full_len": 1978,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "id",
+          "title": "Bol Gol Futbol: Bola Offline",
+          "title_len": 28,
+          "short_len": 78,
+          "full_len": 1955,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "ar",
+          "title": "Bol Gol Futbol: كرة قدم 2D",
+          "title_len": 26,
+          "short_len": 73,
+          "full_len": 1876,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "nl-NL",
+          "title": "Bol Gol Futbol: Voetbal Sim",
+          "title_len": 27,
+          "short_len": 75,
+          "full_len": 1983,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "ru-RU",
+          "title": "Bol Gol Futbol: Футбол 2D Сим",
+          "title_len": 29,
+          "short_len": 78,
+          "full_len": 2326,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "es-US",
+          "title": "Bol Gol Futbol: Fútbol 2D Sim",
+          "title_len": 29,
+          "short_len": 77,
+          "full_len": 1898,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "az-AZ",
+          "title": "Bol Gol Futbol: 2D Maç Oyunu",
+          "title_len": 28,
+          "short_len": 80,
+          "full_len": 2048,
+          "video": "https://www.youtube.com/watch?v=ryiay5ZITMk",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "pl-PL",
+          "title": "Bol Gol Futbol: Piłka 2D Sim",
+          "title_len": 28,
+          "short_len": 79,
+          "full_len": 1910,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "vi",
+          "title": "Bol Gol Futbol: Bóng Đá 2D",
+          "title_len": 26,
+          "short_len": 74,
+          "full_len": 1870,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "th",
+          "title": "Bol Gol Futbol: ฟุตบอล 2D",
+          "title_len": 25,
+          "short_len": 72,
+          "full_len": 1582,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "hi-IN",
+          "title": "Bol Gol Futbol: फुटबॉल 2D",
+          "title_len": 25,
+          "short_len": 75,
+          "full_len": 1710,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "ms",
+          "title": "Bol Gol Futbol: Bola 2D Sim",
+          "title_len": 27,
+          "short_len": 76,
+          "full_len": 1947,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "ja-JP",
+          "title": "Bol Gol Futbol: 2Dサッカー",
+          "title_len": 22,
+          "short_len": 40,
+          "full_len": 982,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "ko-KR",
+          "title": "Bol Gol Futbol: 2D 축구 시뮬",
+          "title_len": 24,
+          "short_len": 47,
+          "full_len": 1116,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 6,
+            "sevenInchScreenshots": 3,
+            "tenInchScreenshots": 3
+          }
+        }
+      ],
+      "iaps": [
+        {
+          "productId": "ad_free_unlock",
+          "localized_count": 24,
+          "languages": [
+            "tr-TR",
+            "en-US",
+            "en-GB",
+            "en-IN",
+            "es-ES",
+            "es-419",
+            "es-US",
+            "pt-BR",
+            "pt-PT",
+            "it-IT",
+            "de-DE",
+            "fr-FR",
+            "id",
+            "ar",
+            "nl-NL",
+            "ru-RU",
+            "az-AZ",
+            "pl-PL",
+            "vi",
+            "th",
+            "hi-IN",
+            "ms",
+            "ja-JP",
+            "ko-KR"
+          ],
+          "offers_count": 0
+        },
+        {
+          "productId": "premium_unlock",
+          "localized_count": 24,
+          "languages": [
+            "tr-TR",
+            "en-US",
+            "en-GB",
+            "en-IN",
+            "es-ES",
+            "es-419",
+            "es-US",
+            "pt-BR",
+            "pt-PT",
+            "it-IT",
+            "de-DE",
+            "fr-FR",
+            "id",
+            "ar",
+            "nl-NL",
+            "ru-RU",
+            "az-AZ",
+            "pl-PL",
+            "vi",
+            "th",
+            "hi-IN",
+            "ms",
+            "ja-JP",
+            "ko-KR"
+          ],
+          "offers_count": 0
+        }
+      ],
+      "reviews_total": 0,
+      "reviews_unreplied": 0,
+      "vitals_errors": [],
+      "gaps": [
+        "2/24 locales have underutilized fullDescription (<1500/4000 chars)",
+        "IAP 'ad_free_unlock' has 0 promotional offers configured",
+        "IAP 'premium_unlock' has 0 promotional offers configured"
+      ]
+    },
+    "com.ebstudyo.dashdog": {
+      "package": "com.ebstudyo.dashdog",
+      "details": {
+        "defaultLanguage": "en-GB",
+        "contactWebsite": "https://www.ebstudyo.com/dashdog/",
+        "contactEmail": "studyoeb@gmail.com"
+      },
+      "tracks": [
+        {
+          "track": "alpha",
+          "name": "1.2.2",
+          "versionCodes": [
+            "5"
+          ],
+          "status": "completed"
+        },
+        {
+          "track": "internal",
+          "name": "1.2.2",
+          "versionCodes": [
+            "5"
+          ],
+          "status": "completed"
+        }
+      ],
+      "listings": [
+        {
+          "language": "en-GB",
+          "title": "DashDog: Sim Telemetry & Dash",
+          "title_len": 29,
+          "short_len": 76,
+          "full_len": 768,
+          "video": "",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 3,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 0
+          }
+        },
+        {
+          "language": "en-US",
+          "title": "DashDog: Sim Racing & ETS2 HUD",
+          "title_len": 30,
+          "short_len": 73,
+          "full_len": 2784,
+          "video": "",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "tr-TR",
+          "title": "DashDog: ETS2 & Sim Yarış HUD",
+          "title_len": 29,
+          "short_len": 78,
+          "full_len": 2741,
+          "video": "",
+          "images": {
+            "icon": 1,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "de-DE",
+          "title": "DashDog: Sim-Racing & ETS2 HUD",
+          "title_len": 30,
+          "short_len": 73,
+          "full_len": 2713,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "es-ES",
+          "title": "DashDog: HUD ETS2 y Sim Racing",
+          "title_len": 30,
+          "short_len": 74,
+          "full_len": 2771,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "pt-BR",
+          "title": "DashDog: HUD ETS2 e Sim Racing",
+          "title_len": 30,
+          "short_len": 74,
+          "full_len": 2732,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "fr-FR",
+          "title": "DashDog: HUD ETS2 & Sim Racing",
+          "title_len": 30,
+          "short_len": 76,
+          "full_len": 2858,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "it-IT",
+          "title": "DashDog: HUD ETS2 & Sim Racing",
+          "title_len": 30,
+          "short_len": 73,
+          "full_len": 2846,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        },
+        {
+          "language": "pl-PL",
+          "title": "DashDog: HUD ETS2 i Sim Racing",
+          "title_len": 30,
+          "short_len": 72,
+          "full_len": 2830,
+          "video": "",
+          "images": {
+            "icon": 0,
+            "featureGraphic": 1,
+            "phoneScreenshots": 5,
+            "sevenInchScreenshots": 0,
+            "tenInchScreenshots": 3
+          }
+        }
+      ],
+      "iaps": [
+        {
+          "productId": "dashdog_pro_lifetime",
+          "localized_count": 3,
+          "languages": [
+            "en-GB",
+            "en-US",
+            "tr-TR"
+          ],
+          "offers_count": 0
+        }
+      ],
+      "reviews_total": 0,
+      "reviews_unreplied": 0,
+      "vitals_errors": [],
+      "gaps": [
+        "9/9 locales missing Promo Video URL",
+        "9/9 locales missing 7in/10in tablet landscape screenshots",
+        "1/9 locales have underutilized fullDescription (<1500/4000 chars)",
+        "IAP 'dashdog_pro_lifetime' only localized in 3/9 store locales",
+        "IAP 'dashdog_pro_lifetime' has 0 promotional offers configured"
+      ]
+    }
+  }
+}
