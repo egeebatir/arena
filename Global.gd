@@ -1504,6 +1504,10 @@ func submit_score(score: int):
 
 # --- ADMOB & INTERSTITIAL ADS ---
 var admob_instance: Node = null
+var _admob_ump_started: bool = false
+var _admob_init_started: bool = false
+var _interstitial_retry_count: int = 0
+const MAX_INTERSTITIAL_LOAD_RETRIES: int = 3
 
 func get_admob() -> Node:
 	if not is_ads_enabled():
@@ -1531,9 +1535,83 @@ func init_admob() -> Node:
 			print("[Global] DEBUG BUILD detected: AdMob is_real zorla FALSE yapildi (Gecersiz Trafik ve Ban Korumasi Aktif).")
 		add_child(admob_instance)
 		admob_instance.initialization_completed.connect(_on_admob_initialized)
-		admob_instance.initialize()
+		_start_ump_consent_then_initialize(admob_instance)
 		print("[Global] AdMob node instanced as child of Global")
 	return admob_instance
+
+func _start_ump_consent_then_initialize(admob_node: Node) -> void:
+	if not is_instance_valid(admob_node) or _admob_init_started:
+		return
+	if _admob_ump_started:
+		return
+	if not admob_node.has_method("update_consent_info"):
+		_finalize_admob_initialize(admob_node)
+		return
+	_admob_ump_started = true
+	if admob_node.has_signal("consent_info_updated") and not admob_node.is_connected("consent_info_updated", Callable(self, "_on_ump_consent_info_updated")):
+		admob_node.connect("consent_info_updated", Callable(self, "_on_ump_consent_info_updated"))
+	if admob_node.has_signal("consent_info_update_failed") and not admob_node.is_connected("consent_info_update_failed", Callable(self, "_on_ump_consent_info_update_failed")):
+		admob_node.connect("consent_info_update_failed", Callable(self, "_on_ump_consent_info_update_failed"))
+	if admob_node.has_signal("consent_form_loaded") and not admob_node.is_connected("consent_form_loaded", Callable(self, "_on_ump_consent_form_loaded")):
+		admob_node.connect("consent_form_loaded", Callable(self, "_on_ump_consent_form_loaded"))
+	if admob_node.has_signal("consent_form_dismissed") and not admob_node.is_connected("consent_form_dismissed", Callable(self, "_on_ump_consent_form_dismissed")):
+		admob_node.connect("consent_form_dismissed", Callable(self, "_on_ump_consent_form_dismissed"))
+	if admob_node.has_signal("consent_form_failed_to_load") and not admob_node.is_connected("consent_form_failed_to_load", Callable(self, "_on_ump_consent_form_failed_to_load")):
+		admob_node.connect("consent_form_failed_to_load", Callable(self, "_on_ump_consent_form_failed_to_load"))
+	print("[Global] Starting Google UMP consent check (GDPR/EEA/UK compliance)...")
+	admob_node.update_consent_info()
+	# Safety fallback: never stall initialization if UMP network check times out offline
+	get_tree().create_timer(6.0, true, false, true).timeout.connect(func():
+		if not _admob_init_started and is_instance_valid(admob_node):
+			print("[Global] UMP consent timeout fallback -> initializing AdMob.")
+			_finalize_admob_initialize(admob_node)
+	)
+
+func _on_ump_consent_info_updated() -> void:
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if not admob_node:
+		return
+	var consent_status = admob_node.get_consent_status() if admob_node.has_method("get_consent_status") else null
+	var needs_form = consent_status != null and consent_status.status == UserConsent.Status.REQUIRED
+	if needs_form and admob_node.has_method("is_consent_form_available") and admob_node.is_consent_form_available():
+		print("[Global] UMP consent form required & available -> loading form.")
+		admob_node.load_consent_form()
+	else:
+		_finalize_admob_initialize(admob_node)
+
+func _on_ump_consent_info_update_failed(error_data = null) -> void:
+	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
+	print("[Global] UMP consent info update failed (continuing safely): ", err_msg)
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if admob_node:
+		_finalize_admob_initialize(admob_node)
+
+func _on_ump_consent_form_loaded() -> void:
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if admob_node and admob_node.has_method("show_consent_form"):
+		admob_node.show_consent_form()
+	elif admob_node:
+		_finalize_admob_initialize(admob_node)
+
+func _on_ump_consent_form_dismissed(_error_data = null) -> void:
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if admob_node:
+		_finalize_admob_initialize(admob_node)
+
+func _on_ump_consent_form_failed_to_load(error_data = null) -> void:
+	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
+	print("[Global] UMP consent form failed to load: ", err_msg)
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if admob_node:
+		_finalize_admob_initialize(admob_node)
+
+func _finalize_admob_initialize(admob_node: Node) -> void:
+	if _admob_init_started or not is_instance_valid(admob_node):
+		return
+	if not is_ads_enabled():
+		return
+	_admob_init_started = true
+	admob_node.initialize()
 
 func _on_admob_initialized(_status):
 	print("[Global] AdMob initialized globally! Status: ", _status)
@@ -1559,13 +1637,18 @@ func preload_interstitial_ad():
 		admob_node.load_interstitial_ad()
 
 func _on_interstitial_loaded(_ad_info = null, _response_info = null):
+	_interstitial_retry_count = 0
 	print("[Global] Interstitial ad successfully loaded into cache!")
 
 func _on_interstitial_failed_to_load(_ad_info = null, error_data = null):
 	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
 	print("[Global] Interstitial ad failed to load: ", err_msg)
-	# Retry loading after 10 seconds
-	get_tree().create_timer(10.0).timeout.connect(func():
+	if _interstitial_retry_count >= MAX_INTERSTITIAL_LOAD_RETRIES:
+		print("[Global] Interstitial retry cap reached (%d). Stopping automatic retries to avoid request flood." % MAX_INTERSTITIAL_LOAD_RETRIES)
+		return
+	_interstitial_retry_count += 1
+	var delay = 30.0 * pow(2.0, _interstitial_retry_count - 1) # 30s -> 60s -> 120s
+	get_tree().create_timer(delay).timeout.connect(func():
 		if is_interstitial_ads_enabled():
 			preload_interstitial_ad()
 	)

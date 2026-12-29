@@ -874,8 +874,11 @@ func _on_banner_ad_failed_to_load(ad_info, error_data):
 	print("[Pitch] Match bottom banner failed to load. Code: ", err_code, " Msg: ", err_msg)
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self: return
 	
+	if match_banner_retry_count >= 3:
+		print("[Pitch] Match banner retry cap reached (3). Stopping automatic retries.")
+		return
 	match_banner_retry_count += 1
-	var delay = min(20.0 + float(match_banner_retry_count * 15), 60.0)
+	var delay = 30.0 * pow(2.0, match_banner_retry_count - 1) # 30s -> 60s -> 120s
 	print("[Pitch] Scheduling match banner retry #", match_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self or match_banner_ad_id != "": return
@@ -912,7 +915,7 @@ func _clean_match_banner():
 		if admob_node.has_method("set_banner_size"):
 			admob_node.set_banner_size(LoadAdRequest.RequestedAdSize.ADAPTIVE)
 		if "banner_anchor_to_safe_area" in admob_node:
-			admob_node.banner_anchor_to_safe_area = false
+			admob_node.banner_anchor_to_safe_area = true
 
 func _exit_tree():
 	if Global.ad_config_updated.is_connected(_on_ad_config_updated):

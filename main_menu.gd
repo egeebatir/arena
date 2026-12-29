@@ -761,6 +761,8 @@ var update_notice_banner: Control = null
 
 var is_banner_loading: bool = false
 var menu_banner_retry_count: int = 0
+var rewarded_retry_count: int = 0
+const MAX_MENU_AD_RETRIES: int = 3
 var is_tablet: bool = false
 
 # ======================================================
@@ -9371,14 +9373,15 @@ func _ensure_menu_top_banner():
 		_set_house_ad_visible(true)
 		return
 
-	# If already loaded and active for menu, ensure it is shown
+	# If already loaded and active for menu, ensure it is shown and keep house button hidden to prevent accidental ad clicks
 	if menu_banner_ad_id != "":
-		_set_house_ad_visible(true)
+		_set_house_ad_visible(false)
 		if admob_node.has_method("show_banner_ad"):
 			admob_node.show_banner_ad(menu_banner_ad_id)
 		return
 	
-	_set_house_ad_visible(true)
+	# Keep clickable house ad hidden while real banner is loading so a banner never pops in over a button tap
+	_set_house_ad_visible(false)
 	
 	if is_banner_loading:
 		return
@@ -9407,7 +9410,7 @@ func _ensure_menu_top_banner():
 	if admob_node.has_method("set_banner_collapsible_position"):
 		admob_node.set_banner_collapsible_position(LoadAdRequest.CollapsiblePosition.DISABLED)
 	if admob_node.has_method("set_banner_anchor_to_safe_area"):
-		admob_node.set_banner_anchor_to_safe_area(false)
+		admob_node.set_banner_anchor_to_safe_area(true)
 	
 	if admob_node.has_method("create_banner_ad_request") and admob_node.has_method("load_banner_ad"):
 		get_tree().create_timer(12.0).timeout.connect(func():
@@ -9421,7 +9424,7 @@ func _ensure_menu_top_banner():
 		if req.has_method("set_collapsible_position"):
 			req.set_collapsible_position(LoadAdRequest.CollapsiblePosition.DISABLED)
 		if req.has_method("set_anchor_to_safe_area"):
-			req.set_anchor_to_safe_area(false)
+			req.set_anchor_to_safe_area(true)
 		admob_node.load_banner_ad(req)
 	elif admob_node.has_method("show_banner_ad"):
 		is_banner_loading = false
@@ -9787,10 +9790,9 @@ func _on_house_ad_clicked():
 		6:
 			OS.shell_open("https://ebstudyo.com")
 
-func _set_house_ad_visible(_is_vis: bool = true):
+func _set_house_ad_visible(is_vis: bool = true):
 	if is_instance_valid(house_ad_bar):
-		# Badge sits right behind top ad banner across all 3 tabs for normal players
-		house_ad_bar.visible = (not Global.has_no_ads())
+		house_ad_bar.visible = is_vis and (not Global.has_no_ads())
 
 func _request_rewarded_ad():
 	if not Global.is_rewarded_ads_enabled():
@@ -10646,6 +10648,7 @@ func _exit_tree():
 
 func _on_rewarded_ad_loaded(_ad_info = null, _response_info = null):
 	is_rewarded_loading = false
+	rewarded_retry_count = 0
 	print("[AdMob] Rewarded ad loaded and ready.")
 
 func _on_rewarded_dismissed(_ad_info = null):
@@ -10709,7 +10712,7 @@ func _on_banner_loaded(ad_info, _response_info = null):
 			
 	menu_banner_ad_id = ad_id
 	print("[AdMob] Unified Menu Banner loaded. (ad_id: ", ad_id, ")")
-	_set_house_ad_visible(true)
+	_set_house_ad_visible(false)
 	
 	if admob_node and admob_node.has_method("show_banner_ad"):
 		if ad_id != "":
@@ -10724,10 +10727,13 @@ func _on_banner_failed_to_load(ad_info, error_data):
 	print("[AdMob] Unified Menu Banner failed to load. Code: ", err_code, " Message: ", err_msg)
 	if not is_inside_tree() or not Global.is_banner_ads_enabled(): return
 	
-	_set_house_ad_visible(true)
-	
+	if menu_banner_retry_count >= MAX_MENU_AD_RETRIES:
+		print("[AdMob] Menu banner retry cap reached (%d). Falling back to House Ad." % MAX_MENU_AD_RETRIES)
+		_set_house_ad_visible(true)
+		return
+
 	menu_banner_retry_count += 1
-	var delay = min(15.0 + float(menu_banner_retry_count * 10), 45.0)
+	var delay = 30.0 * pow(2.0, menu_banner_retry_count - 1) # 30s -> 60s -> 120s
 	print("[AdMob] Scheduling menu banner retry #", menu_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
 	if is_inside_tree() and Global.is_banner_ads_enabled() and menu_banner_ad_id == "":
@@ -10736,9 +10742,15 @@ func _on_banner_failed_to_load(ad_info, error_data):
 
 func _on_rewarded_failed_to_load(ad_info, error_data):
 	is_rewarded_loading = false
-	print("[AdMob] Rewarded ad failed to load. Code: ", error_data.get_code(), " Message: ", error_data.get_message())
-	# Backoff retry
-	await get_tree().create_timer(10.0).timeout
+	var err_code = error_data.get_code() if error_data and error_data.has_method("get_code") else -1
+	var err_msg = error_data.get_message() if error_data and error_data.has_method("get_message") else ""
+	print("[AdMob] Rewarded ad failed to load. Code: ", err_code, " Message: ", err_msg)
+	if rewarded_retry_count >= MAX_MENU_AD_RETRIES:
+		print("[AdMob] Rewarded ad retry cap reached (%d). Stopping automatic retries." % MAX_MENU_AD_RETRIES)
+		return
+	rewarded_retry_count += 1
+	var delay = 30.0 * pow(2.0, rewarded_retry_count - 1) # 30s -> 60s -> 120s
+	await get_tree().create_timer(delay).timeout
 	if is_inside_tree() and Global.is_rewarded_ads_enabled():
 		_request_rewarded_ad()
 
