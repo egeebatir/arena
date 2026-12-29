@@ -201,6 +201,12 @@ For UI, copy, accessibility/contrast, mobile layouts, backend APIs, and code com
    - **0:15-0:30 Dynamic Camera / Visual Variation (Fix Static `zoompan`):** Current `video_editor.py` only applies `zoompan` at `0-1.25s` and `5.5-6.8s`, leaving the rest of the match completely static. Add event-triggered quick punch-in zooms (`1.06x-1.12x`) and micro camera shakes synchronized to `goal_events` (goals, post hits / near-misses, final whistle) so pattern fatigue never sets in.
    - **No Early Score Spoilers on Preview/Overlay:** Keep real-vs-sim verdict overlays strictly at the final post-match reveal (never visible early or leaking the final score on the default cover frame).
 
+8. **Visual-First YouTube Community Post & Image Poll Rule (Strict Permanent Rule, Added 2026-12-29):**
+   - **Never post boring text-only walls** on YouTube Community (`@EB_Studyoo` TR & `@EB_Studioo` EN). Every Community Post MUST be **visual-first and interaction-heavy** (primarily 4-option **Image Polls / Resimli Anket** with custom 800x800 split-diagonal VS cards, or bold square visual matchup cards + 1-line debate/vote CTA).
+   - **Automated Visual Bundle Generation:** `src/editor/community_visual_builder.py` (hooked into `scripts/community_post_manager.py` and `scripts/daily_routine.py`) automatically generates fresh daily TR + EN 800x800 Image Poll cards into `output/community_visuals/YYYY-MM-DD/{tr,en}/` with `visual_poll_manifest.json`.
+   - **Autonomous Publishing:** Publish Visual Community Posts (Image Polls) directly to `@EB_Studyoo` (TR) and `@EB_Studioo` (EN) via YouTube Studio / Channel Posts without waiting for user approval, always keeping copy short, energetic, curiosity-driven, and including `https://ebstudyo.com`.
+
+
 
 
 
