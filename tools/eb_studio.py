@@ -70,6 +70,8 @@ def _is_secret_path(rel_path: str) -> bool:
     base = os.path.basename(norm).lower()
     if base in ALLOWED_NON_SECRET_NAMES:
         return False
+    if base.endswith(".tokens.json") or "/design-tokens/" in f"/{norm.lower()}":
+        return False
     return any(pat.search(norm) for pat in FORBIDDEN_SECRET_PATTERNS)
 
 

@@ -154,10 +154,39 @@ def fetch_ga4(creds: Credentials, property_id: str, days: int) -> Dict[str, Any]
         top_pages = run({
             "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
             "dimensions": [{"name": "pagePath"}],
-            "metrics": [{"name": "screenPageViews"}, {"name": "activeUsers"}],
+            "metrics": [
+                {"name": "screenPageViews"},
+                {"name": "activeUsers"},
+                {"name": "engagedSessions"},
+                {"name": "averageSessionDuration"},
+            ],
             "orderBys": [{"metric": {"metricName": "screenPageViews"}, "desc": True}],
             "limit": 15,
         })
+        play_by_page_rows = run({
+            "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
+            "dimensions": [{"name": "pagePath"}],
+            "metrics": [{"name": "eventCount"}, {"name": "totalUsers"}],
+            "dimensionFilter": {
+                "filter": {
+                    "fieldName": "eventName",
+                    "stringFilter": {"matchType": "EXACT", "value": "click_google_play"},
+                }
+            },
+            "limit": 30,
+        })
+        play_by_page_map = {
+            str(r.get("pagePath", "")): {
+                "clicks": int(r.get("eventCount", 0)),
+                "users": int(r.get("totalUsers", 0)),
+            }
+            for r in play_by_page_rows
+        }
+        for p in top_pages:
+            pp = str(p.get("pagePath", ""))
+            hit = play_by_page_map.get(pp, {"clicks": 0, "users": 0})
+            p["play_store_clicks"] = hit["clicks"]
+            p["play_store_users"] = hit["users"]
         top_sources = run({
             "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
             "dimensions": [{"name": "sessionSourceMedium"}],
@@ -657,7 +686,14 @@ def compute_growth_actions(report: Dict[str, Any]) -> List[str]:
                 f"GSC dusuk CTR firsati: '{q0['query']}' ({q0['impressions']} gosterim, %{q0['ctr_pct']} CTR, sira {q0['position']})."
             )
     else:
-        actions.append("Search Console yetkisi eksik: ebstudyo.com mulkune studyoeb@gmail.com Tam kullanici olarak eklenmeli.")
+        gsc_html = os.path.join(DOCS_DIR, "Bol Gol Futbol", "webfutbol", "google7d893f46ae5033c0.html")
+        if os.path.isfile(gsc_html):
+            actions.append(
+                "Search Console dogrulama dosyasi (google7d893f46ae5033c0.html) yerel repoda hazir; "
+                "FTP deploy onayi sonrasi Search Console'da 'Dogrula' tiklaninca organik sorgular acilacak."
+            )
+        else:
+            actions.append("Search Console yetkisi eksik: ebstudyo.com mulkune studyoeb@gmail.com Tam kullanici olarak eklenmeli.")
 
     return [a.replace("—", "-") for a in actions]
 
@@ -745,12 +781,15 @@ def render_markdown(report: Dict[str, Any]) -> str:
                 )
         if ga.get("top_pages"):
             lines.append("")
-            lines.append("### Top Pages")
-            lines.append("| Page | Views | Users |")
-            lines.append("| :--- | ---: | ---: |")
-            for r in ga["top_pages"][:10]:
+            lines.append("### Top Pages & Play Store Funnel")
+            lines.append("| Page | Views | Users | Engaged | Avg (s) | Play Clicks |")
+            lines.append("| :--- | ---: | ---: | ---: | ---: | ---: |")
+            for r in ga["top_pages"][:12]:
                 lines.append(
-                    f"| `{r.get('pagePath', '')}` | {r.get('screenPageViews', 0)} | {r.get('activeUsers', 0)} |"
+                    f"| `{r.get('pagePath', '')}` | {r.get('screenPageViews', 0)} | "
+                    f"{r.get('activeUsers', 0)} | {r.get('engagedSessions', 0)} | "
+                    f"{round(float(r.get('averageSessionDuration', 0)), 1)} | "
+                    f"{r.get('play_store_clicks', 0)} ({r.get('play_store_users', 0)}u) |"
                 )
         if ga.get("top_events"):
             lines.append("")
