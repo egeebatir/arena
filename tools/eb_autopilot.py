@@ -43,6 +43,7 @@ WEB_DIR = os.path.join(DOCS_DIR, "Bol Gol Futbol", "webfutbol")
 OUTPUT_DIR = os.path.join(FUTBOL_DIR, "output")
 REPORT_MD_PATH = os.path.join(OUTPUT_DIR, "AUTOPILOT_REPORT.md")
 REPORT_JSON_PATH = os.path.join(OUTPUT_DIR, "AUTOPILOT_REPORT.json")
+GOOGLE_INSIGHTS_JSON = os.path.join(OUTPUT_DIR, "GOOGLE_INSIGHTS_REPORT.json")
 COUNCIL_BOARD_PATH = os.path.join(FUTBOL_DIR, "COUNCIL_BOARD.md")
 
 ADMOB_UNLOCK_DATE = datetime.date(2026, 12, 28)
@@ -296,6 +297,85 @@ def _run_optional_tests() -> Dict[str, Any]:
         return {"ran": True, "passed": False, "error": str(exc)}
 
 
+def _audit_google_insights(refresh: bool = False) -> Dict[str, Any]:
+    refreshed = False
+    if refresh:
+        script_path = os.path.join(TOOLS_DIR, "eb_google_insights.py")
+        if os.path.isfile(script_path):
+            try:
+                subprocess.run(
+                    [sys.executable, script_path, "--sync"],
+                    cwd=FUTBOL_DIR,
+                    capture_output=True,
+                    text=True,
+                    timeout=45,
+                )
+                refreshed = True
+            except Exception:
+                pass
+
+    exists = os.path.isfile(GOOGLE_INSIGHTS_JSON)
+    if not exists:
+        return {
+            "exists": False,
+            "refreshed": refreshed,
+            "generated_at_utc": None,
+            "age_hours": None,
+            "ga4_status": "missing",
+            "clean_human_users": 0,
+            "clean_human_sessions": 0,
+            "clean_human_engagement_pct": 0.0,
+            "play_store_clicks": 0,
+            "play_store_click_users": 0,
+            "chatgpt_users": 0,
+            "organic_users": 0,
+            "adsense_state": "missing",
+            "admob_status": "missing",
+            "gsc_status": "missing",
+            "growth_actions": [],
+            "audited": True,
+        }
+
+    data = _load_json(GOOGLE_INSIGHTS_JSON, {})
+    age_hours = round((datetime.datetime.now().timestamp() - os.path.getmtime(GOOGLE_INSIGHTS_JSON)) / 3600.0, 1)
+    ga = data.get("ga4") or {}
+    hf_clean = ((ga.get("human_filtered") or {}).get("buckets") or {}).get("clean_human") or {}
+    funnel_play = ((ga.get("conversion_funnel") or {}).get("events") or {}).get("click_google_play") or {}
+
+    chatgpt_users = 0
+    organic_users = 0
+    for src in (ga.get("top_sources") or []):
+        sm = str(src.get("sessionSourceMedium", "")).lower()
+        if "chatgpt" in sm:
+            chatgpt_users += int(src.get("activeUsers") or 0)
+        if "google / organic" in sm:
+            organic_users += int(src.get("activeUsers") or 0)
+
+    ads = data.get("adsense") or {}
+    adm = data.get("admob") or {}
+    sc = data.get("search_console") or {}
+
+    return {
+        "exists": True,
+        "refreshed": refreshed,
+        "generated_at_utc": data.get("generated_at_utc"),
+        "age_hours": age_hours,
+        "ga4_status": ga.get("status", "unknown"),
+        "clean_human_users": int(hf_clean.get("activeUsers") or 0),
+        "clean_human_sessions": int(hf_clean.get("sessions") or 0),
+        "clean_human_engagement_pct": float(hf_clean.get("engagement_rate_pct") or 0.0),
+        "play_store_clicks": int(funnel_play.get("count") or 0),
+        "play_store_click_users": int(funnel_play.get("users") or 0),
+        "chatgpt_users": chatgpt_users,
+        "organic_users": organic_users,
+        "adsense_state": ads.get("state") or ads.get("status", "unknown"),
+        "admob_status": adm.get("status", "unknown"),
+        "gsc_status": sc.get("status", "unknown"),
+        "growth_actions": list(data.get("growth_actions") or []),
+        "audited": True,
+    }
+
+
 def _build_5_sections(
     repos: List[Dict[str, Any]],
     live_parity: Dict[str, Any],
@@ -303,12 +383,14 @@ def _build_5_sections(
     web_rev: Dict[str, Any],
     experiments: Dict[str, Any],
     tests_res: Dict[str, Any],
+    google_insights: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, List[str]]:
     completed: List[str] = []
     next_actions: List[str] = []
     planned: List[str] = []
     overdue_gaps: List[str] = []
     approvals_needed: List[str] = []
+    gi = google_insights or {}
 
     # 1. Completed (Yapilmis)
     existing_repos = sum(1 for r in repos if r["exists"])
@@ -317,6 +399,12 @@ def _build_5_sections(
         completed.append("7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.")
     if web_rev["total_views"] > 0:
         completed.append(f"ebstudyo.com toplam izlenme sayaci guncel: {web_rev['total_views']:,} izlenme.")
+    if gi.get("ga4_status") == "ok":
+        completed.append(
+            f"GA4 temiz insan trafigi: {gi.get('clean_human_users', 0)} kullanici / {gi.get('clean_human_sessions', 0)} oturum "
+            f"(%{gi.get('clean_human_engagement_pct', 0)} etkilesim), Play Store tiklamasi: {gi.get('play_store_clicks', 0)} ({gi.get('play_store_click_users', 0)} kullanici), "
+            f"Google organik: {gi.get('organic_users', 0)} ve ChatGPT AI arama: {gi.get('chatgpt_users', 0)} kullanici."
+        )
     if web_rev["admob_guard_safe"]:
         completed.append(f"AdMob guvenlik kilidi korunuyor (ads_enabled={web_rev['ads_enabled']}, acilis={web_rev['admob_unlock_date']}, kalan {web_rev['days_to_admob_unlock']} gun).")
     completed.append(f"Surekli deney motoru v{experiments['matrix_version']} aktif ({experiments['total_logged_videos']} kayitli video, anti-tekrar={'OK' if experiments['anti_sameness_compliant'] else 'WARN'}).")
@@ -324,6 +412,8 @@ def _build_5_sections(
         completed.append(f"futbol backend test paketi calistirildi: {'PASS' if tests_res.get('passed') else 'FAIL'}.")
 
     # 2. Active / Next Immediate Actions (Yapilacak)
+    for g_act in (gi.get("growth_actions") or [])[:2]:
+        next_actions.append(f"Google Insights aksiyonu: {g_act}")
     for item in experiments.get("next_experiments", [])[:4]:
         next_actions.append(
             f"Deney sirasi: [{item['dimension']}] boyutunda '{item['next_arm']}' varyantini test et ({item['current_samples']}/{item['target_samples']} ornek)."
@@ -342,6 +432,13 @@ def _build_5_sections(
             overdue_gaps.append(f"Eksik repo klasoru: {r['id']} ({r['path']}).")
         elif r["dirty_files"] and r["dirty_files"] > 0:
             overdue_gaps.append(f"{r['id']} reposunda commitlenmemis {r['dirty_files']} degisiklik var.")
+
+    if not gi.get("exists"):
+        overdue_gaps.append("GOOGLE_INSIGHTS_REPORT.json henuz olusturulmamis; 'python tools/eb_studio.py insights' calistirilmali.")
+    elif gi.get("age_hours") is not None and gi["age_hours"] > 72.0:
+        overdue_gaps.append(f"GOOGLE_INSIGHTS_REPORT.json eskidi ({gi['age_hours']} saat); '--refresh-insights' ile yenilenmeli.")
+    if gi.get("exists") and gi.get("gsc_status") != "ok":
+        overdue_gaps.append(f"Google Search Console durumu '{gi.get('gsc_status')}'; organik arama kelimeleri okunamiyor.")
 
     if not live_parity["runner_synced"] or not live_parity["parser_synced"]:
         overdue_gaps.append("Canli yayin dosyalari repolar arasinda tam esit degil; senkronizasyon gerekiyor.")
@@ -365,6 +462,8 @@ def _build_5_sections(
     dirty_repos = [f"{r['id']} ({r['dirty_files']})" for r in repos if r.get("dirty_files")]
     if dirty_repos:
         approvals_needed.append(f"Git commit & push onayi gerekiyor: {', '.join(dirty_repos)}.")
+    if gi.get("exists") and gi.get("gsc_status") != "ok":
+        approvals_needed.append("Search Console'da ebstudyo.com mulku icin studyoeb@gmail.com hesabina Tam kullanici yetkisi verilmeli.")
     approvals_needed.append("YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.")
     approvals_needed.append("Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.")
     approvals_needed.append("ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).")
@@ -390,6 +489,7 @@ def _render_markdown(payload: Dict[str, Any]) -> str:
     web_rev = payload["web_and_revenue"]
     live = payload["live_parity"]
     exps = payload["experiments"]
+    gi = payload.get("google_insights") or {}
 
     lines: List[str] = [
         "# EB Stüdyo Zero-Token Autopilot Report",
@@ -418,6 +518,13 @@ def _render_markdown(payload: Dict[str, Any]) -> str:
         f"| Experiments | matrix v{exps['matrix_version']} | ACTIVE | "
         f"logged={exps['total_logged_videos']}, winners={exps['winners_count']}, queued={len(exps['next_experiments'])} |"
     )
+    gi_status = (
+        f"GA4={gi.get('ga4_status', 'missing')}, clean_human={gi.get('clean_human_users', 0)}u/"
+        f"{gi.get('clean_human_sessions', 0)}s, play_clicks={gi.get('play_store_clicks', 0)}, "
+        f"AdSense={gi.get('adsense_state', '?')}, AdMob={gi.get('admob_status', '?')}, GSC={gi.get('gsc_status', '?')}"
+    )
+    gi_label = "OK" if gi.get("ga4_status") == "ok" else "MISSING"
+    lines.append(f"| Google Insights | GA4/AdSense/AdMob/GSC | {gi_label} | {gi_status} |")
 
     section_titles = [
         ("1. Yapılmış (Completed)", "completed"),
@@ -466,7 +573,12 @@ def _sync_council_board(payload: Dict[str, Any], board_path: str = COUNCIL_BOARD
     return True
 
 
-def run_autopilot(skip_subtasks: bool = False, with_tests: bool = False, update_board: bool = True) -> Dict[str, Any]:
+def run_autopilot(
+    skip_subtasks: bool = False,
+    with_tests: bool = False,
+    update_board: bool = True,
+    refresh_insights: bool = False,
+) -> Dict[str, Any]:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     today = datetime.date.today()
     today_str = today.isoformat()
@@ -476,9 +588,10 @@ def run_autopilot(skip_subtasks: bool = False, with_tests: bool = False, update_
     social = _audit_social_channels(today_str)
     web_rev = _audit_web_and_revenue(today)
     experiments = _audit_experiments(skip_subtasks=skip_subtasks)
+    google_insights = _audit_google_insights(refresh=refresh_insights)
     tests_res = _run_optional_tests() if with_tests else {"ran": False, "passed": None}
 
-    sections = _build_5_sections(repos, live_parity, social, web_rev, experiments, tests_res)
+    sections = _build_5_sections(repos, live_parity, social, web_rev, experiments, tests_res, google_insights)
     payload: Dict[str, Any] = {
         "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "date": today_str,
@@ -490,6 +603,7 @@ def run_autopilot(skip_subtasks: bool = False, with_tests: bool = False, update_
         "live_parity": live_parity,
         "web_and_revenue": web_rev,
         "experiments": experiments,
+        "google_insights": google_insights,
         "tests": tests_res,
         "sections": sections,
     }
@@ -513,12 +627,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--skip-subtasks", action="store_true", help="Skip spawning analyze_video_experiments subprocess")
     parser.add_argument("--with-tests", action="store_true", help="Run core backend logic tests as part of audit")
     parser.add_argument("--no-board-sync", action="store_true", help="Do not update COUNCIL_BOARD.md summary block")
+    parser.add_argument("--refresh-insights", action="store_true", help="Refresh GOOGLE_INSIGHTS_REPORT.json via read-only Google APIs")
     args = parser.parse_args(argv)
 
     payload = run_autopilot(
         skip_subtasks=args.skip_subtasks,
         with_tests=args.with_tests,
         update_board=not args.no_board_sync,
+        refresh_insights=args.refresh_insights,
     )
     print(f"[Autopilot] Audit Complete | Skipped: {payload['skipped_count']} | Report: {REPORT_MD_PATH}")
     print(f"  Repos Audited : {len(payload['coverage']['repos'])}/7")
