@@ -1,4 +1,4 @@
-# EB Stüdyo — 2-Month Master Goal (2026-12-13 -> 2027-02-13)
+# EB Stüdyo - 2-Month Master Goal (2026-12-13 -> 2027-02-13)
 
 Every agent, subagent, feature, release, video, and web update in this ecosystem MUST serve these concrete 60-day targets:
 1. **3 Live Apps on Google Play Store:** `Bol Gol Futbol` (live) + `DashDog` (launch & scale) + `App #3` (fast-ship validated MVP).
@@ -40,12 +40,12 @@ This workspace enforces modern, high-standard Android UI/UX guidelines:
 # Multi-Agent Council & Ecosystem Governance
 
 This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
-1. `futbol` (`c:\Users\egebatir\Documents\futbol` — Bol Gol Futbol, Godot 4.6 Mobile/Web Game, live on Google Play)
-2. `DashDog` (`C:\Users\egebatir\Desktop\developer shit\telemonitor` — Android Kotlin/Compose + Windows .NET 8 Sim-Racing Telemetry App)
+1. `futbol` (`c:\Users\egebatir\Documents\futbol` - Bol Gol Futbol, Godot 4.6 Mobile/Web Game, live on Google Play)
+2. `DashDog` (`C:\Users\egebatir\Desktop\developer shit\telemonitor` - Android Kotlin/Compose + Windows .NET 8 Sim-Racing Telemetry App)
 3. `App #3` (Upcoming validated 3rd Google Play app toward the 2-Month Master Goal)
-4. `futbol_automation` (`c:\Users\egebatir\Documents\futbol_automation` — Multi-Format Video & Social Media Factory)
+4. `futbol_automation` (`c:\Users\egebatir\Documents\futbol_automation` - Multi-Format Video & Social Media Factory)
 5. `futbol_live` & `bolgol-live-youtube` / `bolgol-live-tiktok` (7/24 Interactive Live Stream Ecosystem)
-6. `webfutbol` (`c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol` — `ebstudyo.com` Studio Portal, WebAssembly, SEO, APIs & `/studio-hub/`)
+6. `webfutbol` (`c:\Users\egebatir\Documents\Bol Gol Futbol\webfutbol` - `ebstudyo.com` Studio Portal, WebAssembly, SEO, APIs & `/studio-hub/`)
 
 **Governance Principles:**
 - **Central Blackboard:** Always consult and maintain `COUNCIL_BOARD.md` (at repo root `futbol/COUNCIL_BOARD.md` or `c:\Users\egebatir\Documents\COUNCIL_BOARD.md`) for live task statuses, milestones, and active roadmaps.
@@ -54,19 +54,21 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
 - **Autonomous Git Commit & Push Policy (Permanent Global Rule, Updated 2026-12-21):** NEVER ask for user approval before running `git commit` and `git push` across ALL EB Stüdyo repositories (`futbol`, `futbol_automation`, `bolgol-live-youtube`, `bolgol-live-tiktok`, `webfutbol`, `DashDog`). Proactively commit and push whenever changes, fixes, version bumps, or syncs are verified, maintaining clean commit messages and zero secrets/binaries.
 - **Autonomous Version, Archive, Fixture & Checklist Audits (Permanent Global Rule):** Proactively run version integrity checks, archive freshness audits, ESPN 2026/27 squad sync (`scripts/sync_star_players_espn.py`), fixture queue checks, duplicate-video checks, and checklists whenever needed without waiting for user confirmation. Keep archives fresh at all times.
 - **Zero-Duplicate Video, TikTok Anti-Violation & Automated QA Gate Rules (Permanent Global Rule):** NEVER upload or schedule a duplicate matchup/video on the same YouTube/TikTok/IG channel within 14 days (enforced in `YouTubePublisher._check_duplicate_upload` and always check TikTok Studio scheduled drafts before posting). Every video MUST pass `src/qa/video_qa_gate.py` (audio clipping/loudness/silence check, 0.2s top-edge crop & black/frozen frame check, metadata check) before upload. Never spam `videos.update()` right before scheduled `publishAt`. **TikTok Anti-Violation Rule:** NEVER post copy-paste commercial engagement-bait captions (`"Search Bol Gol Futbol free on Google Play or comment BOLGOL for the link!"`) back-to-back or within minutes on TikTok (`@eb_studyo`), keep at least **3 hours spacing** between TikTok posts (max 2-3/day), and keep `@eb_studyo` strictly Turkish (never mix English match captions onto the TR account). Every Match Short MUST open at `0.0s` with a 2-line hook (Matchup + Gold Debate Prompt) and use drama/curiosity titles + authentic gamer/football search-intent SEO.
-- **Autonomous Social Publishing, Browser Upload & Post-Publish SEO Policy (Permanent Global Rule, Updated 2026-12-24):** NEVER ask for user approval before publishing/scheduling verified videos to YouTube (`@EB_Studyoo` TR, `@EB_Studioo` EN, `dry_run=False`), uploading/scheduling videos to Instagram (`@eb_studyo` / Meta Business Suite) and TikTok Studio (`@eb_studyo`) via the browser subagent, or optimizing live video titles, descriptions, and tags (`videos.update()`) based on post-publish performance.
+- **Autonomous Social Publishing, Browser Upload, Nano Banana Visuals & Post-Publish SEO Policy (Permanent Global Rule, Updated 2026-12-30):** NEVER ask for user approval before publishing/scheduling verified videos to YouTube (`@EB_Studyoo` TR, `@EB_Studioo` EN, `dry_run=False`), uploading/scheduling TR-only videos to Instagram (`@eb_studyo` / Meta Business Suite) and TikTok Studio (`@eb_studyo`) via the browser subagent, generating real visual assets via `image-generator` (Nano Banana), running creative concept R&D / retention optimization, or optimizing live video titles, descriptions, and tags (`videos.update()` preserving `defaultLanguage` + `defaultAudioLanguage`). Zero-token restriction is permanently lifted.
+- **Strict Channel Routing Law (Updated 2026-12-30):** Turkish videos (TR fixtures, Turkish club/domestic/National Team historic legends, TR PopVS, TR Devlogs) -> YouTube `@EB_Studyoo` TR + Instagram `@eb_studyo` + TikTok `@eb_studyo`. English videos (Global fixtures, Global historic legends, EN PopVS, EN Devlogs) -> YouTube `@EB_Studioo` EN ONLY (NEVER IG/TikTok `@eb_studyo`).
+- **Compact 2x/Day Schedule:** All video factory, analytics, concept R&D, and social dispatch routines run compactly twice daily (`12:30` and `20:30` `Europe/Rome`).
 - **Pre-Flight Live Verification & Post-Action Report Sync Rule (Permanent Global Rule, Added 2026-12-29):**
   - **NEVER trust cached reports blindly before a mutating action** (AAB build, Google Play upload, FTP deploy, AdMob/AdSense config change, or store listing update). Always inspect report timestamps (`output/PLAY_CONSOLE_AUDIT.md`, `output/GOOGLE_INSIGHTS_REPORT.md`, `output/AUTOPILOT_REPORT.md`). If `PLAY_CONSOLE_AUDIT.json` is older than 2 hours (`STALE`), run `python tools/eb_autopilot.py --refresh-play` (or live Play API check) BEFORE building or uploading.
   - **Programmatic Duplicate Guard:** `tools/godot_cli.py --action export-aab` and `tools/play_console_deploy.py --action upload` enforce a live Google Play `versionCode` pre-flight check and automatically abort if the target `versionCode` is already uploaded/live.
   - **Mandatory Post-Action Report Sync:** Immediately AFTER any Play Console upload/update, FTP deploy, version bump, or social dispatch, refresh `output/PLAY_CONSOLE_AUDIT.md` (when Play Console changed) and `output/AUTOPILOT_REPORT.md` + `COUNCIL_BOARD.md` so the next agent always reads 100% live state.
-- **Remaining Safety Gates:** FTP deploys (`ebstudyo.com`), Google Play Store production AAB releases, and the 28 Dec 2026 AdMob `ads_enabled: true` unlock still require explicit user confirmation.
+- **Remaining Safety Gates:** Only FTP deploys (`ebstudyo.com`) and Google Play Store production AAB releases require explicit user confirmation. AdMob is ALREADY LIVE (`ads_enabled: true` since 29 Dec 2026).
 
 # Video Automation & YouTube Publishing Standards
 
 1. **Resolution, Rendering & Quality:**
-   - Always record in native 1080x1920 Full HD 60 FPS (Godot MovieWriter).
-   - Match duration is set to **Normal** (`Global.match_duration = 1`, 36s realistic match simulation).
-   - Enhanced FFmpeg render quality: CRF 18 visually lossless, video bitrate 6000k, maxrate 8500k, audio bitrate 256k, YUV420p for crisp YouTube Shorts compression resilience.
+   - Always record in native 9:16 60 FPS (Godot MovieWriter -> 1080x1920 60 FPS output).
+   - Default match pacing is native smooth **24s Short Mode** (`Global.match_duration = 0`, `fast_cut = False`) for maximum Shorts completion rate, with 36s reserved for marquee UCL/Derby fixtures.
+   - Enhanced Full FFmpeg 9.1 (`libass`) render quality: CRF 18 visually lossless, video bitrate 6000k, maxrate 8500k, audio bitrate 256k, YUV420p, `-14 LUFS` / `-1.5 dBTP`, plus animated word-pop ASS subtitles (`src/editor/subtitle_engine.py`) and Nano Banana real intro/fighter visuals.
 
 2. **Top Header & Scoreboard Safety:**
    - Scoreboard top margin must be at least 115px in automation mode.
@@ -100,12 +102,12 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
      5. **Stadium / Derby Intensity:** High-tension atmospheric hooks (`RAMS PARK'TA BÜYÜK DEPREM!`, `KADIKÖY'DE NEFESLER TUTULDU!`, `SHOCKWAVE AT THE BERNABÉU!`).
    - Title Suffix Format: `[DYNAMIC HOOK]! | [Team A] [Score or vs] [Team B] | [Tournament] | BolGol`
    - **Title Length Budgeting (Strictly <= 92 Chars):** Titles must never be truncated on mobile devices or lose the `| BolGol` brand suffix. Clean tournament names (`Champions League` / `UCL` instead of `UEFA Champions League - League Phase - MD2`) and clean internal team strings (`Roma` instead of `ROMA SC`).
-   - **Evergreen Search Descriptions & Antislop Compliance:** Descriptions must drive search traffic long after the initial viral window. In addition to the conversion funnel (`https://ebstudyo.com`), include official game metadata (`Bol Gol Futbol`, Godot Engine, Android / Web), 2D elastic physics simulation explanations, featured player lineups, and community discussion prompts. Strictly adhere to antislop R-02 (zero em dashes `—`, zero synthetic buzzwords).
+   - **Evergreen Search Descriptions & Antislop Compliance:** Descriptions must drive search traffic long after the initial viral window. In addition to the conversion funnel (`https://ebstudyo.com`), include official game metadata (`Bol Gol Futbol`, Godot Engine, Android / Web), 2D elastic physics simulation explanations, featured player lineups, and community discussion prompts. Strictly adhere to antislop R-02 (zero em dashes `-`, zero synthetic buzzwords).
    - **Conversion Funnel in Descriptions (Lead with `ebstudyo.com`):** The primary goal is pulling viewers to the website and Google Play downloads. Every video description MUST strictly lead with:
      - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com\n📲 Google Play Store'da Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz indirin.`
      - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com\n📲 Live on Google Play Store!\n🔥 Experience authentic physics-driven football simulation built from scratch on Android and Web.`
      - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com\n📲 ¡Disponible gratis en Google Play Store!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
-   - **Empirical Pillar-Aware Tag & Hashtag Strategy (Updated 2026-12-23 from 203 Live Channel Shorts — `src/qa/seo_control_loop.py`):**
+   - **Empirical Pillar-Aware Tag & Hashtag Strategy (Updated 2026-12-23 from 203 Live Channel Shorts - `src/qa/seo_control_loop.py`):**
      - **Mandatory App Name:** `Bol Gol Futbol` MUST appear in title, description, tags (#1 position), AND spoken audio/on-screen HUD copy.
      - **Match / Historic / Special Clash Pillars (`fixture`, `pillar_a_historic`, `pillar_b_popvs`):** Use **7-16 focused high-intent search tags** (`Bol Gol Futbol`, `BolGol`, both teams/characters, tournament, `maç özeti`/`match highlights`, `futbol simülasyonu`/`football simulation`, star players; YouTube API total strictly `<= 494` chars) + **4-8 focused topic hashtags**. Never stuff 30-40 generic/spam tags.
      - **Devlog Pillar (`devlog`):** Use **6-10 laser-focused tags** + **3-5 focused hashtags** ONLY (never mix broad/conflicting niches), strict **`<= 24s`** duration cap (ideal **16-20s**), **zero static spreadsheet slides** (100% moving in-game action with 1.5s floating stat badges), and **linear 60 FPS top progress bar**.
@@ -114,7 +116,7 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
      2. **Drama/Shock Title Hook Law:** Never ship a flat `"Team A vs Team B"` title. For high-scoring (4+ goals) or giant-killing upset sims, dramatic shock/scoreline hooks drive 10K-26K views and 20-31 comment debates; for balanced clashes, use strong debate/curiosity hooks (`Kim Kazanır?`).
      3. **Pillar-Aware Tags & ASR/OCR Alignment:** Spoken first-3s audio (ASR) and on-screen text (OCR) carry far higher weight than backend tags; keep spoken hook, OCR text, title, and focused tags 100% aligned.
      4. **Prime Publish Windows & Spacing:** Best TR window **`15:00-17:30 UTC` (`18:00-20:30 TRT`)** (never after `23:00 TRT`!); best EN window **`15:45-20:00 UTC`**. Non-fixture uploads require **`>= 4h`** same-channel spacing; real fixtures are **exempt** and strictly follow **`kickoff - 3h UTC`**.
-     5. **TR Goldmine Matchups:** Turkish Big-4 vs European giants (`Galatasaray`, `Fenerbahçe`, `Beşiktaş`, `Trabzonspor` vs `Liverpool`, `Juventus`, `Real Madrid`, `Arsenal`, `Barcelona`) generate 5x-15x views/comments — prioritize Turkish European classics in `pillar_a_historic`.
+     5. **TR Goldmine Matchups:** Turkish Big-4 vs European giants (`Galatasaray`, `Fenerbahçe`, `Beşiktaş`, `Trabzonspor` vs `Liverpool`, `Juventus`, `Real Madrid`, `Arsenal`, `Barcelona`) generate 5x-15x views/comments - prioritize Turkish European classics in `pillar_a_historic`.
      6. **Football-First Devlog Framing:** Because the channel audience expects football action, Devlogs must open with live moving gameplay + gamer-first hooks (`"Yorumunuzu Bol Gol Futbol'a ekledim!"`), never dry accounting slides or robotic `edge-tts` when Gemini/human voice is available.
    - **National Team Name Translation:** When publishing on foreign channels (e.g. English), country/national team names MUST be translated into that language (e.g., `Germany` instead of `Almanya`, `Netherlands` instead of `Hollanda`, `Denmark` instead of `Danimarka`, `Spain` instead of `İspanya`).
    - **Match-First Hashtag Hierarchy & Localization:** 4-8 focused hashtags for match/historic/popvs (3-5 for devlog), ordered: match combination, teams, tournament, `#MaçÖzeti`/`#MatchHighlights`, `#BolGolFutbol`, `#Shorts`.
@@ -149,8 +151,8 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
    - Ensure Core Web Vitals (CWV) resilience: zero audio playback before user interaction, on-demand engine loading, and responsive mobile-first layouts.
 
 4. **Pipeline Orchestration & Resilience (`futbol_automation`):**
-   - Apply `workflow-orchestration-patterns` and `async-python-patterns`: isolate render, post-production (ffmpeg), and upload jobs with graceful error recovery and automated retry with backoff.
-   - Track production metrics via `kpi-dashboard-design` patterns to observe schedule adherence (kickoff - 2 hours) and YouTube API quota efficiency.
+   - Apply `workflow-orchestration-patterns` and `async-python-patterns`: isolate render, post-production (FFmpeg 9.1), and upload jobs with graceful error recovery and automated retry with backoff.
+   - Track production metrics via `src/analytics/youtube_analytics.py` and `src/archive/master_archive.py` to observe schedule adherence (`kickoff - 3 hours UTC`), retention (`averageViewPercentage`, `viewed_vs_swiped_pct`), and YouTube API quota efficiency.
 
 <!-- antislop:start -->
 ## antislop & Non-Sloppy Web Architecture (Frontend & Backend)
@@ -185,15 +187,14 @@ For UI, copy, accessibility/contrast, mobile layouts, backend APIs, and code com
    - Tracks Video (`opening_style`, `editing_pace`, `caption_typography`, `sfx_density`, `cta_format`, `hashtag_strategy`, `concept_id`, `thumbnail_style`, `duration_bucket`, `hook_palette`, `publish_offset_h`), Web (`web_conversion_variant`), Live (`live_hud_variant`), and Game UI (`game_ui_variant`).
    - Promotes winners (`>= +15%` over baseline with `>= 5` samples) and queues under-sampled arms automatically.
 
-4. **Zero-Token Daily Autopilot & Synced Reporting:**
+4. **Unified Daily Autopilot & Master Video Archive:**
    - `futbol/tools/eb_autopilot.py` (invoked via `python tools/eb_studio.py autopilot` and automatically at the end of `futbol_automation/scripts/daily_routine.py`) updates `output/AUTOPILOT_REPORT.md`, `output/AUTOPILOT_REPORT.json`, and `COUNCIL_BOARD.md`.
+   - `futbol_automation/src/archive/master_archive.py` maintains `config/master_video_archive.json` and `output/MASTER_ARCHIVE_REPORT.md` across all platforms with automated integrity checks.
 
 5. **Active Remaining Tasks & Pending User Approvals (Check `output/AUTOPILOT_REPORT.md` for live state):**
-   - Sync real Google Play download count into `webfutbol/stats.json` via `stats_manager.py --set-downloads`.
-   - Generate and dispatch daily `output/ready_to_post/YYYY-MM-DD/` bundles for Instagram (`@eb_studyo`) and TikTok (`@eb_studyo`, `@dashdog_sim`).
-   - Collect 5+ samples per A/B arm across match videos and `Yorumlarınızla Geliştiriyorum` Days 1-7.
-   - **28 Dec 2026 AdMob Unlock Protocol:** Add Tablet + Phone GAID test devices first, then request user approval to set `webfutbol/api/ad_config.json -> ads_enabled: true`.
-   - Pending user sign-off: `ebstudyo.com` FTP deploy, Google Play production AAB releases, 28 Dec 2026 AdMob unlock, DashDog Google Play full launch, and App #3 MVP selection.
+   - Run one-time interactive `python scripts/auth_youtube_analytics.py --lang both` when ready to enable live YouTube Analytics API v2 scope on TR/EN tokens.
+   - Continue generating Nano Banana real visuals via `image-generator` for remaining PopVS fighters and Historic Legend scenes.
+   - Pending user sign-off: `ebstudyo.com` FTP deploy, Google Play production AAB releases, DashDog Google Play full launch, and App #3 MVP selection. (AdMob is ALREADY LIVE since Dec 29, 2026.)
 
 6. **Custom VS / Konsept Video Top Görselleri Kuralı (Strict Permanent Rule, Added 2026-12-28):**
    - Konsept / Pillar B (`custom_vs`, `popvs`) videolarında topların üstüne **ASLA** `BKLV`, `KNF`, `MC`, `RBX`, `GTA6`, `iOS`, `AND` gibi kısaltma/harf yazıları (`make_emblem` metin etiketleri) koyma.
