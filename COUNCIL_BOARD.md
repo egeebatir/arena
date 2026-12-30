@@ -11,14 +11,13 @@
 >   2. Alternatif (sabit toptan fiyat, zam yok): **Cloudflare Registrar** (~\$11.17) veya **Porkbun** (~\$11.81).
 > - **Adımlar:** Register.it panelinde Transfer Lock kapat -> Auth Code (EPP) al -> yeni firmada Transfer Domain başlat -> DNS kesintisiz geçişi doğrula.
 
-> [!CAUTION]
-> **⏰ 28 ARALIK 2026 — ADMOB ASKI BİTİŞİ & GÜVENLİ REKLAM AÇILIŞ PROTOKOLÜ (AJAN GÖREVİ)**
-> - **Mevcut Durum:** `studyoeb@gmail.com` (`pub-7323450546679743`) AdMob/AdSense hesabı *28 Kas 2026 – 28 Ara 2026* arası geçici askıda (Neden: kendi reklamlarını tıklama). İkinci ihlalde kalıcı ban riski var.
-> - **28 Aralık 2026'ya kadar:** `webfutbol/api/ad_config.json` içinde `ads_enabled: false` kalacak.
-> - **Tablet PC'ye bağlandığında (ilk fırsat):** `adb shell settings get secure android_id` → 32 haneli büyük harf MD5 hash'i alınıp `admob.tscn` → `test_device_hashed_ids` listesine eklenecek (mevcut: `8580D501F29E4FEA13E99D740024BA1B`).
-> - **28 Aralık 2026'da askı kalktığı gün (SIRA ZORUNLU):**
->   1. **ÖNCE** AdMob Konsol (`Ayarlar → Test cihazları`) açılıp **Samsung Galaxy Tab S6 Lite** Android test cihazı olarak eklenecek (GAID: `c3ff4a07-6d4f-45b5-9946-464edaa77524`) ve telefonun GAID'si de eklenecek.
->   2. **SONRA** `webfutbol/api/ad_config.json` üzerinden `ads_enabled: true` + `unlimited_matches_promo: false` yapılıp canlıya alınacak (günlük 5 maç limiti otomatik geri dönecek).
+> [!NOTE]
+> **✅ 30 ARALIK 2026 — ADMOB GÜVENLİ REKLAM AÇILIŞI TAMAMLANDI**
+> - **Hesap Durumu:** `studyoeb@gmail.com` (`pub-7323450546679743`) 29 Aralık 2026 22:58 mailiyle yeniden etkinleştirildi (`Politika merkezi`: 0 ihlal, AdSense: `READY`, AdMob API: `ok`).
+> - **Test Cihazları (2/2 Doğrulandı):** AdMob Konsol (`Ayarlar -> Test cihazları`) üzerinde hem `ege samsung tel` (`4c958f70-79ad-4336-bf77-c33bc9e99a7d`) hem `Samsung Galaxy Tab S6 Lite` (`c3ff4a07-6d4f-45b5-9946-464edaa77524`) aktif; `admob.tscn` içinde `test_device_hashed_ids` ve `Global.gd` içinde debug `is_real = false` korumaları aktif.
+> - **Google Play Bağlantısı & İnceleme:** `Bol Gol Futbol: Soccer Sim` (`com.ebstudyo.bolgol`) Google Play Store'a bağlandı ve doğrulandı (`Onay durumu: Hazırlanıyor`, tahmini 2-3 gün inceleme sonrası tam sunum + `ebstudyo.com/app-ads.txt` otomatik tarama).
+> - **Canlı Uzaktan Konfigürasyon:** `webfutbol/api/ad_config.json` -> `ads_enabled: true`, `unlimited_matches_promo: false` olarak FTP ile canlıya alındı ve `https://www.ebstudyo.com/api/ad_config.json` doğrulandı.
+> - **Kalıcı Kural:** Kendi cihazlarından asla canlı reklama tıklanmayacak (ikinci ihlalde kalıcı ban riski).
 
 > [!IMPORTANT]
 > **🎯 2 AYLIK ANA HEDEF BİLDİRİMİ (SON TARİH: 13 ŞUBAT 2027)**
@@ -674,9 +673,9 @@
 - [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-29T17:01:06Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-30T00:54:12Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
-- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: -1 gün.
-- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (12), futbol_automation (13). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
+- **Canlı Sayaçlar:** 2,295,325 izlenme | 68 indirme | AdMob Kilit Kalan: -2 gün.
+- **Kullanıcı Onayı Bekleyenler:** Git commit & push onayi gerekiyor: futbol (14), futbol_automation (13). ; YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi. ; Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.
 - **Tam Rapor:** `output/AUTOPILOT_REPORT.md`
 <!-- AUTOPILOT_SUMMARY_END -->
