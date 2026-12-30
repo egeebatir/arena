@@ -1,11 +1,11 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-30T18:29:24Z
+- Generated (UTC): 2026-12-30T19:11:37Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=28 |
+| Repo | futbol | OK | dirty=15 |
 | Repo | DashDog | OK | dirty=0 |
 | Repo | futbol_automation | OK | dirty=14 |
 | Repo | futbol_live | OK | no-git |
@@ -20,7 +20,7 @@
 | Web/Revenue | ebstudyo.com | GUARD_OK | views=2,320,467, downloads=112, ads=True |
 | Live Sync | 3 Live Repos | SYNCED | runner=True, parser=True |
 | Experiments | matrix v2.1 | ACTIVE | logged=12, winners=0, queued=6 |
-| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=17, AdSense=READY, AdMob=ok, GSC=ok, age=6.0h |
+| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=17, AdSense=READY, AdMob=ok, GSC=ok, age=6.7h |
 | Play Console | BolGol & DashDog | OK | bolgol_prod=47 (1.2.6) (completed), dashdog_alpha=1.2.2 (completed), age=0.0h |
 
 ## 1. Yapılmış (Completed)
@@ -47,7 +47,7 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 28 degisiklik var.
+- futbol reposunda commitlenmemis 15 degisiklik var.
 - futbol_automation reposunda commitlenmemis 14 degisiklik var.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)

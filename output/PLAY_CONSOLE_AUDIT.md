@@ -1,5 +1,5 @@
 # Google Play Console Live Visibility & Health Audit
-- Generated (UTC): 2026-12-30T18:28:11Z
+- Generated (UTC): 2026-12-30T19:10:18Z
 
 ## `com.ebstudyo.bolgol`
 - Default Language: `tr-TR` | Website: `https://ebstudyo.com/`

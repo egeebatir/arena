@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T18:29:24Z",
+  "generated_at_utc": "2026-12-30T19:11:37Z",
   "date": "2026-12-30",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 28,
+        "dirty_files": 15,
         "audited": true
       },
       {
@@ -123,7 +123,7 @@
     "total_downloads": 112,
     "total_matches": 2135,
     "global_player_matches": 2065,
-    "stats_age_hours": 17.1,
+    "stats_age_hours": 17.8,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -2,
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-30T12:29:04Z",
-    "age_hours": 6.0,
+    "age_hours": 6.7,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -209,7 +209,7 @@
   "play_console": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2026-12-30T18:28:11Z",
+    "generated_at_utc": "2026-12-30T19:10:18Z",
     "age_hours": 0.0,
     "stale": false,
     "bolgol_production": "47 (1.2.6) (completed)",
@@ -245,7 +245,7 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 28 degisiklik var.",
+      "futbol reposunda commitlenmemis 15 degisiklik var.",
       "futbol_automation reposunda commitlenmemis 14 degisiklik var."
     ],
     "approvals_needed": [

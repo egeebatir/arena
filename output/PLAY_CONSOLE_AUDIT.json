@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T18:28:11Z",
+  "generated_at_utc": "2026-12-30T19:10:18Z",
   "apps": {
     "com.ebstudyo.bolgol": {
       "package": "com.ebstudyo.bolgol",
@@ -40,8 +40,8 @@
           "title": "Bol Gol Futbol: Maç Simülatörü",
           "title_len": 30,
           "short_len": 79,
-          "full_len": 2748,
-          "video": "https://www.youtube.com/watch?v=ryiay5ZITMk",
+          "full_len": 2808,
+          "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
             "featureGraphic": 1,
@@ -55,7 +55,7 @@
           "title": "Bol Gol Futbol: Football Sim",
           "title_len": 28,
           "short_len": 79,
-          "full_len": 1886,
+          "full_len": 2037,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -70,7 +70,7 @@
           "title": "Bol Gol Futbol: Soccer Sim",
           "title_len": 26,
           "short_len": 79,
-          "full_len": 2418,
+          "full_len": 2486,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -85,7 +85,7 @@
           "title": "Bol Gol Futbol: Football Sim",
           "title_len": 28,
           "short_len": 78,
-          "full_len": 2230,
+          "full_len": 2303,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -100,7 +100,7 @@
           "title": "Bol Gol Futbol: Simulador 2D",
           "title_len": 28,
           "short_len": 80,
-          "full_len": 2216,
+          "full_len": 2321,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -115,7 +115,7 @@
           "title": "Bol Gol Futbol: Fútbol Offline",
           "title_len": 30,
           "short_len": 79,
-          "full_len": 2014,
+          "full_len": 2133,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -130,7 +130,7 @@
           "title": "Bol Gol Futbol: Futebol Sim",
           "title_len": 27,
           "short_len": 79,
-          "full_len": 2069,
+          "full_len": 2185,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -145,7 +145,7 @@
           "title": "Bol Gol Futbol: Calcio 2D Sim",
           "title_len": 29,
           "short_len": 77,
-          "full_len": 2041,
+          "full_len": 2157,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -160,7 +160,7 @@
           "title": "Bol Gol Futbol: Fußball Sim",
           "title_len": 27,
           "short_len": 78,
-          "full_len": 2203,
+          "full_len": 2327,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -175,7 +175,7 @@
           "title": "Bol Gol Futbol: Foot 2D Sim",
           "title_len": 27,
           "short_len": 77,
-          "full_len": 2173,
+          "full_len": 2286,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -190,7 +190,7 @@
           "title": "Bol Gol Futbol: Futebol Sim",
           "title_len": 27,
           "short_len": 77,
-          "full_len": 1978,
+          "full_len": 2112,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -250,7 +250,7 @@
           "title": "Bol Gol Futbol: Футбол 2D Сим",
           "title_len": 29,
           "short_len": 78,
-          "full_len": 2326,
+          "full_len": 2498,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
@@ -265,7 +265,7 @@
           "title": "Bol Gol Futbol: Fútbol 2D Sim",
           "title_len": 29,
           "short_len": 77,
-          "full_len": 1898,
+          "full_len": 2031,
           "video": "https://www.youtube.com/watch?v=ujeYp2FrSlg",
           "images": {
             "icon": 1,
