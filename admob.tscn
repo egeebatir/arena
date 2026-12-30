@@ -5,10 +5,12 @@
 [node name="Admob" type="Node" unique_id=2079397749]
 script = ExtResource("1_okkro")
 is_real = true
+max_ad_content_rating = 1
 banner_position = 0
 banner_size = 5
 banner_collapsible_position = 0
 banner_anchor_to_safe_area = true
+remove_interstitial_ads_after_displayed = true
 android_debug_application_id = "ca-app-pub-7323450546679743~1161340980"
 android_real_application_id = "ca-app-pub-7323450546679743~1161340980"
 android_real_banner_id = "ca-app-pub-7323450546679743/4717442614"

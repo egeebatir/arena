@@ -67,7 +67,7 @@ var LANG = {
 		"REPLAY_ASK": "Aynı maçı tekrar oynatmak istediğinize emin misiniz?",
 		"RANDOM": "RASTGELE",
 		"AD_COOLDOWN_WAIT": "Lütfen bekle: %02d:%02d",
-		"SHOP_WATCH_AD": "VİDEO İZLE (+50 Jeton)", "SHOP_EQUIPPED": "SEÇİLİ", "SHOP_EQUIP": "KULLAN",
+		"SHOP_WATCH_AD": "VİDEO İZLE (+100 Jeton)", "SHOP_EQUIPPED": "SEÇİLİ", "SHOP_EQUIP": "KULLAN",
 		"SKIN_CLASSIC": "Klasik", "SKIN_GOLD": "Altın", "SKIN_NEON": "Neon", 
 		"SKIN_CHROME": "Krom", "SKIN_LAVA": "Lav", "SKIN_ICE": "Buz", "SKIN_OBSIDIAN": "Obsidyen",
 		"FAV_YOURS": "Favori Takım", "FAV_MAKE": "Favorim Yap",
@@ -90,7 +90,7 @@ var LANG = {
 		"NO_FAV_TEAM_WARN": "Favori Takım Seçilmedi",
 		"MAX_CHAR_WARN": "Maksimum 20 karakter yazabilirsiniz!", "ADD_PLAYER": "+ OYUNCU EKLE",
 		"PRO_ACTIVE": "ELİT AKTİF", "PRO_OFF": "ELİT KAPAT", "PRO_OFF_TOAST": "ELİT KULÜP KAPATILDI", "RESTORE_PURCHASES": "Satın Alımları Geri Yükle",
-		"PRIVACY_POLICY": "Gizlilik Politikası", "PRIVACY_TITLE": "GİZLİLİK POLİTİKASI",
+		"PRIVACY_POLICY": "Gizlilik Politikası", "PRIVACY_TITLE": "GİZLİLİK POLİTİKASI", "AD_PRIVACY_OPTIONS": "Reklam ve Gizlilik Tercihleri", "AD_PRIVACY_UNAVAILABLE": "Gizlilik tercihleri bu bölge için otomatik ayarlı.",
 		"RESTORE_CHECK": "Satın alımlar kontrol ediliyor...", "RESTORE_SUCCESS": "Satın alımlar geri yüklendi!",
 		"RESTORE_NONE": "Bu hesapta aktif satın alım bulunamadı.", "RESTORE_UNAVAILABLE": "Google Play Mağaza bağlantısı kurulamadı. Lütfen internetinizi kontrol edin.",
 		"AD_FREE_TITLE": "REKLAMSIZ OYUN", "AD_FREE_DESC": "Banner ve geçiş reklamlarını kalıcı kaldır", "AD_FREE_ACTIVE": "REKLAMSIZ AKTİF",
@@ -190,7 +190,7 @@ var LANG = {
 		"REPLAY_ASK": "Are you sure you want to replay the exact same match?",
 		"RANDOM": "RANDOM",
 		"AD_COOLDOWN_WAIT": "Please wait: %02d:%02d",
-		"SHOP_WATCH_AD": "WATCH VIDEO (+50 Coins)", "SHOP_EQUIPPED": "EQUIPPED", "SHOP_EQUIP": "EQUIP",
+		"SHOP_WATCH_AD": "WATCH VIDEO (+100 Coins)", "SHOP_EQUIPPED": "EQUIPPED", "SHOP_EQUIP": "EQUIP",
 		"SKIN_CLASSIC": "Classic", "SKIN_GOLD": "Gold", "SKIN_NEON": "Neon", 
 		"SKIN_CHROME": "Chrome", "SKIN_LAVA": "Lava", "SKIN_ICE": "Ice", "SKIN_OBSIDIAN": "Obsidian",
 		"FAV_YOURS": "Your Favorite", "FAV_MAKE": "Make Favorite",
@@ -213,7 +213,7 @@ var LANG = {
 		"NO_FAV_TEAM_WARN": "No Favorite Team Selected",
 		"MAX_CHAR_WARN": "Maximum 20 characters!", "ADD_PLAYER": "+ ADD PLAYER",
 		"PRO_ACTIVE": "ELITE ACTIVE", "PRO_OFF": "TURN OFF ELITE", "PRO_OFF_TOAST": "ELITE CLUB DEACTIVATED", "RESTORE_PURCHASES": "Restore Purchases",
-		"PRIVACY_POLICY": "Privacy Policy", "PRIVACY_TITLE": "PRIVACY POLICY",
+		"PRIVACY_POLICY": "Privacy Policy", "PRIVACY_TITLE": "PRIVACY POLICY", "AD_PRIVACY_OPTIONS": "Ad & Privacy Settings", "AD_PRIVACY_UNAVAILABLE": "Privacy preferences are managed automatically for your region.",
 		"RESTORE_CHECK": "Checking purchases...", "RESTORE_SUCCESS": "Purchases restored!",
 		"RESTORE_NONE": "No active purchases found on this account.", "RESTORE_UNAVAILABLE": "Could not connect to Google Play Store. Please check your connection.",
 		"AD_FREE_TITLE": "AD-FREE GAME", "AD_FREE_DESC": "Remove banner & interstitial ads forever", "AD_FREE_ACTIVE": "AD-FREE ACTIVE",
@@ -313,7 +313,7 @@ var LANG = {
 		"REPLAY_ASK": "¿Estás seguro de que quieres volver a jugar el mismo partido?",
 		"RANDOM": "ALEATORIO",
 		"AD_COOLDOWN_WAIT": "Por favor espera: %02d:%02d",
-		"SHOP_WATCH_AD": "VER VIDEO (+50 Monedas)", "SHOP_EQUIPPED": "EQUIPADO", "SHOP_EQUIP": "EQUIPAR",
+		"SHOP_WATCH_AD": "VER VIDEO (+100 Monedas)", "SHOP_EQUIPPED": "EQUIPADO", "SHOP_EQUIP": "EQUIPAR",
 		"SKIN_CLASSIC": "Clásico", "SKIN_GOLD": "Oro", "SKIN_NEON": "Neón", 
 		"SKIN_CHROME": "Cromo", "SKIN_LAVA": "Lava", "SKIN_ICE": "Hielo", "SKIN_OBSIDIAN": "Obsidiana",
 		"FAV_YOURS": "Tu Favorito", "FAV_MAKE": "Hacer Favorito",
@@ -336,7 +336,7 @@ var LANG = {
 		"NO_FAV_TEAM_WARN": "Sin Equipo Favorito",
 		"MAX_CHAR_WARN": "¡Máximo 20 caracteres!", "ADD_PLAYER": "+ AÑADIR JUGADOR",
 		"PRO_ACTIVE": "ÉLITE ACTIVO", "PRO_OFF": "DESACTIVAR ÉLITE", "PRO_OFF_TOAST": "CLUB ÉLITE DESACTIVADO", "RESTORE_PURCHASES": "Restaurar Compras",
-		"PRIVACY_POLICY": "Política de Privacidad", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDAD",
+		"PRIVACY_POLICY": "Política de Privacidad", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDAD", "AD_PRIVACY_OPTIONS": "Privacidad y Anuncios", "AD_PRIVACY_UNAVAILABLE": "Las preferencias de privacidad se gestionan automáticamente en tu región.",
 		"RESTORE_CHECK": "Comprobando compras...", "RESTORE_SUCCESS": "¡Compras restauradas!",
 		"RESTORE_NONE": "No se encontraron compras activas en esta cuenta.", "RESTORE_UNAVAILABLE": "No se pudo conectar a Google Play Store. Comprueba tu conexión.",
 		"AD_FREE_TITLE": "JUEGO SIN ANUNCIOS", "AD_FREE_DESC": "Elimina banners e intersticiales para siempre", "AD_FREE_ACTIVE": "SIN ANUNCIOS",
@@ -436,7 +436,7 @@ var LANG = {
 		"REPLAY_ASK": "Tem certeza de que deseja jogar a mesma partida?",
 		"RANDOM": "ALEATÓRIO",
 		"AD_COOLDOWN_WAIT": "Por favor aguarde: %02d:%02d",
-		"SHOP_WATCH_AD": "VER VÍDEO (+50 Moedas)", "SHOP_EQUIPPED": "EQUIPADO", "SHOP_EQUIP": "EQUIPAR",
+		"SHOP_WATCH_AD": "VER VÍDEO (+100 Moedas)", "SHOP_EQUIPPED": "EQUIPADO", "SHOP_EQUIP": "EQUIPAR",
 		"SKIN_CLASSIC": "Clássico", "SKIN_GOLD": "Ouro", "SKIN_NEON": "Neon", 
 		"SKIN_CHROME": "Cromo", "SKIN_LAVA": "Lava", "SKIN_ICE": "Gelo", "SKIN_OBSIDIAN": "Obsidiana",
 		"FAV_YOURS": "O Seu Favorito", "FAV_MAKE": "Tornar Favorito",
@@ -459,7 +459,7 @@ var LANG = {
 		"NO_FAV_TEAM_WARN": "Nenhuma Equipa Favorita",
 		"MAX_CHAR_WARN": "Máximo 20 caracteres!", "ADD_PLAYER": "+ ADICIONAR JUGADOR",
 		"PRO_ACTIVE": "ELITE ATIVO", "PRO_OFF": "DESATIVAR ELITE", "PRO_OFF_TOAST": "CLUBE ELITE DESATIVADO", "RESTORE_PURCHASES": "Restaurar Compras",
-		"PRIVACY_POLICY": "Política de Privacidade", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDADE",
+		"PRIVACY_POLICY": "Política de Privacidade", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDADE", "AD_PRIVACY_OPTIONS": "Privacidade e Anúncios", "AD_PRIVACY_UNAVAILABLE": "As preferências de privacidade são geridas automaticamente na tua região.",
 		"RESTORE_CHECK": "A verificar compras...", "RESTORE_SUCCESS": "Compras restauradas!",
 		"RESTORE_NONE": "Nenhuma compra ativa encontrada nesta conta.", "RESTORE_UNAVAILABLE": "Não foi possível ligar à Google Play Store. Verifique a sua ligação.",
 		"AD_FREE_TITLE": "JOGO SEM ANÚNCIOS", "AD_FREE_DESC": "Remove banners e intersticiais para sempre", "AD_FREE_ACTIVE": "SEM ANÚNCIOS",
@@ -559,7 +559,7 @@ var LANG = {
 		"REPLAY_ASK": "Sei sicuro di voler rigiocare la stessa partita?",
 		"RANDOM": "CASUALE",
 		"AD_COOLDOWN_WAIT": "Attendi: %02d:%02d",
-		"SHOP_WATCH_AD": "GUARDA VIDEO (+50 Monete)", "SHOP_EQUIPPED": "IN USO", "SHOP_EQUIP": "USA",
+		"SHOP_WATCH_AD": "GUARDA VIDEO (+100 Monete)", "SHOP_EQUIPPED": "IN USO", "SHOP_EQUIP": "USA",
 		"SKIN_CLASSIC": "Classico", "SKIN_GOLD": "Oro", "SKIN_NEON": "Neon", 
 		"SKIN_CHROME": "Cromo", "SKIN_LAVA": "Lava", "SKIN_ICE": "Ghiaccio", "SKIN_OBSIDIAN": "Ossidiana",
 		"FAV_YOURS": "La Tua Preferita", "FAV_MAKE": "Imposta Preferita",
@@ -582,7 +582,7 @@ var LANG = {
 		"NO_FAV_TEAM_WARN": "Nessuna Squadra Preferita",
 		"MAX_CHAR_WARN": "Massimo 20 caratteri!", "ADD_PLAYER": "+ AGGIUNGI GIOCATORE",
 		"PRO_ACTIVE": "ÉLITE ATTIVO", "PRO_OFF": "DISATTIVA ÉLITE", "PRO_OFF_TOAST": "CLUB ÉLITE DISATTIVATO", "RESTORE_PURCHASES": "Ripristina Acquisti",
-		"PRIVACY_POLICY": "Informativa sulla Privacy", "PRIVACY_TITLE": "INFORMATIVA SULLA PRIVACY",
+		"PRIVACY_POLICY": "Informativa sulla Privacy", "PRIVACY_TITLE": "INFORMATIVA SULLA PRIVACY", "AD_PRIVACY_OPTIONS": "Privacy e Annunci", "AD_PRIVACY_UNAVAILABLE": "Le preferenze sulla privacy sono gestite automaticamente per la tua area.",
 		"RESTORE_CHECK": "Verifica acquisti...", "RESTORE_SUCCESS": "Acquisti ripristinati!",
 		"RESTORE_NONE": "Nessun acquisto attivo trovato su questo account.", "RESTORE_UNAVAILABLE": "Impossibile connettersi a Google Play Store. Controlla la connessione.",
 		"AD_FREE_TITLE": "GIOCO SENZA PUBBLICITÀ", "AD_FREE_DESC": "Rimuovi banner e interstitial per sempre", "AD_FREE_ACTIVE": "SENZA PUBBLICITÀ",
@@ -857,7 +857,7 @@ func _ready():
 					admob_node.connect(sig, Callable(self, method))
 		
 		_request_rewarded_ad()
-		Global.preload_interstitial_ad()
+		Global.maybe_preload_interstitial_if_due()
 	_update_shop_notification()
 
 	# Lobi müziği: menüye her dönüşte (oyun başlatılıp geri dönüldü de dahil) güvenli şekilde çalsın.
@@ -1982,7 +1982,7 @@ func _maybe_show_daily_login_reward():
 	apply_3d_style_to_button(claim_btn, active_theme.accent.darkened(0.08), active_theme.accent.darkened(0.42), 14, 4, 18, 6)
 	claim_btn.set_meta("custom_sfx", true)
 	claim_btn.pressed.connect(func():
-		var res = Global.claim_daily_login_reward()
+		var res = Global.claim_daily_login_reward(1)
 		if bool(res.get("claimed", false)):
 			Global.play_reward_collect()
 			_update_shop_notification()
@@ -1991,6 +1991,61 @@ func _maybe_show_daily_login_reward():
 			daily_login_overlay.queue_free()
 			daily_login_overlay = null
 	)
+
+	if Global.is_rewarded_ads_enabled() and Global.daily_login_2x_enabled:
+		var claim_2x_txt = "2x AL  +%d (VİDEO)" % (reward_coins * 2)
+		if lang == "ENG":
+			claim_2x_txt = "CLAIM 2x  +%d (VIDEO)" % (reward_coins * 2)
+		elif lang == "ESP":
+			claim_2x_txt = "RECLAMAR 2x  +%d (VIDEO)" % (reward_coins * 2)
+		elif lang == "POR":
+			claim_2x_txt = "RECEBER 2x  +%d (VÍDEO)" % (reward_coins * 2)
+		elif lang == "ITA":
+			claim_2x_txt = "RISCATTA 2x  +%d (VIDEO)" % (reward_coins * 2)
+
+		var claim_2x_btn = Button.new()
+		claim_2x_btn.name = "DailyLoginDoubleRewardButton"
+		claim_2x_btn.text = " " + claim_2x_txt
+		if ResourceLoader.exists("res://video.svg"):
+			claim_2x_btn.icon = TEX_VIDEO
+			claim_2x_btn.expand_icon = true
+			claim_2x_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			claim_2x_btn.add_theme_constant_override("icon_max_width", 24)
+			claim_2x_btn.add_theme_constant_override("h_separation", 8)
+		claim_2x_btn.custom_minimum_size = Vector2(270, 56)
+		claim_2x_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		claim_2x_btn.add_theme_font_override("font", custom_font)
+		claim_2x_btn.add_theme_font_size_override("font_size", 25)
+		claim_2x_btn.add_theme_color_override("font_color", Color.WHITE)
+		_apply_text_outline(claim_2x_btn, 2, Color8(0, 0, 0, 225))
+		apply_3d_style_to_button(claim_2x_btn, Color8(224, 152, 18), Color8(140, 82, 5), 14, 4, 18, 6)
+		claim_2x_btn.set_meta("custom_sfx", true)
+		claim_2x_btn.pressed.connect(func():
+			Global.play_click()
+			claim_2x_btn.disabled = true
+			Global.show_rewarded_ad_for_reward(
+				func():
+					var res2 = Global.claim_daily_login_reward(2)
+					if bool(res2.get("claimed", false)):
+						Global.play_reward_collect()
+						_update_shop_notification()
+						_update_start_button_display()
+					if is_instance_valid(daily_login_overlay):
+						daily_login_overlay.queue_free()
+						daily_login_overlay = null
+					var curr_n = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
+					_show_prize_dialog(title_txt, "+%d %s (2x)" % [reward_coins * 2, curr_n], ""),
+				func():
+					if is_instance_valid(claim_2x_btn):
+						claim_2x_btn.disabled = false,
+				func():
+					if is_instance_valid(claim_2x_btn):
+						claim_2x_btn.disabled = false
+					_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin..."))
+			)
+		)
+		vbox.add_child(claim_2x_btn)
+
 	vbox.add_child(claim_btn)
 
 	panel.modulate.a = 0.0
@@ -3258,6 +3313,30 @@ func setup_settings_overlay():
 	)
 	acc_vbox.add_child(priv_btn)
 	ui_labels.append({"node": priv_btn, "key": "PRIVACY_POLICY", "type": "button"})
+
+	if Global.is_ads_enabled() and (Global.is_ump_privacy_options_available() or (OS.get_name() in ["Android", "iOS"])):
+		var ump_btn = Button.new()
+		ump_btn.name = "AdPrivacyOptionsButton"
+		ump_btn.text = LANG[Global.current_lang].get("AD_PRIVACY_OPTIONS", "Reklam ve Gizlilik Tercihleri")
+		ump_btn.add_theme_font_override("font", custom_font)
+		ump_btn.add_theme_font_size_override("font_size", 24)
+		ump_btn.add_theme_color_override("font_color", Color.WHITE)
+		ump_btn.custom_minimum_size = Vector2(400, 55)
+		ump_btn.add_theme_stylebox_override("normal", priv_s)
+		ump_btn.add_theme_stylebox_override("hover", priv_hover)
+		ump_btn.add_theme_stylebox_override("pressed", priv_pressed)
+		ump_btn.add_theme_stylebox_override("focus", priv_s)
+		ump_btn.pressed.connect(func():
+			Global.play_click()
+			var ok = Global.show_ump_privacy_options(func(shown: bool):
+				if not shown:
+					_show_toast(LANG[Global.current_lang].get("AD_PRIVACY_UNAVAILABLE", "Gizlilik tercihleri bu bölge için otomatik ayarlı."))
+			)
+			if not ok:
+				_show_toast(LANG[Global.current_lang].get("AD_PRIVACY_UNAVAILABLE", "Gizlilik tercihleri bu bölge için otomatik ayarlı."))
+		)
+		acc_vbox.add_child(ump_btn)
+		ui_labels.append({"node": ump_btn, "key": "AD_PRIVACY_OPTIONS", "type": "button"})
 	
 	var web_btn = Button.new()
 	web_btn.text = "ebstudyo.com ↗"
@@ -5546,7 +5625,7 @@ func _show_insufficient_tokens_dialog():
 	var ad_btn = Button.new()
 	var lang_dict_ins = LANG.get(Global.current_lang, LANG["ENG"])
 	if Global.is_rewarded_ads_enabled():
-		ad_btn.text = lang_dict_ins.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)").to_upper()
+		ad_btn.text = _get_shop_watch_ad_label().to_upper()
 		if ResourceLoader.exists("res://video.svg"):
 			ad_btn.icon = TEX_VIDEO
 			ad_btn.expand_icon = true
@@ -7308,7 +7387,7 @@ func _build_shop_tab() -> Control:
 	var ad_btn = Button.new()
 	var shop_lang_dict = LANG.get(Global.current_lang, LANG["ENG"])
 	var rewarded_active = Global.is_rewarded_ads_enabled()
-	ad_btn.text = shop_lang_dict.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)") if rewarded_active else shop_lang_dict.get("SHOP_FREE_GIFT", "HEDİYE AL (+50 Jeton)")
+	ad_btn.text = _get_shop_watch_ad_label() if rewarded_active else shop_lang_dict.get("SHOP_FREE_GIFT", "HEDİYE AL (+50 Jeton)")
 	ad_btn.icon = TEX_VIDEO if rewarded_active else TEX_JETON
 	ad_btn.expand_icon = true
 	ad_btn.add_theme_constant_override("icon_max_width", int(clamp(round(26.0 * ui_s), 22, 34)))
@@ -7347,7 +7426,7 @@ func _build_shop_tab() -> Control:
 				ad_btn.modulate = Color(0.88, 0.88, 0.88, 0.92)
 			else:
 				ad_btn.icon = video_tex
-				ad_btn.text = cur_lang_dict.get("SHOP_WATCH_AD", "VİDEO İZLE (+50 Jeton)")
+				ad_btn.text = _get_shop_watch_ad_label()
 				ad_btn.modulate = Color.WHITE
 		else:
 			if not Global.is_free_gift_ready():
@@ -9794,12 +9873,23 @@ func _set_house_ad_visible(is_vis: bool = true):
 	if is_instance_valid(house_ad_bar):
 		house_ad_bar.visible = is_vis and (not Global.has_no_ads())
 
+func _get_shop_watch_ad_label() -> String:
+	var amt = Global.rewarded_coin_amount
+	match Global.current_lang:
+		"ENG": return "WATCH VIDEO (+%d Coins)" % amt
+		"ESP": return "VER VIDEO (+%d Monedas)" % amt
+		"POR": return "VER VÍDEO (+%d Moedas)" % amt
+		"ITA": return "GUARDA VIDEO (+%d Monete)" % amt
+		_: return "VİDEO İZLE (+%d Jeton)" % amt
+
 func _request_rewarded_ad():
 	if not Global.is_rewarded_ads_enabled():
 		return
 	if is_rewarded_loading: return
 	var admob_node = Global.get_admob()
 	if admob_node and admob_node.has_method("load_rewarded_ad"):
+		if admob_node.get("is_initialization_completed") != true:
+			return
 		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
 			return
 		is_rewarded_loading = true
@@ -10043,6 +10133,7 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	active_reward_purpose = "none"
 
 	if purpose == "wheel":
+		Global.mark_rewarded_ad_completed(false)
 		if wheel_on_reward_callback.is_valid():
 			var cb = wheel_on_reward_callback
 			wheel_on_reward_callback = Callable()
@@ -10059,8 +10150,9 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	if purpose != "general":
 		return
 	
-	Global.ad_credits += 50
-	Global.last_rewarded_ad_time = Time.get_unix_time_from_system()
+	var earned_amt = Global.rewarded_coin_amount
+	Global.ad_credits += earned_amt
+	Global.mark_rewarded_ad_completed(true)
 	Global.save_progression()
 	_refresh_shop_tab()
 	_update_start_button_display()
@@ -10081,7 +10173,7 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 		bal_prefix = "Saldo Attuale: "
 		
 	var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
-	_show_prize_dialog(title_txt, "+50 " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
+	_show_prize_dialog(title_txt, "+" + str(earned_amt) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
 	_request_rewarded_ad()
 
 func _setup_admob():
@@ -10098,7 +10190,7 @@ func _setup_admob():
 
 	_connect_admob_signals(admob_node)
 	_request_rewarded_ad()
-	Global.preload_interstitial_ad()
+	Global.maybe_preload_interstitial_if_due()
 	
 	if Global.is_banner_ads_enabled():
 		_ensure_menu_top_banner()
@@ -10110,7 +10202,7 @@ func _on_admob_initialized(_status = null):
 	if admob_node:
 		_connect_admob_signals(admob_node)
 		_request_rewarded_ad()
-		Global.preload_interstitial_ad()
+		Global.maybe_preload_interstitial_if_due()
 		if Global.is_banner_ads_enabled():
 			_ensure_menu_top_banner()
 	_update_shop_notification()

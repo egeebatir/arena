@@ -283,10 +283,10 @@ def test_v114_ui_and_ad_rules():
         return False
     print("PASS: Shop cooldown uses custom SVG hourglass icon!")
 
-    if "lifetime_matches_played <= 5" in g_content and "interstitial_return_counter % 2" in g_content:
-        print("PASS: Interstitial ad skips first 5 matches and runs every 2 matches afterwards!")
+    if "lifetime_matches_played <= interstitial_grace_matches" in g_content and "interstitial_return_counter < cadence" in g_content and "interstitial_min_interval_sec" in g_content and "interstitial_rewarded_shield_sec" in g_content:
+        print("PASS: Interstitial ad enforces hybrid grace period, match cadence, time cooldown, and rewarded video shield!")
     else:
-        print("FAIL: Interstitial frequency/grace guard missing in Global.gd")
+        print("FAIL: Hybrid interstitial frequency/grace/shield guards missing in Global.gd")
         return False
 
     if "house_ad_timer.wait_time = 12.0" in m_content and "_create_top_badge_shell" in m_content:
@@ -555,8 +555,8 @@ def test_remote_ad_recovery_and_button_restoration():
     # 1. Global.gd remote ad config constants, getters, cache, UTC parsing, resume refresh
     req_global = [
         'const AD_CONFIG_URL: String = "https://www.ebstudyo.com/api/ad_config.json"',
-        "const DEFAULT_ADS_ENABLED: bool = false",
-        "const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = true",
+        "const DEFAULT_ADS_ENABLED: bool = true",
+        "const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = false",
         "signal ad_config_updated(ads_active: bool, promo_active: bool)",
         "func _parse_iso_utc_to_unix(iso_str: String) -> int:",
         "func is_ads_enabled() -> bool:",
@@ -569,6 +569,11 @@ def test_remote_ad_recovery_and_button_restoration():
         "func fetch_remote_ad_config(force: bool = false):",
         '"Cache-Control: no-cache"',
         "NOTIFICATION_APPLICATION_RESUMED",
+        "func is_interstitial_due_soon() -> bool:",
+        "func maybe_preload_interstitial_if_due() -> void:",
+        "func show_rewarded_ad_for_reward(",
+        "func show_ump_privacy_options(",
+        "if not ad_did_open:",
     ]
     for tok in req_global:
         if tok not in g_content:
@@ -632,25 +637,36 @@ def test_remote_ad_recovery_and_button_restoration():
     if "globe_icon.svg" in m_content:
         print("FAIL: main_menu.gd still references missing res://globe_icon.svg!")
         return False
-    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL"]:
+    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL", "AD_PRIVACY_OPTIONS", "AD_PRIVACY_UNAVAILABLE"]:
         if m_content.count(f'"{lang_key}":') < 5:
             print(f"FAIL: main_menu.gd missing 5-language LANG key: {lang_key}")
             return False
-    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 5-lang keys & globe icon fix verified!")
+    if "DailyLoginDoubleRewardButton" not in m_content or "AdPrivacyOptionsButton" not in m_content:
+        print("FAIL: main_menu.gd missing DailyLoginDoubleRewardButton or AdPrivacyOptionsButton!")
+        return False
+    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 2x daily login, UMP privacy UI & 5-lang keys verified!")
 
-    # 7. pitch.gd live banner config reaction & direct admob_instance cleanup
+    # 7. pitch.gd live banner config reaction, 2x post-match rewarded, pitch rescue & direct admob_instance cleanup
     req_pitch = [
         "Global.ad_config_updated.connect(_on_ad_config_updated)",
         "Global.ad_config_updated.disconnect(_on_ad_config_updated)",
         "func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):",
         "if not Global.is_banner_ads_enabled(): return",
         "Global.admob_instance",
+        "PostMatchDoubleCoinsButton",
+        "func _show_pitch_out_of_matches_rescue(",
+        "Global.MATCH_BANNER_AD_UNIT_ID",
     ]
     for tok in req_pitch:
         if tok not in p_content:
             print(f"FAIL: pitch.gd missing ad-recovery symbol: {tok}")
             return False
-    print("PASS: pitch.gd live banner ad-config listener & direct teardown verified!")
+    with open(r"c:\Users\egebatir\Documents\futbol\admob.tscn", "r", encoding="utf-8") as f:
+        admob_tscn = f.read()
+    if "max_ad_content_rating = 1" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
+        print("FAIL: admob.tscn missing max_ad_content_rating=1 (PG) or remove_interstitial_ads_after_displayed=true!")
+        return False
+    print("PASS: pitch.gd 2x post-match rewarded, rescue modal, dedicated match banner & admob.tscn PG/cleanup verified!")
     return True
 
 def test_v122_polish_rating_and_sfx():

@@ -777,10 +777,12 @@ func _get_match_banner_ad_unit(admob_node: Node) -> String:
 					return admob_node.android_debug_banner_id
 				return "ca-app-pub-3940256099942544/2014213617"
 		else:
+			if Global.MATCH_BANNER_AD_UNIT_ID != "":
+				return Global.MATCH_BANNER_AD_UNIT_ID
 			if admob_node.android_real_banner_id != "":
 				return admob_node.android_real_banner_id
 			return "ca-app-pub-7323450546679743/4717442614"
-	return "ca-app-pub-7323450546679743/4717442614"
+	return Global.MATCH_BANNER_AD_UNIT_ID if Global.MATCH_BANNER_AD_UNIT_ID != "" else "ca-app-pub-7323450546679743/4717442614"
 
 func _request_match_bottom_banner():
 	if not Global.is_banner_ads_enabled(): return
@@ -851,7 +853,9 @@ func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
 	else:
 		_clean_match_banner()
 	if Global.is_interstitial_ads_enabled():
-		Global.preload_interstitial_ad()
+		Global.maybe_preload_interstitial_if_due()
+	if Global.is_rewarded_ads_enabled():
+		Global.preload_rewarded_ad()
 
 func _on_banner_ad_loaded(ad_info, _response_info = null):
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
@@ -1594,23 +1598,232 @@ func _generate_added_time_2() -> int:
 
 
 func _on_restart_pressed():
-	# Zero-friction 1-tap instant rematch (no blocking confirmation modal)
 	Global.check_daily_reset()
-	if not Global.has_match_right() or not Global.consume_match_right():
+	if not Global.has_match_right():
+		if Global.is_rewarded_ads_enabled():
+			_show_pitch_out_of_matches_rescue(func():
+				if Global.consume_match_right():
+					_reset_match_for_replay()
+			)
+		else:
+			Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
-	_reset_match_for_replay()
+	if is_instance_valid(restart_btn):
+		restart_btn.disabled = true
+	if is_instance_valid(next_derby_btn):
+		next_derby_btn.disabled = true
+	Global.show_interstitial_ad(func():
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		if is_instance_valid(restart_btn):
+			restart_btn.disabled = false
+		if is_instance_valid(next_derby_btn):
+			next_derby_btn.disabled = false
+		_reset_match_for_replay()
+	)
 
 func _on_next_derby_pressed():
 	Global.check_daily_reset()
-	if not Global.has_match_right() or not Global.consume_match_right():
+	if not Global.has_match_right():
+		if Global.is_rewarded_ads_enabled():
+			_show_pitch_out_of_matches_rescue(func():
+				if Global.consume_match_right():
+					var derby_r = Global.pick_next_hot_derby()
+					Global.home_team_name = str(derby_r.get("home", Global.home_team_name))
+					Global.away_team_name = str(derby_r.get("away", Global.away_team_name))
+					Global.save_progression()
+					Global.change_scene_with_loading("res://pitch.tscn")
+			)
+		else:
+			Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
+	if is_instance_valid(restart_btn):
+		restart_btn.disabled = true
+	if is_instance_valid(next_derby_btn):
+		next_derby_btn.disabled = true
 	var derby = Global.pick_next_hot_derby()
 	Global.home_team_name = str(derby.get("home", Global.home_team_name))
 	Global.away_team_name = str(derby.get("away", Global.away_team_name))
 	Global.save_progression()
-	Global.change_scene_with_loading("res://pitch.tscn")
+	_clean_match_banner()
+	Global.show_interstitial_ad(func():
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		Global.change_scene_with_loading("res://pitch.tscn")
+	)
+
+func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
+	var layer = post_match_ui_layer if is_instance_valid(post_match_ui_layer) else main_ui_layer
+	if not is_instance_valid(layer):
+		Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	var existing = layer.get_node_or_null("PitchRescueOverlay")
+	if is_instance_valid(existing):
+		existing.queue_free()
+
+	var custom_font = preload("res://Teko-Bold.ttf")
+	var lang = Global.current_lang
+	var coins_amt = Global.rewarded_coin_amount
+	var extra_matches = max(1, int(coins_amt / Global.MATCH_TOKEN_COST))
+	var title_txt = "ÜCRETSİZ MAÇ HAKKI BİTTİ"
+	var desc_txt = "Kısa bir video izleyerek +%d Jeton (+%d Maç) kazan ve hemen sahaya dön!" % [coins_amt, extra_matches]
+	var watch_txt = "VİDEO İZLE (+%d JETON)" % coins_amt
+	var menu_txt = "ANA MENÜ"
+	var wait_txt = "Reklam hazırlanıyor, tekrar dene..."
+	if lang == "ENG":
+		title_txt = "OUT OF FREE MATCHES"
+		desc_txt = "Watch a short video to earn +%d Coins (+%d Matches) and keep playing!" % [coins_amt, extra_matches]
+		watch_txt = "WATCH VIDEO (+%d COINS)" % coins_amt
+		menu_txt = "MAIN MENU"
+		wait_txt = "Ad is loading, try again..."
+	elif lang == "ESP":
+		title_txt = "SIN PARTIDOS GRATIS"
+		desc_txt = "¡Mira un video corto para ganar +%d Monedas (+%d Partidos) y sigue jugando!" % [coins_amt, extra_matches]
+		watch_txt = "VER VIDEO (+%d MONEDAS)" % coins_amt
+		menu_txt = "MENÚ PRINCIPAL"
+		wait_txt = "Cargando anuncio, reintenta..."
+	elif lang == "POR":
+		title_txt = "SEM PARTIDAS GRÁTIS"
+		desc_txt = "Assiste a um vídeo curto para ganhar +%d Moedas (+%d Partidas) e continua a jogar!" % [coins_amt, extra_matches]
+		watch_txt = "VER VÍDEO (+%d MOEDAS)" % coins_amt
+		menu_txt = "MENU PRINCIPAL"
+		wait_txt = "A carregar anúncio, tenta novamente..."
+	elif lang == "ITA":
+		title_txt = "PARTITE GRATIS ESAURITE"
+		desc_txt = "Guarda un breve video per ottenere +%d Monete (+%d Partite) e continua a giocare!" % [coins_amt, extra_matches]
+		watch_txt = "GUARDA VIDEO (+%d MONETE)" % coins_amt
+		menu_txt = "MENU PRINCIPALE"
+		wait_txt = "Caricamento annuncio, riprova..."
+
+	var overlay = ColorRect.new()
+	overlay.name = "PitchRescueOverlay"
+	overlay.color = Color(0, 0, 0, 0.80)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 140
+	layer.add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	var p_sb = StyleBoxFlat.new()
+	p_sb.bg_color = active_theme.bg_bottom.darkened(0.24)
+	p_sb.bg_color.a = 0.98
+	p_sb.corner_radius_top_left = 22; p_sb.corner_radius_top_right = 22
+	p_sb.corner_radius_bottom_left = 22; p_sb.corner_radius_bottom_right = 22
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 5
+	p_sb.border_color = active_theme.accent
+	p_sb.content_margin_left = 24; p_sb.content_margin_right = 24
+	p_sb.content_margin_top = 22; p_sb.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", p_sb)
+	panel.custom_minimum_size = Vector2(minf(get_viewport_rect().size.x * 0.88, 440.0), 0)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 32)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 220, 80))
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(t_lbl)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_txt
+	d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_lbl.add_theme_font_override("font", custom_font)
+	d_lbl.add_theme_font_size_override("font_size", 22)
+	d_lbl.add_theme_color_override("font_color", Color.WHITE)
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(d_lbl)
+
+	var watch_btn = Button.new()
+	watch_btn.text = " " + watch_txt
+	if ResourceLoader.exists("res://video.svg"):
+		watch_btn.icon = load("res://video.svg")
+		watch_btn.expand_icon = true
+		watch_btn.add_theme_constant_override("icon_max_width", 24)
+		watch_btn.add_theme_constant_override("h_separation", 8)
+	watch_btn.custom_minimum_size = Vector2(0, 56)
+	watch_btn.add_theme_font_override("font", custom_font)
+	watch_btn.add_theme_font_size_override("font_size", 25)
+	watch_btn.add_theme_color_override("font_color", Color.WHITE)
+	var w_sb = StyleBoxFlat.new()
+	w_sb.bg_color = Color8(34, 175, 85)
+	w_sb.corner_radius_top_left = 14; w_sb.corner_radius_top_right = 14
+	w_sb.corner_radius_bottom_left = 14; w_sb.corner_radius_bottom_right = 14
+	w_sb.border_width_bottom = 4; w_sb.border_color = Color8(18, 110, 50)
+	w_sb.content_margin_left = 16; w_sb.content_margin_right = 16
+	w_sb.content_margin_top = 10; w_sb.content_margin_bottom = 10
+	watch_btn.add_theme_stylebox_override("normal", w_sb)
+	var w_hv = w_sb.duplicate(); w_hv.bg_color = Color8(44, 195, 98)
+	var w_pr = w_sb.duplicate(); w_pr.border_width_bottom = 1; w_pr.content_margin_top = 13
+	watch_btn.add_theme_stylebox_override("hover", w_hv)
+	watch_btn.add_theme_stylebox_override("pressed", w_pr)
+	watch_btn.add_theme_stylebox_override("focus", w_sb)
+	watch_btn.pressed.connect(func():
+		Global.play_click()
+		watch_btn.disabled = true
+		Global.show_rewarded_ad_for_reward(
+			func():
+				Global.ad_credits += coins_amt
+				Global.save_progression()
+				Global.play_reward_collect()
+				if is_instance_valid(overlay):
+					overlay.queue_free()
+				if on_unlocked.is_valid():
+					on_unlocked.call(),
+			func():
+				if is_instance_valid(watch_btn):
+					watch_btn.disabled = false,
+			func():
+				if is_instance_valid(watch_btn):
+					watch_btn.text = wait_txt
+					get_tree().create_timer(1.8).timeout.connect(func():
+						if is_instance_valid(watch_btn):
+							watch_btn.text = " " + watch_txt
+							watch_btn.disabled = false
+					)
+		)
+	)
+	vbox.add_child(watch_btn)
+
+	var menu_btn = Button.new()
+	menu_btn.text = menu_txt
+	menu_btn.custom_minimum_size = Vector2(0, 48)
+	menu_btn.add_theme_font_override("font", custom_font)
+	menu_btn.add_theme_font_size_override("font_size", 22)
+	menu_btn.add_theme_color_override("font_color", Color(0.88, 0.92, 0.96))
+	var m_sb = StyleBoxFlat.new()
+	m_sb.bg_color = active_theme.bg_top.darkened(0.25)
+	m_sb.corner_radius_top_left = 12; m_sb.corner_radius_top_right = 12
+	m_sb.corner_radius_bottom_left = 12; m_sb.corner_radius_bottom_right = 12
+	m_sb.border_width_bottom = 3; m_sb.border_color = active_theme.accent.darkened(0.35)
+	menu_btn.add_theme_stylebox_override("normal", m_sb)
+	menu_btn.add_theme_stylebox_override("hover", m_sb)
+	menu_btn.add_theme_stylebox_override("pressed", m_sb)
+	menu_btn.add_theme_stylebox_override("focus", m_sb)
+	menu_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		_clean_match_banner()
+		Global.change_scene_with_loading("res://main_menu.tscn")
+	)
+	vbox.add_child(menu_btn)
 
 func _reset_match_for_replay():
 	# Reset states
@@ -1965,6 +2178,9 @@ func _physics_process(delta):
 					Global.maybe_auto_sync_leaderboard(true)
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
 				post_match_reward_shown = false
+				if not Global.is_automation_mode:
+					Global.maybe_preload_interstitial_if_due()
+					Global.preload_rewarded_ad()
 					
 		if not Global.is_automation_mode and not post_match_reward_shown and not pending_match_reward.is_empty() and end_match_timer > int(0.85 * FPS_TARGET):
 			post_match_reward_shown = true
@@ -2573,11 +2789,12 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	var vp_size = get_viewport_rect().size
 	var card_w = minf(336.0, vp_size.x - 44.0)
 	panel.custom_minimum_size = Vector2(card_w, 0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var show_2x_btn = Global.is_rewarded_ads_enabled() and Global.post_match_2x_enabled and total_c > 0 and not Global.is_automation_mode
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP if show_2x_btn else Control.MOUSE_FILTER_IGNORE
 
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 6)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.mouse_filter = Control.MOUSE_FILTER_PASS if show_2x_btn else Control.MOUSE_FILTER_IGNORE
 	panel.add_child(vbox)
 
 	# Header
@@ -2672,6 +2889,96 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 	total_hb.add_child(tot_val_lbl)
 	vbox.add_child(total_hb)
 
+	var double_btn: Button = null
+	if show_2x_btn:
+		var lbl_2x = "2x JETON (+%d)" % total_c
+		var lbl_2x_done = "✓ 2x ALINDI! (+%d)" % (total_c * 2)
+		var lbl_2x_wait = "Reklam hazırlanıyor..."
+		if lang == "ENG":
+			lbl_2x = "2x COINS (+%d)" % total_c
+			lbl_2x_done = "✓ 2x CLAIMED! (+%d)" % (total_c * 2)
+			lbl_2x_wait = "Ad loading..."
+		elif lang == "ESP":
+			lbl_2x = "2x MONEDAS (+%d)" % total_c
+			lbl_2x_done = "✓ ¡2x OBTENIDO! (+%d)" % (total_c * 2)
+			lbl_2x_wait = "Cargando anuncio..."
+		elif lang == "POR":
+			lbl_2x = "2x MOEDAS (+%d)" % total_c
+			lbl_2x_done = "✓ 2x RECEBIDO! (+%d)" % (total_c * 2)
+			lbl_2x_wait = "A carregar anúncio..."
+		elif lang == "ITA":
+			lbl_2x = "2x MONETE (+%d)" % total_c
+			lbl_2x_done = "✓ 2x RISCATTATO! (+%d)" % (total_c * 2)
+			lbl_2x_wait = "Caricamento..."
+
+		double_btn = Button.new()
+		double_btn.name = "PostMatchDoubleCoinsButton"
+		double_btn.text = " " + lbl_2x
+		if ResourceLoader.exists("res://video.svg"):
+			double_btn.icon = load("res://video.svg")
+			double_btn.expand_icon = true
+			double_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			double_btn.add_theme_constant_override("icon_max_width", 22)
+			double_btn.add_theme_constant_override("h_separation", 8)
+		double_btn.custom_minimum_size = Vector2(0, 50)
+		double_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		double_btn.add_theme_font_override("font", custom_font)
+		double_btn.add_theme_font_size_override("font_size", 23)
+		double_btn.add_theme_color_override("font_color", Color.WHITE)
+		double_btn.add_theme_color_override("font_outline_color", Color8(0, 0, 0, 235))
+		double_btn.add_theme_constant_override("outline_size", 3)
+		var d_sb = StyleBoxFlat.new()
+		d_sb.bg_color = Color8(224, 152, 18)
+		d_sb.corner_radius_top_left = 12; d_sb.corner_radius_top_right = 12
+		d_sb.corner_radius_bottom_left = 12; d_sb.corner_radius_bottom_right = 12
+		d_sb.border_width_left = 1; d_sb.border_width_right = 1
+		d_sb.border_width_top = 1; d_sb.border_width_bottom = 4
+		d_sb.border_color = Color8(140, 82, 5)
+		d_sb.content_margin_left = 12; d_sb.content_margin_right = 12
+		d_sb.content_margin_top = 8; d_sb.content_margin_bottom = 8
+		var d_hv = d_sb.duplicate(); d_hv.bg_color = Color8(242, 170, 32)
+		var d_pr = d_sb.duplicate(); d_pr.border_width_bottom = 1; d_pr.content_margin_top = 11
+		var d_dis = d_sb.duplicate(); d_dis.bg_color = Color8(36, 138, 72); d_dis.border_color = Color8(22, 92, 46)
+		double_btn.add_theme_stylebox_override("normal", d_sb)
+		double_btn.add_theme_stylebox_override("hover", d_hv)
+		double_btn.add_theme_stylebox_override("pressed", d_pr)
+		double_btn.add_theme_stylebox_override("focus", d_sb)
+		double_btn.add_theme_stylebox_override("disabled", d_dis)
+		double_btn.modulate.a = 0.0
+		var claimed_ref = [false]
+		double_btn.pressed.connect(func():
+			if claimed_ref[0]:
+				return
+			Global.play_click()
+			double_btn.disabled = true
+			Global.show_rewarded_ad_for_reward(
+				func():
+					claimed_ref[0] = true
+					Global.ad_credits += total_c
+					Global.save_progression()
+					Global.play_reward_collect()
+					if is_instance_valid(tot_val_lbl):
+						tot_val_lbl.text = "+" + str(total_c * 2) + " " + curr_name
+						tot_val_lbl.add_theme_color_override("font_color", Color8(255, 225, 65))
+					if is_instance_valid(double_btn):
+						double_btn.icon = null
+						double_btn.text = lbl_2x_done
+						double_btn.disabled = true,
+				func():
+					if not claimed_ref[0] and is_instance_valid(double_btn):
+						double_btn.disabled = false,
+				func():
+					if not claimed_ref[0] and is_instance_valid(double_btn):
+						double_btn.text = lbl_2x_wait
+						get_tree().create_timer(1.8).timeout.connect(func():
+							if not claimed_ref[0] and is_instance_valid(double_btn):
+								double_btn.text = " " + lbl_2x
+								double_btn.disabled = false
+						)
+			)
+		)
+		vbox.add_child(double_btn)
+
 	var reward_parent = post_match_ui_layer if is_instance_valid(post_match_ui_layer) else main_ui_layer
 	panel.z_index = 100
 	reward_parent.add_child(panel)
@@ -2679,9 +2986,10 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 
 	# Position neatly centered strictly above restart_btn & share_btn with zero overlap
 	panel.reset_size()
-	var actual_h = maxf(panel.get_combined_minimum_size().y, 118.0 + float(rows_data.size()) * 36.0)
-	var max_allowed_y = restart_btn.position.y - actual_h - 24.0
-	var target_y = clampf(max_allowed_y, 210.0, max_allowed_y)
+	var extra_2x_h = 58.0 if show_2x_btn else 0.0
+	var actual_h = maxf(panel.get_combined_minimum_size().y, 118.0 + float(rows_data.size()) * 36.0 + extra_2x_h)
+	var max_allowed_y = restart_btn.position.y - actual_h - 18.0
+	var target_y = clampf(max_allowed_y, 195.0, max_allowed_y)
 	panel.position = Vector2((vp_size.x - card_w) * 0.5, target_y + 18.0)
 	panel.modulate.a = 0.0
 
@@ -2718,6 +3026,9 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 		if is_instance_valid(tot_val_lbl):
 			tot_val_lbl.text = "+" + str(total_c) + " " + curr_name
 			Global.play_reward_collect()
+		if is_instance_valid(double_btn):
+			var dtw = create_tween()
+			dtw.tween_property(double_btn, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	)
 
 func _refresh_share_badge():

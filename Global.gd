@@ -97,10 +97,11 @@ var match_history: Array = [] # [{home, away, home_score, away_score}]
 var is_automation_mode = false
 
 # --- FEATURE FLAGS (DYNAMIC REMOTE AD-RECOVERY & LAUNCH PROMO) ---
-const DEFAULT_ADS_ENABLED: bool = false
-const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = true
+const DEFAULT_ADS_ENABLED: bool = true
+const DEFAULT_UNLIMITED_MATCHES_PROMO: bool = false
 const AD_CONFIG_RESUMED_REFRESH_SEC: float = 900.0
 const AD_CONFIG_MIN_VALID_UNIX: int = 1700000000
+const MATCH_BANNER_AD_UNIT_ID: String = "ca-app-pub-7323450546679743/9404452927"
 
 var ads_enabled: bool = DEFAULT_ADS_ENABLED
 var unlimited_matches_promo: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
@@ -115,10 +116,29 @@ var _ad_config_last_fetch_unix: float = 0.0
 var _ad_config_last_ads_state: bool = DEFAULT_ADS_ENABLED
 var _ad_config_last_promo_state: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
 
+# --- HYBRID INTERSTITIAL PACING & REWARDED OPTIMIZATION (REMOTE-TUNABLE) ---
+const DEFAULT_INTERSTITIAL_GRACE_MATCHES: int = 3
+const DEFAULT_INTERSTITIAL_EVERY_N_MATCHES: int = 3
+const DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC: float = 120.0
+const DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC: float = 90.0
+const DEFAULT_REWARDED_COIN_AMOUNT: int = 100
+
+var interstitial_grace_matches: int = DEFAULT_INTERSTITIAL_GRACE_MATCHES
+var interstitial_every_n_matches: int = DEFAULT_INTERSTITIAL_EVERY_N_MATCHES
+var interstitial_min_interval_sec: float = DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC
+var interstitial_rewarded_shield_sec: float = DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC
+var rewarded_coin_amount: int = DEFAULT_REWARDED_COIN_AMOUNT
+var post_match_2x_enabled: bool = true
+var daily_login_2x_enabled: bool = true
+var ad_max_content_rating: String = "PG"
+var last_interstitial_shown_time: float = 0.0
+var last_rewarded_completed_time: float = 0.0
+var session_interstitials_shown: int = 0
+
 # --- PROGRESSION & ADS ---
 var ad_credits: int = 0
 var last_rewarded_ad_time: float = 0.0
-const REWARDED_AD_COOLDOWN_SEC: float = 60.0 # 1 minute (60s): optimal AdMob fill-rate/eCPM buffer & player-friendly UX
+const REWARDED_AD_COOLDOWN_SEC: float = 30.0
 var rewarded_ad_cooldown_sec: float = REWARDED_AD_COOLDOWN_SEC
 var last_free_gift_time: float = 0.0
 const FREE_GIFT_COOLDOWN_SEC: float = 300.0 # 5 minutes cooldown for ad-free +50 coin gift (no daily cap)
@@ -177,6 +197,12 @@ func get_rewarded_ad_cooldown_left() -> float:
 
 func is_rewarded_ad_ready() -> bool:
 	return get_rewarded_ad_cooldown_left() <= 0.0
+
+func mark_rewarded_ad_completed(apply_shop_cooldown: bool = false) -> void:
+	var now = Time.get_unix_time_from_system()
+	last_rewarded_completed_time = now
+	if apply_shop_cooldown:
+		last_rewarded_ad_time = now
 
 func get_free_gift_cooldown_left() -> float:
 	var now = Time.get_unix_time_from_system()
@@ -414,16 +440,17 @@ func get_next_login_streak_day() -> int:
 		return (login_streak % DAILY_LOGIN_REWARDS.size()) + 1
 	return 1
 
-func claim_daily_login_reward() -> Dictionary:
+func claim_daily_login_reward(multiplier: int = 1) -> Dictionary:
 	if not can_claim_daily_login_reward():
 		return {"claimed": false, "day": clampi(login_streak, 1, DAILY_LOGIN_REWARDS.size()), "coins": 0}
 	var next_day = get_next_login_streak_day()
-	var reward_coins = int(DAILY_LOGIN_REWARDS[next_day - 1])
+	var safe_mult = clampi(multiplier, 1, 2)
+	var reward_coins = int(DAILY_LOGIN_REWARDS[next_day - 1]) * safe_mult
 	login_streak = next_day
 	last_login_reward_date = Time.get_date_string_from_system()
 	ad_credits += reward_coins
 	save_progression()
-	return {"claimed": true, "day": next_day, "coins": reward_coins}
+	return {"claimed": true, "day": next_day, "coins": reward_coins, "multiplier": safe_mult}
 
 func pick_next_hot_derby() -> Dictionary:
 	var valid_pairs: Array = []
@@ -1508,6 +1535,29 @@ var _admob_ump_started: bool = false
 var _admob_init_started: bool = false
 var _interstitial_retry_count: int = 0
 const MAX_INTERSTITIAL_LOAD_RETRIES: int = 3
+var _global_rewarded_loading: bool = false
+var _global_rewarded_retry_count: int = 0
+var _global_rewarded_session_token: int = 0
+var _global_rewarded_earned_token: int = -1
+var _global_rewarded_on_earned: Callable = Callable()
+var _global_rewarded_on_closed: Callable = Callable()
+var _ump_manual_privacy_cb: Callable = Callable()
+
+func _apply_admob_content_rating(admob_node: Node) -> void:
+	if not is_instance_valid(admob_node):
+		return
+	var rating_str = ad_max_content_rating.strip_edges().to_upper()
+	var rating_val = AdmobConfig.ContentRating.PG
+	if rating_str == "G":
+		rating_val = AdmobConfig.ContentRating.G
+	elif rating_str == "T":
+		rating_val = AdmobConfig.ContentRating.T
+	elif rating_str == "PG":
+		rating_val = AdmobConfig.ContentRating.PG
+	if admob_node.has_method("set_max_ad_content_rating"):
+		admob_node.set_max_ad_content_rating(rating_val)
+	if admob_node.get("is_initialization_completed") == true and admob_node.has_method("set_request_configuration"):
+		admob_node.set_request_configuration()
 
 func get_admob() -> Node:
 	if not is_ads_enabled():
@@ -1533,6 +1583,7 @@ func init_admob() -> Node:
 		if OS.is_debug_build():
 			admob_instance.is_real = false
 			print("[Global] DEBUG BUILD detected: AdMob is_real zorla FALSE yapildi (Gecersiz Trafik ve Ban Korumasi Aktif).")
+		_apply_admob_content_rating(admob_instance)
 		add_child(admob_instance)
 		admob_instance.initialization_completed.connect(_on_admob_initialized)
 		_start_ump_consent_then_initialize(admob_instance)
@@ -1560,7 +1611,6 @@ func _start_ump_consent_then_initialize(admob_node: Node) -> void:
 		admob_node.connect("consent_form_failed_to_load", Callable(self, "_on_ump_consent_form_failed_to_load"))
 	print("[Global] Starting Google UMP consent check (GDPR/EEA/UK compliance)...")
 	admob_node.update_consent_info()
-	# Safety fallback: never stall initialization if UMP network check times out offline
 	get_tree().create_timer(6.0, true, false, true).timeout.connect(func():
 		if not _admob_init_started and is_instance_valid(admob_node):
 			print("[Global] UMP consent timeout fallback -> initializing AdMob.")
@@ -1594,6 +1644,10 @@ func _on_ump_consent_form_loaded() -> void:
 		_finalize_admob_initialize(admob_node)
 
 func _on_ump_consent_form_dismissed(_error_data = null) -> void:
+	if _ump_manual_privacy_cb.is_valid():
+		var cb = _ump_manual_privacy_cb
+		_ump_manual_privacy_cb = Callable()
+		cb.call(true)
 	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
 	if admob_node:
 		_finalize_admob_initialize(admob_node)
@@ -1601,9 +1655,31 @@ func _on_ump_consent_form_dismissed(_error_data = null) -> void:
 func _on_ump_consent_form_failed_to_load(error_data = null) -> void:
 	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
 	print("[Global] UMP consent form failed to load: ", err_msg)
+	if _ump_manual_privacy_cb.is_valid():
+		var cb = _ump_manual_privacy_cb
+		_ump_manual_privacy_cb = Callable()
+		cb.call(false)
 	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
 	if admob_node:
 		_finalize_admob_initialize(admob_node)
+
+func is_ump_privacy_options_available() -> bool:
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if not admob_node:
+		return false
+	if admob_node.has_method("is_consent_form_available"):
+		return admob_node.is_consent_form_available()
+	return false
+
+func show_ump_privacy_options(on_done: Callable = Callable()) -> bool:
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if not admob_node or not admob_node.has_method("load_consent_form"):
+		if on_done.is_valid():
+			on_done.call(false)
+		return false
+	_ump_manual_privacy_cb = on_done
+	admob_node.load_consent_form()
+	return true
 
 func _finalize_admob_initialize(admob_node: Node) -> void:
 	if _admob_init_started or not is_instance_valid(admob_node):
@@ -1611,12 +1687,14 @@ func _finalize_admob_initialize(admob_node: Node) -> void:
 	if not is_ads_enabled():
 		return
 	_admob_init_started = true
+	_apply_admob_content_rating(admob_node)
 	admob_node.initialize()
 
 func _on_admob_initialized(_status):
 	print("[Global] AdMob initialized globally! Status: ", _status)
 	var admob_node = get_admob()
 	if admob_node:
+		_apply_admob_content_rating(admob_node)
 		if not admob_node.is_connected("interstitial_ad_dismissed_full_screen_content", Callable(self, "_on_interstitial_dismissed")):
 			admob_node.connect("interstitial_ad_dismissed_full_screen_content", Callable(self, "_on_interstitial_dismissed"))
 		if not admob_node.is_connected("interstitial_ad_failed_to_show_full_screen_content", Callable(self, "_on_interstitial_failed_to_show")):
@@ -1625,12 +1703,44 @@ func _on_admob_initialized(_status):
 			admob_node.connect("interstitial_ad_loaded", Callable(self, "_on_interstitial_loaded"))
 		if not admob_node.is_connected("interstitial_ad_failed_to_load", Callable(self, "_on_interstitial_failed_to_load")):
 			admob_node.connect("interstitial_ad_failed_to_load", Callable(self, "_on_interstitial_failed_to_load"))
+		if not admob_node.is_connected("rewarded_ad_loaded", Callable(self, "_on_global_rewarded_loaded")):
+			admob_node.connect("rewarded_ad_loaded", Callable(self, "_on_global_rewarded_loaded"))
+		if not admob_node.is_connected("rewarded_ad_failed_to_load", Callable(self, "_on_global_rewarded_failed_to_load")):
+			admob_node.connect("rewarded_ad_failed_to_load", Callable(self, "_on_global_rewarded_failed_to_load"))
+		if not admob_node.is_connected("rewarded_ad_user_earned_reward", Callable(self, "_on_global_rewarded_earned")):
+			admob_node.connect("rewarded_ad_user_earned_reward", Callable(self, "_on_global_rewarded_earned"))
+		if not admob_node.is_connected("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_global_rewarded_dismissed")):
+			admob_node.connect("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_global_rewarded_dismissed"))
+		if not admob_node.is_connected("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_global_rewarded_failed_to_show")):
+			admob_node.connect("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_global_rewarded_failed_to_show"))
+		maybe_preload_interstitial_if_due()
+		preload_rewarded_ad()
+
+func is_interstitial_due_soon() -> bool:
+	if not is_interstitial_ads_enabled():
+		return false
+	if lifetime_matches_played < max(0, interstitial_grace_matches - 1):
+		return false
+	var cadence = max(1, interstitial_every_n_matches)
+	if (interstitial_return_counter + 1) < cadence:
+		return false
+	var now = Time.get_unix_time_from_system()
+	if last_interstitial_shown_time > 0.0 and (now - last_interstitial_shown_time) < maxf(0.0, interstitial_min_interval_sec - 45.0):
+		return false
+	if last_rewarded_completed_time > 0.0 and (now - last_rewarded_completed_time) < maxf(0.0, interstitial_rewarded_shield_sec - 30.0):
+		return false
+	return true
+
+func maybe_preload_interstitial_if_due() -> void:
+	if is_interstitial_due_soon():
 		preload_interstitial_ad()
 
 func preload_interstitial_ad():
 	if not is_interstitial_ads_enabled(): return
 	var admob_node = get_admob()
 	if admob_node and admob_node.has_method("load_interstitial_ad"):
+		if admob_node.get("is_initialization_completed") != true:
+			return
 		if admob_node.has_method("is_interstitial_ad_loaded") and admob_node.is_interstitial_ad_loaded():
 			return
 		print("[Global] Preloading Interstitial ad...")
@@ -1647,19 +1757,18 @@ func _on_interstitial_failed_to_load(_ad_info = null, error_data = null):
 		print("[Global] Interstitial retry cap reached (%d). Stopping automatic retries to avoid request flood." % MAX_INTERSTITIAL_LOAD_RETRIES)
 		return
 	_interstitial_retry_count += 1
-	var delay = 30.0 * pow(2.0, _interstitial_retry_count - 1) # 30s -> 60s -> 120s
+	var delay = 30.0 * pow(2.0, _interstitial_retry_count - 1)
 	get_tree().create_timer(delay).timeout.connect(func():
-		if is_interstitial_ads_enabled():
-			preload_interstitial_ad()
+		maybe_preload_interstitial_if_due()
 	)
 
 func _on_interstitial_dismissed(_ad_info = null):
-	print("[Global] Interstitial ad dismissed. Preloading next one.")
-	preload_interstitial_ad()
+	print("[Global] Interstitial ad dismissed.")
+	maybe_preload_interstitial_if_due()
 
 func _on_interstitial_failed_to_show(_ad_info = null, _error_data = null):
-	print("[Global] Interstitial ad failed to show. Preloading next one.")
-	preload_interstitial_ad()
+	print("[Global] Interstitial ad failed to show.")
+	maybe_preload_interstitial_if_due()
 
 func show_interstitial_ad(on_complete: Callable = Callable()):
 	if not is_interstitial_ads_enabled():
@@ -1667,47 +1776,177 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 			on_complete.call()
 		return
 
-	if lifetime_matches_played <= 5:
-		print("[Global] Skipping Interstitial ad (first 5 matches grace period: %d/5)." % lifetime_matches_played)
-		preload_interstitial_ad()
+	if lifetime_matches_played <= interstitial_grace_matches:
+		print("[Global] Skipping Interstitial ad (first %d matches grace period: %d/%d)." % [interstitial_grace_matches, lifetime_matches_played, interstitial_grace_matches])
+		maybe_preload_interstitial_if_due()
 		if on_complete.is_valid():
 			on_complete.call()
 		return
 
 	interstitial_return_counter += 1
 	save_progression()
-	if (interstitial_return_counter % 2) != 1:
-		print("[Global] Skipping Interstitial ad (2-match cadence, return #%d)." % interstitial_return_counter)
-		preload_interstitial_ad()
+	var cadence = max(1, interstitial_every_n_matches)
+	if interstitial_return_counter < cadence:
+		print("[Global] Skipping Interstitial ad (%d-match cadence: %d/%d)." % [cadence, interstitial_return_counter, cadence])
+		maybe_preload_interstitial_if_due()
 		if on_complete.is_valid():
 			on_complete.call()
 		return
-	
+
+	var now = Time.get_unix_time_from_system()
+	if last_interstitial_shown_time > 0.0 and (now - last_interstitial_shown_time) < interstitial_min_interval_sec:
+		var left_sec = int(ceil(interstitial_min_interval_sec - (now - last_interstitial_shown_time)))
+		print("[Global] Skipping Interstitial ad (min cooldown active: %ds left)." % left_sec)
+		maybe_preload_interstitial_if_due()
+		if on_complete.is_valid():
+			on_complete.call()
+		return
+
+	if last_rewarded_completed_time > 0.0 and (now - last_rewarded_completed_time) < interstitial_rewarded_shield_sec:
+		var shield_left = int(ceil(interstitial_rewarded_shield_sec - (now - last_rewarded_completed_time)))
+		print("[Global] Skipping Interstitial ad (rewarded video shield active: %ds left)." % shield_left)
+		if on_complete.is_valid():
+			on_complete.call()
+		return
+
 	var admob_node = get_admob()
 	if admob_node and admob_node.has_method("is_interstitial_ad_loaded") and admob_node.is_interstitial_ad_loaded():
 		var handled = false
+		var ad_did_open = false
 		var cleanup_and_callback = func():
 			if handled: return
 			handled = true
 			if on_complete.is_valid():
 				on_complete.call()
-		
+
+		var show_callable = func(_ad_info = null):
+			ad_did_open = true
+			last_interstitial_shown_time = Time.get_unix_time_from_system()
+			interstitial_return_counter = 0
+			session_interstitials_shown += 1
+			save_progression()
+
 		var dis_callable = func(_ad_info = null): cleanup_and_callback.call()
 		var fail_callable = func(_ad_info = null, _err = null): cleanup_and_callback.call()
-		
+
+		if admob_node.has_signal("interstitial_ad_showed_full_screen_content"):
+			admob_node.connect("interstitial_ad_showed_full_screen_content", show_callable, CONNECT_ONE_SHOT)
 		admob_node.connect("interstitial_ad_dismissed_full_screen_content", dis_callable, CONNECT_ONE_SHOT)
 		admob_node.connect("interstitial_ad_failed_to_show_full_screen_content", fail_callable, CONNECT_ONE_SHOT)
-		
-		# Fallback timeout in case ad UI doesn't trigger callback (wall-clock time, ignores time_scale)
-		get_tree().create_timer(2.5, true, false, true).timeout.connect(cleanup_and_callback)
-		
+
+		# Only fall back if the ad failed to open within 3s; never cut off a live full-screen ad
+		get_tree().create_timer(3.0, true, false, true).timeout.connect(func():
+			if not ad_did_open:
+				cleanup_and_callback.call()
+		)
+		# Ultimate soft-lock safety cap if the platform drops the dismiss callback
+		get_tree().create_timer(65.0, true, false, true).timeout.connect(cleanup_and_callback)
+
 		print("[Global] Showing Interstitial ad...")
 		admob_node.show_interstitial_ad()
 	else:
-		print("[Global] Interstitial ad not ready or platform not supported. Proceeding...")
+		print("[Global] Interstitial ad not ready or platform not supported. Preloading for next break...")
 		preload_interstitial_ad()
 		if on_complete.is_valid():
 			on_complete.call()
+
+func preload_rewarded_ad() -> void:
+	if not is_rewarded_ads_enabled():
+		return
+	if _global_rewarded_loading:
+		return
+	var admob_node = get_admob()
+	if admob_node and admob_node.has_method("load_rewarded_ad"):
+		if admob_node.get("is_initialization_completed") != true:
+			return
+		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
+			return
+		_global_rewarded_loading = true
+		admob_node.load_rewarded_ad()
+
+func is_rewarded_ad_loaded_now() -> bool:
+	if not is_rewarded_ads_enabled():
+		return false
+	var admob_node = get_admob()
+	if admob_node and admob_node.has_method("is_rewarded_ad_loaded"):
+		return admob_node.is_rewarded_ad_loaded()
+	return false
+
+func show_rewarded_ad_for_reward(on_earned: Callable, on_closed_without_reward: Callable = Callable(), on_unavailable: Callable = Callable()) -> bool:
+	if not is_rewarded_ads_enabled():
+		if on_unavailable.is_valid():
+			on_unavailable.call()
+		return false
+	var admob_node = get_admob()
+	if admob_node and admob_node.has_method("show_rewarded_ad"):
+		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
+			_global_rewarded_session_token += 1
+			_global_rewarded_on_earned = on_earned
+			_global_rewarded_on_closed = on_closed_without_reward
+			admob_node.show_rewarded_ad()
+			return true
+		preload_rewarded_ad()
+		if on_unavailable.is_valid():
+			on_unavailable.call()
+		return false
+	if OS.is_debug_build() and not (OS.get_name() in ["Android", "iOS"]):
+		mark_rewarded_ad_completed(false)
+		if on_earned.is_valid():
+			on_earned.call()
+		return true
+	if on_unavailable.is_valid():
+		on_unavailable.call()
+	return false
+
+func _on_global_rewarded_loaded(_ad_info = null, _response_info = null) -> void:
+	_global_rewarded_loading = false
+	_global_rewarded_retry_count = 0
+
+func _on_global_rewarded_failed_to_load(_ad_info = null, _error_data = null) -> void:
+	_global_rewarded_loading = false
+	if _global_rewarded_retry_count >= MAX_INTERSTITIAL_LOAD_RETRIES:
+		return
+	_global_rewarded_retry_count += 1
+	var delay = 30.0 * pow(2.0, _global_rewarded_retry_count - 1)
+	get_tree().create_timer(delay).timeout.connect(func():
+		preload_rewarded_ad()
+	)
+
+func _on_global_rewarded_earned(_ad_info = null, _reward_data = null) -> void:
+	_global_rewarded_loading = false
+	mark_rewarded_ad_completed(false)
+	if not _global_rewarded_on_earned.is_valid():
+		return
+	if _global_rewarded_session_token == _global_rewarded_earned_token:
+		return
+	_global_rewarded_earned_token = _global_rewarded_session_token
+	var cb = _global_rewarded_on_earned
+	_global_rewarded_on_earned = Callable()
+	_global_rewarded_on_closed = Callable()
+	cb.call()
+	preload_rewarded_ad()
+
+func _on_global_rewarded_dismissed(_ad_info = null) -> void:
+	_global_rewarded_loading = false
+	var dismissed_tok = _global_rewarded_session_token
+	get_tree().create_timer(0.45, true, false, true).timeout.connect(func():
+		if _global_rewarded_session_token == dismissed_tok and _global_rewarded_earned_token != dismissed_tok:
+			var cb = _global_rewarded_on_closed
+			_global_rewarded_on_earned = Callable()
+			_global_rewarded_on_closed = Callable()
+			if cb.is_valid():
+				cb.call()
+	)
+	preload_rewarded_ad()
+
+func _on_global_rewarded_failed_to_show(_ad_info = null, _error_data = null) -> void:
+	_global_rewarded_loading = false
+	var cb = _global_rewarded_on_closed
+	_global_rewarded_on_earned = Callable()
+	_global_rewarded_on_closed = Callable()
+	if cb.is_valid():
+		cb.call()
+	preload_rewarded_ad()
 
 func remove_all_banners():
 	var admob_node: Node = null
@@ -3656,6 +3895,26 @@ func _apply_remote_ad_config(parsed: Dictionary, emit_update: bool):
 		wheel_extra_cooldown_sec = clampf(float(parsed["wheel_extra_cooldown_sec"]), 60.0, 7200.0)
 	if parsed.has("rewarded_ad_cooldown_sec"):
 		rewarded_ad_cooldown_sec = clampf(float(parsed["rewarded_ad_cooldown_sec"]), 15.0, 600.0)
+	if parsed.has("interstitial_grace_matches"):
+		interstitial_grace_matches = clampi(int(parsed["interstitial_grace_matches"]), 0, 20)
+	if parsed.has("interstitial_every_n_matches"):
+		interstitial_every_n_matches = clampi(int(parsed["interstitial_every_n_matches"]), 1, 10)
+	if parsed.has("interstitial_min_interval_sec"):
+		interstitial_min_interval_sec = clampf(float(parsed["interstitial_min_interval_sec"]), 30.0, 600.0)
+	if parsed.has("interstitial_rewarded_shield_sec"):
+		interstitial_rewarded_shield_sec = clampf(float(parsed["interstitial_rewarded_shield_sec"]), 0.0, 300.0)
+	if parsed.has("rewarded_coin_amount"):
+		rewarded_coin_amount = clampi(int(parsed["rewarded_coin_amount"]), 25, 500)
+	if parsed.has("post_match_2x_enabled"):
+		post_match_2x_enabled = bool(parsed["post_match_2x_enabled"])
+	if parsed.has("daily_login_2x_enabled"):
+		daily_login_2x_enabled = bool(parsed["daily_login_2x_enabled"])
+	if parsed.has("max_ad_content_rating"):
+		var raw_r = str(parsed["max_ad_content_rating"]).strip_edges().to_upper()
+		if raw_r in ["G", "PG", "T"]:
+			ad_max_content_rating = raw_r
+			if admob_instance and is_instance_valid(admob_instance):
+				_apply_admob_content_rating(admob_instance)
 	_evaluate_ad_config_transition(emit_update)
 
 func _evaluate_ad_config_transition(emit_update: bool):

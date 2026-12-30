@@ -1,16 +1,16 @@
 # EB Stüdyo Google Insights Report (Read-Only)
-- Generated (UTC): 2026-12-30T00:38:05Z
+- Generated (UTC): 2026-12-30T12:29:04Z
 - Lookback Window: 28 days
 
 ## 1. Google Analytics 4 (`properties/528474395`)
-- **Last 7d:** 81 active users | 78 new | 99 sessions | 163 pageviews
-- **Last 28d:** 181 active users | 175 new | 229 sessions | 360 pageviews | engagementRate=30.1% | avgSession=97.5s
+- **Last 7d:** 85 active users | 82 new | 103 sessions | 168 pageviews
+- **Last 28d:** 185 active users | 179 new | 233 sessions | 365 pageviews | engagementRate=30.5% | avgSession=100.7s
 
 ### Clean Human Traffic vs Internal/Bot Breakdown
 | Segment | Sessions | Users | Engaged | Eng Rate % | Avg Dur (s) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Clean Human | 61 | 49 | 35 | 57.4 | 114.5 |
-| Owner/Internal (IT Direct Desktop) | 42 | 8 | 28 | 66.7 | 309.0 |
+| Clean Human | 61 | 49 | 35 | 57.4 | 103.2 |
+| Owner/Internal (IT Direct Desktop) | 44 | 10 | 30 | 68.2 | 336.7 |
 | Automation / QA | 98 | 96 | 7 | 7.1 | 24.0 |
 | Zero-Sec Bots | 31 | 31 | 0 | 0.0 | 0.0 |
 
@@ -27,8 +27,8 @@
 | `(direct) / (none)` | United States | mobile | 2 | 2 | 2 | 170.2 |
 | `google / organic` | Italy | tablet | 2 | 1 | 2 | 62.0 |
 | `google / organic` | Poland | desktop | 2 | 1 | 1 | 13.3 |
-| `(not set)` | Italy | desktop | 1 | 1 | 0 | 694.4 |
 | `chatgpt.com / ai-assistant` | Canada | mobile | 1 | 1 | 1 | 239.4 |
+| `chatgpt.com / ai-assistant` | Mexico | desktop | 1 | 1 | 1 | 179.3 |
 
 ### Conversion Funnel
 - **Play Store Click Rate (vs Clean Human Users):** 16.3% | **Quick Sim Rate:** 22.4%
@@ -44,7 +44,7 @@
 ### Top Traffic Sources (Raw)
 | Source / Medium | Sessions | Users | Engaged |
 | :--- | ---: | ---: | ---: |
-| `(direct) / (none)` | 77 | 37 | 40 |
+| `(direct) / (none)` | 81 | 41 | 42 |
 | `youtube_shorts / short_video` | 77 | 77 | 0 |
 | `google / organic` | 33 | 27 | 15 |
 | `Antigravity_AI_Agent / ai_qa_check` | 9 | 7 | 7 |
@@ -53,31 +53,31 @@
 | `youtube / video` | 4 | 4 | 0 |
 | `youtube_shorts / devlog` | 4 | 4 | 0 |
 | `youtube.com / referral` | 3 | 3 | 2 |
-| `(not set)` | 2 | 2 | 0 |
+| `ig / social` | 2 | 2 | 0 |
 
 ### Top Pages & Play Store Funnel
 | Page | Views | Users | Engaged | Avg (s) | Play Clicks |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `/` | 214 | 136 | 57 | 67.9 | 11 (6u) |
-| `/bol-gol-futbol/` | 26 | 13 | 19 | 64.2 | 2 (2u) |
-| `/liderlik-tablosu/` | 26 | 9 | 15 | 187.3 | 1 (1u) |
-| `/canli/` | 25 | 18 | 8 | 88.4 | 0 (0u) |
+| `/` | 216 | 137 | 59 | 74.3 | 11 (6u) |
+| `/bol-gol-futbol/` | 27 | 14 | 19 | 61.3 | 2 (2u) |
+| `/canli/` | 26 | 19 | 8 | 84.6 | 0 (0u) |
+| `/liderlik-tablosu/` | 26 | 9 | 16 | 184.5 | 1 (1u) |
 | `/simulasyon/` | 18 | 11 | 10 | 25.1 | 0 (0u) |
 | `/fikstur/` | 11 | 3 | 9 | 96.3 | 0 (0u) |
 | `/simulasyon/arsenal-chelsea/` | 9 | 4 | 3 | 105.2 | 3 (2u) |
 | `/privacy.html` | 5 | 5 | 2 | 1.1 | 0 (0u) |
+| `/guncellemeler/` | 4 | 4 | 2 | 105.2 | 0 (0u) |
 | `/oyunlar/` | 4 | 2 | 3 | 187.7 | 0 (0u) |
 | `/en/` | 3 | 2 | 2 | 85.0 | 0 (0u) |
-| `/guncellemeler/` | 3 | 3 | 2 | 140.2 | 0 (0u) |
 | `/simulasyon/real-madrid-barcelona/` | 3 | 3 | 1 | 6.6 | 0 (0u) |
 
 ### Top Events
 | Event | Count | Users |
 | :--- | ---: | ---: |
-| `page_view` | 360 | 182 |
-| `session_start` | 229 | 182 |
-| `first_visit` | 175 | 175 |
-| `user_engagement` | 171 | 34 |
+| `page_view` | 365 | 186 |
+| `session_start` | 233 | 186 |
+| `first_visit` | 179 | 179 |
+| `user_engagement` | 172 | 35 |
 | `scroll` | 43 | 21 |
 | `run_quick_sim` | 40 | 11 |
 | `ai_agent_visit` | 27 | 7 |
@@ -93,7 +93,7 @@
 
 ## 3. Google AdMob
 - Account: `accounts/pub-7323450546679743` | Apps: 1 | Ad Units: 5
-- **Last 28d:** Earnings=0.0 EUR | Impressions=0 | Matched=0 | Clicks=0
+- **Last 28d:** Earnings=0.0166 EUR | Impressions=13 | Matched=31 | Clicks=0
 
 ## 4. Google Search Console
 - Site: `https://www.ebstudyo.com/` (2026-11-30 to 2026-12-28)
@@ -111,7 +111,7 @@
 | `7 24 canlı maç` | 0 | 1 | 0.0 | 3.0 |
 
 ## 5. Otomatik Buyume Onerileri
-- Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 114.5 sn).
+- Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 103.2 sn).
 - Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.
 - ChatGPT AI arama 7 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.
 - En cok goruntulenen pSEO mac sayfasi /simulasyon/arsenal-chelsea/ (9 goruntuleme); benzer derbi sayfalarina Play Store CTA guclendirmesi ekle.
