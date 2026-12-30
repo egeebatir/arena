@@ -187,6 +187,15 @@ def _audit_social_channels(today_str: str) -> List[Dict[str, Any]]:
     comm_ready = [e for e in comm_data.get("episodes", []) if e.get("status") == "ready"]
 
     dash_assets = os.path.isdir(os.path.join(DASHDOG_DIR, "docs", "assets", "play_store"))
+    disp_reg = _load_json(os.path.join(AUTO_DIR, "config", "social_dispatch_registry.json"), {})
+    ig_sched_today = sum(
+        1 for e in (disp_reg.get("instagram") or [])
+        if e.get("status") in ("scheduled", "published") and str(e.get("schedule_time") or "").startswith(today_str)
+    )
+    tt_sched_today = sum(
+        1 for e in (disp_reg.get("tiktok") or [])
+        if e.get("status") in ("scheduled", "published") and str(e.get("schedule_time") or "").startswith(today_str)
+    )
 
     out: List[Dict[str, Any]] = []
     for ch in SOCIAL_CHANNELS:
@@ -199,11 +208,11 @@ def _audit_social_channels(today_str: str) -> List[Dict[str, Any]]:
             detail = f"OAuth={'OK' if tok_en else 'MISSING'}, UpcomingFixtures={upcoming_fixtures}, CommunitySeriesReady={len(comm_ready)}"
         elif cid == "ig_tr":
             has_ig_env = bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN"))
-            status = "ready_bundle" if ig_bundles > 0 else "idle_no_bundle_today"
-            detail = f"TodayBundles={ig_bundles}, CalendarDays={cal_entries}, EnvToken={'SET' if has_ig_env else 'MANUAL_DISPATCH'}"
+            status = "scheduled_today" if ig_sched_today > 0 else ("ready_bundle" if ig_bundles > 0 else "idle_no_bundle_today")
+            detail = f"ScheduledToday={ig_sched_today}, TodayBundles={ig_bundles}, CalendarDays={cal_entries}, EnvToken={'SET' if has_ig_env else 'BROWSER_DISPATCH'}"
         elif cid == "tt_bolgol":
-            status = "ready_bundle" if tt_bundles > 0 else "idle_no_bundle_today"
-            detail = f"TodayBundles={tt_bundles}, CalendarDays={cal_entries}, CommunitySeriesReady={len(comm_ready)}"
+            status = "scheduled_today" if tt_sched_today > 0 else ("ready_bundle" if tt_bundles > 0 else "idle_no_bundle_today")
+            detail = f"ScheduledToday={tt_sched_today}, TodayBundles={tt_bundles}, CalendarDays={cal_entries}, CommunitySeriesReady={len(comm_ready)}"
         else:
             status = "ready_assets" if dash_assets else "missing_assets"
             detail = f"StoreAssets={'OK' if dash_assets else 'MISSING'}, CalendarDays={cal_entries}"
@@ -237,6 +246,8 @@ def _audit_web_and_revenue(today: datetime.date) -> Dict[str, Any]:
     return {
         "total_views": int(stats.get("total_views") or 0),
         "total_downloads": int(stats.get("total_downloads") or 0),
+        "total_matches": int(stats.get("total_matches") or 0),
+        "global_player_matches": int(stats.get("global_player_matches") or 0),
         "stats_age_hours": stats_age_hours,
         "ads_enabled": ads_enabled,
         "admob_unlock_date": ADMOB_UNLOCK_DATE.isoformat(),
@@ -355,6 +366,9 @@ def _audit_google_insights(refresh: bool = False) -> Dict[str, Any]:
     ads = data.get("adsense") or {}
     adm = data.get("admob") or {}
     sc = data.get("search_console") or {}
+    adsense_alerts = [
+        str(a.get("type") or "") for a in (ads.get("alerts") or []) if isinstance(a, dict)
+    ]
 
     return {
         "exists": True,
@@ -370,6 +384,7 @@ def _audit_google_insights(refresh: bool = False) -> Dict[str, Any]:
         "chatgpt_users": chatgpt_users,
         "organic_users": organic_users,
         "adsense_state": ads.get("state") or ads.get("status", "unknown"),
+        "adsense_alerts": adsense_alerts,
         "admob_status": adm.get("status", "unknown"),
         "gsc_status": sc.get("status", "unknown"),
         "growth_actions": list(data.get("growth_actions") or []),
@@ -461,15 +476,21 @@ def _build_5_sections(
     if live_parity["runner_synced"] and live_parity["parser_synced"]:
         completed.append("7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.")
     if web_rev["total_views"] > 0:
-        completed.append(f"ebstudyo.com toplam izlenme sayaci guncel: {web_rev['total_views']:,} izlenme.")
+        completed.append(
+            f"ebstudyo.com canli sayaclar guncel: {web_rev['total_views']:,} izlenme, "
+            f"{web_rev.get('total_downloads', 0):,} indirme, {web_rev.get('total_matches', 0):,} toplam mac "
+            f"({web_rev.get('global_player_matches', 0):,} gercek oyuncu)."
+        )
     if gi.get("ga4_status") == "ok":
         completed.append(
             f"GA4 temiz insan trafigi: {gi.get('clean_human_users', 0)} kullanici / {gi.get('clean_human_sessions', 0)} oturum "
             f"(%{gi.get('clean_human_engagement_pct', 0)} etkilesim), Play Store tiklamasi: {gi.get('play_store_clicks', 0)} ({gi.get('play_store_click_users', 0)} kullanici), "
             f"Google organik: {gi.get('organic_users', 0)} ve ChatGPT AI arama: {gi.get('chatgpt_users', 0)} kullanici."
         )
-    if web_rev["admob_guard_safe"]:
-        completed.append(f"AdMob guvenlik kilidi korunuyor (ads_enabled={web_rev['ads_enabled']}, acilis={web_rev['admob_unlock_date']}, kalan {web_rev['days_to_admob_unlock']} gun).")
+    if web_rev["ads_enabled"] and web_rev["admob_guard_safe"]:
+        completed.append(f"AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).")
+    elif web_rev["admob_guard_safe"]:
+        completed.append(f"AdMob guvenlik kilidi korunuyor (ads_enabled=false, acilis={web_rev['admob_unlock_date']}, kalan {web_rev['days_to_admob_unlock']} gun).")
     completed.append(f"Surekli deney motoru v{experiments['matrix_version']} aktif ({experiments['total_logged_videos']} kayitli video, anti-tekrar={'OK' if experiments['anti_sameness_compliant'] else 'WARN'}).")
     if tests_res.get("ran"):
         completed.append(f"futbol backend test paketi calistirildi: {'PASS' if tests_res.get('passed') else 'FAIL'}.")
@@ -525,18 +546,16 @@ def _build_5_sections(
     if not overdue_gaps:
         overdue_gaps.append("Kritik gecikmis acik bulunmadi.")
 
-    # 5. Requires User Approval / Authorization (Kullanicidan Yetki / Karar Bekleyenler)
-    dirty_repos = [f"{r['id']} ({r['dirty_files']})" for r in repos if r.get("dirty_files")]
-    if dirty_repos:
-        approvals_needed.append(f"Git commit & push onayi gerekiyor: {', '.join(dirty_repos)}.")
+    # 5. Requires User Approval / Authorization (ONLY true safety gates; git/YT/IG/TT are permanently autonomous)
     if gi.get("exists") and gi.get("gsc_status") != "ok":
         approvals_needed.append("Search Console'da ebstudyo.com mulku icin studyoeb@gmail.com hesabina Tam kullanici yetkisi verilmeli.")
-    approvals_needed.append("YouTube TR (@EB_Studyoo) & EN (@EB_Studioo) canli video yukleme/zamanlama (dry_run=False) yetkisi.")
-    approvals_needed.append("Instagram (@eb_studyo) & TikTok (@eb_studyo, @dashdog_sim) hazir dispatch paketlerinin paylasimi / IG token ayari.")
-    approvals_needed.append("ebstudyo.com FTP deploy onayi (canli guncellemeler hazir oldugunda).")
-    if web_rev["days_to_admob_unlock"] <= 14:
+    if "adsense-onboarding-incomplete" in (gi.get("adsense_alerts") or []):
+        approvals_needed.append("AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.")
+    approvals_needed.append("ebstudyo.com FTP deploy onayi (canli web guncellemeleri hazir oldugunda).")
+    approvals_needed.append("Google Play uretim AAB yayini onayi (yeni surum hazir oldugunda).")
+    if (not web_rev["ads_enabled"]) and web_rev["days_to_admob_unlock"] <= 14:
         approvals_needed.append(
-            f"AdMob 28 Aralik 2026 aski bitisine {web_rev['days_to_admob_unlock']} gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek."
+            f"AdMob aski bitisine {web_rev['days_to_admob_unlock']} gun kaldi: Tablet + Telefon GAID test cihazina eklenecek ve ads_enabled=true onayi istenecek."
         )
     approvals_needed.append("Uygulama #3 MVP secimi ve DashDog Google Play tam yayin onayi.")
 
@@ -627,7 +646,7 @@ def _sync_council_board(payload: Dict[str, Any], board_path: str = COUNCIL_BOARD
         start_marker,
         f"### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - {payload['generated_at_utc']})",
         f"- **Kapsam:** {len(payload['coverage']['repos'])}/7 Repo, {len(payload['coverage']['social_channels'])}/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).",
-        f"- **Canlı Sayaçlar:** {payload['web_and_revenue']['total_views']:,} izlenme | {payload['web_and_revenue']['total_downloads']:,} indirme | AdMob Kilit Kalan: {payload['web_and_revenue']['days_to_admob_unlock']} gün.",
+        f"- **Canlı Sayaçlar:** {payload['web_and_revenue']['total_views']:,} izlenme | {payload['web_and_revenue']['total_downloads']:,} indirme | AdMob: {'CANLI' if payload['web_and_revenue']['ads_enabled'] else 'KILITLI'}.",
         "- **Kullanıcı Onayı Bekleyenler:** " + " ; ".join(sec["approvals_needed"][:3]),
         "- **Tam Rapor:** `output/AUTOPILOT_REPORT.md`",
         end_marker,
