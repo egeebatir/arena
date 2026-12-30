@@ -28,7 +28,7 @@ def test_main_menu_lang():
         return False
 
     lang_block = lang_match.group(1)
-    languages = ["TR", "ENG", "ESP", "POR", "ITA"]
+    languages = ["TR", "ENG", "ESP", "POR", "ITA", "RUS", "UZB", "DEU", "FRA"]
     lang_keys = {}
 
     for lang in languages:
@@ -58,7 +58,7 @@ def test_main_menu_lang():
             all_ok = False
 
     if all_ok:
-        print("PASS: All 5 languages have identical keys in main_menu.gd!")
+        print(f"PASS: All {len(languages)} languages have identical keys in main_menu.gd!")
     return all_ok
 
 def test_global_quests():
@@ -566,7 +566,11 @@ def test_remote_ad_recovery_and_button_restoration():
         "func is_unlimited_matches_promo_active() -> bool:",
         "min_version_code_for_ads > 0 and CURRENT_VERSION_CODE < min_version_code_for_ads",
         'REMOTE_CACHE_DIR + "/ad_config.json"',
-        "func fetch_remote_ad_config(force: bool = false):",
+        "func fetch_remote_ad_config(force: bool = false",
+        "signal network_restored()",
+        "func mark_network_online() -> void:",
+        "func is_offline_match_blocked() -> bool:",
+        "func record_match_network_usage() -> void:",
         '"Cache-Control: no-cache"',
         "NOTIFICATION_APPLICATION_RESUMED",
         "func is_interstitial_due_soon() -> bool:",
@@ -578,6 +582,9 @@ def test_remote_ad_recovery_and_button_restoration():
         "func track_event(event_name: String, props: Dictionary = {}) -> void:",
         "func flush_analytics_queue(include_session_summary: bool = false) -> void:",
         "func set_analytics_enabled(val: bool) -> void:",
+        "func build_matchday_notification_plan(",
+        "func request_native_notification_permission() -> bool:",
+        "func set_notifications_enabled(",
     ]
     for tok in req_global:
         if tok not in g_content:
@@ -641,14 +648,14 @@ def test_remote_ad_recovery_and_button_restoration():
     if "globe_icon.svg" in m_content:
         print("FAIL: main_menu.gd still references missing res://globe_icon.svg!")
         return False
-    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL", "AD_PRIVACY_OPTIONS", "AD_PRIVACY_UNAVAILABLE", "LBL_ANALYTICS"]:
-        if m_content.count(f'"{lang_key}":') < 5:
-            print(f"FAIL: main_menu.gd missing 5-language LANG key: {lang_key}")
+    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL", "AD_PRIVACY_OPTIONS", "AD_PRIVACY_UNAVAILABLE", "LBL_ANALYTICS", "LBL_NOTIFICATIONS"]:
+        if m_content.count(f'"{lang_key}":') < 9:
+            print(f"FAIL: main_menu.gd missing 9-language LANG key: {lang_key}")
             return False
-    if "DailyLoginDoubleRewardButton" not in m_content or "AdPrivacyOptionsButton" not in m_content:
-        print("FAIL: main_menu.gd missing DailyLoginDoubleRewardButton or AdPrivacyOptionsButton!")
+    if "DailyLoginDoubleRewardButton" not in m_content or "AdPrivacyOptionsButton" not in m_content or "NotificationPermissionOverlay" not in m_content:
+        print("FAIL: main_menu.gd missing DailyLoginDoubleRewardButton, AdPrivacyOptionsButton, or NotificationPermissionOverlay!")
         return False
-    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 2x daily login, UMP privacy UI, analytics toggle & 5-lang keys verified!")
+    print("PASS: main_menu.gd dynamic reward dispatcher, 2x daily login, UMP privacy UI, notifications & analytics toggles + 5-lang keys verified!")
 
     # 7. pitch.gd live banner config reaction, 3x post-match rewarded, pitch rescue & direct admob_instance cleanup
     req_pitch = [
@@ -668,10 +675,19 @@ def test_remote_ad_recovery_and_button_restoration():
             return False
     with open(r"c:\Users\egebatir\Documents\futbol\admob.tscn", "r", encoding="utf-8") as f:
         admob_tscn = f.read()
-    if "max_ad_content_rating = 2" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
-        print("FAIL: admob.tscn missing max_ad_content_rating=2 (T / 13+) or remove_interstitial_ads_after_displayed=true!")
+    if "max_ad_content_rating = 1" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
+        print("FAIL: admob.tscn missing max_ad_content_rating=1 (PG / 3+ friendly) or remove_interstitial_ads_after_displayed=true!")
         return False
-    print("PASS: pitch.gd 3x post-match rewarded, rescue modal, dedicated match banner & admob.tscn T(13+)/cleanup verified!")
+    import os
+    if not os.path.exists(r"c:\Users\egebatir\Documents\futbol\android\build\src\main\java\com\godot\game\BolGolNotificationReceiver.java"):
+        print("FAIL: Missing BolGolNotificationReceiver.java!")
+        return False
+    with open(r"c:\Users\egebatir\Documents\futbol\android\build\src\main\AndroidManifest.xml", "r", encoding="utf-8") as f:
+        manifest_xml = f.read()
+    if "android.permission.POST_NOTIFICATIONS" not in manifest_xml or 'android:name=".BolGolNotificationReceiver"' not in manifest_xml or 'android:exported="false"' not in manifest_xml:
+        print("FAIL: AndroidManifest.xml missing POST_NOTIFICATIONS or non-exported BolGolNotificationReceiver!")
+        return False
+    print("PASS: pitch.gd 3x post-match rewarded, admob.tscn PG/cleanup & native Android local notifications verified!")
     return True
 
 def test_v122_polish_rating_and_sfx():
@@ -863,6 +879,66 @@ def test_v123_play_review_utm_and_ftue():
     return True
 
 
+def test_v126_nine_languages_offline_and_monetization():
+    import os
+    print("\n--- Testing v1.2.6 9-Language Parity, Cyrillic Fallbacks, 120s Cooldown, 5 Free Matches & Offline Gate ---")
+    with open("Global.gd", "r", encoding="utf-8") as f:
+        g_content = f.read()
+    with open("main_menu.gd", "r", encoding="utf-8") as f:
+        m_content = f.read()
+    with open("welcome_screen.gd", "r", encoding="utf-8") as f:
+        w_content = f.read()
+    with open("pitch.gd", "r", encoding="utf-8") as f:
+        p_content = f.read()
+    with open("admob.tscn", "r", encoding="utf-8") as f:
+        a_content = f.read()
+
+    # 1. Static Cyrillic fallback fonts present & wired in Global._ready()
+    for fn in ["CyrillicFallback-Bold.ttf", "CyrillicFallback-SemiBold.ttf"]:
+        if not os.path.isfile(fn) or os.path.getsize(fn) < 50000:
+            print(f"FAIL: Missing or invalid Cyrillic fallback font: {fn}")
+            return False
+    if "func _setup_font_fallbacks()" not in g_content or "_setup_font_fallbacks()" not in g_content.split("func _ready():")[1].split("\nfunc ")[0]:
+        print("FAIL: Global._ready() does not call _setup_font_fallbacks()!")
+        return False
+
+    # 2. All 9 languages present in Global.LANG, welcome_screen.LANG, and main_menu.lang_popup
+    nine = ["TR", "ENG", "ESP", "POR", "ITA", "RUS", "UZB", "DEU", "FRA"]
+    for lang in nine:
+        if f'"{lang}": {{' not in g_content:
+            print(f"FAIL: Global.gd missing LANG entry for {lang}")
+            return False
+        if f'"{lang}": {{' not in w_content:
+            print(f"FAIL: welcome_screen.gd missing LANG entry for {lang}")
+            return False
+        if f'"{lang}"' not in m_content.split("lang_popup.id_pressed.connect")[1][:240]:
+            print(f"FAIL: main_menu.gd lang_popup missing {lang}")
+            return False
+
+    # 3. 120s rewarded cooldown, 5 daily free matches, banner_anchor_to_safe_area = false, Play Offline perk, 20% larger offline modal
+    if "const REWARDED_AD_COOLDOWN_SEC: float = 120.0" not in g_content:
+        print("FAIL: Global.gd REWARDED_AD_COOLDOWN_SEC is not 120.0!")
+        return False
+    if "const DAILY_FREE_MATCH_LIMIT: int = 5" not in g_content:
+        print("FAIL: Global.gd DAILY_FREE_MATCH_LIMIT is not 5!")
+        return False
+    if "banner_anchor_to_safe_area = false" not in a_content:
+        print("FAIL: admob.tscn banner_anchor_to_safe_area must be false for non-overlapping menu banner!")
+        return False
+    if "Play Offline" not in m_content or "Çevrimdışı Oyna" not in m_content or "Игра офлайн" not in m_content:
+        print("FAIL: main_menu.gd missing Play Offline Elite Club perk!")
+        return False
+    if "clampf(get_viewport_rect().size.x * 0.94, 400.0, 565.0)" not in m_content:
+        print("FAIL: main_menu.gd OfflineRequiredOverlay not enlarged by 20%!")
+        return False
+    if "clampf(get_viewport_rect().size.x * 0.94, 400.0, 560.0)" not in p_content:
+        print("FAIL: pitch.gd PitchOfflineRequiredOverlay not enlarged by 20%!")
+        return False
+
+    print("PASS: v1.2.6 9-language parity, Cyrillic fallbacks, 120s cooldown, 5 free matches, Play Offline perk & 20% larger offline modal verified!")
+    return True
+
+
 if __name__ == "__main__":
     r1 = test_global_theme_turkuaz()
     r2 = test_main_menu_lang()
@@ -880,7 +956,8 @@ if __name__ == "__main__":
     r14 = test_v122_polish_rating_and_sfx()
     r15 = test_gravity_post_audio_and_auto_locale()
     r16 = test_v123_play_review_utm_and_ftue()
-    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14 and r15 and r16:
+    r17 = test_v126_nine_languages_offline_and_monetization()
+    if r1 and r2 and r3 and r4 and r5 and r6 and r7 and r8 and r9 and r10 and r11 and r12 and r13 and r14 and r15 and r16 and r17:
         print("\nALL BACKEND VERIFICATION TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

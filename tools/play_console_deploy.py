@@ -20,7 +20,7 @@ EXPORT_PRESETS_PATH = os.path.join(PROJECT_DIR, "export_presets.cfg")
 def get_android_version_from_export_presets(presets_path=None):
     """Read Android version_code and version_name from Godot export_presets.cfg."""
     path = presets_path or EXPORT_PRESETS_PATH
-    fallback_code, fallback_name = 46, "1.2.5"
+    fallback_code, fallback_name = 47, "1.2.6"
     if not os.path.exists(path):
         return fallback_code, fallback_name
     try:
@@ -261,23 +261,35 @@ def upload_aab(aab_path, tracks=["internal", "alpha"], release_name=None, releas
             release_notes = [
                 {
                     "language": "tr-TR",
-                    "text": "• Google Play Sıralamaları: Ayarlar'dan küresel Play liderlik tablosuna tek dokunuşla erişim.\n• Doğrudan Derbi Linkleri (App Links): ebstudyo.com maç bağlantıları oyunu ilgili derbiyle açar.\n• Oyun İçi Güncelleme: Yeni sürümler oyundan çıkmadan arka planda indirilebilir.\n• İndirim & Promosyon Kodu: Aktif Play Store teklifleri ve promosyon kodları anında tanımlanır.\n• Performans ve Android Vitals iyileştirmeleri."
+                    "text": "• 9 Dil Desteği: Rusça, Özbekçe, Almanca ve Fransızca eklendi; tüm ülkelerde cihaz diline göre otomatik açılış.\n• Maç Günü Bildirimleri: Favori takım maçlarından 2 saat önce yerel hatırlatma (Ayarlar'dan yönetilebilir).\n• 3x Maç Sonu Ödülü & 2x Günlük Giriş: İzle-kazan ödülleri ve toplam jeton gösterimi yenilendi.\n• Çevrimdışı Ayrıcalık & Kararlılık: Elit Kulüp ve Reklamsız Oyun'da sınırsız çevrimdışı oynama, ana ekran banner düzeni ve hızlı internet toparlanması."
                 },
                 {
                     "language": "en-US",
-                    "text": "• Google Play Leaderboards: Open global Play rankings directly from Settings.\n• Verified App Links: Match links from ebstudyo.com launch directly into that derby.\n• Native In-App Updates: Download and install updates smoothly without leaving the game.\n• Store Offers & Promo Codes: Active Google Play discounts and promo codes unlock automatically on resume.\n• Stability and Android Vitals improvements."
+                    "text": "• 9 Languages Supported: Added Russian, Uzbek, German and French with automatic locale detection worldwide.\n• Matchday Alerts: Local notifications 2h before your favorite team's kickoff (toggle anytime in Settings).\n• 3x Post-Match & 2x Daily Login Rewards: Upgraded rewarded video multipliers with clear total payouts.\n• Offline Perk & Polish: Play Offline included in Elite Club & Ad-Free Game, improved menu banner layout, seamless reconnect, and privacy-first analytics toggle."
                 },
                 {
                     "language": "es-ES",
-                    "text": "• Clasificaciones Google Play: Abre el ranking global directamente desde Ajustes.\n• Enlaces Directos (App Links): Los links de ebstudyo.com abren ese clásico en el juego.\n• Actualizaciones In-App: Descarga nuevas versiones sin salir de la partida.\n• Ofertas y Códigos Promo: Descuentos y códigos canjeados en Google Play se activan al instante.\n• Mejoras de estabilidad y rendimiento."
+                    "text": "• 9 Idiomas: Añadimos ruso, uzbeko, alemán y francés con detección automática por país.\n• Alertas de Partido: Notificaciones locales 2h antes del partido de tu equipo favorito.\n• Recompensas 3x al final del partido y 2x en inicio diario.\n• Juego sin conexión incluido en Club Élite y Juego Sin Anuncios, mejor diseño de banner y mejoras de estabilidad."
                 },
                 {
                     "language": "pt-BR",
-                    "text": "• Ranking Google Play: Acesse a classificação global direto em Configurações.\n• Links Diretos (App Links): Links de ebstudyo.com abrem o clássico direto no jogo.\n• Atualizações no App: Baixe e instale novas versões sem sair da partida.\n• Ofertas e Códigos Promo: Descontos e códigos resgatados no Google Play ativam na hora.\n• Melhorias de estabilidade e desempenho."
+                    "text": "• 9 Idiomas: Adicionados russo, uzbeque, alemão e francês com detecção automática por país.\n• Alertas de Jogo: Notificações locais 2h antes das partidas do seu time favorito.\n• Recompensas 3x pós-jogo e 2x no login diário.\n• Jogue offline incluído no Clube Elite e Jogo Sem Anúncios, layout de banner aprimorado e estabilidade geral."
                 },
                 {
                     "language": "it-IT",
-                    "text": "• Classifiche Google Play: Apri la classifica globale direttamente dalle Impostazioni.\n• Link Diretti (App Links): I link di ebstudyo.com aprono subito quel derby nell'app.\n• Aggiornamenti In-App: Scarica le nuove versioni senza uscire dal gioco.\n• Offerte e Codici Promo: Sconti e codici Google Play si attivano subito al ritorno.\n• Miglioramenti di stabilità e prestazioni."
+                    "text": "• 9 Lingue Supportate: Aggiunti russo, uzbeko, tedesco e francese con rilevamento automatico della lingua.\n• Avvisi Partite: Notifiche locali 2 ore prima della partita della tua squadra preferita.\n• Premi 3x a fine partita e 2x accesso giornaliero.\n• Gioco offline incluso in Club Élite e Gioco Senza Pubblicità, banner migliorato e maggiore stabilità."
+                },
+                {
+                    "language": "ru-RU",
+                    "text": "• 9 языков: добавлены русский (с полной поддержкой кириллицы), узбекский, немецкий и французский с автоопределением.\n• Уведомления о матчах: локальные напоминания за 2 часа до игр любимой команды.\n• Награда 3x после матча и 2x за ежедневный вход.\n• Офлайн-режим в Элит Клубе и Игре без рекламы, улучшенное расположение баннера и стабильность."
+                },
+                {
+                    "language": "de-DE",
+                    "text": "• 9 Sprachen: Russisch, Usbekisch, Deutsch und Französisch mit automatischer Spracherkennung hinzugefügt.\n• Spieltag-Hinweise: Lokale Benachrichtigungen 2 Std. vor Spielen deines Lieblingsteams.\n• 3x Nachspiel-Belohnung & 2x täglicher Login-Bonus.\n• Offline spielen im Elite Club & Werbefreien Spiel enthalten, verbessertes Banner-Layout und Stabilität."
+                },
+                {
+                    "language": "fr-FR",
+                    "text": "• 9 Langues : ajout du russe, ouzbek, allemand et français avec détection automatique selon le pays.\n• Alertes Matchs : notifications locales 2h avant les matchs de ton équipe favorite.\n• Récompenses 3x fin de match et 2x connexion quotidienne.\n• Jeu hors ligne inclus dans Club Élite et Jeu Sans Pub, bannière améliorée et corrections de stabilité."
                 }
             ]
 

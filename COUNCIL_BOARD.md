@@ -1,6 +1,6 @@
 # 🏛️ EB STÜDYO: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-12-14* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+> *Son Güncelleme: 2026-12-30* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
 
 > [!CAUTION]
 > **🌐 14 MART 2027 — `ebstudyo.com` DOMAIN TRANSFER PROTOKOLÜ (76.43 EUR YENİLEME TUZAĞI)**
@@ -12,12 +12,13 @@
 > - **Adımlar:** Register.it panelinde Transfer Lock kapat -> Auth Code (EPP) al -> yeni firmada Transfer Domain başlat -> DNS kesintisiz geçişi doğrula.
 
 > [!NOTE]
-> **✅ 30 ARALIK 2026 — ADMOB GÜVENLİ REKLAM AÇILIŞI TAMAMLANDI**
-> - **Hesap Durumu:** `studyoeb@gmail.com` (`pub-7323450546679743`) 29 Aralık 2026 22:58 mailiyle yeniden etkinleştirildi (`Politika merkezi`: 0 ihlal, AdSense: `READY`, AdMob API: `ok`).
-> - **Test Cihazları (2/2 Doğrulandı):** AdMob Konsol (`Ayarlar -> Test cihazları`) üzerinde hem `ege samsung tel` (`4c958f70-79ad-4336-bf77-c33bc9e99a7d`) hem `Samsung Galaxy Tab S6 Lite` (`c3ff4a07-6d4f-45b5-9946-464edaa77524`) aktif; `admob.tscn` içinde `test_device_hashed_ids` ve `Global.gd` içinde debug `is_real = false` korumaları aktif.
-> - **Google Play Bağlantısı & İnceleme:** `Bol Gol Futbol: Soccer Sim` (`com.ebstudyo.bolgol`) Google Play Store'a bağlandı ve doğrulandı (`Onay durumu: Hazırlanıyor`, tahmini 2-3 gün inceleme sonrası tam sunum + `ebstudyo.com/app-ads.txt` otomatik tarama).
-> - **Canlı Uzaktan Konfigürasyon:** `webfutbol/api/ad_config.json` -> `ads_enabled: true`, `unlimited_matches_promo: false` olarak FTP ile canlıya alındı ve `https://www.ebstudyo.com/api/ad_config.json` doğrulandı.
-> - **Kalıcı Kural:** Kendi cihazlarından asla canlı reklama tıklanmayacak (ikinci ihlalde kalıcı ban riski).
+> **✅ 30 ARALIK 2026 - BOL GOL FUTBOL v1.2.6 (BUILD 47) PRODUCTION YAYINI & ADMOB/WEB SENKRONU TAMAMLANDI**
+> - **Google Play Production:** `bol_gol_v47_1.2.6.aab` (`SHA256: 1eb2396a...`, Edit ID `08013633467733514289`) 8 dilde yama notlarıyla `production` kanalına yayınlandı; `premium_unlock` ve `ad_free_unlock` IAP açıklamaları 24 dilde `Çevrimdışı Oyna / Play Offline` ayrıcalığıyla güncellendi.
+> - **9 Dil & Otomatik Ülke Algılama:** `TR`, `ENG`, `ESP`, `POR`, `ITA` + yeni `RUS` (statik Oswald Kiril fallback fontlarla), `UZB`, `DEU`, `FRA` tüm sahnelerde 213/213 anahtar eşitliğiyle doğrulandı ve 32 ülke/saat dilimi otomatik açılış testi geçti.
+> - **AdMob & Gelir Optimizasyonu:** `com.ebstudyo.bolgol` AdMob'da `Hazır` + `app-ads.txt` %100 onaylı; `PG` (3+ uyumlu) içerik derecesi, 3x maç sonu ödülü (toplam jeton gösterimli), 2x günlük giriş ödülü, 120 sn (2 dk) ödüllü video soğuma süresi, günlük 5 ücretsiz maç, hibrit geçiş reklamı (ilk 3 maç reklamsız, sonra her 3 maçta 1 + 120s soğuma + 90s ödüllü koruma), ana ekran banner taşma düzeltmesi ve çevrimdışı 2 maç limiti + %20 büyütülmüş uyarı bloğu yayında.
+> - **Yerel Bildirim & Gizlilik Dostu Analitik:** Android 13+ `POST_NOTIFICATIONS` yerel maç günü hatırlatıcıları (`BolGolNotificationReceiver`), UMP GDPR gizlilik menüsü ve Ayarlar'dan kapatılabilir anonim oyun içi analitik (`telemetry.php` + `/studio-hub/`) canlıya alındı.
+> - **Web (`ebstudyo.com`) & Arşiv:** FTP deploy tamamlandı; canlı `ad_config.json` (`120s`, `PG`, `3x`), `version.json` (`1.2.6 / 47`), `cosmetics.json` & `games.json` (9 dil) HTTPS üzerinden doğrulandı; `eb_studio_snapshot_20261230_192154.zip` yedeği oluşturuldu.
+> - **Kalıcı Kural:** Kendi cihazlarından asla canlı reklama tıklanmayacak (test cihazları AdMob Konsol'da kayıtlı, debug build'ler `is_real = false`).
 
 > [!IMPORTANT]
 > **🎯 2 AYLIK ANA HEDEF BİLDİRİMİ (SON TARİH: 13 ŞUBAT 2027)**
@@ -34,7 +35,7 @@
 
 | Proje | Konum / Repo | Odak Alanı | Canlı Durum |
 | :--- | :--- | :--- | :--- |
-| **⚽ Mobil Oyun (Bol Gol Futbol)** | `c:\Users\egebatir\Documents\futbol`<br>*(arena.git - master)* | Godot 4.6 GDScript, UI/UX, AdMob, Play Billing, 14-Dil ASO | 🟢 Google Play Üretimde (v1.2.0 Build 41, `ad_config.json` uzaktan reklam hazır) |
+| **⚽ Mobil Oyun (Bol Gol Futbol)** | `c:\Users\egebatir\Documents\futbol`<br>*(arena.git - master)* | Godot 4.6 GDScript, UI/UX, AdMob, Play Billing, 9 Dil & 24-Dil ASO | 🟢 Google Play Üretimde (v1.2.6 Build 47, 9 dil, yerel bildirim, AdMob PG & 3x ödül canlı) |
 | **🏎️ Telemetri Uygulaması (DashDog)** | `C:\Users\egebatir\Desktop\developer shit\telemonitor`<br>*(dashdog.git - main)* | Android Kotlin/Compose 60Hz HUD + Windows .NET 8 PC Bridge (ETS2/ATS/AC/F1/Forza) | 🟡 v1.2.2 (Build 5) + PC Bridge v1.0.0 — Play Store Lansman & Çoklu-Dil ASO Aşamasında |
 | **🚀 Uygulama #3 (Planlanan)** | *Belirlenecek (Adaylar: Taktik Tahtası / Bol Gol Basket / SimLap)* | Yüksek arama hacimli + hızlı MVP + doğal paylaşım döngüsü | 🔵 Aday Seçimi & 2 Haftalık MVP Başlatma Bekleniyor |
 | **🎬 Otomasyon (futbol_automation)** | `c:\Users\egebatir\Documents\futbol_automation`<br>*(bolgolfutbolotonom.git - main)* | Multi-Format Shorts/Reels/TikTok, Dinamik Kanca, Günlük Rutin | 🟢 197 Bayat Fikstür Kilidi Kaldırılıyor, 1.5s Hook + 18s Fast-Cut + Günlük Rutin Ekleniyor |
@@ -673,7 +674,7 @@
 - [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-30T12:11:04Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2026-12-30T18:29:24Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,320,467 izlenme | 112 indirme | AdMob: CANLI.
 - **Kullanıcı Onayı Bekleyenler:** AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor. ; ebstudyo.com FTP deploy onayi (canli web guncellemeleri hazir oldugunda). ; Google Play uretim AAB yayini onayi (yeni surum hazir oldugunda).

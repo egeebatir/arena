@@ -759,6 +759,8 @@ func _ready():
 	
 	if not Global.ad_config_updated.is_connected(_on_ad_config_updated):
 		Global.ad_config_updated.connect(_on_ad_config_updated)
+	if not Global.network_restored.is_connected(_on_network_restored):
+		Global.network_restored.connect(_on_network_restored)
 	Global.remove_all_banners()
 	if Global.is_banner_ads_enabled():
 		_request_match_bottom_banner()
@@ -857,6 +859,17 @@ func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
 	if Global.is_rewarded_ads_enabled():
 		Global.preload_rewarded_ad()
 
+func _on_network_restored():
+	if not is_inside_tree():
+		return
+	match_banner_retry_count = 0
+	if Global.is_banner_ads_enabled() and match_banner_ad_id == "":
+		_request_match_bottom_banner()
+	if Global.is_rewarded_ads_enabled():
+		Global.preload_rewarded_ad()
+	if Global.is_interstitial_ads_enabled():
+		Global.maybe_preload_interstitial_if_due()
+
 func _on_banner_ad_loaded(ad_info, _response_info = null):
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
 		var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
@@ -866,6 +879,7 @@ func _on_banner_ad_loaded(ad_info, _response_info = null):
 		return
 	var admob_node = Global.get_admob()
 	match_banner_retry_count = 0
+	Global.mark_network_online()
 	if admob_node and ad_info:
 		match_banner_ad_id = ad_info.get_ad_id()
 		if admob_node.has_method("show_banner_ad"):
@@ -920,11 +934,13 @@ func _clean_match_banner():
 		if admob_node.has_method("set_banner_size"):
 			admob_node.set_banner_size(LoadAdRequest.RequestedAdSize.ADAPTIVE)
 		if "banner_anchor_to_safe_area" in admob_node:
-			admob_node.banner_anchor_to_safe_area = true
+			admob_node.banner_anchor_to_safe_area = false
 
 func _exit_tree():
 	if Global.ad_config_updated.is_connected(_on_ad_config_updated):
 		Global.ad_config_updated.disconnect(_on_ad_config_updated)
+	if Global.network_restored.is_connected(_on_network_restored):
+		Global.network_restored.disconnect(_on_network_restored)
 	_clean_match_banner()
 
 func get_readable_outline(c: Color) -> Color:
@@ -1268,6 +1284,14 @@ func setup_scoreboard():
 		lbl_replay = "REPETIR"; lbl_next = "NOVO JOGO"; lbl_share = "PARTILHAR"
 	elif Global.current_lang == "ITA":
 		lbl_replay = "RIGIOCA"; lbl_next = "NUOVA PARTITA"; lbl_share = "CONDIVIDI"
+	elif Global.current_lang == "RUS":
+		lbl_replay = "ПОВТОР"; lbl_next = "НОВЫЙ МАТЧ"; lbl_share = "ПОДЕЛИТЬСЯ"
+	elif Global.current_lang == "UZB":
+		lbl_replay = "QAYTA"; lbl_next = "YANGI O'YIN"; lbl_share = "ULASHISH"
+	elif Global.current_lang == "DEU":
+		lbl_replay = "NOCHMAL"; lbl_next = "NEUES SPIEL"; lbl_share = "TEILEN"
+	elif Global.current_lang == "FRA":
+		lbl_replay = "REJOUER"; lbl_next = "NOUVEAU"; lbl_share = "PARTAGER"
 
 	restart_btn = Button.new()
 	restart_btn.text = " " + lbl_replay
@@ -1460,7 +1484,11 @@ func setup_scoreboard():
 		"ENG": "PENALTY BONUS",
 		"ESP": "BONO PENALTI",
 		"POR": "BÓNUS PENÁLTI",
-		"ITA": "BONUS RIGORE"
+		"ITA": "BONUS RIGORE",
+		"RUS": "БОНУС ПЕНАЛЬТИ",
+		"UZB": "PENALTI BONUSI",
+		"DEU": "ELFMETER-BONUS",
+		"FRA": "BONUS PENALTY"
 	}
 	penalty_disclaimer_lbl.text = pen_texts.get(Global.current_lang, pen_texts["ENG"])
 	penalty_disclaimer_lbl.add_theme_font_override("font", custom_font)
@@ -1606,11 +1634,21 @@ func _generate_added_time_2() -> int:
 
 func _on_restart_pressed():
 	Global.check_daily_reset()
+	if Global.is_offline_match_blocked():
+		Global.track_friction_event("offline_gate", "pitch_replay")
+		_show_pitch_offline_required_dialog(func():
+			if Global.consume_match_right():
+				Global.record_match_network_usage()
+				Global.track_event("match_start", {"source": "replay", "dur_mode": Global.match_duration})
+				_reset_match_for_replay()
+		)
+		return
 	if not Global.has_match_right():
 		Global.track_friction_event("out_of_matches", "pitch_replay")
 		if Global.is_rewarded_ads_enabled():
 			_show_pitch_out_of_matches_rescue(func():
 				if Global.consume_match_right():
+					Global.record_match_network_usage()
 					Global.track_event("match_start", {"source": "replay_rescue", "dur_mode": Global.match_duration})
 					_reset_match_for_replay()
 			)
@@ -1620,6 +1658,7 @@ func _on_restart_pressed():
 	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
+	Global.record_match_network_usage()
 	Global.track_event("match_start", {"source": "replay", "dur_mode": Global.match_duration})
 	if is_instance_valid(restart_btn):
 		restart_btn.disabled = true
@@ -1637,11 +1676,25 @@ func _on_restart_pressed():
 
 func _on_next_derby_pressed():
 	Global.check_daily_reset()
+	if Global.is_offline_match_blocked():
+		Global.track_friction_event("offline_gate", "pitch_next_derby")
+		_show_pitch_offline_required_dialog(func():
+			if Global.consume_match_right():
+				Global.record_match_network_usage()
+				var derby_off = Global.pick_next_hot_derby()
+				Global.home_team_name = str(derby_off.get("home", Global.home_team_name))
+				Global.away_team_name = str(derby_off.get("away", Global.away_team_name))
+				Global.save_progression()
+				Global.track_event("match_start", {"source": "next_derby", "dur_mode": Global.match_duration})
+				Global.change_scene_with_loading("res://pitch.tscn")
+		)
+		return
 	if not Global.has_match_right():
 		Global.track_friction_event("out_of_matches", "pitch_next_derby")
 		if Global.is_rewarded_ads_enabled():
 			_show_pitch_out_of_matches_rescue(func():
 				if Global.consume_match_right():
+					Global.record_match_network_usage()
 					var derby_r = Global.pick_next_hot_derby()
 					Global.home_team_name = str(derby_r.get("home", Global.home_team_name))
 					Global.away_team_name = str(derby_r.get("away", Global.away_team_name))
@@ -1655,6 +1708,7 @@ func _on_next_derby_pressed():
 	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
+	Global.record_match_network_usage()
 	Global.track_event("match_start", {"source": "next_derby", "dur_mode": Global.match_duration})
 	if is_instance_valid(restart_btn):
 		restart_btn.disabled = true
@@ -1714,6 +1768,30 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 		watch_txt = "GUARDA VIDEO (+%d MONETE)" % coins_amt
 		menu_txt = "MENU PRINCIPALE"
 		wait_txt = "Caricamento annuncio, riprova..."
+	elif lang == "RUS":
+		title_txt = "БЕСПЛАТНЫЕ МАТЧИ ЗАКОНЧИЛИСЬ"
+		desc_txt = "Посмотрите короткое видео, получите +%d монет (+%d матча) и продолжайте игру!" % [coins_amt, extra_matches]
+		watch_txt = "СМОТРЕТЬ ВИДЕО (+%d МОНЕТ)" % coins_amt
+		menu_txt = "ГЛАВНОЕ МЕНЮ"
+		wait_txt = "Загрузка рекламы, попробуйте снова..."
+	elif lang == "UZB":
+		title_txt = "BEPUL O'YINLAR TUGADI"
+		desc_txt = "Qisqa video ko'rib +%d tanga (+%d o'yin) oling va darhol maydonga qayting!" % [coins_amt, extra_matches]
+		watch_txt = "VIDEO KO'RISH (+%d TANGA)" % coins_amt
+		menu_txt = "ASOSIY MENYU"
+		wait_txt = "Reklama yuklanmoqda, qayta urining..."
+	elif lang == "DEU":
+		title_txt = "KEINE FREISPIELE MEHR"
+		desc_txt = "Schau ein kurzes Video für +%d Münzen (+%d Spiele) und spiele sofort weiter!" % [coins_amt, extra_matches]
+		watch_txt = "VIDEO ANSEHEN (+%d MÜNZEN)" % coins_amt
+		menu_txt = "HAUPTMENÜ"
+		wait_txt = "Werbung wird geladen, erneut versuchen..."
+	elif lang == "FRA":
+		title_txt = "PLUS DE MATCHS GRATUITS"
+		desc_txt = "Regardez une courte vidéo pour gagner +%d pièces (+%d matchs) et continuer !" % [coins_amt, extra_matches]
+		watch_txt = "VOIR LA VIDÉO (+%d PIÈCES)" % coins_amt
+		menu_txt = "MENU PRINCIPAL"
+		wait_txt = "Chargement de la pub, réessayez..."
 
 	var overlay = ColorRect.new()
 	overlay.name = "PitchRescueOverlay"
@@ -1806,6 +1884,7 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 				if is_instance_valid(watch_btn):
 					watch_btn.disabled = false,
 			func():
+				Global.trigger_network_recovery_now()
 				Global.track_ad_event("rewarded", "unavailable", "pitch_rescue")
 				if is_instance_valid(watch_btn):
 					watch_btn.text = wait_txt
@@ -1841,6 +1920,335 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 		Global.change_scene_with_loading("res://main_menu.tscn")
 	)
 	vbox.add_child(menu_btn)
+
+func _show_pitch_offline_required_dialog(on_reconnected: Callable):
+	var layer = post_match_ui_layer if is_instance_valid(post_match_ui_layer) else main_ui_layer
+	if not is_instance_valid(layer):
+		Global.change_scene_with_loading("res://main_menu.tscn")
+		return
+	var existing = layer.get_node_or_null("PitchOfflineRequiredOverlay")
+	if is_instance_valid(existing):
+		existing.queue_free()
+
+	var custom_font = preload("res://Teko-Bold.ttf")
+	var lang = Global.current_lang
+	var title_txt = "İNTERNET BAĞLANTISI GEREKLİ"
+	var desc_txt = "Çevrimdışı ücretsiz maç limitine (%d maç) ulaştın. Devam etmek için interneti aç veya Reklamsız Oyun ile her yerde çevrimdışı oyna!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+	var retry_txt = "TEKRAR DENE"
+	var checking_txt = "Kontrol ediliyor..."
+	var menu_txt = "ANA MENÜ"
+	if lang == "ENG":
+		title_txt = "INTERNET CONNECTION REQUIRED"
+		desc_txt = "You've reached the offline free match limit (%d matches). Turn on internet to continue or unlock Ad-Free Game!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "TRY AGAIN"
+		checking_txt = "Checking..."
+		menu_txt = "MAIN MENU"
+	elif lang == "ESP":
+		title_txt = "CONEXIÓN A INTERNET REQUERIDA"
+		desc_txt = "Alcanzaste el límite de partidos sin conexión (%d). Activa internet para seguir o desbloquea Juego Sin Anuncios." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "REINTENTAR"
+		checking_txt = "Comprobando..."
+		menu_txt = "MENÚ PRINCIPAL"
+	elif lang == "POR":
+		title_txt = "LIGAÇÃO À INTERNET NECESSÁRIA"
+		desc_txt = "Atingiste o limite de jogos offline (%d). Liga a internet para continuar ou desbloqueia o Jogo Sem Anúncios." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "TENTAR NOVAMENTE"
+		checking_txt = "A verificar..."
+		menu_txt = "MENU PRINCIPAL"
+	elif lang == "ITA":
+		title_txt = "CONNESSIONE INTERNET RICHIESTA"
+		desc_txt = "Hai raggiunto il limite di partite offline (%d). Attiva internet per continuare o sblocca Gioco Senza Pubblicità." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "RIPROVA"
+		checking_txt = "Controllo..."
+		menu_txt = "MENU PRINCIPALE"
+	elif lang == "RUS":
+		title_txt = "ТРЕБУЕТСЯ ИНТЕРНЕТ"
+		desc_txt = "Достигнут лимит офлайн-матчей (%d). Включите интернет или откройте режим Без рекламы для игры офлайн!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "ПОВТОРИТЬ"
+		checking_txt = "Проверка..."
+		menu_txt = "ГЛАВНОЕ МЕНЮ"
+	elif lang == "UZB":
+		title_txt = "INTERNET ALOQASI KERAK"
+		desc_txt = "Oflayn bepul o'yin limiti (%d ta o'yin) tugadi. Davom etish uchun internetni yoqing yoki Reklamasiz O'yinni oching!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "QAYTA URINISH"
+		checking_txt = "Tekshirilmoqda..."
+		menu_txt = "ASOSIY MENYU"
+	elif lang == "DEU":
+		title_txt = "INTERNETVERBINDUNG ERFORDERLICH"
+		desc_txt = "Offline-Freispiellimit (%d Spiele) erreicht. Aktiviere Internet oder schalte Werbefrei zum Offline-Spielen frei!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "ERNEUT VERSUCHEN"
+		checking_txt = "Wird geprüft..."
+		menu_txt = "HAUPTMENÜ"
+	elif lang == "FRA":
+		title_txt = "CONNEXION INTERNET REQUISE"
+		desc_txt = "Limite de matchs hors ligne (%d) atteinte. Activez internet ou débloquez Sans Pub pour jouer hors ligne !" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "RÉESSAYER"
+		checking_txt = "Vérification..."
+		menu_txt = "MENU PRINCIPAL"
+
+	var overlay = ColorRect.new()
+	overlay.name = "PitchOfflineRequiredOverlay"
+	overlay.color = Color(0, 0, 0, 0.84)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 148
+	layer.add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(clampf(get_viewport_rect().size.x * 0.94, 400.0, 560.0), 0)
+	var p_sb = StyleBoxFlat.new()
+	p_sb.bg_color = active_theme.bg_bottom.darkened(0.24)
+	p_sb.bg_color.a = 0.98
+	p_sb.corner_radius_top_left = 26; p_sb.corner_radius_top_right = 26
+	p_sb.corner_radius_bottom_left = 26; p_sb.corner_radius_bottom_right = 26
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 6
+	p_sb.border_color = active_theme.accent
+	p_sb.content_margin_left = 30; p_sb.content_margin_right = 30
+	p_sb.content_margin_top = 28; p_sb.content_margin_bottom = 28
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 18)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 36)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 220, 80))
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(t_lbl)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_txt
+	d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_lbl.add_theme_font_override("font", custom_font)
+	d_lbl.add_theme_font_size_override("font_size", 26)
+	d_lbl.add_theme_color_override("font_color", Color.WHITE)
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(d_lbl)
+
+	var retry_btn = Button.new()
+	retry_btn.text = retry_txt
+	retry_btn.custom_minimum_size = Vector2(290, 68)
+	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	retry_btn.add_theme_font_override("font", custom_font)
+	retry_btn.add_theme_font_size_override("font_size", 30)
+	retry_btn.add_theme_color_override("font_color", Color.WHITE)
+	var r_sb = StyleBoxFlat.new()
+	r_sb.bg_color = Color8(34, 175, 85)
+	r_sb.corner_radius_top_left = 16; r_sb.corner_radius_top_right = 16
+	r_sb.corner_radius_bottom_left = 16; r_sb.corner_radius_bottom_right = 16
+	r_sb.border_width_bottom = 5; r_sb.border_color = Color8(18, 110, 50)
+	retry_btn.add_theme_stylebox_override("normal", r_sb)
+	retry_btn.add_theme_stylebox_override("hover", r_sb)
+	retry_btn.add_theme_stylebox_override("pressed", r_sb)
+	retry_btn.add_theme_stylebox_override("focus", r_sb)
+	retry_btn.pressed.connect(func():
+		Global.play_click()
+		retry_btn.disabled = true
+		retry_btn.text = checking_txt
+		Global.fetch_remote_ad_config(true, func(is_ok: bool):
+			if not is_instance_valid(self):
+				return
+			if is_ok:
+				if is_instance_valid(overlay):
+					overlay.queue_free()
+				if on_reconnected.is_valid():
+					on_reconnected.call()
+			else:
+				if is_instance_valid(retry_btn):
+					retry_btn.disabled = false
+					retry_btn.text = retry_txt
+		)
+	)
+	vbox.add_child(retry_btn)
+
+	var menu_btn = Button.new()
+	menu_btn.text = menu_txt
+	menu_btn.custom_minimum_size = Vector2(245, 58)
+	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	menu_btn.add_theme_font_override("font", custom_font)
+	menu_btn.add_theme_font_size_override("font_size", 26)
+	menu_btn.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	var m_sb = StyleBoxFlat.new()
+	m_sb.bg_color = active_theme.bg_top.darkened(0.28)
+	m_sb.corner_radius_top_left = 12; m_sb.corner_radius_top_right = 12
+	m_sb.corner_radius_bottom_left = 12; m_sb.corner_radius_bottom_right = 12
+	m_sb.border_width_bottom = 3; m_sb.border_color = active_theme.bg_top.darkened(0.50)
+	menu_btn.add_theme_stylebox_override("normal", m_sb)
+	menu_btn.add_theme_stylebox_override("hover", m_sb)
+	menu_btn.add_theme_stylebox_override("pressed", m_sb)
+	menu_btn.add_theme_stylebox_override("focus", m_sb)
+	menu_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		_clean_match_banner()
+		Global.change_scene_with_loading("res://main_menu.tscn")
+	)
+	vbox.add_child(menu_btn)
+
+func _show_pitch_notification_permission_prompt():
+	var layer = post_match_ui_layer if is_instance_valid(post_match_ui_layer) else main_ui_layer
+	if not is_instance_valid(layer):
+		return
+	if is_instance_valid(layer.get_node_or_null("PitchNotifPermissionOverlay")):
+		return
+	var custom_font = preload("res://Teko-Bold.ttf")
+	var lang = Global.current_lang
+	var has_fav = Global.favorite_team != ""
+	var fav_disp = Global.get_team_display_name(Global.favorite_team) if has_fav else ""
+	var title_txt = "MAÇ GÜNÜ BİLDİRİMLERİ"
+	var desc_txt = ("%s maçından 2 saat önce sana haber verelim! Spam yok, yalnızca maç günleri." % fav_disp) if has_fav else "Haftanın en büyük maç günlerinde (haftada en fazla 2 kez) sana haber verelim. Spam yok!"
+	var allow_txt = "İZİN VER"
+	var later_txt = "ŞİMDİ DEĞİL"
+	if lang == "ENG":
+		title_txt = "MATCHDAY ALERTS"
+		desc_txt = ("Get a heads-up 2h before %s kicks off! Zero spam, matchdays only." % fav_disp) if has_fav else "Get notified on the biggest matchdays (max 2 per week). Zero spam!"
+		allow_txt = "ALLOW"
+		later_txt = "NOT NOW"
+	elif lang == "ESP":
+		title_txt = "ALERTAS DE PARTIDO"
+		desc_txt = ("¡Te avisamos 2h antes del partido de %s! Sin spam, solo días de partido." % fav_disp) if has_fav else "Te avisamos en las grandes jornadas (máx. 2 por semana). ¡Sin spam!"
+		allow_txt = "PERMITIR"
+		later_txt = "AHORA NO"
+	elif lang == "POR":
+		title_txt = "ALERTAS DE JOGO"
+		desc_txt = ("Avisamos 2h antes do jogo do %s! Sem spam, só em dias de jogo." % fav_disp) if has_fav else "Avisamos nos maiores dias de jogo (máx. 2 por semana). Sem spam!"
+		allow_txt = "PERMITIR"
+		later_txt = "AGORA NÃO"
+	elif lang == "ITA":
+		title_txt = "AVVISI PARTITE"
+		desc_txt = ("Ti avvisiamo 2 ore prima della partita di %s! Zero spam, solo giorni di gara." % fav_disp) if has_fav else "Ti avvisiamo nelle grandi giornate di calcio (max 2 a settimana). Zero spam!"
+		allow_txt = "CONSENTI"
+		later_txt = "NON ORA"
+	elif lang == "RUS":
+		title_txt = "УВЕДОМЛЕНИЯ О МАТЧАХ"
+		desc_txt = ("Напомним за 2 часа до матча %s! Без спама, только в дни игр." % fav_disp) if has_fav else "Сообщим о главных игровых днях (до 2 раз в неделю). Без спама!"
+		allow_txt = "РАЗРЕШИТЬ"
+		later_txt = "НЕ СЕЙЧАС"
+	elif lang == "UZB":
+		title_txt = "O'YIN KUNI BILDIRISHNOMALARI"
+		desc_txt = ("%s o'yinidan 2 soat oldin xabar beramiz! Spamsiz, faqat o'yin kunlari." % fav_disp) if has_fav else "Haftaning eng katta o'yin kunlarida (haftada eng ko'pi 2 marta) xabar beramiz!"
+		allow_txt = "RUXSAT BERISH"
+		later_txt = "HOZIR EMAS"
+	elif lang == "DEU":
+		title_txt = "SPIELTAG-ERINNERUNGEN"
+		desc_txt = ("Wir erinnern dich 2 Std. vor dem Spiel von %s! Kein Spam, nur Spieltage." % fav_disp) if has_fav else "Wir melden uns an großen Spieltagen (max. 2x pro Woche). Kein Spam!"
+		allow_txt = "ERLAUBEN"
+		later_txt = "SPÄTER"
+	elif lang == "FRA":
+		title_txt = "ALERTES JOUR DE MATCH"
+		desc_txt = ("Alerte 2h avant le match de %s ! Zéro spam, uniquement les jours de match." % fav_disp) if has_fav else "Alertes les grands jours de match (max 2 par semaine). Zéro spam !"
+		allow_txt = "AUTORISER"
+		later_txt = "PLUS TARD"
+
+	var overlay = ColorRect.new()
+	overlay.name = "PitchNotifPermissionOverlay"
+	overlay.color = Color(0, 0, 0, 0.78)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 145
+	layer.add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(clampf(get_viewport_rect().size.x * 0.88, 330.0, 460.0), 0)
+	var p_sb = StyleBoxFlat.new()
+	p_sb.bg_color = active_theme.bg_bottom.darkened(0.24)
+	p_sb.bg_color.a = 0.98
+	p_sb.corner_radius_top_left = 22; p_sb.corner_radius_top_right = 22
+	p_sb.corner_radius_bottom_left = 22; p_sb.corner_radius_bottom_right = 22
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 5
+	p_sb.border_color = active_theme.accent
+	p_sb.content_margin_left = 24; p_sb.content_margin_right = 24
+	p_sb.content_margin_top = 22; p_sb.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 32)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 224, 90))
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(t_lbl)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_txt
+	d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_lbl.add_theme_font_override("font", custom_font)
+	d_lbl.add_theme_font_size_override("font_size", 22)
+	d_lbl.add_theme_color_override("font_color", Color.WHITE)
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(d_lbl)
+
+	var allow_btn = Button.new()
+	allow_btn.text = allow_txt
+	allow_btn.custom_minimum_size = Vector2(240, 56)
+	allow_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	allow_btn.add_theme_font_override("font", custom_font)
+	allow_btn.add_theme_font_size_override("font_size", 26)
+	allow_btn.add_theme_color_override("font_color", Color.WHITE)
+	var a_sb = StyleBoxFlat.new()
+	a_sb.bg_color = Color8(34, 175, 85)
+	a_sb.corner_radius_top_left = 14; a_sb.corner_radius_top_right = 14
+	a_sb.corner_radius_bottom_left = 14; a_sb.corner_radius_bottom_right = 14
+	a_sb.border_width_bottom = 4; a_sb.border_color = Color8(18, 110, 50)
+	allow_btn.add_theme_stylebox_override("normal", a_sb)
+	allow_btn.add_theme_stylebox_override("hover", a_sb)
+	allow_btn.add_theme_stylebox_override("pressed", a_sb)
+	allow_btn.add_theme_stylebox_override("focus", a_sb)
+	allow_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		Global.request_native_notification_permission()
+	)
+	vbox.add_child(allow_btn)
+
+	var later_btn = Button.new()
+	later_btn.text = later_txt
+	later_btn.custom_minimum_size = Vector2(200, 48)
+	later_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	later_btn.add_theme_font_override("font", custom_font)
+	later_btn.add_theme_font_size_override("font_size", 22)
+	later_btn.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	var l_sb = StyleBoxFlat.new()
+	l_sb.bg_color = active_theme.bg_top.darkened(0.28)
+	l_sb.corner_radius_top_left = 12; l_sb.corner_radius_top_right = 12
+	l_sb.corner_radius_bottom_left = 12; l_sb.corner_radius_bottom_right = 12
+	l_sb.border_width_bottom = 3; l_sb.border_color = active_theme.bg_top.darkened(0.50)
+	later_btn.add_theme_stylebox_override("normal", l_sb)
+	later_btn.add_theme_stylebox_override("hover", l_sb)
+	later_btn.add_theme_stylebox_override("pressed", l_sb)
+	later_btn.add_theme_stylebox_override("focus", l_sb)
+	later_btn.pressed.connect(func():
+		Global.play_click()
+		Global.notification_permission_asked = true
+		Global.save_progression(false)
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+	)
+	vbox.add_child(later_btn)
 
 func _reset_match_for_replay():
 	# Reset states
@@ -2221,6 +2629,11 @@ func _physics_process(delta):
 					share_badge_panel.visible = true
 			if not Global.is_automation_mode and Global.should_show_rating_prompt(true):
 				Global.request_native_in_app_review()
+			elif not Global.is_automation_mode and Global.should_prompt_notification_permission():
+				get_tree().create_timer(0.9).timeout.connect(func():
+					if is_instance_valid(self) and is_inside_tree() and state == "FULLTIME" and Global.should_prompt_notification_permission():
+						_show_pitch_notification_permission_prompt()
+				)
 			
 	if run_physics:
 		s1_lbl.text = str(score1)
@@ -2776,6 +3189,34 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 		lbl_goals = "Gol (%d×5)"
 		lbl_fav = "Vittoria Squadra Preferita"
 		lbl_total = "TOTALE"
+	elif lang == "RUS":
+		curr_name = "Монет"
+		header_txt = "НАГРАДА ЗА МАТЧ"
+		lbl_match = "Сыгранный матч"
+		lbl_goals = "Голы (%d×5)"
+		lbl_fav = "Победа любимой команды"
+		lbl_total = "ИТОГО"
+	elif lang == "UZB":
+		curr_name = "Tanga"
+		header_txt = "O'YIN MUKOFOTI"
+		lbl_match = "O'ynalgan o'yin"
+		lbl_goals = "Gollar (%d×5)"
+		lbl_fav = "Sevimli jamoa g'alabasi"
+		lbl_total = "JAMI"
+	elif lang == "DEU":
+		curr_name = "Münzen"
+		header_txt = "SPIELBELOHNUNG"
+		lbl_match = "Gespieltes Match"
+		lbl_goals = "Tore (%d×5)"
+		lbl_fav = "Sieg Lieblingsteam"
+		lbl_total = "GESAMT"
+	elif lang == "FRA":
+		curr_name = "Pièces"
+		header_txt = "RÉCOMPENSE DU MATCH"
+		lbl_match = "Match joué"
+		lbl_goals = "Buts (%d×5)"
+		lbl_fav = "Victoire équipe favorite"
+		lbl_total = "TOTAL"
 
 	var rows_data: Array = []
 	var base_c = int(reward_data.get("base", 5))
@@ -2918,25 +3359,41 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 		var mult = clampi(Global.post_match_reward_multiplier, 2, 5)
 		var bonus_c = total_c * (mult - 1)
 		var final_total_c = total_c * mult
-		var lbl_mult = "%dx JETON (+%d)" % [mult, bonus_c]
+		var lbl_mult = "%dx JETON (+%d)" % [mult, final_total_c]
 		var lbl_mult_done = "✓ %dx ALINDI! (+%d)" % [mult, final_total_c]
 		var lbl_mult_wait = "Reklam hazırlanıyor..."
 		if lang == "ENG":
-			lbl_mult = "%dx COINS (+%d)" % [mult, bonus_c]
+			lbl_mult = "%dx COINS (+%d)" % [mult, final_total_c]
 			lbl_mult_done = "✓ %dx CLAIMED! (+%d)" % [mult, final_total_c]
 			lbl_mult_wait = "Ad loading..."
 		elif lang == "ESP":
-			lbl_mult = "%dx MONEDAS (+%d)" % [mult, bonus_c]
+			lbl_mult = "%dx MONEDAS (+%d)" % [mult, final_total_c]
 			lbl_mult_done = "✓ ¡%dx OBTENIDO! (+%d)" % [mult, final_total_c]
 			lbl_mult_wait = "Cargando anuncio..."
 		elif lang == "POR":
-			lbl_mult = "%dx MOEDAS (+%d)" % [mult, bonus_c]
+			lbl_mult = "%dx MOEDAS (+%d)" % [mult, final_total_c]
 			lbl_mult_done = "✓ %dx RECEBIDO! (+%d)" % [mult, final_total_c]
 			lbl_mult_wait = "A carregar anúncio..."
 		elif lang == "ITA":
-			lbl_mult = "%dx MONETE (+%d)" % [mult, bonus_c]
+			lbl_mult = "%dx MONETE (+%d)" % [mult, final_total_c]
 			lbl_mult_done = "✓ %dx RISCATTATO! (+%d)" % [mult, final_total_c]
 			lbl_mult_wait = "Caricamento..."
+		elif lang == "RUS":
+			lbl_mult = "%dx МОНЕТ (+%d)" % [mult, final_total_c]
+			lbl_mult_done = "✓ %dx ПОЛУЧЕНО! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Загрузка..."
+		elif lang == "UZB":
+			lbl_mult = "%dx TANGA (+%d)" % [mult, final_total_c]
+			lbl_mult_done = "✓ %dx OLINDI! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Yuklanmoqda..."
+		elif lang == "DEU":
+			lbl_mult = "%dx MÜNZEN (+%d)" % [mult, final_total_c]
+			lbl_mult_done = "✓ %dx ERHALTEN! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Wird geladen..."
+		elif lang == "FRA":
+			lbl_mult = "%dx PIÈCES (+%d)" % [mult, final_total_c]
+			lbl_mult_done = "✓ %dx REÇU ! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Chargement..."
 
 		double_btn = Button.new()
 		double_btn.name = "PostMatchDoubleCoinsButton"
@@ -2997,6 +3454,7 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 					if not claimed_ref[0] and is_instance_valid(double_btn):
 						double_btn.disabled = false,
 				func():
+					Global.trigger_network_recovery_now()
 					Global.track_ad_event("rewarded", "unavailable", placement_tag)
 					if not claimed_ref[0] and is_instance_valid(double_btn):
 						double_btn.text = lbl_mult_wait
@@ -3075,7 +3533,14 @@ func _refresh_share_badge():
 	else:
 		var rem_sec = Global.get_share_reward_remaining_sec()
 		var rem_days = max(1, int(ceil(rem_sec / 86400.0)))
-		var day_unit = "g" if Global.current_lang == "TR" else "d"
+		var day_unit = "d"
+		match Global.current_lang:
+			"TR": day_unit = "g"
+			"ITA": day_unit = "g"
+			"RUS": day_unit = "д"
+			"UZB": day_unit = "k"
+			"DEU": day_unit = "T"
+			"FRA": day_unit = "j"
 		share_badge_lbl.text = str(rem_days) + day_unit
 		share_badge_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 0.96, 0.80))
 		if is_instance_valid(share_badge_coin_icon):
@@ -3103,6 +3568,14 @@ func _build_share_text() -> String:
 			return "Resultado no Bol Gol Futebol: %s! Experimenta este jogo de futebol arcade: %s" % [score_line, link]
 		"ITA":
 			return "Risultato su Bol Gol Calcio: %s! Prova questo gioco di calcio arcade: %s" % [score_line, link]
+		"RUS":
+			return "Счёт в Bol Gol Futbol: %s! Попробуй этот быстрый 2D футбол: %s" % [score_line, link]
+		"UZB":
+			return "Bol Gol Futbol natijasi: %s! Ushbu tezkor 2D futbol o'yinini bepul sinab ko'r: %s" % [score_line, link]
+		"DEU":
+			return "Bol Gol Futbol Ergebnis: %s! Teste dieses schnelle 2D-Arcade-Fußballspiel: %s" % [score_line, link]
+		"FRA":
+			return "Score sur Bol Gol Futbol : %s ! Essaie ce jeu de foot arcade 2D : %s" % [score_line, link]
 		_:
 			return "Bol Gol Futbol maç sonucu: %s! Sen de hemen ücretsiz dene: %s" % [score_line, link]
 
@@ -3112,6 +3585,10 @@ func _get_share_chooser_title() -> String:
 		"ESP": return "Compartir Resultado"
 		"POR": return "Partilhar Resultado"
 		"ITA": return "Condividi Risultato"
+		"RUS": return "Поделиться результатом"
+		"UZB": return "Natijani ulashish"
+		"DEU": return "Ergebnis teilen"
+		"FRA": return "Partager le score"
 		_: return "Maç Sonucunu Paylaş"
 
 func _on_share_pressed():
@@ -3129,6 +3606,10 @@ func _on_share_pressed():
 		elif Global.current_lang == "ESP": cd_msg = "Recompensa cada 5 días (faltan %d d)." % rem_days
 		elif Global.current_lang == "POR": cd_msg = "Recompensa a cada 5 dias (faltam %d d)." % rem_days
 		elif Global.current_lang == "ITA": cd_msg = "Premio ogni 5 giorni (%d g rimasti)." % rem_days
+		elif Global.current_lang == "RUS": cd_msg = "Награда раз в 5 дней (осталось %d д.)." % rem_days
+		elif Global.current_lang == "UZB": cd_msg = "Mukofot har 5 kunda 1 marta (%d kun qoldi)." % rem_days
+		elif Global.current_lang == "DEU": cd_msg = "Belohnung alle 5 Tage (noch %d T.)." % rem_days
+		elif Global.current_lang == "FRA": cd_msg = "Récompense tous les 5 jours (%d j restants)." % rem_days
 		_show_share_toast(cd_msg, false)
 
 	var launched = false
@@ -3138,7 +3619,16 @@ func _on_share_pressed():
 			launched = bool(godot_app.shareText(chooser_title, msg))
 		if not launched:
 			DisplayServer.clipboard_set(msg)
-			var cp_msg = "Skor kopyalandı!" if Global.current_lang == "TR" else "Result copied to clipboard!"
+			var cp_msg = "Result copied to clipboard!"
+			match Global.current_lang:
+				"TR": cp_msg = "Skor kopyalandı!"
+				"ESP": cp_msg = "¡Resultado copiado!"
+				"POR": cp_msg = "Resultado copiado!"
+				"ITA": cp_msg = "Risultato copiato!"
+				"RUS": cp_msg = "Результат скопирован!"
+				"UZB": cp_msg = "Natija nusxalandi!"
+				"DEU": cp_msg = "Ergebnis kopiert!"
+				"FRA": cp_msg = "Score copié !"
 			_show_share_toast(cp_msg, false)
 	elif OS.get_name() == "Web":
 		var safe_t = chooser_title.replace("\\", "\\\\").replace("\"", "\\\"")
@@ -3152,6 +3642,10 @@ func _on_share_pressed():
 		elif Global.current_lang == "ESP": desk_msg = "¡Resultado copiado al portapapeles!"
 		elif Global.current_lang == "POR": desk_msg = "Resultado copiado para a área de transferência!"
 		elif Global.current_lang == "ITA": desk_msg = "Risultato copiato negli appunti!"
+		elif Global.current_lang == "RUS": desk_msg = "Результат скопирован в буфер обмена!"
+		elif Global.current_lang == "UZB": desk_msg = "Natija vaqtinchalik xotiraga nusxalandi!"
+		elif Global.current_lang == "DEU": desk_msg = "Ergebnis in die Zwischenablage kopiert!"
+		elif Global.current_lang == "FRA": desk_msg = "Score copié dans le presse-papiers !"
 		_show_share_toast(desk_msg, false)
 		pending_share_reward = false
 	if not launched:
@@ -3173,6 +3667,10 @@ func _evaluate_pending_share_reward():
 			elif Global.current_lang == "ESP": ok_msg = "+%d Monedas! Recompensa por compartir recibida." % earned
 			elif Global.current_lang == "POR": ok_msg = "+%d Moedas! Recompensa de partilha recebida." % earned
 			elif Global.current_lang == "ITA": ok_msg = "+%d Monete! Premio condivisione ricevuto." % earned
+			elif Global.current_lang == "RUS": ok_msg = "+%d монет! Награда за публикацию получена." % earned
+			elif Global.current_lang == "UZB": ok_msg = "+%d Tanga! Ulashish mukofoti berildi." % earned
+			elif Global.current_lang == "DEU": ok_msg = "+%d Münzen! Teilen-Belohnung erhalten." % earned
+			elif Global.current_lang == "FRA": ok_msg = "+%d Pièces ! Récompense de partage reçue." % earned
 			_show_share_toast(ok_msg, true)
 	else:
 		var retry_msg = "Ödül için sonucu bir uygulamada paylaşıp oyuna dön!"
@@ -3180,6 +3678,10 @@ func _evaluate_pending_share_reward():
 		elif Global.current_lang == "ESP": retry_msg = "¡Comparte el resultado en una app y vuelve por tu premio!"
 		elif Global.current_lang == "POR": retry_msg = "Partilha o resultado numa app e volta pela recompensa!"
 		elif Global.current_lang == "ITA": retry_msg = "Condividi il risultato in un'app e torna per il premio!"
+		elif Global.current_lang == "RUS": retry_msg = "Поделитесь результатом в приложении и вернитесь за наградой!"
+		elif Global.current_lang == "UZB": retry_msg = "Mukofot uchun natijani biror ilovada ulashib o'yinga qayting!"
+		elif Global.current_lang == "DEU": retry_msg = "Teile das Ergebnis in einer App und kehre für deine Belohnung zurück!"
+		elif Global.current_lang == "FRA": retry_msg = "Partagez le score dans une appli et revenez pour votre récompense !"
 		_show_share_toast(retry_msg, false)
 
 func _show_share_toast(msg: String, is_success: bool):

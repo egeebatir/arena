@@ -38,13 +38,17 @@ var gp_default_style: StyleBoxFlat = null
 var particles: Array = []
 var particle_canvas: Control
 
-const LANG_CYCLE: Array = ["TR", "ENG", "ESP", "POR", "ITA"]
+const LANG_CYCLE: Array = ["TR", "ENG", "ESP", "POR", "ITA", "RUS", "UZB", "DEU", "FRA"]
 const LANG_DISPLAY: Dictionary = {
 	"TR": "TR",
 	"ENG": "EN",
 	"ESP": "ES",
 	"POR": "PT",
-	"ITA": "IT"
+	"ITA": "IT",
+	"RUS": "RU",
+	"UZB": "UZ",
+	"DEU": "DE",
+	"FRA": "FR"
 }
 
 var LANG = {
@@ -137,6 +141,78 @@ var LANG = {
 		"CLOSE": "CHIUDI",
 		"VISIT_WEB": "ebstudyo.com ↗",
 		"SKIP_HINT": "Tocca per saltare"
+	},
+	"RUS": {
+		"TITLE": "BOL GOL FUTBOL",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
+		"PRESENTS": "ПРЕДСТАВЛЯЕТ",
+		"PLAY_NOW": "ИГРАТЬ",
+		"GUEST": "ВОЙТИ КАК ГОСТЬ",
+		"LOGIN_PLAY": "Войти через Google Play",
+		"PLAY_CONNECTED": "Google Play подключён",
+		"PLAY_CONNECTED_MSG": "Аккаунт Google Play Games успешно подключён!",
+		"PLAY_FAILED_MSG": "Не удалось войти в Google Play. Попробуйте снова или играйте как гость.",
+		"CONNECTING": "ПОДКЛЮЧЕНИЕ",
+		"PRIVACY": "Политика конфиденциальности",
+		"PRIVACY_TITLE": "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ",
+		"CLOSE": "ЗАКРЫТЬ",
+		"VISIT_WEB": "ebstudyo.com ↗",
+		"SKIP_HINT": "Нажмите, чтобы пропустить"
+	},
+	"UZB": {
+		"TITLE": "BOL GOL FUTBOL",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
+		"PRESENTS": "TAQDIM ETADI",
+		"PLAY_NOW": "HOZIR O'YNA",
+		"GUEST": "MEHMON SIFATIDA",
+		"LOGIN_PLAY": "Google Play orqali ulanish",
+		"PLAY_CONNECTED": "Google Play ulandi",
+		"PLAY_CONNECTED_MSG": "Google Play Games hisobingiz muvaffaqiyatli ulandi!",
+		"PLAY_FAILED_MSG": "Google Play'ga kirib bo'lmadi. Qayta urining yoki mehmon sifatida o'ynang.",
+		"CONNECTING": "ULANMOQDA",
+		"PRIVACY": "Maxfiylik siyosati",
+		"PRIVACY_TITLE": "MAXFIYLIK SIYOSATI",
+		"CLOSE": "YOPISH",
+		"VISIT_WEB": "ebstudyo.com ↗",
+		"SKIP_HINT": "O'tkazib yuborish uchun bosing"
+	},
+	"DEU": {
+		"TITLE": "BOL GOL FUTBOL",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
+		"PRESENTS": "PRÄSENTIERT",
+		"PLAY_NOW": "JETZT SPIELEN",
+		"GUEST": "ALS GAST SPIELEN",
+		"LOGIN_PLAY": "Mit Google Play anmelden",
+		"PLAY_CONNECTED": "Mit Google Play verbunden",
+		"PLAY_CONNECTED_MSG": "Google Play Games-Konto erfolgreich verbunden!",
+		"PLAY_FAILED_MSG": "Google Play-Anmeldung fehlgeschlagen. Erneut versuchen oder als Gast spielen.",
+		"CONNECTING": "VERBINDE",
+		"PRIVACY": "Datenschutzrichtlinie",
+		"PRIVACY_TITLE": "DATENSCHUTZRICHTLINIE",
+		"CLOSE": "SCHLIESSEN",
+		"VISIT_WEB": "ebstudyo.com ↗",
+		"SKIP_HINT": "Zum Überspringen tippen"
+	},
+	"FRA": {
+		"TITLE": "BOL GOL FUTBOL",
+		"SUBTITLE": "EB STÜDYO   ebstudyo.com",
+		"STUDIO_NAME": "EB STÜDYO",
+		"PRESENTS": "PRÉSENTE",
+		"PLAY_NOW": "JOUER",
+		"GUEST": "JOUER EN INVITÉ",
+		"LOGIN_PLAY": "Se connecter avec Google Play",
+		"PLAY_CONNECTED": "Connecté à Google Play",
+		"PLAY_CONNECTED_MSG": "Compte Google Play Games connecté avec succès !",
+		"PLAY_FAILED_MSG": "Connexion Google Play impossible. Réessayez ou jouez en invité.",
+		"CONNECTING": "CONNEXION",
+		"PRIVACY": "Politique de confidentialité",
+		"PRIVACY_TITLE": "POLITIQUE DE CONFIDENTIALITÉ",
+		"CLOSE": "FERMER",
+		"VISIT_WEB": "ebstudyo.com ↗",
+		"SKIP_HINT": "Toucher pour passer"
 	}
 }
 

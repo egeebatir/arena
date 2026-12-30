@@ -196,26 +196,31 @@ def test_web_and_mobile_version_sync():
 def test_web_pck_size_sync():
     print("\n--- [6/6] Testing Web PCK Size Synchronization ---")
     web_pck = os.path.join(WEB_DIR, "weboyun1.pck")
-    web_index = os.path.join(WEB_DIR, "index.html")
-    if not os.path.exists(web_pck) or not os.path.exists(web_index):
-        print("  SKIP: weboyun1.pck or index.html not found")
+    candidate_htmls = [
+        os.path.join(WEB_DIR, "bol-gol-futbol", "index.html"),
+        os.path.join(WEB_DIR, "weboyun1.html"),
+        os.path.join(WEB_DIR, "index.html"),
+    ]
+    web_html = next((p for p in candidate_htmls if os.path.exists(p)), None)
+    if not os.path.exists(web_pck) or not web_html:
+        print("  SKIP: weboyun1.pck or web game HTML not found")
         return True
     
     actual_size = os.path.getsize(web_pck)
-    with open(web_index, "r", encoding="utf-8") as f:
+    with open(web_html, "r", encoding="utf-8") as f:
         content = f.read()
     
     match = re.search(r'"weboyun1\.pck":\s*(\d+)', content)
     if not match:
-        print("FAIL: Could not find weboyun1.pck size in web index.html GODOT_CONFIG")
+        print(f"FAIL: Could not find weboyun1.pck size in {web_html} GODOT_CONFIG")
         return False
     
     declared_size = int(match.group(1))
     if actual_size != declared_size:
-        print(f"FAIL: weboyun1.pck size mismatch! Actual on disk: {actual_size}, Declared in index.html: {declared_size}")
+        print(f"FAIL: weboyun1.pck size mismatch! Actual on disk: {actual_size}, Declared in {os.path.basename(web_html)}: {declared_size}")
         return False
     
-    print(f"  PASS: weboyun1.pck size ({actual_size} bytes) perfectly matches index.html GODOT_CONFIG!")
+    print(f"  PASS: weboyun1.pck size ({actual_size} bytes) perfectly matches {os.path.relpath(web_html, WEB_DIR)} GODOT_CONFIG!")
     return True
 
 if __name__ == "__main__":

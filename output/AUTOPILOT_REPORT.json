@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T12:11:04Z",
+  "generated_at_utc": "2026-12-30T18:29:24Z",
   "date": "2026-12-30",
   "skipped_count": 0,
   "coverage": {
@@ -7,9 +7,9 @@
       {
         "id": "futbol",
         "name": "Bol Gol Futbol",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 12,
+        "dirty_files": 28,
         "audited": true
       },
       {
@@ -23,7 +23,7 @@
       {
         "id": "futbol_automation",
         "name": "Futbol Automation",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_automation",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
         "dirty_files": 14,
         "audited": true
@@ -31,7 +31,7 @@
       {
         "id": "futbol_live",
         "name": "Futbol Live (Godot)",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_live",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_live",
         "exists": true,
         "dirty_files": null,
         "audited": true
@@ -39,7 +39,7 @@
       {
         "id": "bolgol-live-youtube",
         "name": "BolGol Live YouTube",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -47,7 +47,7 @@
       {
         "id": "bolgol-live-tiktok",
         "name": "BolGol Live TikTok",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -55,7 +55,7 @@
       {
         "id": "webfutbol",
         "name": "ebstudyo.com Web",
-        "path": "C:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -123,7 +123,7 @@
     "total_downloads": 112,
     "total_matches": 2135,
     "global_player_matches": 2065,
-    "stats_age_hours": 10.8,
+    "stats_age_hours": 17.1,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -2,
@@ -131,7 +131,7 @@
     "audited": true
   },
   "experiments": {
-    "ran_analyzer": true,
+    "ran_analyzer": false,
     "matrix_version": "2.1",
     "total_logged_videos": 12,
     "anti_sameness_compliant": false,
@@ -180,8 +180,8 @@
   "google_insights": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2026-12-30T00:38:05Z",
-    "age_hours": 11.5,
+    "generated_at_utc": "2026-12-30T12:29:04Z",
+    "age_hours": 6.0,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -198,7 +198,7 @@
     "admob_status": "ok",
     "gsc_status": "ok",
     "growth_actions": [
-      "Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 114.5 sn).",
+      "Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 103.2 sn).",
       "Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
       "ChatGPT AI arama 7 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.",
       "En cok goruntulenen pSEO mac sayfasi /simulasyon/arsenal-chelsea/ (9 goruntuleme); benzer derbi sayfalarina Play Store CTA guclendirmesi ekle.",
@@ -209,10 +209,10 @@
   "play_console": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2026-12-30T01:18:16Z",
-    "age_hours": 10.86,
-    "stale": true,
-    "bolgol_production": "46 (1.2.5) (completed)",
+    "generated_at_utc": "2026-12-30T18:28:11Z",
+    "age_hours": 0.0,
+    "stale": false,
+    "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
   },
@@ -230,7 +230,7 @@
       "Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN)."
     ],
     "next_actions": [
-      "Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 114.5 sn).",
+      "Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 103.2 sn).",
       "Google Insights aksiyonu: Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
       "Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).",
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
@@ -245,9 +245,8 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 12 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 14 degisiklik var.",
-      "PLAY_CONSOLE_AUDIT.json eskidi (10.86 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
+      "futbol reposunda commitlenmemis 28 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 14 degisiklik var."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",

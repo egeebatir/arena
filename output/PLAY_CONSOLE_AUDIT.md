@@ -1,12 +1,12 @@
 # Google Play Console Live Visibility & Health Audit
-- Generated (UTC): 2026-12-30T01:18:16Z
+- Generated (UTC): 2026-12-30T18:28:11Z
 
 ## `com.ebstudyo.bolgol`
 - Default Language: `tr-TR` | Website: `https://ebstudyo.com/`
 - Store Locales Live: **24**
 - Promo Video Coverage: **24/24** | Tablet 16:9 Coverage: **24/24**
 - User Reviews (recent): **0** (Unreplied: **0**)
-- Active Tracks: `production=46 (1.2.5)(completed)`, `alpha=46 (1.2.5)(completed)`, `internal=46 (1.2.5)(completed)`
+- Active Tracks: `production=47 (1.2.6)(completed)`, `alpha=46 (1.2.5)(completed)`, `internal=46 (1.2.5)(completed)`
 - In-App Products: `ad_free_unlock` (24 locales, 0 offers), `premium_unlock` (24 locales, 0 offers)
 - **Detected Gaps:**
   - 2/24 locales have underutilized fullDescription (<1500/4000 chars)

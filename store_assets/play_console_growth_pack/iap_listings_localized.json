@@ -1,54 +1,246 @@
 {
   "ad_free_unlock": [
-    {"languageCode": "tr-TR", "title": "Reklamsız Oyun", "description": "Tüm banner ve geçiş reklamlarını kalıcı olarak kaldırır."},
-    {"languageCode": "en-US", "title": "Ad-Free Gameplay", "description": "Permanently removes all banner and interstitial ads."},
-    {"languageCode": "en-GB", "title": "Ad-Free Gameplay", "description": "Permanently removes all banner and interstitial ads."},
-    {"languageCode": "en-IN", "title": "Ad-Free Gameplay", "description": "Permanently removes all banner and interstitial ads."},
-    {"languageCode": "es-ES", "title": "Juego Sin Anuncios", "description": "Elimina permanentemente todos los anuncios de banner e intersticiales."},
-    {"languageCode": "es-419", "title": "Juego Sin Anuncios", "description": "Elimina para siempre todos los anuncios de banner e intersticiales."},
-    {"languageCode": "es-US", "title": "Juego Sin Anuncios", "description": "Elimina permanentemente todos los anuncios de banner e intersticiales."},
-    {"languageCode": "pt-BR", "title": "Jogo Sem Anúncios", "description": "Remove permanentemente todos os anúncios de banner e intersticiais."},
-    {"languageCode": "pt-PT", "title": "Jogo Sem Anúncios", "description": "Remove permanentemente todos os anúncios de banner e intersticiais."},
-    {"languageCode": "it-IT", "title": "Gioco Senza Pubblicità", "description": "Rimuove definitivamente tutti gli annunci banner e interstitial."},
-    {"languageCode": "de-DE", "title": "Werbefreies Spiel", "description": "Entfernt dauerhaft alle Banner- und Interstitial-Anzeigen."},
-    {"languageCode": "fr-FR", "title": "Jeu Sans Publicité", "description": "Supprime définitivement toutes les bannières et pubs interstitielles."},
-    {"languageCode": "id", "title": "Main Tanpa Iklan", "description": "Menghapus semua iklan banner dan interstisial secara permanen."},
-    {"languageCode": "ar", "title": "لعب بدون إعلانات", "description": "يزيل جميع إعلانات البانر والإعلانات البينية بشكل دائم."},
-    {"languageCode": "nl-NL", "title": "Reclamevrij Spelen", "description": "Verwijdert permanent alle banner- en interstitial-advertenties."},
-    {"languageCode": "ru-RU", "title": "Игра Без Рекламы", "description": "Навсегда отключает все баннеры и межстраничную рекламу."},
-    {"languageCode": "az-AZ", "title": "Reklamsız Oyun", "description": "Bütün banner və keçid reklamlarını daimi olaraq silir."},
-    {"languageCode": "pl-PL", "title": "Gra Bez Reklam", "description": "Trwale usuwa wszystkie banery i reklamy pełnoekranowe."},
-    {"languageCode": "vi", "title": "Chơi Không Quảng Cáo", "description": "Xóa vĩnh viễn toàn bộ quảng cáo biểu ngữ và xen kẽ."},
-    {"languageCode": "th", "title": "เล่นแบบไม่มีโฆษณา", "description": "ลบโฆษณาแบนเนอร์และโฆษณาคั่นหน้าทั้งหมดอย่างถาวร"},
-    {"languageCode": "hi-IN", "title": "विज्ञापन-मुक्त गेमप्ले", "description": "सभी बैनर और इंटरस्टिशियल विज्ञापनों को स्थायी रूप से हटाता है।"},
-    {"languageCode": "ms", "title": "Permainan Tanpa Iklan", "description": "Membuang semua iklan sepanduk dan interstisial secara kekal."},
-    {"languageCode": "ja-JP", "title": "広告なしプレイ", "description": "バナー広告とインタースティシャル広告を永久に非表示にします。"},
-    {"languageCode": "ko-KR", "title": "광고 없는 플레이", "description": "모든 배너 및 전면 광고를 영구적으로 제거합니다."}
+    {
+      "languageCode": "tr-TR",
+      "title": "Reklamsız Oyun",
+      "description": "Tüm banner ve geçiş reklamlarını kalıcı olarak kaldırır + sınırsız çevrimdışı oynama açar."
+    },
+    {
+      "languageCode": "en-US",
+      "title": "Ad-Free Gameplay",
+      "description": "Permanently removes all banner and interstitial ads + unlocks unlimited offline play."
+    },
+    {
+      "languageCode": "en-GB",
+      "title": "Ad-Free Gameplay",
+      "description": "Permanently removes all banner and interstitial ads + unlocks unlimited offline play."
+    },
+    {
+      "languageCode": "en-IN",
+      "title": "Ad-Free Gameplay",
+      "description": "Permanently removes all banner and interstitial ads."
+    },
+    {
+      "languageCode": "es-ES",
+      "title": "Juego Sin Anuncios",
+      "description": "Elimina permanentemente todos los anuncios de banner e intersticiales + juego sin conexión."
+    },
+    {
+      "languageCode": "es-419",
+      "title": "Juego Sin Anuncios",
+      "description": "Elimina permanentemente todos los anuncios de banner e intersticiales + juego sin conexión."
+    },
+    {
+      "languageCode": "es-US",
+      "title": "Juego Sin Anuncios",
+      "description": "Elimina permanentemente todos los anuncios de banner e intersticiales."
+    },
+    {
+      "languageCode": "pt-BR",
+      "title": "Jogo Sem Anúncios",
+      "description": "Remove permanentemente todos os anúncios de banner e intersticiais + desbloqueia jogo offline."
+    },
+    {
+      "languageCode": "pt-PT",
+      "title": "Jogo Sem Anúncios",
+      "description": "Remove permanentemente todos os anúncios de banner e intersticiais + desbloqueia jogo offline."
+    },
+    {
+      "languageCode": "it-IT",
+      "title": "Gioco Senza Pubblicità",
+      "description": "Rimuove per sempre tutti gli annunci banner e interstitial + sblocca il gioco offline."
+    },
+    {
+      "languageCode": "de-DE",
+      "title": "Werbefreies Spiel",
+      "description": "Entfernt dauerhaft alle Banner- und Zwischenwerbung + schaltet Offline-Spielen frei."
+    },
+    {
+      "languageCode": "fr-FR",
+      "title": "Jeu Sans Publicité",
+      "description": "Supprime définitivement toutes les bannières et interstitiels + débloque le jeu hors ligne."
+    },
+    {
+      "languageCode": "id",
+      "title": "Main Tanpa Iklan",
+      "description": "Menghapus semua iklan banner dan interstisial secara permanen."
+    },
+    {
+      "languageCode": "ar",
+      "title": "لعب بدون إعلانات",
+      "description": "يزيل جميع إعلانات البانر والإعلانات البينية بشكل دائم."
+    },
+    {
+      "languageCode": "nl-NL",
+      "title": "Reclamevrij Spelen",
+      "description": "Verwijdert permanent alle banner- en interstitial-advertenties."
+    },
+    {
+      "languageCode": "ru-RU",
+      "title": "Игра Без Рекламы",
+      "description": "Навсегда убирает баннеры и межстраничную рекламу + открывает игру офлайн."
+    },
+    {
+      "languageCode": "az-AZ",
+      "title": "Reklamsız Oyun",
+      "description": "Bütün banner və keçid reklamlarını daimi olaraq silir."
+    },
+    {
+      "languageCode": "pl-PL",
+      "title": "Gra Bez Reklam",
+      "description": "Trwale usuwa wszystkie banery i reklamy pełnoekranowe."
+    },
+    {
+      "languageCode": "vi",
+      "title": "Chơi Không Quảng Cáo",
+      "description": "Xóa vĩnh viễn toàn bộ quảng cáo biểu ngữ và xen kẽ."
+    },
+    {
+      "languageCode": "th",
+      "title": "เล่นแบบไม่มีโฆษณา",
+      "description": "ลบโฆษณาแบนเนอร์และโฆษณาคั่นหน้าทั้งหมดอย่างถาวร"
+    },
+    {
+      "languageCode": "hi-IN",
+      "title": "विज्ञापन-मुक्त गेमप्ले",
+      "description": "सभी बैनर और इंटरस्टिशियल विज्ञापनों को स्थायी रूप से हटाता है।"
+    },
+    {
+      "languageCode": "ms",
+      "title": "Permainan Tanpa Iklan",
+      "description": "Membuang semua iklan sepanduk dan interstisial secara kekal."
+    },
+    {
+      "languageCode": "ja-JP",
+      "title": "広告なしプレイ",
+      "description": "バナー広告とインタースティシャル広告を永久に非表示にします。"
+    },
+    {
+      "languageCode": "ko-KR",
+      "title": "광고 없는 플레이",
+      "description": "모든 배너 및 전면 광고를 영구적으로 제거합니다."
+    }
   ],
   "premium_unlock": [
-    {"languageCode": "tr-TR", "title": "Elit Kulüp Üyelik Paketi", "description": "Reklamsız oyun, tüm özel top görünümleri, aksesuarlar ve sınırsız maç hakkı!"},
-    {"languageCode": "en-US", "title": "Elite Club Membership", "description": "Ad-free gameplay, all exclusive ball skins, accessories, and unlimited matches!"},
-    {"languageCode": "en-GB", "title": "Elite Club Membership", "description": "Ad-free gameplay, all exclusive ball skins, accessories, and unlimited matches!"},
-    {"languageCode": "en-IN", "title": "Elite Club Membership", "description": "Ad-free gameplay, all exclusive ball skins, accessories, and unlimited matches!"},
-    {"languageCode": "es-ES", "title": "Membresía Club Élite", "description": "Sin anuncios, todos los aspectos y accesorios exclusivos y partidos ilimitados!"},
-    {"languageCode": "es-419", "title": "Membresía Club Élite", "description": "Sin anuncios, todos los balones y coronas exclusivas y partidos ilimitados!"},
-    {"languageCode": "es-US", "title": "Membresía Club Élite", "description": "Sin anuncios, todos los balones y accesorios exclusivos y partidos ilimitados!"},
-    {"languageCode": "pt-BR", "title": "Membro Clube Elite", "description": "Sem anúncios, todas as bolas e acessórios exclusivos e partidas ilimitadas!"},
-    {"languageCode": "pt-PT", "title": "Membro Clube Elite", "description": "Sem anúncios, todas as bolas e acessórios exclusivos e partidas ilimitadas!"},
-    {"languageCode": "it-IT", "title": "Abbonamento Club Élite", "description": "Senza pubblicità, tutte le skin e gli accessori esclusivi e partite illimitate!"},
-    {"languageCode": "de-DE", "title": "Elite-Klub-Paket", "description": "Werbefrei, alle exklusiven Ball-Skins, Kronen und unbegrenzte Spiele!"},
-    {"languageCode": "fr-FR", "title": "Pack Club Élite", "description": "Sans publicité, tous les ballons exclusifs, couronnes et matchs illimités !"},
-    {"languageCode": "id", "title": "Paket Klub Elit", "description": "Tanpa iklan, semua skin bola eksklusif, mahkota, dan pertandingan tanpa batas!"},
-    {"languageCode": "ar", "title": "عضوية نادي النخبة", "description": "لعب بدون إعلانات، جميع تصاميم الكرات والتيجان الحصرية ومباريات غير محدودة!"},
-    {"languageCode": "nl-NL", "title": "Elite Club Pakket", "description": "Reclamevrij, alle exclusieve bal-skins, kronen en onbeperkte wedstrijden!"},
-    {"languageCode": "ru-RU", "title": "Пакет Элитный Клуб", "description": "Без рекламы, все эксклюзивные скины мячей, короны и безлимитные матчи!"},
-    {"languageCode": "az-AZ", "title": "Elit Klub Paketi", "description": "Reklamsız oyun, bütün xüsusi top dizaynları, taclar və limitsiz matç hüququ!"},
-    {"languageCode": "pl-PL", "title": "Pakiet Elitarny Klub", "description": "Bez reklam, wszystkie unikalne skórki piłek, korony i nielimitowane mecze!"},
-    {"languageCode": "vi", "title": "Gói Câu Lạc Bộ Tinh Anh", "description": "Không quảng cáo, mở toàn bộ skin bóng độc quyền, vương miện và đấu không giới hạn!"},
-    {"languageCode": "th", "title": "แพ็กเกจคลับระดับสูง", "description": "ไม่มีโฆษณา ปลดล็อกสกินลูกบอลและมงกุฎทั้งหมด พร้อมเล่นแมตช์ไม่จำกัด!"},
-    {"languageCode": "hi-IN", "title": "एलीट क्लब मेंबरशिप", "description": "विज्ञापन-मुक्त गेमप्ले, सभी एक्सक्लूसिव बॉल स्किन, क्राउन और असीमित मैच!"},
-    {"languageCode": "ms", "title": "Pakej Kelab Elit", "description": "Tanpa iklan, semua skin bola eksklusif, mahkota dan perlawanan tanpa had!"},
-    {"languageCode": "ja-JP", "title": "エリートクラブパック", "description": "広告なし、全限定ボールスキン＆王冠解放、無制限マッチプレイ！"},
-    {"languageCode": "ko-KR", "title": "엘리트 클럽 패키지", "description": "광고 제거, 모든 한정 볼 스킨과 왕관 잠금 해제, 무제한 매치 플레이!"}
+    {
+      "languageCode": "tr-TR",
+      "title": "Elit Kulüp Üyelik Paketi",
+      "description": "Reklamsız ve çevrimdışı oynama, tüm özel top görünümleri, taçlar ve sınırsız maç hakkı!"
+    },
+    {
+      "languageCode": "en-US",
+      "title": "Elite Club Membership",
+      "description": "Ad-free & offline play, all exclusive ball skins, crowns, accessories, and unlimited matches!"
+    },
+    {
+      "languageCode": "en-GB",
+      "title": "Elite Club Membership",
+      "description": "Ad-free & offline play, all exclusive ball skins, crowns, accessories, and unlimited matches!"
+    },
+    {
+      "languageCode": "en-IN",
+      "title": "Elite Club Membership",
+      "description": "Ad-free gameplay, all exclusive ball skins, accessories, and unlimited matches!"
+    },
+    {
+      "languageCode": "es-ES",
+      "title": "Membresía Club Élite",
+      "description": "Juego sin anuncios ni conexión, todos los balones, coronas y partidos ilimitados."
+    },
+    {
+      "languageCode": "es-419",
+      "title": "Membresía Club Élite",
+      "description": "Juego sin anuncios ni conexión, todos los balones, coronas y partidos ilimitados."
+    },
+    {
+      "languageCode": "es-US",
+      "title": "Membresía Club Élite",
+      "description": "Sin anuncios, todos los balones y accesorios exclusivos y partidos ilimitados!"
+    },
+    {
+      "languageCode": "pt-BR",
+      "title": "Membro Clube Elite",
+      "description": "Jogo sem anúncios e offline, todas as bolas exclusivas, coroas e partidas ilimitadas!"
+    },
+    {
+      "languageCode": "pt-PT",
+      "title": "Membro Clube Elite",
+      "description": "Jogo sem anúncios e offline, todas as bolas exclusivas, coroas e partidas ilimitadas!"
+    },
+    {
+      "languageCode": "it-IT",
+      "title": "Abbonamento Club Élite",
+      "description": "Gioco senza pubblicità e offline, tutti i palloni, corone e partite illimitate!"
+    },
+    {
+      "languageCode": "de-DE",
+      "title": "Elite-Klub-Paket",
+      "description": "Werbefrei & offline spielen, alle Ball-Skins, Kronen und unbegrenzte Spiele!"
+    },
+    {
+      "languageCode": "fr-FR",
+      "title": "Pack Club Élite",
+      "description": "Jeu sans pub et hors ligne, tous les ballons, couronnes et matchs illimités !"
+    },
+    {
+      "languageCode": "id",
+      "title": "Paket Klub Elit",
+      "description": "Tanpa iklan, semua skin bola eksklusif, mahkota, dan pertandingan tanpa batas!"
+    },
+    {
+      "languageCode": "ar",
+      "title": "عضوية نادي النخبة",
+      "description": "لعب بدون إعلانات، جميع تصاميم الكرات والتيجان الحصرية ومباريات غير محدودة!"
+    },
+    {
+      "languageCode": "nl-NL",
+      "title": "Elite Club Pakket",
+      "description": "Reclamevrij, alle exclusieve bal-skins, kronen en onbeperkte wedstrijden!"
+    },
+    {
+      "languageCode": "ru-RU",
+      "title": "Пакет Элитный Клуб",
+      "description": "Игра без рекламы и офлайн, все скины мяча, короны и безлимит матчей!"
+    },
+    {
+      "languageCode": "az-AZ",
+      "title": "Elit Klub Paketi",
+      "description": "Reklamsız oyun, bütün xüsusi top dizaynları, taclar və limitsiz matç hüququ!"
+    },
+    {
+      "languageCode": "pl-PL",
+      "title": "Pakiet Elitarny Klub",
+      "description": "Bez reklam, wszystkie unikalne skórki piłek, korony i nielimitowane mecze!"
+    },
+    {
+      "languageCode": "vi",
+      "title": "Gói Câu Lạc Bộ Tinh Anh",
+      "description": "Không quảng cáo, mở toàn bộ skin bóng độc quyền, vương miện và đấu không giới hạn!"
+    },
+    {
+      "languageCode": "th",
+      "title": "แพ็กเกจคลับระดับสูง",
+      "description": "ไม่มีโฆษณา ปลดล็อกสกินลูกบอลและมงกุฎทั้งหมด พร้อมเล่นแมตช์ไม่จำกัด!"
+    },
+    {
+      "languageCode": "hi-IN",
+      "title": "एलीट क्लब मेंबरशिप",
+      "description": "विज्ञापन-मुक्त गेमप्ले, सभी एक्सक्लूसिव बॉल स्किन, क्राउन और असीमित मैच!"
+    },
+    {
+      "languageCode": "ms",
+      "title": "Pakej Kelab Elit",
+      "description": "Tanpa iklan, semua skin bola eksklusif, mahkota dan perlawanan tanpa had!"
+    },
+    {
+      "languageCode": "ja-JP",
+      "title": "エリートクラブパック",
+      "description": "広告なし、全限定ボールスキン＆王冠解放、無制限マッチプレイ！"
+    },
+    {
+      "languageCode": "ko-KR",
+      "title": "엘리트 클럽 패키지",
+      "description": "광고 제거, 모든 한정 볼 스킨과 왕관 잠금 해제, 무제한 매치 플레이!"
+    }
   ]
 }

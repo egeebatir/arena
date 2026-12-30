@@ -1,6 +1,9 @@
 extends Node
 
 var custom_font = preload("res://Teko-Bold.ttf")
+var custom_semibold_font = preload("res://Teko-SemiBold.ttf")
+var _cyrillic_fallback_bold: FontFile = null
+var _cyrillic_fallback_semibold: FontFile = null
 var bg_music_player: AudioStreamPlayer
 var click_player: AudioStreamPlayer
 var goal_music_player: AudioStreamPlayer
@@ -61,6 +64,38 @@ var LANG = {
 		"BILLING_ERR_UNAVAILABLE": "Il servizio di fatturazione Google Play non è disponibile.",
 		"BILLING_ERR_DEV": "In attesa della configurazione del prodotto su Play Console.",
 		"BILLING_PENDING": "Il pagamento è in attesa di conferma da Google Play."
+	},
+	"RUS": {
+		"GOAL": "ГОЛ!", "HT": "1Т", "FT": "ИТОГ",
+		"BILLING_ERR_CONN": "Ошибка подключения Google Play (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Товар пока недоступен в Play Store или аккаунт не подходит.",
+		"BILLING_ERR_UNAVAILABLE": "Сервис оплаты Google Play недоступен.",
+		"BILLING_ERR_DEV": "Ожидание настройки товара в Play Console.",
+		"BILLING_PENDING": "Платеж ожидает подтверждения Google Play."
+	},
+	"UZB": {
+		"GOAL": "GOL!", "HT": "1-B", "FT": "YAKUN",
+		"BILLING_ERR_CONN": "Google Play ulanish xatosi (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Mahsulot Play Store'da hali faol emas yoki hisob mos kelmaydi.",
+		"BILLING_ERR_UNAVAILABLE": "Google Play to'lov xizmati mavjud emas.",
+		"BILLING_ERR_DEV": "Play Console mahsulot sozlamasi kutilmoqda.",
+		"BILLING_PENDING": "To'lov Google Play tasdig'ini kutmoqda."
+	},
+	"DEU": {
+		"GOAL": "TOR!", "HT": "HZ", "FT": "ENDE",
+		"BILLING_ERR_CONN": "Google Play Verbindungsfehler (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Das Produkt ist im Play Store noch nicht aktiv oder das Konto ist nicht berechtigt.",
+		"BILLING_ERR_UNAVAILABLE": "Google Play Abrechnungsdienst nicht verfügbar.",
+		"BILLING_ERR_DEV": "Warte auf Play Console Produktkonfiguration.",
+		"BILLING_PENDING": "Zahlung wartet auf Google Play Bestätigung."
+	},
+	"FRA": {
+		"GOAL": "BUT !", "HT": "MT", "FT": "FIN",
+		"BILLING_ERR_CONN": "Erreur de connexion Google Play (%d)",
+		"BILLING_ERR_ITEM_UNAVAILABLE": "Le produit n'est pas encore actif sur le Play Store ou le compte n'est pas éligible.",
+		"BILLING_ERR_UNAVAILABLE": "Le service de facturation Google Play est indisponible.",
+		"BILLING_ERR_DEV": "En attente de la configuration du produit dans Play Console.",
+		"BILLING_PENDING": "Le paiement est en attente de confirmation par Google Play."
 	}
 }
 
@@ -112,9 +147,15 @@ var ad_auto_enable_after_unix: int = 0
 var promo_end_unix: int = 0
 var min_version_code_for_ads: int = 0
 var _ad_config_fetch_started: bool = false
+var _ad_config_fetch_in_flight: bool = false
 var _ad_config_last_fetch_unix: float = 0.0
+var _ad_config_last_success_unix: float = 0.0
 var _ad_config_last_ads_state: bool = DEFAULT_ADS_ENABLED
 var _ad_config_last_promo_state: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
+var _is_network_verified: bool = false
+var _network_recovery_timer: Timer = null
+const OFFLINE_FREE_MATCH_ALLOWANCE: int = 2
+var offline_matches_since_last_online: int = 0
 
 # --- HYBRID INTERSTITIAL PACING & REWARDED OPTIMIZATION (REMOTE-TUNABLE) ---
 const DEFAULT_INTERSTITIAL_GRACE_MATCHES: int = 3
@@ -132,13 +173,21 @@ var rewarded_coin_amount: int = DEFAULT_REWARDED_COIN_AMOUNT
 var post_match_reward_multiplier: int = DEFAULT_POST_MATCH_REWARD_MULTIPLIER
 var post_match_2x_enabled: bool = true
 var daily_login_2x_enabled: bool = true
-var ad_max_content_rating: String = "T"
+var ad_max_content_rating: String = "PG"
 var last_interstitial_shown_time: float = 0.0
 var last_rewarded_completed_time: float = 0.0
 var session_interstitials_shown: int = 0
 
 # --- LIGHTWEIGHT PRIVACY-COMPLIANT GAMEPLAY ANALYTICS (BATCHED, EPHEMERAL SID, ZERO PII) ---
 var analytics_enabled: bool = true
+var notifications_enabled: bool = true
+var notification_permission_asked: bool = false
+const FIXTURES_API_URL: String = "https://www.ebstudyo.com/api/fixtures.php?scope=upcoming&limit=120"
+const NOTIF_FIXTURES_REFRESH_SEC: float = 21600.0 # 6 hours
+var _notif_fixtures_cache: Array = []
+var _notif_fixtures_last_fetch_unix: float = 0.0
+var _notif_fixtures_fetch_in_flight: bool = false
+var _notif_last_scheduled_signature: String = ""
 const MAX_ANALYTICS_QUEUE: int = 40
 const ANALYTICS_FLUSH_BATCH_SIZE: int = 12
 const ANALYTICS_FLUSH_INTERVAL_SEC: float = 90.0
@@ -153,7 +202,7 @@ var _analytics_flush_timer: Timer = null
 # --- PROGRESSION & ADS ---
 var ad_credits: int = 0
 var last_rewarded_ad_time: float = 0.0
-const REWARDED_AD_COOLDOWN_SEC: float = 30.0
+const REWARDED_AD_COOLDOWN_SEC: float = 120.0
 var rewarded_ad_cooldown_sec: float = REWARDED_AD_COOLDOWN_SEC
 var last_free_gift_time: float = 0.0
 const FREE_GIFT_COOLDOWN_SEC: float = 300.0 # 5 minutes cooldown for ad-free +50 coin gift (no daily cap)
@@ -303,8 +352,8 @@ var last_selected_league_away: int = 1
 var custom_player_names: Dictionary = {}
 var unlocked_achievements: Array = []
 var favorite_team_goals_scored: int = 0
-const CURRENT_GAME_VERSION: String = "1.2.5"
-const CURRENT_VERSION_CODE: int = 46
+const CURRENT_GAME_VERSION: String = "1.2.6"
+const CURRENT_VERSION_CODE: int = 47
 const VERSION_CHECK_URL: String = "https://www.ebstudyo.com/api/version.json"
 const COSMETICS_CATALOG_URL: String = "https://www.ebstudyo.com/api/cosmetics.json"
 const GAMES_CATALOG_URL: String = "https://www.ebstudyo.com/api/games.json"
@@ -332,6 +381,7 @@ signal remote_cosmetics_updated()
 signal remote_games_updated()
 signal remote_asset_downloaded(asset_key: String)
 signal ad_config_updated(ads_active: bool, promo_active: bool)
+signal network_restored()
 
 var update_check_started: bool = false
 var update_available: bool = false
@@ -364,7 +414,7 @@ var lucky_wheel_ad_spins_used: int = 0
 var lucky_wheel_pending_ad_spins: int = 0
 var daily_quests: Array = []
 var daily_free_matches_used: int = 0
-const DAILY_FREE_MATCH_LIMIT: int = 10
+const DAILY_FREE_MATCH_LIMIT: int = 5
 const MATCH_TOKEN_COST: int = 50
 
 # --- MATCH PREDICTION STREAK & 7-DAY DAILY CHECK-IN ---
@@ -703,6 +753,50 @@ const REGION_FALLBACK_PRICES := {
 # Only strip currency glyphs that are genuinely absent from Teko's cmap and fall back to ISO code.
 const UNSUPPORTED_FONT_CURRENCY_CHARS := "฿₦₩₪₫₱₴₽лв"
 
+func _resolve_region_from_timezone(tz_name: String) -> String:
+	var tz_l = tz_name.to_lower()
+	if tz_l == "":
+		return ""
+	if "turkey" in tz_l or "istanbul" in tz_l or "trt" == tz_l:
+		return "TR"
+	if "tashkent" in tz_l or "samarkand" in tz_l or "uzbek" in tz_l:
+		return "UZ"
+	if "moscow" in tz_l or "yekaterinburg" in tz_l or "novosibirsk" in tz_l or "vladivostok" in tz_l or "kaliningrad" in tz_l or "samara" in tz_l or "krasnoyarsk" in tz_l or "irkutsk" in tz_l or "omsk" in tz_l or "russian" in tz_l:
+		return "RU"
+	if "almaty" in tz_l or "qyzylorda" in tz_l or "aqtobe" in tz_l or "astana" in tz_l:
+		return "KZ"
+	if "minsk" in tz_l:
+		return "BY"
+	if "bishkek" in tz_l:
+		return "KG"
+	if "berlin" in tz_l or "busingen" in tz_l:
+		return "DE"
+	if "vienna" in tz_l:
+		return "AT"
+	if "zurich" in tz_l:
+		return "CH"
+	if "paris" in tz_l:
+		return "FR"
+	if "brussels" in tz_l:
+		return "BE"
+	if "rome" in tz_l:
+		return "IT"
+	if "madrid" in tz_l:
+		return "ES"
+	if "mexico_city" in tz_l or "buenos_aires" in tz_l or "bogota" in tz_l or "santiago" in tz_l or "lima" in tz_l:
+		return "ES"
+	if "lisbon" in tz_l:
+		return "PT"
+	if "sao_paulo" in tz_l or "brasilia" in tz_l:
+		return "BR"
+	if "london" in tz_l:
+		return "GB"
+	if "tokyo" in tz_l:
+		return "JP"
+	if "seoul" in tz_l:
+		return "KR"
+	return ""
+
 func resolve_region_from_locale(locale_str: String, tz_name: String = "") -> String:
 	var norm = locale_str.strip_edges().replace("-", "_")
 	var parts = norm.split("_", false)
@@ -719,19 +813,16 @@ func resolve_region_from_locale(locale_str: String, tz_name: String = "") -> Str
 			if is_alpha:
 				return tok
 	var lang_part = parts[0].to_lower() if parts.size() > 0 else ""
-	var tz_l = tz_name.to_lower()
-	if "turkey" in tz_l or "istanbul" in tz_l or "trt" == tz_l:
-		return "TR"
-	if "london" in tz_l:
-		return "GB"
-	if "tokyo" in tz_l:
-		return "JP"
-	if "seoul" in tz_l:
-		return "KR"
-	if "sao_paulo" in tz_l or "brasilia" in tz_l:
-		return "BR"
+	var tz_rc = _resolve_region_from_timezone(tz_name)
+	if tz_rc != "":
+		return tz_rc
 	match lang_part:
 		"tr": return "TR"
+		"uz": return "UZ"
+		"ru": return "RU"
+		"be": return "BY"
+		"kk": return "KZ"
+		"ky": return "KG"
 		"it": return "IT"
 		"pt": return "PT"
 		"es": return "ES"
@@ -755,10 +846,11 @@ func get_player_region_code() -> String:
 
 func detect_initial_language(locale_str: String = "", tz_name: String = "") -> String:
 	var raw_locale = locale_str.strip_edges()
-	if raw_locale == "":
+	var caller_supplied_locale = (raw_locale != "")
+	if not caller_supplied_locale:
 		raw_locale = OS.get_locale()
 	var raw_tz = tz_name.strip_edges()
-	if raw_tz == "":
+	if raw_tz == "" and not caller_supplied_locale:
 		var tz_info = Time.get_time_zone_from_system()
 		if tz_info is Dictionary:
 			raw_tz = str(tz_info.get("name", ""))
@@ -766,14 +858,28 @@ func detect_initial_language(locale_str: String = "", tz_name: String = "") -> S
 	var parts = norm.split("_", false)
 	var lang_part = parts[0].to_lower() if parts.size() > 0 else ""
 	match lang_part:
-		"tr": return "TR"
+		"tr", "az": return "TR"
+		"uz": return "UZB"
+		"ru", "be": return "RUS"
+		"de", "lb": return "DEU"
+		"fr": return "FRA"
 		"es": return "ESP"
 		"pt": return "POR"
 		"it": return "ITA"
-		"en": return "ENG"
-	var rc = resolve_region_from_locale(raw_locale, raw_tz)
-	if rc in ["TR", "AZ"]:
+	var tz_rc = _resolve_region_from_timezone(raw_tz)
+	var rc = tz_rc if tz_rc != "" else resolve_region_from_locale(raw_locale, raw_tz)
+	if lang_part == "en" and rc in ["US", "GB", "CA", "AU", "NZ", "IE", "ZA", "SG", "IN", "PH", "NG", "KE", "GH", "PK", "MY", "JM", "TT", "ZW"]:
+		return "ENG"
+	if rc in ["TR", "AZ", "CY"]:
 		return "TR"
+	if rc in ["UZ"]:
+		return "UZB"
+	if rc in ["RU", "BY", "KZ", "KG", "TJ", "TM", "MD"]:
+		return "RUS"
+	if rc in ["DE", "AT", "CH", "LI"]:
+		return "DEU"
+	if rc in ["FR", "BE", "MC", "LU", "SN", "CI", "CM", "ML", "BF", "NE", "TD", "GN", "BJ", "TG", "GA", "CG", "CD", "MG", "HT", "MA", "DZ", "TN", "RE", "GP", "MQ", "GF", "PF", "NC"]:
+		return "FRA"
 	if rc in ["ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR", "GQ"]:
 		return "ESP"
 	if rc in ["PT", "BR", "AO", "MZ", "CV", "GW", "ST", "TL"]:
@@ -1023,48 +1129,48 @@ var _cloud_initial_check_done: bool = false
 const ACHIEVEMENTS = {
 	"FIRST_WIN": {
 		"id": "CgkI2eP165kXEAIQAQ",
-		"title": {"TR": "İlk Galibiyet", "ENG": "First Victory", "ESP": "Primera Victoria", "POR": "Primeira Vitória", "ITA": "Prima Vittoria"},
-		"desc": {"TR": "İlk maçını kazan", "ENG": "Win your first match", "ESP": "Gana tu primer partido", "POR": "Vença sua primeira partida", "ITA": "Vinci la tua prima partita"}
+		"title": {"TR": "İlk Galibiyet", "ENG": "First Victory", "ESP": "Primera Victoria", "POR": "Primeira Vitória", "ITA": "Prima Vittoria", "RUS": "Первая победа", "UZB": "Birinchi g'alaba", "DEU": "Erster Sieg", "FRA": "Première victoire"},
+		"desc": {"TR": "İlk maçını kazan", "ENG": "Win your first match", "ESP": "Gana tu primer partido", "POR": "Vença sua primeira partida", "ITA": "Vinci la tua prima partita", "RUS": "Выиграй свой первый матч", "UZB": "Birinchi o'yiningda g'alaba qozon", "DEU": "Gewinne dein erstes Spiel", "FRA": "Remporte ton premier match"}
 	},
 	"CLEAN_SHEET": {
 		"id": "CgkI2eP165kXEAIQAg",
-		"title": {"TR": "Gol Yemeden", "ENG": "Clean Sheet", "ESP": "Valla Invicta", "POR": "Sem Sofrer Golos", "ITA": "Porta Inviolata"},
-		"desc": {"TR": "Gol yemeden maç kazan", "ENG": "Win without conceding", "ESP": "Gana sin recibir goles", "POR": "Vença sem sofrer golos", "ITA": "Vinci una partita senza subire gol"}
+		"title": {"TR": "Gol Yemeden", "ENG": "Clean Sheet", "ESP": "Valla Invicta", "POR": "Sem Sofrer Golos", "ITA": "Porta Inviolata", "RUS": "Сухая победа", "UZB": "Quruq o'yin", "DEU": "Zu Null", "FRA": "Cage inviolée"},
+		"desc": {"TR": "Gol yemeden maç kazan", "ENG": "Win without conceding", "ESP": "Gana sin recibir goles", "POR": "Vença sem sofrer golos", "ITA": "Vinci una partita senza subire gol", "RUS": "Выиграй матч, не пропустив гол", "UZB": "Gol o'tkazmasdan g'alaba qozon", "DEU": "Gewinne ein Spiel ohne Gegentor", "FRA": "Gagne un match sans encaisser de but"}
 	},
 	"FIVE_GOALS": {
 		"id": "CgkI2eP165kXEAIQAw",
-		"title": {"TR": "Gol Yağmuru", "ENG": "Goal Rain", "ESP": "Lluvia de Goles", "POR": "Chuva de Golos", "ITA": "Pioggia di Gol"},
-		"desc": {"TR": "Bir maçta 5 veya daha fazla gol at", "ENG": "Score 5+ goals in a match", "ESP": "Anota 5+ goles en un partido", "POR": "Marque 5+ golos numa partida", "ITA": "Segna 5 o più gol in una partita"}
+		"title": {"TR": "Gol Yağmuru", "ENG": "Goal Rain", "ESP": "Lluvia de Goles", "POR": "Chuva de Golos", "ITA": "Pioggia di Gol", "RUS": "Град голов", "UZB": "Gol yomg'iri", "DEU": "Torregen", "FRA": "Pluie de buts"},
+		"desc": {"TR": "Bir maçta 5 veya daha fazla gol at", "ENG": "Score 5+ goals in a match", "ESP": "Anota 5+ goles en un partido", "POR": "Marque 5+ golos numa partida", "ITA": "Segna 5 o più gol in una partita", "RUS": "Забей 5 и более голов за один матч", "UZB": "Bir o'yinda 5 yoki undan ko'p gol ur", "DEU": "Erziele 5+ Tore in einem Spiel", "FRA": "Marque 5 buts ou plus en un match"}
 	},
 	"HAT_TRICK": {
 		"id": "CgkI2eP165kXEAIQBA",
-		"title": {"TR": "Hat-Trick", "ENG": "Hat-Trick", "ESP": "Hat-Trick", "POR": "Hat-Trick", "ITA": "Tripletta"},
-		"desc": {"TR": "Aynı oyuncuyla bir maçta 3 gol at", "ENG": "Score 3 goals with the same player", "ESP": "Anota 3 goles con el mismo jugador", "POR": "Marque 3 golos com o mesmo jogador", "ITA": "Segna 3 gol con lo stesso giocatore"}
+		"title": {"TR": "Hat-Trick", "ENG": "Hat-Trick", "ESP": "Hat-Trick", "POR": "Hat-Trick", "ITA": "Tripletta", "RUS": "Хет-трик", "UZB": "Xet-trik", "DEU": "Hattrick", "FRA": "Triplé"},
+		"desc": {"TR": "Aynı oyuncuyla bir maçta 3 gol at", "ENG": "Score 3 goals with the same player", "ESP": "Anota 3 goles con el mismo jugador", "POR": "Marque 3 golos com o mesmo jogador", "ITA": "Segna 3 gol con lo stesso giocatore", "RUS": "Забей 3 гола одним игроком за матч", "UZB": "Bir o'yinda bitta o'yinchi bilan 3 gol ur", "DEU": "Erziele 3 Tore mit demselben Spieler", "FRA": "Marque 3 buts avec le même joueur"}
 	},
 	"COMEBACK_KING": {
 		"id": "CgkI2eP165kXEAIQBQ",
-		"title": {"TR": "Geri Dönüş Kralı", "ENG": "Comeback King", "ESP": "Rey de la Remontada", "POR": "Rei da Reviravolta", "ITA": "Re della Rimonta"},
-		"desc": {"TR": "Geriye düştüğün maçı kazan", "ENG": "Win after trailing behind", "ESP": "Gana tras ir perdiendo", "POR": "Vença após estar a perder", "ITA": "Vinci una partita dopo essere andato sotto"}
+		"title": {"TR": "Geri Dönüş Kralı", "ENG": "Comeback King", "ESP": "Rey de la Remontada", "POR": "Rei da Reviravolta", "ITA": "Re della Rimonta", "RUS": "Король камбэка", "UZB": "Kambek qiroli", "DEU": "Comeback-König", "FRA": "Roi de la remontada"},
+		"desc": {"TR": "Geriye düştüğün maçı kazan", "ENG": "Win after trailing behind", "ESP": "Gana tras ir perdiendo", "POR": "Vença após estar a perder", "ITA": "Vinci una partita dopo essere andato sotto", "RUS": "Выиграй матч, уступая по ходу игры", "UZB": "Hisobda ortda qolgan o'yinni yut", "DEU": "Gewinne nach Rückstand", "FRA": "Gagne un match après avoir été mené"}
 	},
 	"ROYALTY": {
 		"id": "CgkI2eP165kXEAIQBg",
-		"title": {"TR": "Kraliyet Tacı", "ENG": "Royalty", "ESP": "Realeza", "POR": "Realeza", "ITA": "Corona Reale"},
-		"desc": {"TR": "Favori takımına bir taç kuşandır", "ENG": "Equip a crown on your favorite team", "ESP": "Equipa una corona a tu equipo", "POR": "Equipe uma coroa na sua equipa", "ITA": "Equipaggia una corona alla tua squadra"}
+		"title": {"TR": "Kraliyet Tacı", "ENG": "Royalty", "ESP": "Realeza", "POR": "Realeza", "ITA": "Corona Reale", "RUS": "Королевский статус", "UZB": "Qirollik toji", "DEU": "Königskrone", "FRA": "Royauté"},
+		"desc": {"TR": "Favori takımına bir taç kuşandır", "ENG": "Equip a crown on your favorite team", "ESP": "Equipa una corona a tu equipo", "POR": "Equipe uma coroa na sua equipa", "ITA": "Equipaggia una corona alla tua squadra", "RUS": "Надень корону на любимую команду", "UZB": "Sevimli jamoangga toj kiydir", "DEU": "Rüste dein Lieblingsteam mit einer Krone aus", "FRA": "Équipe ton équipe favorite d'une couronne"}
 	},
 	"COLLECTOR": {
 		"id": "CgkI2eP165kXEAIQBw",
-		"title": {"TR": "Koleksiyoncu", "ENG": "Collector", "ESP": "Coleccionista", "POR": "Colecionador", "ITA": "Collezionista"},
-		"desc": {"TR": "3 farklı top görünümü aç", "ENG": "Unlock 3 ball skins", "ESP": "Desbloquea 3 balones", "POR": "Desbloqueie 3 bolas", "ITA": "Sblocca 3 aspetti pallone differenti"}
+		"title": {"TR": "Koleksiyoncu", "ENG": "Collector", "ESP": "Coleccionista", "POR": "Colecionador", "ITA": "Collezionista", "RUS": "Коллекционер", "UZB": "Kolleksioner", "DEU": "Sammler", "FRA": "Collectionneur"},
+		"desc": {"TR": "3 farklı top görünümü aç", "ENG": "Unlock 3 ball skins", "ESP": "Desbloquea 3 balones", "POR": "Desbloqueie 3 bolas", "ITA": "Sblocca 3 aspetti pallone differenti", "RUS": "Открой 3 разных скина мяча", "UZB": "3 xil to'p ko'rinishini och", "DEU": "Schalte 3 Ball-Skins frei", "FRA": "Débloque 3 skins de ballon"}
 	},
 	"TEN_MATCHES": {
 		"id": "CgkI2eP165kXEAIQCA",
-		"title": {"TR": "Sadık Futbolcu", "ENG": "Dedicated Player", "ESP": "Jugador Dedicado", "POR": "Jogador Dedicado", "ITA": "Giocatore Fedele"},
-		"desc": {"TR": "10 maç tamamla", "ENG": "Complete 10 matches", "ESP": "Completa 10 partidos", "POR": "Complete 10 partidas", "ITA": "Completa 10 partite"}
+		"title": {"TR": "Sadık Futbolcu", "ENG": "Dedicated Player", "ESP": "Jugador Dedicado", "POR": "Jogador Dedicado", "ITA": "Giocatore Fedele", "RUS": "Преданный игрок", "UZB": "Sodiq futbolchi", "DEU": "Treuer Spieler", "FRA": "Joueur fidèle"},
+		"desc": {"TR": "10 maç tamamla", "ENG": "Complete 10 matches", "ESP": "Completa 10 partidos", "POR": "Complete 10 partidas", "ITA": "Completa 10 partite", "RUS": "Сыграй 10 матчей", "UZB": "10 ta o'yinni yakunla", "DEU": "Absolviere 10 Spiele", "FRA": "Termine 10 matchs"}
 	},
 	"FAVORITE_CHAMPION": {
 		"id": "CgkI2eP165kXEAIQCQ",
-		"title": {"TR": "Sadık Taraftar", "ENG": "True Supporter", "ESP": "Verdadero Hincha", "POR": "Verdadeiro Adepto", "ITA": "Tifoso Autentico"},
-		"desc": {"TR": "Favori takımınla maç kazan", "ENG": "Win a match with your favorite team", "ESP": "Gana con tu equipo favorito", "POR": "Vença com a sua equipa favorita", "ITA": "Vinci una partita con la tua squadra preferita"}
+		"title": {"TR": "Sadık Taraftar", "ENG": "True Supporter", "ESP": "Verdadero Hincha", "POR": "Verdadeiro Adepto", "ITA": "Tifoso Autentico", "RUS": "Верный фанат", "UZB": "Sodiq muxlis", "DEU": "Echter Fan", "FRA": "Vrai supporter"},
+		"desc": {"TR": "Favori takımınla maç kazan", "ENG": "Win a match with your favorite team", "ESP": "Gana con tu equipo favorito", "POR": "Vença com a sua equipa favorita", "ITA": "Vinci una partita con la tua squadra preferita", "RUS": "Выиграй матч за любимую команду", "UZB": "Sevimli jamoang bilan o'yinda g'alaba qozon", "DEU": "Gewinne ein Spiel mit deinem Lieblingsteam", "FRA": "Gagne un match avec ton équipe favorite"}
 	}
 }
 
@@ -1562,7 +1668,7 @@ func _apply_admob_content_rating(admob_node: Node) -> void:
 	if not is_instance_valid(admob_node):
 		return
 	var rating_str = ad_max_content_rating.strip_edges().to_upper()
-	var rating_val = AdmobConfig.ContentRating.T
+	var rating_val = AdmobConfig.ContentRating.PG
 	if rating_str == "G":
 		rating_val = AdmobConfig.ContentRating.G
 	elif rating_str == "PG":
@@ -1763,6 +1869,7 @@ func preload_interstitial_ad():
 
 func _on_interstitial_loaded(_ad_info = null, _response_info = null):
 	_interstitial_retry_count = 0
+	mark_network_online()
 	print("[Global] Interstitial ad successfully loaded into cache!")
 
 func _on_interstitial_failed_to_load(_ad_info = null, error_data = null):
@@ -1897,6 +2004,11 @@ func show_rewarded_ad_for_reward(on_earned: Callable, on_closed_without_reward: 
 		if on_unavailable.is_valid():
 			on_unavailable.call()
 		return false
+	if OS.get_name() == "Android" and not has_device_internet_now():
+		trigger_network_recovery_now()
+		if on_unavailable.is_valid():
+			on_unavailable.call()
+		return false
 	var admob_node = get_admob()
 	if admob_node and admob_node.has_method("show_rewarded_ad"):
 		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
@@ -1921,6 +2033,7 @@ func show_rewarded_ad_for_reward(on_earned: Callable, on_closed_without_reward: 
 func _on_global_rewarded_loaded(_ad_info = null, _response_info = null) -> void:
 	_global_rewarded_loading = false
 	_global_rewarded_retry_count = 0
+	mark_network_online()
 
 func _on_global_rewarded_failed_to_load(_ad_info = null, _error_data = null) -> void:
 	_global_rewarded_loading = false
@@ -1997,7 +2110,11 @@ const HATS = {
 			"ENG": "Player Mask",
 			"ESP": "Máscara de Jugador",
 			"POR": "Máscara de Jogador",
-			"ITA": "Maschera da Giocatore"
+			"ITA": "Maschera da Giocatore",
+			"RUS": "Маска игрока",
+			"UZB": "Futbolchi niqobi",
+			"DEU": "Spielermaske",
+			"FRA": "Masque de joueur"
 		}
 	},
 	"viking_helmet": {
@@ -2009,7 +2126,11 @@ const HATS = {
 			"ENG": "Viking Helmet",
 			"ESP": "Casco Vikingo",
 			"POR": "Capacete Viking",
-			"ITA": "Elmo Vichingo"
+			"ITA": "Elmo Vichingo",
+			"RUS": "Шлем викинга",
+			"UZB": "Viking dubulg'asi",
+			"DEU": "Wikingerhelm",
+			"FRA": "Casque viking"
 		}
 	},
 	"magic_hat": {
@@ -2021,7 +2142,11 @@ const HATS = {
 			"ENG": "Magic Hat",
 			"ESP": "Sombrero Mágico",
 			"POR": "Chapéu Mágico",
-			"ITA": "Cappello Magico"
+			"ITA": "Cappello Magico",
+			"RUS": "Шляпа мага",
+			"UZB": "Sehrgar shlyapasi",
+			"DEU": "Zauberhut",
+			"FRA": "Chapeau magique"
 		}
 	},
 	"kings_crown": {
@@ -2033,7 +2158,11 @@ const HATS = {
 			"ENG": "King's Crown",
 			"ESP": "Corona de Rey",
 			"POR": "Coroa de Rei",
-			"ITA": "Corona del Re"
+			"ITA": "Corona del Re",
+			"RUS": "Корона короля",
+			"UZB": "Qirol toji",
+			"DEU": "Königskrone",
+			"FRA": "Couronne du roi"
 		}
 	},
 	"queens_crown": {
@@ -2045,7 +2174,11 @@ const HATS = {
 			"ENG": "Queen's Crown",
 			"ESP": "Corona de Reina",
 			"POR": "Coroa de Rainha",
-			"ITA": "Corona della Regina"
+			"ITA": "Corona della Regina",
+			"RUS": "Корона королевы",
+			"UZB": "Qirolicha toji",
+			"DEU": "Königinnenkrone",
+			"FRA": "Couronne de la reine"
 		}
 	}
 }
@@ -2241,43 +2374,43 @@ func load_external_texture(file_path: String, circle_clip: bool = false) -> Text
 const LEAGUES = {
 	"NATIONAL": {
 		"id": "NATIONAL",
-		"name": {"TR": "Milli Takımlar", "ENG": "National Teams", "ESP": "Selecciones", "POR": "Seleções", "ITA": "Nazionali"}
+		"name": {"TR": "Milli Takımlar", "ENG": "National Teams", "ESP": "Selecciones", "POR": "Seleções", "ITA": "Nazionali", "RUS": "Сборные", "UZB": "Terma jamoalar", "DEU": "Nationalteams", "FRA": "Sélections"}
 	},
 	"TURKEY": {
 		"id": "TURKEY",
-		"name": {"TR": "Türkiye Ligi", "ENG": "Turkish League", "ESP": "Liga Turca", "POR": "Liga Turca", "ITA": "Campionato Turco"}
+		"name": {"TR": "Türkiye Ligi", "ENG": "Turkish League", "ESP": "Liga Turca", "POR": "Liga Turca", "ITA": "Campionato Turco", "RUS": "Лига Турции", "UZB": "Turkiya ligasi", "DEU": "Türkische Liga", "FRA": "Ligue turque"}
 	},
 	"ENGLAND": {
 		"id": "ENGLAND",
-		"name": {"TR": "İngiltere Ligi", "ENG": "English League", "ESP": "Liga Inglesa", "POR": "Liga Inglesa", "ITA": "Campionato Inglese"}
+		"name": {"TR": "İngiltere Ligi", "ENG": "English League", "ESP": "Liga Inglesa", "POR": "Liga Inglesa", "ITA": "Campionato Inglese", "RUS": "Лига Англии", "UZB": "Angliya ligasi", "DEU": "Englische Liga", "FRA": "Ligue anglaise"}
 	},
 	"SPAIN": {
 		"id": "SPAIN",
-		"name": {"TR": "İspanya Ligi", "ENG": "Spanish League", "ESP": "Liga Española", "POR": "Liga Espanhola", "ITA": "Campionato Spagnolo"}
+		"name": {"TR": "İspanya Ligi", "ENG": "Spanish League", "ESP": "Liga Española", "POR": "Liga Espanhola", "ITA": "Campionato Spagnolo", "RUS": "Лига Испании", "UZB": "Ispaniya ligasi", "DEU": "Spanische Liga", "FRA": "Ligue espagnole"}
 	},
 	"GERMANY": {
 		"id": "GERMANY",
-		"name": {"TR": "Almanya Ligi", "ENG": "German League", "ESP": "Liga Alemana", "POR": "Liga Alemã", "ITA": "Campionato Tedesco"}
+		"name": {"TR": "Almanya Ligi", "ENG": "German League", "ESP": "Liga Alemana", "POR": "Liga Alemã", "ITA": "Campionato Tedesco", "RUS": "Лига Германии", "UZB": "Germaniya ligasi", "DEU": "Deutsche Liga", "FRA": "Ligue allemande"}
 	},
 	"ITALY": {
 		"id": "ITALY",
-		"name": {"TR": "İtalya Ligi", "ENG": "Italian League", "ESP": "Liga Italiana", "POR": "Liga Italiana", "ITA": "Campionato Italiano"}
+		"name": {"TR": "İtalya Ligi", "ENG": "Italian League", "ESP": "Liga Italiana", "POR": "Liga Italiana", "ITA": "Campionato Italiano", "RUS": "Лига Италии", "UZB": "Italiya ligasi", "DEU": "Italienische Liga", "FRA": "Ligue italienne"}
 	},
 	"FRANCE": {
 		"id": "FRANCE",
-		"name": {"TR": "Fransa Ligi", "ENG": "French League", "ESP": "Liga Francesa", "POR": "Liga Francesa", "ITA": "Campionato Francese"}
+		"name": {"TR": "Fransa Ligi", "ENG": "French League", "ESP": "Liga Francesa", "POR": "Liga Francesa", "ITA": "Campionato Francese", "RUS": "Лига Франции", "UZB": "Fransiya ligasi", "DEU": "Französische Liga", "FRA": "Ligue française"}
 	},
 	"USA": {
 		"id": "USA",
-		"name": {"TR": "Amerika Ligi", "ENG": "American League", "ESP": "Liga Americana", "POR": "Liga Americana", "ITA": "Campionato Americano"}
+		"name": {"TR": "Amerika Ligi", "ENG": "American League", "ESP": "Liga Americana", "POR": "Liga Americana", "ITA": "Campionato Americano", "RUS": "Лига США", "UZB": "AQSh ligasi", "DEU": "US-Liga", "FRA": "Ligue américaine"}
 	},
 	"SAUDI": {
 		"id": "SAUDI",
-		"name": {"TR": "Suudi Ligi", "ENG": "Saudi League", "ESP": "Liga Saudí", "POR": "Liga Saudita", "ITA": "Campionato Saudita"}
+		"name": {"TR": "Suudi Ligi", "ENG": "Saudi League", "ESP": "Liga Saudí", "POR": "Liga Saudita", "ITA": "Campionato Saudita", "RUS": "Лига Саудии", "UZB": "Saudiya ligasi", "DEU": "Saudi-Liga", "FRA": "Ligue saoudienne"}
 	},
 	"WORLD": {
 		"id": "WORLD",
-		"name": {"TR": "Dünya Kulüpleri", "ENG": "World Clubs", "ESP": "Clubes del Mundo", "POR": "Clubes do Mundo", "ITA": "Club Mondiali"}
+		"name": {"TR": "Dünya Kulüpleri", "ENG": "World Clubs", "ESP": "Clubes del Mundo", "POR": "Clubes do Mundo", "ITA": "Club Mondiali", "RUS": "Клубы мира", "UZB": "Jahon klublari", "DEU": "Weltklubs", "FRA": "Clubs du monde"}
 	}
 }
 
@@ -2626,52 +2759,52 @@ var TEAMS = {
 
 # Localized display names for the 46 national teams only (clubs stay canonical across all languages).
 const NATIONAL_NAMES = {
-	"TÜRKİYE":         {"TR": "TÜRKİYE",         "ENG": "TURKEY",         "ESP": "TURQUÍA",        "POR": "TURQUIA",        "ITA": "TURCHIA"},
-	"ARJANTİN":        {"TR": "ARJANTİN",        "ENG": "ARGENTINA",      "ESP": "ARGENTINA",      "POR": "ARGENTINA",      "ITA": "ARGENTINA"},
-	"PORTEKİZ":        {"TR": "PORTEKİZ",        "ENG": "PORTUGAL",       "ESP": "PORTUGAL",       "POR": "PORTUGAL",       "ITA": "PORTOGALLO"},
-	"İNGİLTERE":       {"TR": "İNGİLTERE",       "ENG": "ENGLAND",        "ESP": "INGLATERRA",     "POR": "INGLATERRA",     "ITA": "INGHILTERRA"},
-	"ABD":             {"TR": "ABD",             "ENG": "USA",            "ESP": "ESTADOS UNIDOS", "POR": "ESTADOS UNIDOS", "ITA": "USA"},
-	"İTALYA":          {"TR": "İTALYA",          "ENG": "ITALY",          "ESP": "ITALIA",         "POR": "ITÁLIA",         "ITA": "ITALIA"},
-	"FRANSA":          {"TR": "FRANSA",          "ENG": "FRANCE",         "ESP": "FRANCIA",        "POR": "FRANÇA",         "ITA": "FRANCIA"},
-	"İSPANYA":         {"TR": "İSPANYA",         "ENG": "SPAIN",          "ESP": "ESPAÑA",         "POR": "ESPANHA",        "ITA": "SPAGNA"},
-	"ALMANYA":         {"TR": "ALMANYA",         "ENG": "GERMANY",        "ESP": "ALEMANIA",       "POR": "ALEMANHA",       "ITA": "GERMANIA"},
-	"BELÇİKA":         {"TR": "BELÇİKA",         "ENG": "BELGIUM",        "ESP": "BÉLGICA",        "POR": "BÉLGICA",        "ITA": "BELGIO"},
-	"HOLLANDA":        {"TR": "HOLLANDA",        "ENG": "NETHERLANDS",    "ESP": "PAÍSES BAJOS",   "POR": "PAÍSES BAIXOS",  "ITA": "PAESI BASSI"},
-	"HIRVATİSTAN":     {"TR": "HIRVATİSTAN",     "ENG": "CROATIA",        "ESP": "CROACIA",        "POR": "CROÁCIA",        "ITA": "CROAZIA"},
-	"DANİMARKA":       {"TR": "DANİMARKA",       "ENG": "DENMARK",        "ESP": "DINAMARCA",      "POR": "DINAMARCA",      "ITA": "DANIMARCA"},
-	"İSVİÇRE":         {"TR": "İSVİÇRE",         "ENG": "SWITZERLAND",    "ESP": "SUIZA",          "POR": "SUÍÇA",          "ITA": "SVIZZERA"},
-	"AVUSTURYA":       {"TR": "AVUSTURYA",       "ENG": "AUSTRIA",        "ESP": "AUSTRIA",        "POR": "ÁUSTRIA",        "ITA": "AUSTRIA"},
-	"POLONYA":         {"TR": "POLONYA",         "ENG": "POLAND",         "ESP": "POLONIA",        "POR": "POLÓNIA",        "ITA": "POLONIA"},
-	"SIRBİSTAN":       {"TR": "SIRBİSTAN",       "ENG": "SERBIA",         "ESP": "SERBIA",         "POR": "SÉRVIA",         "ITA": "SERBIA"},
-	"ÇEKYA":           {"TR": "ÇEKYA",           "ENG": "CZECHIA",        "ESP": "CHEQUIA",        "POR": "CHÉQUIA",        "ITA": "CECHIA"},
-	"İSKOÇYA":         {"TR": "İSKOÇYA",         "ENG": "SCOTLAND",       "ESP": "ESCOCIA",        "POR": "ESCÓCIA",        "ITA": "SCOZIA"},
-	"NORVEÇ":          {"TR": "NORVEÇ",          "ENG": "NORWAY",         "ESP": "NORUEGA",        "POR": "NORUEGA",        "ITA": "NORVEGIA"},
-	"BREZİLYA":        {"TR": "BREZİLYA",        "ENG": "BRAZIL",         "ESP": "BRASIL",         "POR": "BRASIL",         "ITA": "BRASILE"},
-	"URUGUAY":         {"TR": "URUGUAY",         "ENG": "URUGUAY",        "ESP": "URUGUAY",        "POR": "URUGUAI",        "ITA": "URUGUAY"},
-	"KOLOMBİYA":       {"TR": "KOLOMBİYA",       "ENG": "COLOMBIA",       "ESP": "COLOMBIA",       "POR": "COLÔMBIA",       "ITA": "COLOMBIA"},
-	"ŞİLİ":            {"TR": "ŞİLİ",            "ENG": "CHILE",          "ESP": "CHILE",          "POR": "CHILE",          "ITA": "CILE"},
-	"PARAGUAY":        {"TR": "PARAGUAY",        "ENG": "PARAGUAY",       "ESP": "PARAGUAY",       "POR": "PARAGUAI",       "ITA": "PARAGUAY"},
-	"EKVADOR":         {"TR": "EKVADOR",         "ENG": "ECUADOR",        "ESP": "ECUADOR",        "POR": "EQUADOR",        "ITA": "ECUADOR"},
-	"NİJERYA":         {"TR": "NİJERYA",         "ENG": "NIGERIA",        "ESP": "NIGERIA",        "POR": "NIGÉRIA",        "ITA": "NIGERIA"},
-	"FAS":             {"TR": "FAS",             "ENG": "MOROCCO",        "ESP": "MARRUECOS",      "POR": "MARROCOS",       "ITA": "MAROCCO"},
-	"MISIR":           {"TR": "MISIR",           "ENG": "EGYPT",          "ESP": "EGIPTO",         "POR": "EGITO",          "ITA": "EGITTO"},
-	"SENEGAL":         {"TR": "SENEGAL",         "ENG": "SENEGAL",        "ESP": "SENEGAL",        "POR": "SENEGAL",        "ITA": "SENEGAL"},
-	"CEZAYİR":         {"TR": "CEZAYİR",         "ENG": "ALGERIA",        "ESP": "ARGELIA",        "POR": "ARGÉLIA",        "ITA": "ALGERIA"},
-	"KAMERUN":         {"TR": "KAMERUN",         "ENG": "CAMEROON",       "ESP": "CAMERÚN",        "POR": "CAMARÕES",       "ITA": "CAMERUN"},
-	"GANA":            {"TR": "GANA",            "ENG": "GHANA",          "ESP": "GHANA",          "POR": "GANA",           "ITA": "GHANA"},
-	"JAPONYA":         {"TR": "JAPONYA",         "ENG": "JAPAN",          "ESP": "JAPÓN",          "POR": "JAPÃO",          "ITA": "GIAPPONE"},
-	"GÜNEY KORE":      {"TR": "GÜNEY KORE",      "ENG": "SOUTH KOREA",    "ESP": "COREA DEL SUR",  "POR": "COREIA DO SUL",  "ITA": "COREA DEL SUD"},
-	"SUUDİ ARABİSTAN": {"TR": "SUUDİ ARABİSTAN", "ENG": "SAUDI ARABIA",   "ESP": "ARABIA SAUDITA", "POR": "ARÁBIA SAUDITA", "ITA": "ARABIA SAUDITA"},
-	"İRAN":            {"TR": "İRAN",            "ENG": "IRAN",           "ESP": "IRÁN",           "POR": "IRÃO",           "ITA": "IRAN"},
-	"AVUSTRALYA":      {"TR": "AVUSTRALYA",      "ENG": "AUSTRALIA",      "ESP": "AUSTRALIA",      "POR": "AUSTRÁLIA",      "ITA": "AUSTRALIA"},
-	"KATAR":           {"TR": "KATAR",           "ENG": "QATAR",          "ESP": "CATAR",          "POR": "CATAR",          "ITA": "QATAR"},
-	"MEKSİKA":         {"TR": "MEKSİKA",         "ENG": "MEXICO",         "ESP": "MÉXICO",         "POR": "MÉXICO",         "ITA": "MESSICO"},
-	"KANADA":          {"TR": "KANADA",          "ENG": "CANADA",         "ESP": "CANADÁ",         "POR": "CANADÁ",         "ITA": "CANADA"},
-	"GÜRCİSTAN":       {"TR": "GÜRCİSTAN",       "ENG": "GEORGIA",        "ESP": "GEORGIA",        "POR": "GEÓRGIA",        "ITA": "GEORGIA"},
-	"İSVEÇ":           {"TR": "İSVEÇ",           "ENG": "SWEDEN",         "ESP": "SUECIA",         "POR": "SUÉCIA",         "ITA": "SVEZIA"},
-	"YUNANİSTAN":      {"TR": "YUNANİSTAN",      "ENG": "GREECE",         "ESP": "GRECIA",         "POR": "GRÉCIA",         "ITA": "GRECIA"},
-	"ROMANYA":         {"TR": "ROMANYA",         "ENG": "ROMANIA",        "ESP": "RUMANIA",        "POR": "ROMÉNIA",        "ITA": "ROMANIA"},
-	"GALLER":          {"TR": "GALLER",          "ENG": "WALES",          "ESP": "GALES",          "POR": "PAÍS DE GALES",  "ITA": "GALLES"}
+	"TÜRKİYE":         {"TR": "TÜRKİYE",         "ENG": "TURKEY",         "ESP": "TURQUÍA",        "POR": "TURQUIA",        "ITA": "TURCHIA",       "RUS": "ТУРЦИЯ",           "UZB": "TURKIYA",          "DEU": "TÜRKEI",        "FRA": "TURQUIE"},
+	"ARJANTİN":        {"TR": "ARJANTİN",        "ENG": "ARGENTINA",      "ESP": "ARGENTINA",      "POR": "ARGENTINA",      "ITA": "ARGENTINA",     "RUS": "АРГЕНТИНА",        "UZB": "ARGENTINA",        "DEU": "ARGENTINIEN",   "FRA": "ARGENTINE"},
+	"PORTEKİZ":        {"TR": "PORTEKİZ",        "ENG": "PORTUGAL",       "ESP": "PORTUGAL",       "POR": "PORTUGAL",       "ITA": "PORTOGALLO",    "RUS": "ПОРТУГАЛИЯ",       "UZB": "PORTUGALIYA",      "DEU": "PORTUGAL",      "FRA": "PORTUGAL"},
+	"İNGİLTERE":       {"TR": "İNGİLTERE",       "ENG": "ENGLAND",        "ESP": "INGLATERRA",     "POR": "INGLATERRA",     "ITA": "INGHILTERRA",   "RUS": "АНГЛИЯ",           "UZB": "ANGLIYA",          "DEU": "ENGLAND",       "FRA": "ANGLETERRE"},
+	"ABD":             {"TR": "ABD",             "ENG": "USA",            "ESP": "ESTADOS UNIDOS", "POR": "ESTADOS UNIDOS", "ITA": "USA",           "RUS": "США",              "UZB": "AQSH",             "DEU": "USA",           "FRA": "ÉTATS-UNIS"},
+	"İTALYA":          {"TR": "İTALYA",          "ENG": "ITALY",          "ESP": "ITALIA",         "POR": "ITÁLIA",         "ITA": "ITALIA",        "RUS": "ИТАЛИЯ",           "UZB": "ITALIYA",          "DEU": "ITALIEN",       "FRA": "ITALIE"},
+	"FRANSA":          {"TR": "FRANSA",          "ENG": "FRANCE",         "ESP": "FRANCIA",        "POR": "FRANÇA",         "ITA": "FRANCIA",       "RUS": "ФРАНЦИЯ",          "UZB": "FRANSIYA",         "DEU": "FRANKREICH",    "FRA": "FRANCE"},
+	"İSPANYA":         {"TR": "İSPANYA",         "ENG": "SPAIN",          "ESP": "ESPAÑA",         "POR": "ESPANHA",        "ITA": "SPAGNA",        "RUS": "ИСПАНИЯ",          "UZB": "ISPANIYA",         "DEU": "SPANIEN",       "FRA": "ESPAGNE"},
+	"ALMANYA":         {"TR": "ALMANYA",         "ENG": "GERMANY",        "ESP": "ALEMANIA",       "POR": "ALEMANHA",       "ITA": "GERMANIA",      "RUS": "ГЕРМАНИЯ",         "UZB": "GERMANIYA",        "DEU": "DEUTSCHLAND",   "FRA": "ALLEMAGNE"},
+	"BELÇİKA":         {"TR": "BELÇİKA",         "ENG": "BELGIUM",        "ESP": "BÉLGICA",        "POR": "BÉLGICA",        "ITA": "BELGIO",        "RUS": "БЕЛЬГИЯ",          "UZB": "BELGIYA",          "DEU": "BELGIEN",       "FRA": "BELGIQUE"},
+	"HOLLANDA":        {"TR": "HOLLANDA",        "ENG": "NETHERLANDS",    "ESP": "PAÍSES BAJOS",   "POR": "PAÍSES BAIXOS",  "ITA": "PAESI BASSI",   "RUS": "НИДЕРЛАНДЫ",       "UZB": "NIDERLANDIYA",     "DEU": "NIEDERLANDE",   "FRA": "PAYS-BAS"},
+	"HIRVATİSTAN":     {"TR": "HIRVATİSTAN",     "ENG": "CROATIA",        "ESP": "CROACIA",        "POR": "CROÁCIA",        "ITA": "CROAZIA",       "RUS": "ХОРВАТИЯ",         "UZB": "XORVATIYA",        "DEU": "KROATIEN",      "FRA": "CROATIE"},
+	"DANİMARKA":       {"TR": "DANİMARKA",       "ENG": "DENMARK",        "ESP": "DINAMARCA",      "POR": "DINAMARCA",      "ITA": "DANIMARCA",     "RUS": "ДАНИЯ",            "UZB": "DANIYA",           "DEU": "DÄNEMARK",      "FRA": "DANEMARK"},
+	"İSVİÇRE":         {"TR": "İSVİÇRE",         "ENG": "SWITZERLAND",    "ESP": "SUIZA",          "POR": "SUÍÇA",          "ITA": "SVIZZERA",      "RUS": "ШВЕЙЦАРИЯ",        "UZB": "SHVEYTSARIYA",     "DEU": "SCHWEIZ",       "FRA": "SUISSE"},
+	"AVUSTURYA":       {"TR": "AVUSTURYA",       "ENG": "AUSTRIA",        "ESP": "AUSTRIA",        "POR": "ÁUSTRIA",        "ITA": "AUSTRIA",       "RUS": "АВСТРИЯ",          "UZB": "AVSTRIYA",         "DEU": "ÖSTERREICH",    "FRA": "AUTRICHE"},
+	"POLONYA":         {"TR": "POLONYA",         "ENG": "POLAND",         "ESP": "POLONIA",        "POR": "POLÓNIA",        "ITA": "POLONIA",       "RUS": "ПОЛЬША",           "UZB": "POLSHA",           "DEU": "POLEN",         "FRA": "POLOGNE"},
+	"SIRBİSTAN":       {"TR": "SIRBİSTAN",       "ENG": "SERBIA",         "ESP": "SERBIA",         "POR": "SÉRVIA",         "ITA": "SERBIA",        "RUS": "СЕРБИЯ",           "UZB": "SERBIYA",          "DEU": "SERBIEN",       "FRA": "SERBIE"},
+	"ÇEKYA":           {"TR": "ÇEKYA",           "ENG": "CZECHIA",        "ESP": "CHEQUIA",        "POR": "CHÉQUIA",        "ITA": "CECHIA",        "RUS": "ЧЕХИЯ",            "UZB": "CHEXIYA",          "DEU": "TSCHECHIEN",    "FRA": "TCHÉQUIE"},
+	"İSKOÇYA":         {"TR": "İSKOÇYA",         "ENG": "SCOTLAND",       "ESP": "ESCOCIA",        "POR": "ESCÓCIA",        "ITA": "SCOZIA",        "RUS": "ШОТЛАНДИЯ",        "UZB": "SHOTLANDIYA",      "DEU": "SCHOTTLAND",    "FRA": "ÉCOSSE"},
+	"NORVEÇ":          {"TR": "NORVEÇ",          "ENG": "NORWAY",         "ESP": "NORUEGA",        "POR": "NORUEGA",        "ITA": "NORVEGIA",      "RUS": "НОРВЕГИЯ",         "UZB": "NORVEGIYA",        "DEU": "NORWEGEN",      "FRA": "NORVÈGE"},
+	"BREZİLYA":        {"TR": "BREZİLYA",        "ENG": "BRAZIL",         "ESP": "BRASIL",         "POR": "BRASIL",         "ITA": "BRASILE",       "RUS": "БРАЗИЛИЯ",         "UZB": "BRAZILIYA",        "DEU": "BRASILIEN",     "FRA": "BRÉSIL"},
+	"URUGUAY":         {"TR": "URUGUAY",         "ENG": "URUGUAY",        "ESP": "URUGUAY",        "POR": "URUGUAI",        "ITA": "URUGUAY",       "RUS": "УРУГВАЙ",          "UZB": "URUGVAY",          "DEU": "URUGUAY",       "FRA": "URUGUAY"},
+	"KOLOMBİYA":       {"TR": "KOLOMBİYA",       "ENG": "COLOMBIA",       "ESP": "COLOMBIA",       "POR": "COLÔMBIA",       "ITA": "COLOMBIA",      "RUS": "КОЛУМБИЯ",         "UZB": "KOLUMBIYA",        "DEU": "KOLUMBIEN",     "FRA": "COLOMBIE"},
+	"ŞİLİ":            {"TR": "ŞİLİ",            "ENG": "CHILE",          "ESP": "CHILE",          "POR": "CHILE",          "ITA": "CILE",          "RUS": "ЧИЛИ",             "UZB": "CHILI",            "DEU": "CHILE",         "FRA": "CHILI"},
+	"PARAGUAY":        {"TR": "PARAGUAY",        "ENG": "PARAGUAY",       "ESP": "PARAGUAY",       "POR": "PARAGUAI",       "ITA": "PARAGUAY",      "RUS": "ПАРАГВАЙ",         "UZB": "PARAGVAY",         "DEU": "PARAGUAY",      "FRA": "PARAGUAY"},
+	"EKVADOR":         {"TR": "EKVADOR",         "ENG": "ECUADOR",        "ESP": "ECUADOR",        "POR": "EQUADOR",        "ITA": "ECUADOR",       "RUS": "ЭКВАДОР",          "UZB": "EKVADOR",          "DEU": "ECUADOR",       "FRA": "ÉQUATEUR"},
+	"NİJERYA":         {"TR": "NİJERYA",         "ENG": "NIGERIA",        "ESP": "NIGERIA",        "POR": "NIGÉRIA",        "ITA": "NIGERIA",       "RUS": "НИГЕРИЯ",          "UZB": "NIGERIYA",         "DEU": "NIGERIA",       "FRA": "NIGERIA"},
+	"FAS":             {"TR": "FAS",             "ENG": "MOROCCO",        "ESP": "MARRUECOS",      "POR": "MARROCOS",       "ITA": "MAROCCO",       "RUS": "МАРОККО",          "UZB": "MAROKASH",         "DEU": "MAROKKO",       "FRA": "MAROC"},
+	"MISIR":           {"TR": "MISIR",           "ENG": "EGYPT",          "ESP": "EGIPTO",         "POR": "EGITO",          "ITA": "EGITTO",        "RUS": "ЕГИПЕТ",           "UZB": "MISR",             "DEU": "ÄGYPTEN",       "FRA": "ÉGYPTE"},
+	"SENEGAL":         {"TR": "SENEGAL",         "ENG": "SENEGAL",        "ESP": "SENEGAL",        "POR": "SENEGAL",        "ITA": "SENEGAL",       "RUS": "СЕНЕГАЛ",          "UZB": "SENEGAL",          "DEU": "SENEGAL",       "FRA": "SÉNÉGAL"},
+	"CEZAYİR":         {"TR": "CEZAYİR",         "ENG": "ALGERIA",        "ESP": "ARGELIA",        "POR": "ARGÉLIA",        "ITA": "ALGERIA",       "RUS": "АЛЖИР",            "UZB": "JAZOIR",           "DEU": "ALGERIEN",      "FRA": "ALGÉRIE"},
+	"KAMERUN":         {"TR": "KAMERUN",         "ENG": "CAMEROON",       "ESP": "CAMERÚN",        "POR": "CAMARÕES",       "ITA": "CAMERUN",       "RUS": "КАМЕРУН",          "UZB": "KAMERUN",          "DEU": "KAMERUN",       "FRA": "CAMEROUN"},
+	"GANA":            {"TR": "GANA",            "ENG": "GHANA",          "ESP": "GHANA",          "POR": "GANA",           "ITA": "GHANA",         "RUS": "ГАНА",             "UZB": "GANA",             "DEU": "GHANA",         "FRA": "GHANA"},
+	"JAPONYA":         {"TR": "JAPONYA",         "ENG": "JAPAN",          "ESP": "JAPÓN",          "POR": "JAPÃO",          "ITA": "GIAPPONE",      "RUS": "ЯПОНИЯ",           "UZB": "YAPONIYA",         "DEU": "JAPAN",         "FRA": "JAPON"},
+	"GÜNEY KORE":      {"TR": "GÜNEY KORE",      "ENG": "SOUTH KOREA",    "ESP": "COREA DEL SUR",  "POR": "COREIA DO SUL",  "ITA": "COREA DEL SUD", "RUS": "ЮЖНАЯ КОРЕЯ",      "UZB": "JANUBIY KOREYA",   "DEU": "SÜDKOREA",      "FRA": "CORÉE DU SUD"},
+	"SUUDİ ARABİSTAN": {"TR": "SUUDİ ARABİSTAN", "ENG": "SAUDI ARABIA",   "ESP": "ARABIA SAUDITA", "POR": "ARÁBIA SAUDITA", "ITA": "ARABIA SAUDITA","RUS": "САУДОВСКАЯ АРАВИЯ","UZB": "SAUDIYA ARABIYASI","DEU": "SAUDI-ARABIEN", "FRA": "ARABIE SAOUDITE"},
+	"İRAN":            {"TR": "İRAN",            "ENG": "IRAN",           "ESP": "IRÁN",           "POR": "IRÃO",           "ITA": "IRAN",          "RUS": "ИРАН",             "UZB": "ERON",             "DEU": "IRAN",          "FRA": "IRAN"},
+	"AVUSTRALYA":      {"TR": "AVUSTRALYA",      "ENG": "AUSTRALIA",      "ESP": "AUSTRALIA",      "POR": "AUSTRÁLIA",      "ITA": "AUSTRALIA",     "RUS": "АВСТРАЛИЯ",        "UZB": "AVSTRALIYA",       "DEU": "AUSTRALIEN",    "FRA": "AUSTRALIE"},
+	"KATAR":           {"TR": "KATAR",           "ENG": "QATAR",          "ESP": "CATAR",          "POR": "CATAR",          "ITA": "QATAR",         "RUS": "КАТАР",            "UZB": "QATAR",            "DEU": "KATAR",         "FRA": "QATAR"},
+	"MEKSİKA":         {"TR": "MEKSİKA",         "ENG": "MEXICO",         "ESP": "MÉXICO",         "POR": "MÉXICO",         "ITA": "MESSICO",       "RUS": "МЕКСИКА",          "UZB": "MEKSIKA",          "DEU": "MEXIKO",        "FRA": "MEXIQUE"},
+	"KANADA":          {"TR": "KANADA",          "ENG": "CANADA",         "ESP": "CANADÁ",         "POR": "CANADÁ",         "ITA": "CANADA",        "RUS": "КАНАДА",           "UZB": "KANADA",           "DEU": "KANADA",        "FRA": "CANADA"},
+	"GÜRCİSTAN":       {"TR": "GÜRCİSTAN",       "ENG": "GEORGIA",        "ESP": "GEORGIA",        "POR": "GEÓRGIA",        "ITA": "GEORGIA",       "RUS": "ГРУЗИЯ",           "UZB": "GRUZIYA",          "DEU": "GEORGIEN",      "FRA": "GÉORGIE"},
+	"İSVEÇ":           {"TR": "İSVEÇ",           "ENG": "SWEDEN",         "ESP": "SUECIA",         "POR": "SUÉCIA",         "ITA": "SVEZIA",        "RUS": "ШВЕЦИЯ",           "UZB": "SHVETSIYA",        "DEU": "SCHWEDEN",      "FRA": "SUÈDE"},
+	"YUNANİSTAN":      {"TR": "YUNANİSTAN",      "ENG": "GREECE",         "ESP": "GRECIA",         "POR": "GRÉCIA",         "ITA": "GRECIA",        "RUS": "ГРЕЦИЯ",           "UZB": "GRETSIYA",         "DEU": "GRIECHENLAND",  "FRA": "GRÈCE"},
+	"ROMANYA":         {"TR": "ROMANYA",         "ENG": "ROMANIA",        "ESP": "RUMANIA",        "POR": "ROMÉNIA",        "ITA": "ROMANIA",       "RUS": "РУМЫНИЯ",          "UZB": "RUMINIYA",         "DEU": "RUMÄNIEN",      "FRA": "ROUMANIE"},
+	"GALLER":          {"TR": "GALLER",          "ENG": "WALES",          "ESP": "GALES",          "POR": "PAÍS DE GALES",  "ITA": "GALLES",        "RUS": "УЭЛЬС",            "UZB": "UELS",             "DEU": "WALES",         "FRA": "PAYS DE GALLES"}
 }
 
 func get_team_display_name(team_key: String, lang: String = "") -> String:
@@ -2783,7 +2916,28 @@ func get_centered_badge_rect(tex: Texture2D, center: Vector2, target_box: float,
 				w = box_dim * aspect
 	return Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h))
 
+func _setup_font_fallbacks() -> void:
+	if ResourceLoader.exists("res://CyrillicFallback-Bold.ttf"):
+		var fb_bold = load("res://CyrillicFallback-Bold.ttf")
+		if fb_bold is FontFile:
+			_cyrillic_fallback_bold = fb_bold
+			if custom_font is FontFile:
+				var fbs: Array[Font] = custom_font.fallbacks.duplicate()
+				if not fbs.has(fb_bold):
+					fbs.append(fb_bold)
+					custom_font.fallbacks = fbs
+	if ResourceLoader.exists("res://CyrillicFallback-SemiBold.ttf"):
+		var fb_semi = load("res://CyrillicFallback-SemiBold.ttf")
+		if fb_semi is FontFile:
+			_cyrillic_fallback_semibold = fb_semi
+			if custom_semibold_font is FontFile:
+				var fbs2: Array[Font] = custom_semibold_font.fallbacks.duplicate()
+				if not fbs2.has(fb_semi):
+					fbs2.append(fb_semi)
+					custom_semibold_font.fallbacks = fbs2
+
 func _ready():
+	_setup_font_fallbacks()
 	# Strictly enforce portrait orientation on handheld and mobile devices (tablets and phones)
 	if OS.has_feature("mobile") or OS.get_name() in ["Android", "iOS"]:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
@@ -2792,7 +2946,9 @@ func _ready():
 	load_progression()
 	init_remote_catalogs()
 	_init_analytics_engine()
+	_check_opened_from_notification()
 	call_deferred("send_startup_telemetry")
+	call_deferred("refresh_matchday_notifications", false)
 	
 	bg_music_player = AudioStreamPlayer.new()
 	bg_music_player.stream = preload("res://main_menu.mp3")
@@ -2890,12 +3046,16 @@ func _ready():
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:
+		has_device_internet_now()
 		_evaluate_ad_config_transition(true)
+		_check_opened_from_notification()
+		_poll_notification_permission_result()
 		var now_u = Time.get_unix_time_from_system()
-		if now_u - _ad_config_last_fetch_unix >= AD_CONFIG_RESUMED_REFRESH_SEC:
+		if not _is_network_verified or _ad_config_last_success_unix <= 0.0 or (now_u - _ad_config_last_success_unix) >= AD_CONFIG_RESUMED_REFRESH_SEC:
 			fetch_remote_ad_config(true)
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		flush_analytics_queue(true)
+		refresh_matchday_notifications(false)
 
 
 func is_on_match_pitch() -> bool:
@@ -3422,15 +3582,19 @@ func _default_games_catalog() -> Array:
 			"icon_url": "https://www.ebstudyo.com/assets/favicon-192.png",
 			"store_url": PLAY_STORE_URL,
 			"web_url": "https://www.ebstudyo.com/bol-gol-futbol/",
-			"title": {"TR": "Bol Gol Futbol", "ENG": "Bol Gol Futbol", "ESP": "Bol Gol Futbol", "POR": "Bol Gol Futbol", "ITA": "Bol Gol Futbol"},
+			"title": {"TR": "Bol Gol Futbol", "ENG": "Bol Gol Futbol", "ESP": "Bol Gol Futbol", "POR": "Bol Gol Futbol", "ITA": "Bol Gol Futbol", "RUS": "Bol Gol Futbol", "UZB": "Bol Gol Futbol", "DEU": "Bol Gol Futbol", "FRA": "Bol Gol Futbol"},
 			"subtitle": {
 				"TR": "232 kulüp, 46 milli takım ve 2D elastik fizik motoruyla hızlı arcade futbol.",
 				"ENG": "Fast 2D elastic-physics arcade football with 232 clubs and 46 national teams.",
 				"ESP": "Fútbol arcade rápido con física elástica 2D, 232 clubes y 46 selecciones.",
 				"POR": "Futebol arcade rápido com física elástica 2D, 232 clubes e 46 seleções.",
-				"ITA": "Calcio arcade veloce con fisica elastica 2D, 232 club e 46 nazionali."
+				"ITA": "Calcio arcade veloce con fisica elastica 2D, 232 club e 46 nazionali.",
+				"RUS": "Быстрый аркадный 2D-футбол с физикой: 232 клуба и 46 сборных.",
+				"UZB": "232 klub, 46 terma jamoa va 2D elastik fizika bilan tezkor arkada futbol.",
+				"DEU": "Schneller 2D-Arcade-Fußball mit elastischer Physik, 232 Klubs und 46 Nationalteams.",
+				"FRA": "Football arcade 2D rapide à physique élastique avec 232 clubs et 46 sélections."
 			},
-			"badge": {"TR": "OYNUYORSUN", "ENG": "PLAYING NOW", "ESP": "JUGANDO", "POR": "JOGANDO", "ITA": "IN GIOCO"}
+			"badge": {"TR": "OYNUYORSUN", "ENG": "PLAYING NOW", "ESP": "JUGANDO", "POR": "JOGANDO", "ITA": "IN GIOCO", "RUS": "ИГРАЕШЬ", "UZB": "O'YNAMOQDASIZ", "DEU": "AKTIV", "FRA": "EN COURS"}
 		},
 		{
 			"id": "dashdog",
@@ -3441,15 +3605,19 @@ func _default_games_catalog() -> Array:
 			"icon_url": "https://www.ebstudyo.com/dashdog/dashdog-icon.png?v=20261220",
 			"store_url": "",
 			"web_url": "https://www.ebstudyo.com/dashdog/",
-			"title": {"TR": "DashDog", "ENG": "DashDog", "ESP": "DashDog", "POR": "DashDog", "ITA": "DashDog"},
+			"title": {"TR": "DashDog", "ENG": "DashDog", "ESP": "DashDog", "POR": "DashDog", "ITA": "DashDog", "RUS": "DashDog", "UZB": "DashDog", "DEU": "DashDog", "FRA": "DashDog"},
 			"subtitle": {
 				"TR": "ETS2, ATS, Assetto Corsa, F1 ve Forza için 60Hz Android gösterge paneli ve Windows PC Bridge.",
 				"ENG": "Real-time 60Hz Android sim-racing & trucking dashboard with Windows PC Bridge for ETS2, ATS, Assetto Corsa, F1 and Forza.",
 				"ESP": "Panel de telemetría Android a 60Hz y puente PC Windows para ETS2, ATS, Assetto Corsa, F1 y Forza.",
 				"POR": "Painel de telemetria Android 60Hz com PC Bridge Windows para ETS2, ATS, Assetto Corsa, F1 e Forza.",
-				"ITA": "Cruscotto telemetria Android 60Hz con Windows PC Bridge per ETS2, ATS, Assetto Corsa, F1 e Forza."
+				"ITA": "Cruscotto telemetria Android 60Hz con Windows PC Bridge per ETS2, ATS, Assetto Corsa, F1 e Forza.",
+				"RUS": "Панель телеметрии 60 Гц для Android и Windows PC Bridge: ETS2, ATS, Assetto Corsa, F1 и Forza.",
+				"UZB": "ETS2, ATS, Assetto Corsa, F1 va Forza uchun 60Hz Android asboblar paneli va Windows PC Bridge.",
+				"DEU": "60Hz Android Sim-Racing-Dashboard mit Windows PC Bridge für ETS2, ATS, Assetto Corsa, F1 und Forza.",
+				"FRA": "Tableau de bord télémétrie Android 60Hz avec pont PC Windows pour ETS2, ATS, Assetto Corsa, F1 et Forza."
 			},
-			"badge": {"TR": "PC + ANDROID", "ENG": "PC + ANDROID", "ESP": "PC + ANDROID", "POR": "PC + ANDROID", "ITA": "PC + ANDROID"}
+			"badge": {"TR": "PC + ANDROID", "ENG": "PC + ANDROID", "ESP": "PC + ANDROID", "POR": "PC + ANDROID", "ITA": "PC + ANDROID", "RUS": "ПК + ANDROID", "UZB": "PC + ANDROID", "DEU": "PC + ANDROID", "FRA": "PC + ANDROID"}
 		},
 		{
 			"id": "app_3_upcoming",
@@ -3460,15 +3628,19 @@ func _default_games_catalog() -> Array:
 			"icon_url": "https://www.ebstudyo.com/assets/eb-studyo-monogram-512.png",
 			"store_url": "",
 			"web_url": "https://www.ebstudyo.com/oyunlar/",
-			"title": {"TR": "Proje #3 (Geliştirme Aşamasında)", "ENG": "Project #3 (In Development)", "ESP": "Proyecto #3 (En Desarrollo)", "POR": "Projeto #3 (Em Desenvolvimento)", "ITA": "Progetto #3 (In Sviluppo)"},
+			"title": {"TR": "Proje #3 (Geliştirme Aşamasında)", "ENG": "Project #3 (In Development)", "ESP": "Proyecto #3 (En Desarrollo)", "POR": "Projeto #3 (Em Desenvolvimento)", "ITA": "Progetto #3 (In Sviluppo)", "RUS": "Проект #3 (В разработке)", "UZB": "Loyiha #3 (Ishlab chiqilmoqda)", "DEU": "Projekt #3 (In Entwicklung)", "FRA": "Projet #3 (En développement)"},
 			"subtitle": {
 				"TR": "EB Stüdyo'nun üçüncü Google Play uygulaması. Hedef yayın dönemi: 2027 1. Çeyrek.",
 				"ENG": "EB Stüdyo's third Google Play release currently in active development. Target window: Q1 2027.",
 				"ESP": "La tercera aplicación de EB Stüdyo para Google Play, actualmente en desarrollo. Objetivo: Q1 2027.",
 				"POR": "O terceiro aplicativo da EB Stüdyo para Google Play em desenvolvimento ativo. Meta: Q1 2027.",
-				"ITA": "La terza app di EB Stüdyo per Google Play in fase di sviluppo. Obiettivo: Q1 2027."
+				"ITA": "La terza app di EB Stüdyo per Google Play in fase di sviluppo. Obiettivo: Q1 2027.",
+				"RUS": "Третье приложение EB Stüdyo для Google Play в активной разработке. Цель: 1 кв. 2027.",
+				"UZB": "EB Stüdyo'ning Google Play uchun uchinchi ilovasi ishlab chiqilmoqda. Maqsad: 2027 Q1.",
+				"DEU": "Die dritte Google Play App von EB Stüdyo befindet sich in Entwicklung. Ziel: Q1 2027.",
+				"FRA": "La troisième application Google Play d'EB Stüdyo en développement actif. Objectif : T1 2027."
 			},
-			"badge": {"TR": "Q1 2027", "ENG": "Q1 2027", "ESP": "Q1 2027", "POR": "Q1 2027", "ITA": "Q1 2027"}
+			"badge": {"TR": "Q1 2027", "ENG": "Q1 2027", "ESP": "Q1 2027", "POR": "Q1 2027", "ITA": "Q1 2027", "RUS": "Q1 2027", "UZB": "Q1 2027", "DEU": "Q1 2027", "FRA": "T1 2027"}
 		},
 		{
 			"id": "eb_studyo_portal",
@@ -3479,15 +3651,19 @@ func _default_games_catalog() -> Array:
 			"icon_url": "https://www.ebstudyo.com/assets/logo-512.png",
 			"store_url": "",
 			"web_url": "https://www.ebstudyo.com/",
-			"title": {"TR": "EB Stüdyo Web & Canlı Arena", "ENG": "EB Stüdyo Web & Live Arena", "ESP": "EB Stüdyo Web y Arena en Vivo", "POR": "EB Stüdyo Web e Arena ao Vivo", "ITA": "EB Stüdyo Web e Arena Live"},
+			"title": {"TR": "EB Stüdyo Web & Canlı Arena", "ENG": "EB Stüdyo Web & Live Arena", "ESP": "EB Stüdyo Web y Arena en Vivo", "POR": "EB Stüdyo Web e Arena ao Vivo", "ITA": "EB Stüdyo Web e Arena Live", "RUS": "EB Stüdyo Веб и Live Арена", "UZB": "EB Stüdyo Veb va Jonli Arena", "DEU": "EB Stüdyo Web & Live Arena", "FRA": "EB Stüdyo Web & Arène Live"},
 			"subtitle": {
 				"TR": "Küresel liderlik tablosu, derbi simülatörü, canlı yayın kuyruğu ve yeni oyun duyuruları.",
 				"ENG": "Global leaderboard, derby simulator, live stream match queue and upcoming game drops.",
 				"ESP": "Clasificación global, simulador de derbis, cola en vivo y próximos lanzamientos.",
 				"POR": "Ranking global, simulador de clássicos, fila ao vivo e próximos lançamentos.",
-				"ITA": "Classifica globale, simulatore derby, coda live e prossimi giochi in arrivo."
+				"ITA": "Classifica globale, simulatore derby, coda live e prossimi giochi in arrivo.",
+				"RUS": "Мировой рейтинг, симулятор дерби, очередь прямых эфиров и анонсы новых игр.",
+				"UZB": "Global reyting, derbi simulyatori, jonli efir navbati va yangi o'yin e'lonlari.",
+				"DEU": "Globale Rangliste, Derby-Simulator, Livestream-Warteschlange und neue Spiel-Ankündigungen.",
+				"FRA": "Classement mondial, simulateur de derby, file d'attente live et annonces de jeux."
 			},
-			"badge": {"TR": "EBSTUDYO.COM", "ENG": "EBSTUDYO.COM", "ESP": "EBSTUDYO.COM", "POR": "EBSTUDYO.COM", "ITA": "EBSTUDYO.COM"}
+			"badge": {"TR": "EBSTUDYO.COM", "ENG": "EBSTUDYO.COM", "ESP": "EBSTUDYO.COM", "POR": "EBSTUDYO.COM", "ITA": "EBSTUDYO.COM", "RUS": "EBSTUDYO.COM", "UZB": "EBSTUDYO.COM", "DEU": "EBSTUDYO.COM", "FRA": "EBSTUDYO.COM"}
 		}
 	]
 
@@ -3523,7 +3699,9 @@ func init_remote_catalogs():
 			var aparsed = JSON.parse_string(af.get_as_text())
 			af.close()
 			if typeof(aparsed) == TYPE_DICTIONARY and int(aparsed.get("schema_version", 0)) >= 1:
-				_apply_remote_ad_config(aparsed, false)
+				var is_stale_v1_off = (int(aparsed.get("schema_version", 0)) < 2 and not bool(aparsed.get("ads_enabled", true)))
+				if not is_stale_v1_off:
+					_apply_remote_ad_config(aparsed, false)
 	_ad_config_last_ads_state = is_ads_enabled()
 	_ad_config_last_promo_state = is_unlimited_matches_promo_active()
 
@@ -3865,25 +4043,140 @@ func _apply_remote_games_payload(parsed: Dictionary, emit_update: bool):
 	if emit_update:
 		remote_games_updated.emit()
 
-func fetch_remote_ad_config(force: bool = false):
-	if (not force and _ad_config_fetch_started) or OS.get_name() == "Web" or is_automation_mode:
+func _ensure_network_recovery_timer() -> void:
+	if _is_network_verified or OS.get_name() == "Web" or is_automation_mode:
+		return
+	if _network_recovery_timer == null or not is_instance_valid(_network_recovery_timer):
+		_network_recovery_timer = Timer.new()
+		_network_recovery_timer.name = "NetworkRecoveryTimer"
+		_network_recovery_timer.wait_time = 12.0
+		_network_recovery_timer.one_shot = false
+		_network_recovery_timer.timeout.connect(func():
+			if _is_network_verified:
+				if is_instance_valid(_network_recovery_timer):
+					_network_recovery_timer.stop()
+				return
+			fetch_remote_ad_config(true)
+		)
+		add_child(_network_recovery_timer)
+	if _network_recovery_timer.is_stopped():
+		_network_recovery_timer.start()
+
+func mark_network_online() -> void:
+	var was_offline = not _is_network_verified
+	_is_network_verified = true
+	if is_instance_valid(_network_recovery_timer) and not _network_recovery_timer.is_stopped():
+		_network_recovery_timer.stop()
+	if offline_matches_since_last_online > 0:
+		offline_matches_since_last_online = 0
+		save_progression(false)
+	_interstitial_retry_count = 0
+	_global_rewarded_retry_count = 0
+	if was_offline:
+		if is_ads_enabled():
+			var admob_node = get_admob()
+			if admob_node:
+				if admob_node.get("is_initialization_completed") != true:
+					if _admob_init_started:
+						admob_node.initialize()
+					else:
+						_finalize_admob_initialize(admob_node)
+				else:
+					preload_rewarded_ad()
+					maybe_preload_interstitial_if_due()
+		refresh_matchday_notifications(false)
+		network_restored.emit()
+
+func trigger_network_recovery_now() -> void:
+	if OS.get_name() == "Web" or is_automation_mode:
+		return
+	fetch_remote_ad_config(true)
+	if not _is_network_verified:
+		_ensure_network_recovery_timer()
+
+func has_device_internet_now() -> bool:
+	if OS.get_name() == "Android":
+		var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+		if godot_app != null:
+			var connected = bool(godot_app.isNetworkConnected())
+			if not connected:
+				_is_network_verified = false
+				_ensure_network_recovery_timer()
+			return connected
+	return _is_network_verified
+
+func is_network_or_ads_available() -> bool:
+	if OS.get_name() == "Android":
+		if not has_device_internet_now():
+			return false
+		return true
+	if _is_network_verified:
+		return true
+	var admob_node = admob_instance if (admob_instance and is_instance_valid(admob_instance)) else get_node_or_null("Admob")
+	if admob_node:
+		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
+			return true
+		if admob_node.has_method("is_interstitial_ad_loaded") and admob_node.is_interstitial_ad_loaded():
+			return true
+	return false
+
+func is_offline_match_blocked() -> bool:
+	if has_no_ads() or OS.get_name() == "Web" or is_automation_mode:
+		return false
+	if is_network_or_ads_available():
+		return false
+	return offline_matches_since_last_online >= OFFLINE_FREE_MATCH_ALLOWANCE
+
+func record_match_network_usage() -> void:
+	if has_no_ads() or OS.get_name() == "Web" or is_automation_mode:
+		return
+	if is_network_or_ads_available():
+		if offline_matches_since_last_online != 0:
+			offline_matches_since_last_online = 0
+			save_progression(false)
+	else:
+		offline_matches_since_last_online += 1
+		save_progression(false)
+		_ensure_network_recovery_timer()
+
+func fetch_remote_ad_config(force: bool = false, on_done: Callable = Callable()):
+	if OS.get_name() == "Web" or is_automation_mode:
+		if on_done.is_valid():
+			on_done.call(false)
+		return
+	var now_u = Time.get_unix_time_from_system()
+	if _ad_config_fetch_in_flight:
+		return
+	if not force and _ad_config_last_success_unix > 0.0 and (now_u - _ad_config_last_success_unix) < AD_CONFIG_RESUMED_REFRESH_SEC:
+		if on_done.is_valid():
+			on_done.call(true)
 		return
 	_ad_config_fetch_started = true
-	_ad_config_last_fetch_unix = Time.get_unix_time_from_system()
+	_ad_config_fetch_in_flight = true
+	_ad_config_last_fetch_unix = now_u
 	var http = HTTPRequest.new()
 	http.timeout = 4.5
 	add_child(http)
 	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		_ad_config_fetch_in_flight = false
+		var ok_resp = false
 		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
 			var text = body.get_string_from_utf8()
 			var parsed = JSON.parse_string(text)
 			if typeof(parsed) == TYPE_DICTIONARY and int(parsed.get("schema_version", 0)) >= 1:
+				ok_resp = true
+				_ad_config_last_success_unix = Time.get_unix_time_from_system()
 				_ensure_remote_cache_subdir("")
 				var f = FileAccess.open(REMOTE_CACHE_DIR + "/ad_config.json", FileAccess.WRITE)
 				if f:
 					f.store_string(text)
 					f.close()
 				_apply_remote_ad_config(parsed, true)
+				mark_network_online()
+		if not ok_resp:
+			_ensure_network_recovery_timer()
+		if on_done.is_valid():
+			on_done.call(ok_resp)
 		if is_instance_valid(http):
 			http.queue_free()
 	)
@@ -3892,8 +4185,13 @@ func fetch_remote_ad_config(force: bool = false):
 		"Cache-Control: no-cache",
 		"User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION
 	]))
-	if err != OK and is_instance_valid(http):
-		http.queue_free()
+	if err != OK:
+		_ad_config_fetch_in_flight = false
+		_ensure_network_recovery_timer()
+		if on_done.is_valid():
+			on_done.call(false)
+		if is_instance_valid(http):
+			http.queue_free()
 
 func _apply_remote_ad_config(parsed: Dictionary, emit_update: bool):
 	if parsed.has("ads_enabled"):
@@ -4252,6 +4550,447 @@ func flush_analytics_queue(include_session_summary: bool = false) -> void:
 		if is_instance_valid(http):
 			http.queue_free()
 
+# ======================================================
+# LOCAL MATCHDAY NOTIFICATIONS (ON-DEVICE, ZERO SERVER PUSH)
+# ======================================================
+func has_native_notification_permission() -> bool:
+	if is_automation_mode or OS.get_name() != "Android":
+		return false
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return false
+	return bool(godot_app.hasNotificationPermission())
+
+func request_native_notification_permission() -> bool:
+	notification_permission_asked = true
+	save_progression(false)
+	if is_automation_mode or OS.get_name() != "Android":
+		return false
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return false
+	return bool(godot_app.requestNotificationPermission())
+
+func _poll_notification_permission_result() -> void:
+	if is_automation_mode or OS.get_name() != "Android":
+		return
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return
+	var res = int(godot_app.consumeNotificationPermissionResult())
+	if res == 1:
+		notifications_enabled = true
+		save_progression(false)
+		track_event("notif_permission", {"granted": true})
+		refresh_matchday_notifications(true)
+	elif res == 0:
+		notifications_enabled = false
+		save_progression(false)
+		track_event("notif_permission", {"granted": false})
+		cancel_all_matchday_notifications()
+
+func _check_opened_from_notification() -> void:
+	if is_automation_mode or OS.get_name() != "Android":
+		return
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return
+	var kind = str(godot_app.consumeOpenedNotificationKind()).strip_edges()
+	if kind != "":
+		track_event("notif_opened", {"kind": kind})
+
+func set_notifications_enabled(val: bool, request_perm_if_needed: bool = true) -> void:
+	notifications_enabled = val
+	save_progression(false)
+	if not val:
+		cancel_all_matchday_notifications()
+		return
+	if OS.get_name() == "Android":
+		if has_native_notification_permission():
+			refresh_matchday_notifications(true)
+		elif request_perm_if_needed:
+			request_native_notification_permission()
+
+func cancel_all_matchday_notifications() -> void:
+	_notif_last_scheduled_signature = ""
+	if OS.get_name() != "Android":
+		return
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app != null:
+		godot_app.cancelAllMatchNotifications()
+
+func should_prompt_notification_permission() -> bool:
+	if is_automation_mode or OS.get_name() != "Android":
+		return false
+	if not notifications_enabled or notification_permission_asked:
+		return false
+	if max(lifetime_matches_played, match_history.size()) < 1:
+		return false
+	if has_native_notification_permission():
+		return false
+	return true
+
+func _get_local_tz_offset_sec() -> int:
+	var tz = Time.get_time_zone_from_system()
+	if typeof(tz) == TYPE_DICTIONARY and tz.has("bias"):
+		return int(tz["bias"]) * 60
+	return 0
+
+func _unix_to_local_ymd(unix_ts: int, tz_offset_sec: int) -> String:
+	var dt = Time.get_datetime_dict_from_unix_time(unix_ts + tz_offset_sec)
+	return "%04d-%02d-%02d" % [int(dt["year"]), int(dt["month"]), int(dt["day"])]
+
+func _clamp_trigger_to_quiet_hours(target_unix: int, now_unix: int, tz_offset_sec: int) -> int:
+	var local_ts = target_unix + tz_offset_sec
+	var dt = Time.get_datetime_dict_from_unix_time(local_ts)
+	var mins_of_day = int(dt["hour"]) * 60 + int(dt["minute"])
+	var day_start_local = local_ts - (mins_of_day * 60 + int(dt["second"]))
+	if mins_of_day < 600: # before 10:00 local -> move to 10:00
+		local_ts = day_start_local + 600 * 60
+	elif mins_of_day > 1290: # after 21:30 local -> move to 21:15
+		local_ts = day_start_local + 1275 * 60
+	var clamped = local_ts - tz_offset_sec
+	if clamped <= now_unix + 300:
+		return 0
+	return clamped
+
+func _format_fav_matchday_copy(fav_display: String, opp_display: String, lang: String) -> Dictionary:
+	match lang:
+		"ENG":
+			return {
+				"title": "⚽ Matchday: %s!" % fav_display,
+				"body": "Kickoff vs %s in 2h. Predict the score now!" % opp_display
+			}
+		"ESP":
+			return {
+				"title": "⚽ ¡Día de partido: %s!" % fav_display,
+				"body": "En 2h contra %s. ¡Simula el resultado ya!" % opp_display
+			}
+		"POR":
+			return {
+				"title": "⚽ Dia de jogo: %s!" % fav_display,
+				"body": "Faltam 2h contra %s. Simula o placar agora!" % opp_display
+			}
+		"ITA":
+			return {
+				"title": "⚽ Giorno di partita: %s!" % fav_display,
+				"body": "Tra 2 ore contro %s. Simula subito il risultato!" % opp_display
+			}
+		"RUS":
+			return {
+				"title": "⚽ День матча: %s!" % fav_display,
+				"body": "Матч против %s через 2 часа. Угадай счет!" % opp_display
+			}
+		"UZB":
+			return {
+				"title": "⚽ O'yin kuni: %s!" % fav_display,
+				"body": "%s ga qarshi o'yinga 2 soat qoldi. Hisobni taxmin qil!" % opp_display
+			}
+		"DEU":
+			return {
+				"title": "⚽ Spieltag: %s!" % fav_display,
+				"body": "Anpfiff gegen %s in 2 Std. Jetzt Ergebnis tippen!" % opp_display
+			}
+		"FRA":
+			return {
+				"title": "⚽ Jour de match : %s !" % fav_display,
+				"body": "Coup d'envoi contre %s dans 2h. Simule le score !" % opp_display
+			}
+		_:
+			return {
+				"title": "⚽ Maç Günü: %s!" % fav_display,
+				"body": "%s maçına 2 saat kaldı. Skoru Bol Gol'de tahmin et!" % opp_display
+			}
+
+func _format_busy_matchday_copy(home_display: String, away_display: String, other_count: int, lang: String) -> Dictionary:
+	var has_others = other_count > 0
+	match lang:
+		"ENG":
+			return {
+				"title": "🔥 Big Matchday Today!",
+				"body": ("%s vs %s & %d more clashes. Play now!" % [home_display, away_display, other_count]) if has_others else ("%s vs %s today! Predict the score now." % [home_display, away_display])
+			}
+		"ESP":
+			return {
+				"title": "🔥 ¡Gran Jornada Hoy!",
+				"body": ("%s vs %s y %d partidos más. ¡Juega ya!" % [home_display, away_display, other_count]) if has_others else ("¡%s vs %s hoy! Simula el resultado." % [home_display, away_display])
+			}
+		"POR":
+			return {
+				"title": "🔥 Grande Rodada Hoje!",
+				"body": ("%s x %s e mais %d jogos. Jogue agora!" % [home_display, away_display, other_count]) if has_others else ("%s x %s hoje! Simula o placar agora." % [home_display, away_display])
+			}
+		"ITA":
+			return {
+				"title": "🔥 Grande Giornata di Calcio!",
+				"body": ("%s - %s e altre %d sfide. Gioca ora!" % [home_display, away_display, other_count]) if has_others else ("%s - %s oggi! Simula il risultato." % [home_display, away_display])
+			}
+		"RUS":
+			return {
+				"title": "🔥 Большой футбольный день!",
+				"body": ("%s - %s и еще %d матчей. Играй сейчас!" % [home_display, away_display, other_count]) if has_others else ("%s - %s сегодня! Угадай счет в Bol Gol." % [home_display, away_display])
+			}
+		"UZB":
+			return {
+				"title": "🔥 Bugun katta o'yinlar kuni!",
+				"body": ("%s - %s va yana %d ta bahs. Hoziroq o'yna!" % [home_display, away_display, other_count]) if has_others else ("%s - %s bugun! Hisobni taxmin qil." % [home_display, away_display])
+			}
+		"DEU":
+			return {
+				"title": "🔥 Großer Spieltag heute!",
+				"body": ("%s vs %s und %d weitere Spiele. Jetzt spielen!" % [home_display, away_display, other_count]) if has_others else ("%s vs %s heute! Jetzt Ergebnis simulieren." % [home_display, away_display])
+			}
+		"FRA":
+			return {
+				"title": "🔥 Grosse journée de matchs !",
+				"body": ("%s - %s et %d autres chocs. Joue maintenant !" % [home_display, away_display, other_count]) if has_others else ("%s - %s aujourd'hui ! Simule le score." % [home_display, away_display])
+			}
+		_:
+			return {
+				"title": "🔥 Bugün Dev Maçlar Var!",
+				"body": ("%s - %s ve %d maç daha! Sahaya çık." % [home_display, away_display, other_count]) if has_others else ("%s - %s maçı bugün! Skoru tahmin et." % [home_display, away_display])
+			}
+
+func _fixture_team_display(team_dict: Dictionary) -> String:
+	var code = str(team_dict.get("game_code", "")).strip_edges()
+	if code != "" and TEAMS.has(code):
+		return get_team_display_name(code)
+	return str(team_dict.get("name", "")).strip_edges()
+
+func _fixture_matches_favorite(team_dict: Dictionary, fav_team: String) -> bool:
+	if fav_team == "":
+		return false
+	var code = str(team_dict.get("game_code", "")).strip_edges()
+	if code != "" and is_team_match(code, fav_team):
+		return true
+	var nm = str(team_dict.get("name", "")).strip_edges()
+	if nm != "" and is_team_match(nm, fav_team):
+		return true
+	return false
+
+func build_matchday_notification_plan(fixtures: Array, now_unix: int = -1, tz_offset_sec_override: int = -999999) -> Array:
+	var now_ts = now_unix if now_unix > 0 else int(Time.get_unix_time_from_system())
+	var tz_off = tz_offset_sec_override if tz_offset_sec_override != -999999 else _get_local_tz_offset_sec()
+	var horizon_end = now_ts + 14 * 86400
+	var upcoming: Array = []
+	for item in fixtures:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var kt = int(item.get("kickoff_ts", 0))
+		if kt <= now_ts + 900 or kt > horizon_end:
+			continue
+		if str(item.get("status", "upcoming")) == "finished":
+			continue
+		upcoming.append(item)
+
+	upcoming.sort_custom(func(a, b): return int(a.get("kickoff_ts", 0)) < int(b.get("kickoff_ts", 0)))
+	var plan: Array = []
+	var used_days: Dictionary = {}
+
+	# Case 1: Favorite team is selected -> schedule ONLY on days when favorite team has a real fixture
+	if favorite_team != "":
+		var fav_disp_base = get_team_display_name(favorite_team)
+		for fx in upcoming:
+			var home_d = fx.get("home", {})
+			var away_d = fx.get("away", {})
+			if typeof(home_d) != TYPE_DICTIONARY or typeof(away_d) != TYPE_DICTIONARY:
+				continue
+			var is_home_fav = _fixture_matches_favorite(home_d, favorite_team)
+			var is_away_fav = _fixture_matches_favorite(away_d, favorite_team)
+			if not is_home_fav and not is_away_fav:
+				continue
+			var kt = int(fx.get("kickoff_ts", 0))
+			var ymd = _unix_to_local_ymd(kt, tz_off)
+			if used_days.has(ymd):
+				continue
+			var trig = _clamp_trigger_to_quiet_hours(kt - 7200, now_ts, tz_off)
+			if trig <= 0:
+				continue
+			used_days[ymd] = true
+			var opp_disp = _fixture_team_display(away_d) if is_home_fav else _fixture_team_display(home_d)
+			var fav_disp = _fixture_team_display(home_d) if is_home_fav else _fixture_team_display(away_d)
+			if fav_disp == "":
+				fav_disp = fav_disp_base
+			var copy = _format_fav_matchday_copy(fav_disp, opp_disp, current_lang)
+			var hc = str(home_d.get("game_code", "")).strip_edges()
+			var ac = str(away_d.get("game_code", "")).strip_edges()
+			var dlink = ("bolgol://match?home=%s&away=%s" % [hc.uri_encode(), ac.uri_encode()]) if (hc != "" and ac != "") else "bolgol://open"
+			plan.append({
+				"id": 7100 + plan.size(),
+				"trigger_unix": trig,
+				"ymd": ymd,
+				"title": copy["title"],
+				"body": copy["body"],
+				"deep_link": dlink,
+				"kind": "favorite_match"
+			})
+			if plan.size() >= 4:
+				break
+		if plan.size() > 0:
+			return plan
+
+	# Case 2: No favorite team (or favorite team has no upcoming match) -> max 2 busiest matchdays per week
+	var by_day: Dictionary = {}
+	for fx in upcoming:
+		var kt = int(fx.get("kickoff_ts", 0))
+		var ymd = _unix_to_local_ymd(kt, tz_off)
+		var week_idx = int(floor(float(max(0, kt - now_ts)) / float(7 * 86400)))
+		if week_idx > 1:
+			continue
+		if not by_day.has(ymd):
+			by_day[ymd] = {
+				"ymd": ymd,
+				"week_idx": week_idx,
+				"day_ord": int(floor(float(kt + tz_off) / 86400.0)),
+				"count": 0,
+				"best_fx": fx,
+				"best_score": -9999
+			}
+		var bucket = by_day[ymd]
+		bucket["count"] = int(bucket["count"]) + 1
+		var prio = int(fx.get("priority", 9))
+		var playable_bonus = 50 if bool(fx.get("playable_in_game", false)) else 0
+		var score = playable_bonus + (20 - prio * 2)
+		if score > int(bucket["best_score"]):
+			bucket["best_score"] = score
+			bucket["best_fx"] = fx
+
+	for w in [0, 1]:
+		var candidates: Array = []
+		for ymd in by_day.keys():
+			var b = by_day[ymd]
+			if int(b["week_idx"]) == w:
+				candidates.append(b)
+		candidates.sort_custom(func(a, b):
+			if int(a["count"]) != int(b["count"]):
+				return int(a["count"]) > int(b["count"])
+			return int(a["best_score"]) > int(b["best_score"])
+		)
+		var picked_days: Array = []
+		for cand in candidates:
+			if picked_days.size() >= 2:
+				break
+			var too_close = false
+			for pd in picked_days:
+				if abs(int(cand["day_ord"]) - int(pd["day_ord"])) < 2:
+					too_close = true
+					break
+			if too_close:
+				continue
+			picked_days.append(cand)
+		if picked_days.size() < 2:
+			for cand in candidates:
+				if picked_days.size() >= 2:
+					break
+				if not picked_days.has(cand):
+					picked_days.append(cand)
+		picked_days.sort_custom(func(a, b): return int(a["day_ord"]) < int(b["day_ord"]))
+		for b in picked_days:
+			var fx = b["best_fx"]
+			var home_d = fx.get("home", {})
+			var away_d = fx.get("away", {})
+			var kt = int(fx.get("kickoff_ts", 0))
+			var trig = _clamp_trigger_to_quiet_hours(kt - 7200, now_ts, tz_off)
+			if trig <= 0:
+				continue
+			var h_disp = _fixture_team_display(home_d)
+			var a_disp = _fixture_team_display(away_d)
+			var others = max(0, int(b["count"]) - 1)
+			var copy = _format_busy_matchday_copy(h_disp, a_disp, others, current_lang)
+			var hc = str(home_d.get("game_code", "")).strip_edges()
+			var ac = str(away_d.get("game_code", "")).strip_edges()
+			var dlink = ("bolgol://match?home=%s&away=%s" % [hc.uri_encode(), ac.uri_encode()]) if (hc != "" and ac != "") else "bolgol://open"
+			plan.append({
+				"id": 7200 + plan.size(),
+				"trigger_unix": trig,
+				"ymd": str(b["ymd"]),
+				"title": copy["title"],
+				"body": copy["body"],
+				"deep_link": dlink,
+				"kind": "busy_matchday"
+			})
+	return plan
+
+func _apply_matchday_notification_plan(fixtures: Array) -> void:
+	if not notifications_enabled or OS.get_name() != "Android" or is_automation_mode:
+		return
+	if not has_native_notification_permission():
+		return
+	var plan = build_matchday_notification_plan(fixtures)
+	var sig = "%s|%s|%d" % [favorite_team, current_lang, plan.size()]
+	for item in plan:
+		sig += "|%s:%d" % [str(item.get("ymd", "")), int(item.get("trigger_unix", 0))]
+	if sig == _notif_last_scheduled_signature:
+		return
+	var godot_app = JavaClassWrapper.wrap("com.godot.game.GodotApp")
+	if godot_app == null:
+		return
+	godot_app.cancelAllMatchNotifications()
+	for item in plan:
+		godot_app.scheduleMatchNotification(
+			int(item["id"]),
+			int(item["trigger_unix"]) * 1000,
+			str(item["title"]),
+			str(item["body"]),
+			str(item["deep_link"]),
+			str(item["kind"])
+		)
+	_notif_last_scheduled_signature = sig
+
+func refresh_matchday_notifications(force_fetch: bool = false) -> void:
+	if is_automation_mode or OS.get_name() != "Android":
+		return
+	if not notifications_enabled:
+		cancel_all_matchday_notifications()
+		return
+	if not has_native_notification_permission():
+		return
+	var now_u = Time.get_unix_time_from_system()
+	if _notif_fixtures_cache.is_empty():
+		var cache_file = REMOTE_CACHE_DIR + "/fixtures_upcoming.json"
+		if FileAccess.file_exists(cache_file):
+			var f = FileAccess.open(cache_file, FileAccess.READ)
+			if f:
+				var parsed = JSON.parse_string(f.get_as_text())
+				f.close()
+				if typeof(parsed) == TYPE_DICTIONARY and parsed.get("fixtures") is Array:
+					_notif_fixtures_cache = parsed["fixtures"]
+	if not _notif_fixtures_cache.is_empty():
+		_apply_matchday_notification_plan(_notif_fixtures_cache)
+	if _notif_fixtures_fetch_in_flight:
+		return
+	if not force_fetch and _notif_fixtures_last_fetch_unix > 0.0 and (now_u - _notif_fixtures_last_fetch_unix) < NOTIF_FIXTURES_REFRESH_SEC:
+		return
+	_notif_fixtures_fetch_in_flight = true
+	_notif_fixtures_last_fetch_unix = now_u
+	var http = HTTPRequest.new()
+	http.timeout = 5.0
+	add_child(http)
+	http.request_completed.connect(func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+		_notif_fixtures_fetch_in_flight = false
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+			var text = body.get_string_from_utf8()
+			var parsed = JSON.parse_string(text)
+			if typeof(parsed) == TYPE_DICTIONARY and parsed.get("fixtures") is Array:
+				_notif_fixtures_cache = parsed["fixtures"]
+				_ensure_remote_cache_subdir("")
+				var cf = FileAccess.open(REMOTE_CACHE_DIR + "/fixtures_upcoming.json", FileAccess.WRITE)
+				if cf:
+					cf.store_string(text)
+					cf.close()
+				_apply_matchday_notification_plan(_notif_fixtures_cache)
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var err = http.request(FIXTURES_API_URL, PackedStringArray([
+		"Accept: application/json",
+		"User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION
+	]))
+	if err != OK:
+		_notif_fixtures_fetch_in_flight = false
+		if is_instance_valid(http):
+			http.queue_free()
+
 const SAVE_SALT = "bol_gol_futbol_anti_cheat_salt_2026"
 func generate_save_hash(data_str: String) -> String:
 	return (data_str + SAVE_SALT).sha256_text()
@@ -4323,7 +5062,10 @@ func save_progression(sync_cloud: bool = true):
 			"ad_free_price_amount_micros": ad_free_price_amount_micros,
 			"ad_free_price_source_region": ad_free_price_source_region,
 			"first_install_ping_sent": first_install_ping_sent,
-			"analytics_enabled": analytics_enabled
+			"analytics_enabled": analytics_enabled,
+			"notifications_enabled": notifications_enabled,
+			"notification_permission_asked": notification_permission_asked,
+			"offline_matches_since_last_online": offline_matches_since_last_online
 		}
 		var json_str = JSON.stringify(data)
 		var hash_val = generate_save_hash(json_str)
@@ -4391,6 +5133,9 @@ func load_progression(force: bool = false):
 			if data_to_load.has("is_ad_free_iap_owned"): is_ad_free_iap_owned = bool(data_to_load["is_ad_free_iap_owned"])
 			if data_to_load.has("vibration_enabled"): vibration_enabled = bool(data_to_load["vibration_enabled"])
 			if data_to_load.has("analytics_enabled"): analytics_enabled = bool(data_to_load["analytics_enabled"])
+			if data_to_load.has("notifications_enabled"): notifications_enabled = bool(data_to_load["notifications_enabled"])
+			if data_to_load.has("notification_permission_asked"): notification_permission_asked = bool(data_to_load["notification_permission_asked"])
+			if data_to_load.has("offline_matches_since_last_online"): offline_matches_since_last_online = max(0, int(data_to_load["offline_matches_since_last_online"]))
 			if data_to_load.has("home_team_name"): home_team_name = data_to_load["home_team_name"]
 			if data_to_load.has("away_team_name"): away_team_name = data_to_load["away_team_name"]
 			if data_to_load.has("home_selected"): home_selected = bool(data_to_load["home_selected"])
@@ -4550,7 +5295,11 @@ const QUEST_POOL = {
 				"ENG": "Play 1 match",
 				"ESP": "Juega 1 partido",
 				"POR": "Joga 1 partida",
-				"ITA": "Gioca 1 partita"
+				"ITA": "Gioca 1 partita",
+				"RUS": "Сыграй 1 матч",
+				"UZB": "1 ta o'yin o'yna",
+				"DEU": "Spiele 1 Spiel",
+				"FRA": "Joue 1 match"
 			}
 		},
 		{
@@ -4563,7 +5312,11 @@ const QUEST_POOL = {
 				"ENG": "Play 2 matches",
 				"ESP": "Juega 2 partidos",
 				"POR": "Joga 2 partidas",
-				"ITA": "Gioca 2 partite"
+				"ITA": "Gioca 2 partite",
+				"RUS": "Сыграй 2 матча",
+				"UZB": "2 ta o'yin o'yna",
+				"DEU": "Spiele 2 Spiele",
+				"FRA": "Joue 2 matchs"
 			}
 		},
 		{
@@ -4576,7 +5329,11 @@ const QUEST_POOL = {
 				"ENG": "Spin the lucky wheel 1 time",
 				"ESP": "Gira la ruleta de la suerte 1 vez",
 				"POR": "Gira a roleta da sorte 1 vez",
-				"ITA": "Gira la ruota della fortuna 1 volta"
+				"ITA": "Gira la ruota della fortuna 1 volta",
+				"RUS": "Крути колесо удачи 1 раз",
+				"UZB": "Omad charxini 1 marta aylantir",
+				"DEU": "Drehe das Glücksrad 1 Mal",
+				"FRA": "Tourne la roue de la chance 1 fois"
 			}
 		},
 		{
@@ -4589,7 +5346,11 @@ const QUEST_POOL = {
 				"ENG": "Score 1 goal with {fav}",
 				"ESP": "Marca 1 gol con {fav}",
 				"POR": "Marca 1 golo com {fav}",
-				"ITA": "Segna 1 gol con {fav}"
+				"ITA": "Segna 1 gol con {fav}",
+				"RUS": "Забей 1 гол за {fav}",
+				"UZB": "{fav} bilan 1 ta gol ur",
+				"DEU": "Erziele 1 Tor mit {fav}",
+				"FRA": "Marque 1 but avec {fav}"
 			}
 		},
 		{
@@ -4602,7 +5363,11 @@ const QUEST_POOL = {
 				"ENG": "Score 1 goal with your captain ({captain})",
 				"ESP": "Marca 1 gol con tu capitán ({captain})",
 				"POR": "Marca 1 golo com o teu capitão ({captain})",
-				"ITA": "Segna 1 gol con il tuo capitano ({captain})"
+				"ITA": "Segna 1 gol con il tuo capitano ({captain})",
+				"RUS": "Забей 1 гол капитаном ({captain})",
+				"UZB": "Sardoring ({captain}) bilan 1 ta gol ur",
+				"DEU": "Erziele 1 Tor mit deinem Kapitän ({captain})",
+				"FRA": "Marque 1 but avec ton capitaine ({captain})"
 			}
 		},
 		{
@@ -4615,7 +5380,11 @@ const QUEST_POOL = {
 				"ENG": "Win 1 match",
 				"ESP": "Gana 1 partido",
 				"POR": "Vence 1 partida",
-				"ITA": "Vinci 1 partita"
+				"ITA": "Vinci 1 partita",
+				"RUS": "Выиграй 1 матч",
+				"UZB": "1 ta o'yinda g'alaba qozon",
+				"DEU": "Gewinne 1 Spiel",
+				"FRA": "Gagne 1 match"
 			}
 		},
 		{
@@ -4628,7 +5397,11 @@ const QUEST_POOL = {
 				"ENG": "Score 2 total goals",
 				"ESP": "Marca 2 goles en total",
 				"POR": "Marca 2 golos no total",
-				"ITA": "Segna 2 gol in totale"
+				"ITA": "Segna 2 gol in totale",
+				"RUS": "Забей всего 2 гола",
+				"UZB": "Jami 2 ta gol ur",
+				"DEU": "Erziele insgesamt 2 Tore",
+				"FRA": "Marque 2 buts au total"
 			}
 		}
 	],
@@ -4643,7 +5416,11 @@ const QUEST_POOL = {
 				"ENG": "Win 1 match with {fav}",
 				"ESP": "Gana 1 partido con {fav}",
 				"POR": "Vence 1 partida com {fav}",
-				"ITA": "Vinci 1 partita con {fav}"
+				"ITA": "Vinci 1 partita con {fav}",
+				"RUS": "Выиграй 1 матч за {fav}",
+				"UZB": "{fav} bilan 1 ta o'yinda g'alaba qozon",
+				"DEU": "Gewinne 1 Spiel mit {fav}",
+				"FRA": "Gagne 1 match avec {fav}"
 			}
 		},
 		{
@@ -4656,7 +5433,11 @@ const QUEST_POOL = {
 				"ENG": "Score 2 goals with your captain ({captain})",
 				"ESP": "Marca 2 goles con tu capitán ({captain})",
 				"POR": "Marca 2 golos com o teu capitão ({captain})",
-				"ITA": "Segna 2 gol con il tuo capitano ({captain})"
+				"ITA": "Segna 2 gol con il tuo capitano ({captain})",
+				"RUS": "Забей 2 гола капитаном ({captain})",
+				"UZB": "Sardoring ({captain}) bilan 2 ta gol ur",
+				"DEU": "Erziele 2 Tore mit deinem Kapitän ({captain})",
+				"FRA": "Marque 2 buts avec ton capitaine ({captain})"
 			}
 		},
 		{
@@ -4669,7 +5450,11 @@ const QUEST_POOL = {
 				"ENG": "Win a match by at least 2 goals margin",
 				"ESP": "Gana un partido por al menos 2 goles de diferencia",
 				"POR": "Vence uma partida por pelo menos 2 golos de diferença",
-				"ITA": "Vinci una partita con almeno 2 gol di scarto"
+				"ITA": "Vinci una partita con almeno 2 gol di scarto",
+				"RUS": "Выиграй матч с разницей минимум в 2 гола",
+				"UZB": "Kamida 2 gol farqi bilan g'alaba qozon",
+				"DEU": "Gewinne ein Spiel mit mindestens 2 Toren Vorsprung",
+				"FRA": "Gagne un match avec au moins 2 buts d'écart"
 			}
 		},
 		{
@@ -4682,7 +5467,11 @@ const QUEST_POOL = {
 				"ENG": "Score 3 or more goals in a single match",
 				"ESP": "Marca 3 o más goles en un solo partido",
 				"POR": "Marca 3 ou mais golos numa única partida",
-				"ITA": "Segna 3 o più gol in una singola partita"
+				"ITA": "Segna 3 o più gol in una singola partita",
+				"RUS": "Забей 3 и более голов за один матч",
+				"UZB": "Bitta o'yinda 3 yoki undan ko'p gol ur",
+				"DEU": "Erziele 3 oder mehr Tore in einem Spiel",
+				"FRA": "Marque 3 buts ou plus en un seul match"
 			}
 		},
 		{
@@ -4695,7 +5484,11 @@ const QUEST_POOL = {
 				"ENG": "Score 3 total goals with {fav}",
 				"ESP": "Marca 3 goles en total con {fav}",
 				"POR": "Marca 3 golos no total com {fav}",
-				"ITA": "Segna 3 gol in totale con {fav}"
+				"ITA": "Segna 3 gol in totale con {fav}",
+				"RUS": "Забей всего 3 гола за {fav}",
+				"UZB": "{fav} bilan jami 3 ta gol ur",
+				"DEU": "Erziele insgesamt 3 Tore mit {fav}",
+				"FRA": "Marque 3 buts au total avec {fav}"
 			}
 		},
 		{
@@ -4708,7 +5501,11 @@ const QUEST_POOL = {
 				"ENG": "Win a match without conceding (Clean Sheet)",
 				"ESP": "Gana un partido sin recibir goles (Valla Invicta)",
 				"POR": "Vence uma partida sem sofrer golos (Sem Sofrer Golos)",
-				"ITA": "Vinci una partita senza subire gol (Porta Inviolata)"
+				"ITA": "Vinci una partita senza subire gol (Porta Inviolata)",
+				"RUS": "Выиграй матч всухую (без пропущенных голов)",
+				"UZB": "Gol o'tkazmasdan o'yinda g'alaba qozon",
+				"DEU": "Gewinne ein Spiel ohne Gegentor (Zu Null)",
+				"FRA": "Gagne un match sans encaisser de but"
 			}
 		},
 		{
@@ -4721,7 +5518,11 @@ const QUEST_POOL = {
 				"ENG": "Win 2 matches",
 				"ESP": "Gana 2 partidos",
 				"POR": "Vence 2 partidas",
-				"ITA": "Vinci 2 partite"
+				"ITA": "Vinci 2 partite",
+				"RUS": "Выиграй 2 матча",
+				"UZB": "2 ta o'yinda g'alaba qozon",
+				"DEU": "Gewinne 2 Spiele",
+				"FRA": "Gagne 2 matchs"
 			}
 		}
 	],
@@ -4736,7 +5537,11 @@ const QUEST_POOL = {
 				"ENG": "Win a match with your favorite team after trailing behind (Comeback)",
 				"ESP": "Remonta y gana un partido con tu equipo favorito tras ir perdiendo",
 				"POR": "Vira o jogo e vence com a tua equipa favorita após estar a perder",
-				"ITA": "Rimonta e vinci una partita con la tua squadra preferita dopo essere andato sotto"
+				"ITA": "Rimonta e vinci una partita con la tua squadra preferita dopo essere andato sotto",
+				"RUS": "Одержи волевую победу за любимую команду (Камбэк)",
+				"UZB": "Sevimli jamoang bilan ortda qolgan o'yinni yut (Kambek)",
+				"DEU": "Gewinne nach Rückstand mit deinem Lieblingsteam (Comeback)",
+				"FRA": "Remporte un match après avoir été mené avec ton équipe favorite"
 			}
 		},
 		{
@@ -4749,7 +5554,11 @@ const QUEST_POOL = {
 				"ENG": "Score 4 or more goals in a single match",
 				"ESP": "Marca 4 o más goles en un solo partido",
 				"POR": "Marca 4 ou mais golos numa única partida",
-				"ITA": "Segna 4 o più gol in una singola partita"
+				"ITA": "Segna 4 o più gol in una singola partita",
+				"RUS": "Забей 4 и более голов за один матч",
+				"UZB": "Bitta o'yinda 4 yoki undan ko'p gol ur",
+				"DEU": "Erziele 4 oder mehr Tore in einem Spiel",
+				"FRA": "Marque 4 buts ou plus en un seul match"
 			}
 		},
 		{
@@ -4762,7 +5571,11 @@ const QUEST_POOL = {
 				"ENG": "Score 5 or more goals in a single match (Goal Rain)",
 				"ESP": "Marca 5 o más goles en un solo partido (Lluvia de Goles)",
 				"POR": "Marca 5 ou mais golos numa única partida (Chuva de Golos)",
-				"ITA": "Segna 5 o più gol in una singola partita (Pioggia di Gol)"
+				"ITA": "Segna 5 o più gol in una singola partita (Pioggia di Gol)",
+				"RUS": "Забей 5 и более голов за один матч (Град голов)",
+				"UZB": "Bitta o'yinda 5 yoki undan ko'p gol ur (Gol yomg'iri)",
+				"DEU": "Erziele 5 oder mehr Tore in einem Spiel (Torregen)",
+				"FRA": "Marque 5 buts ou plus en un seul match (Pluie de buts)"
 			}
 		},
 		{
@@ -4775,7 +5588,11 @@ const QUEST_POOL = {
 				"ENG": "Score a hat-trick (3 goals) with your captain ({captain})",
 				"ESP": "Marca un hat-trick (3 goles) con tu capitán ({captain})",
 				"POR": "Marca um hat-trick (3 golos) com o teu capitão ({captain})",
-				"ITA": "Segna una tripletta (3 gol) con il tuo capitano ({captain})"
+				"ITA": "Segna una tripletta (3 gol) con il tuo capitano ({captain})",
+				"RUS": "Оформи хет-трик (3 гола) капитаном ({captain})",
+				"UZB": "Sardoring ({captain}) bilan xet-trik (3 gol) qil",
+				"DEU": "Erziele einen Hattrick (3 Tore) mit deinem Kapitän ({captain})",
+				"FRA": "Réalise un triplé (3 buts) avec ton capitaine ({captain})"
 			}
 		},
 		{
@@ -4788,7 +5605,11 @@ const QUEST_POOL = {
 				"ENG": "Win a match by at least 3 goals margin (Dominant Win)",
 				"ESP": "Gana un partido por al menos 3 goles de diferencia",
 				"POR": "Vence uma partida por pelo menos 3 golos de diferença",
-				"ITA": "Vinci una partita con almeno 3 gol di scarto"
+				"ITA": "Vinci una partita con almeno 3 gol di scarto",
+				"RUS": "Выиграй матч с разницей минимум в 3 гола",
+				"UZB": "Kamida 3 gol farqi bilan g'alaba qozon",
+				"DEU": "Gewinne ein Spiel mit mindestens 3 Toren Vorsprung",
+				"FRA": "Gagne un match avec au moins 3 buts d'écart"
 			}
 		},
 		{
@@ -4801,7 +5622,11 @@ const QUEST_POOL = {
 				"ENG": "Win by at least 2 goals with a clean sheet",
 				"ESP": "Gana por al menos 2 goles y con la valla invicta",
 				"POR": "Vence por pelo menos 2 golos sem sofrer golos",
-				"ITA": "Vinci con almeno 2 gol di scarto senza subire gol"
+				"ITA": "Vinci con almeno 2 gol di scarto senza subire gol",
+				"RUS": "Выиграй всухую с разницей минимум в 2 гола",
+				"UZB": "Gol o'tkazmasdan kamida 2 gol farqi bilan yut",
+				"DEU": "Gewinne zu Null mit mindestens 2 Toren Vorsprung",
+				"FRA": "Gagne sans encaisser de but avec au moins 2 buts d'écart"
 			}
 		},
 		{
@@ -4814,7 +5639,11 @@ const QUEST_POOL = {
 				"ENG": "Win 2 matches with {fav}",
 				"ESP": "Gana 2 partidos con {fav}",
 				"POR": "Vence 2 partidas com {fav}",
-				"ITA": "Vinci 2 partite con {fav}"
+				"ITA": "Vinci 2 partite con {fav}",
+				"RUS": "Выиграй 2 матча за {fav}",
+				"UZB": "{fav} bilan 2 ta o'yinda g'alaba qozon",
+				"DEU": "Gewinne 2 Spiele mit {fav}",
+				"FRA": "Gagne 2 matchs avec {fav}"
 			}
 		}
 	]
@@ -5374,6 +6203,10 @@ func change_scene_with_loading(target_scene_path: String, custom_message: String
 	elif current_lang == "ESP": txt = "CARGANDO..."
 	elif current_lang == "POR": txt = "A CARREGAR..."
 	elif current_lang == "ITA": txt = "CARICAMENTO..."
+	elif current_lang == "RUS": txt = "ЗАГРУЗКА..."
+	elif current_lang == "UZB": txt = "YUKLANMOQDA..."
+	elif current_lang == "DEU": txt = "LÄDT..."
+	elif current_lang == "FRA": txt = "CHARGEMENT..."
 	
 	_loading_label.text = custom_message if custom_message != "" else txt
 	_loading_overlay.visible = true

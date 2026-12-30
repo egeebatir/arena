@@ -1,11 +1,11 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2026-12-30T12:11:04Z
+- Generated (UTC): 2026-12-30T18:29:24Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=12 |
+| Repo | futbol | OK | dirty=28 |
 | Repo | DashDog | OK | dirty=0 |
 | Repo | futbol_automation | OK | dirty=14 |
 | Repo | futbol_live | OK | no-git |
@@ -20,8 +20,8 @@
 | Web/Revenue | ebstudyo.com | GUARD_OK | views=2,320,467, downloads=112, ads=True |
 | Live Sync | 3 Live Repos | SYNCED | runner=True, parser=True |
 | Experiments | matrix v2.1 | ACTIVE | logged=12, winners=0, queued=6 |
-| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=17, AdSense=READY, AdMob=ok, GSC=ok, age=11.5h |
-| Play Console | BolGol & DashDog | STALE | bolgol_prod=46 (1.2.5) (completed), dashdog_alpha=1.2.2 (completed), age=10.86h |
+| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=17, AdSense=READY, AdMob=ok, GSC=ok, age=6.0h |
+| Play Console | BolGol & DashDog | OK | bolgol_prod=47 (1.2.6) (completed), dashdog_alpha=1.2.2 (completed), age=0.0h |
 
 ## 1. Yapılmış (Completed)
 - Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).
@@ -32,7 +32,7 @@
 - Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN).
 
 ## 2. Yapılacak (Active / Next Immediate Actions)
-- Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 114.5 sn).
+- Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 103.2 sn).
 - Google Insights aksiyonu: Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.
 - Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).
 - Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).
@@ -47,9 +47,8 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 12 degisiklik var.
+- futbol reposunda commitlenmemis 28 degisiklik var.
 - futbol_automation reposunda commitlenmemis 14 degisiklik var.
-- PLAY_CONSOLE_AUDIT.json eskidi (10.86 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
 - AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.

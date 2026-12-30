@@ -53,7 +53,7 @@ var LANG = {
 		"HOME": "EV SAHİBİ", "AWAY": "DEPLASMAN", "SEARCH": "Takım Ara...",
 		"START_MATCH": "MAÇI BAŞLAT", "LANG_BTN": "TR", "CLOSE": "KAPAT", "SAVE": "KAYDET",
 		"LBL_MASTER": "GENEL SES", "LBL_MENU_MUSIC": "MENÜ MÜZİĞİ", "LBL_STADIUM": "STADYUM", "LBL_MUSIC": "GOL MÜZİĞİ", "LBL_SFX": "EFEKT SESİ",
-		"LBL_THEME": "TEMA SEÇİMİ", "LBL_SHAKE": "EKRAN TİTREŞİMİ", "LBL_VIBRATION": "TİTREŞİM", "LBL_ANALYTICS": "ANONİM ANALİTİK", "LBL_SPEED": "MAÇ SÜRESİ",
+		"LBL_THEME": "TEMA SEÇİMİ", "LBL_SHAKE": "EKRAN TİTREŞİMİ", "LBL_VIBRATION": "TİTREŞİM", "LBL_ANALYTICS": "ANONİM ANALİTİK", "LBL_NOTIFICATIONS": "MAÇ BİLDİRİMLERİ", "LBL_SPEED": "MAÇ SÜRESİ",
 		"SEC_THEME": "TEMA", "SEC_GAME": "OYUN AYARLARI", "SEC_AUDIO": "SES AYARLARI",
 		"STATS_TITLE": "İSTATİSTİKLER", "SHOP_TITLE": "MAĞAZA",
 		"STATS_NO_DATA": "Henüz maç oynanmadı.\nBir maç oyna ve istatistiklerin burada görünecek!",
@@ -63,7 +63,7 @@ var LANG = {
 		"SHOP_COSMETICS": "KOZMETİKLER", "SHOP_BALL_SKINS": "Top Görünümleri",
 		"PRO_PASS_TITLE": "ELİT KULÜP",
 		"SHOP_BUY": "%s — SATIN AL", "SHOP_CANCEL": "VAZGEÇ",
-		"SHOP_PRO_DESC": "Reklamsız deneyim, tüm özel temalar, toplar, taçlar ve sınırsız maç hakkı",
+		"SHOP_PRO_DESC": "Reklamsız ve çevrimdışı deneyim, tüm özel temalar, toplar, taçlar ve sınırsız maç hakkı",
 		"REPLAY_ASK": "Aynı maçı tekrar oynatmak istediğinize emin misiniz?",
 		"RANDOM": "RASTGELE",
 		"AD_COOLDOWN_WAIT": "Lütfen bekle: %02d:%02d",
@@ -93,7 +93,7 @@ var LANG = {
 		"PRIVACY_POLICY": "Gizlilik Politikası", "PRIVACY_TITLE": "GİZLİLİK POLİTİKASI", "AD_PRIVACY_OPTIONS": "Reklam ve Gizlilik Tercihleri", "AD_PRIVACY_UNAVAILABLE": "Gizlilik tercihleri bu bölge için otomatik ayarlı.",
 		"RESTORE_CHECK": "Satın alımlar kontrol ediliyor...", "RESTORE_SUCCESS": "Satın alımlar geri yüklendi!",
 		"RESTORE_NONE": "Bu hesapta aktif satın alım bulunamadı.", "RESTORE_UNAVAILABLE": "Google Play Mağaza bağlantısı kurulamadı. Lütfen internetinizi kontrol edin.",
-		"AD_FREE_TITLE": "REKLAMSIZ OYUN", "AD_FREE_DESC": "Banner ve geçiş reklamlarını kalıcı kaldır", "AD_FREE_ACTIVE": "REKLAMSIZ AKTİF",
+		"AD_FREE_TITLE": "REKLAMSIZ OYUN", "AD_FREE_DESC": "Banner ve geçiş reklamlarını kalıcı kaldır + çevrimdışı oyna", "AD_FREE_ACTIVE": "REKLAMSIZ AKTİF",
 		"AD_FREE_CONFIRM_COINS": "10.000 Jeton karşılığında reklamları kalıcı olarak kaldırmak istiyor musun?", "AD_FREE_UNLOCKED_TOAST": "Reklamsız Oyun kalıcı olarak açıldı!", "AD_FREE_NOT_ENOUGH_COINS": "Yetersiz Jeton! (10.000 Jeton gerekli)",
 		"CLOUD_RESTORED_TOAST": "Google Play istatistiklerin ve kayıtların geri yüklendi!", "CONNECT_GOOGLE_PLAY_BTN": "Google Play ile Bağlan",
 		"STATS_FAV_EMPTY_TITLE": "FAVORİ TAKIMINI BELİRLE",
@@ -176,7 +176,7 @@ var LANG = {
 		"HOME": "HOME", "AWAY": "AWAY", "SEARCH": "Search Team...",
 		"START_MATCH": "START MATCH", "LANG_BTN": "ENG", "CLOSE": "CLOSE", "SAVE": "SAVE",
 		"LBL_MASTER": "MASTER VOL", "LBL_MENU_MUSIC": "MENU MUSIC", "LBL_STADIUM": "STADIUM", "LBL_MUSIC": "GOAL MUSIC", "LBL_SFX": "SFX VOL",
-		"LBL_THEME": "SELECT THEME", "LBL_SHAKE": "SCREEN SHAKE", "LBL_VIBRATION": "VIBRATION", "LBL_ANALYTICS": "ANONYMOUS ANALYTICS", "LBL_SPEED": "MATCH DURATION",
+		"LBL_THEME": "SELECT THEME", "LBL_SHAKE": "SCREEN SHAKE", "LBL_VIBRATION": "VIBRATION", "LBL_ANALYTICS": "ANONYMOUS ANALYTICS", "LBL_NOTIFICATIONS": "MATCH ALERTS", "LBL_SPEED": "MATCH DURATION",
 		"SEC_THEME": "THEME", "SEC_GAME": "GAME SETTINGS", "SEC_AUDIO": "AUDIO SETTINGS",
 		"STATS_TITLE": "STATISTICS", "SHOP_TITLE": "SHOP",
 		"STATS_NO_DATA": "No matches played yet.\nPlay a match and your stats will appear here!",
@@ -186,7 +186,7 @@ var LANG = {
 		"SHOP_COSMETICS": "COSMETICS", "SHOP_BALL_SKINS": "Ball Skins",
 		"PRO_PASS_TITLE": "ELITE CLUB",
 		"SHOP_BUY": "%s — BUY NOW", "SHOP_CANCEL": "CANCEL",
-		"SHOP_PRO_DESC": "Ad-free experience, all custom themes, balls, crowns and unlimited matches",
+		"SHOP_PRO_DESC": "Ad-free & offline play, all custom themes, balls, crowns and unlimited matches",
 		"REPLAY_ASK": "Are you sure you want to replay the exact same match?",
 		"RANDOM": "RANDOM",
 		"AD_COOLDOWN_WAIT": "Please wait: %02d:%02d",
@@ -216,7 +216,7 @@ var LANG = {
 		"PRIVACY_POLICY": "Privacy Policy", "PRIVACY_TITLE": "PRIVACY POLICY", "AD_PRIVACY_OPTIONS": "Ad & Privacy Settings", "AD_PRIVACY_UNAVAILABLE": "Privacy preferences are managed automatically for your region.",
 		"RESTORE_CHECK": "Checking purchases...", "RESTORE_SUCCESS": "Purchases restored!",
 		"RESTORE_NONE": "No active purchases found on this account.", "RESTORE_UNAVAILABLE": "Could not connect to Google Play Store. Please check your connection.",
-		"AD_FREE_TITLE": "AD-FREE GAME", "AD_FREE_DESC": "Remove banner & interstitial ads forever", "AD_FREE_ACTIVE": "AD-FREE ACTIVE",
+		"AD_FREE_TITLE": "AD-FREE GAME", "AD_FREE_DESC": "Remove banner & interstitial ads forever + play offline", "AD_FREE_ACTIVE": "AD-FREE ACTIVE",
 		"AD_FREE_CONFIRM_COINS": "Spend 10,000 Coins to permanently remove banner and interstitial ads?", "AD_FREE_UNLOCKED_TOAST": "Ad-Free Game permanently unlocked!", "AD_FREE_NOT_ENOUGH_COINS": "Not enough coins! (10,000 Coins needed)",
 		"CLOUD_RESTORED_TOAST": "Your Google Play stats and progress have been restored!", "CONNECT_GOOGLE_PLAY_BTN": "Sign in with Google Play",
 		"STATS_FAV_EMPTY_TITLE": "SET YOUR FAVORITE TEAM",
@@ -299,7 +299,7 @@ var LANG = {
 		"HOME": "LOCAL", "AWAY": "VISITANTE", "SEARCH": "Buscar...",
 		"START_MATCH": "INICIAR PARTIDO", "LANG_BTN": "ESP", "CLOSE": "CERRAR", "SAVE": "GUARDAR",
 		"LBL_MASTER": "VOL MAESTRO", "LBL_MENU_MUSIC": "MÚSICA DEL MENÚ", "LBL_STADIUM": "ESTADIO", "LBL_MUSIC": "MÚSICA", "LBL_SFX": "EFECTOS",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRACIÓN", "LBL_VIBRATION": "VIBRACIÓN", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_SPEED": "DURACIÓN",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRACIÓN", "LBL_VIBRATION": "VIBRACIÓN", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_NOTIFICATIONS": "ALERTAS DE PARTIDO", "LBL_SPEED": "DURACIÓN",
 		"SEC_THEME": "TEMA", "SEC_GAME": "AJUSTES DE JUEGO", "SEC_AUDIO": "AUDIO",
 		"STATS_TITLE": "ESTADÍSTICAS", "SHOP_TITLE": "TIENDA",
 		"STATS_NO_DATA": "Aún no hay partidos.\n¡Juega un partido y tus estadísticas aparecerán aquí!",
@@ -309,7 +309,7 @@ var LANG = {
 		"SHOP_COSMETICS": "COSMÉTICOS", "SHOP_BALL_SKINS": "Apariencias de Balón",
 		"PRO_PASS_TITLE": "CLUB ÉLITE",
 		"SHOP_BUY": "%s — COMPRAR", "SHOP_CANCEL": "CANCELAR",
-		"SHOP_PRO_DESC": "Experiencia sin anuncios, todos los temas, balones, coronas y partidos ilimitados",
+		"SHOP_PRO_DESC": "Experiencia sin anuncios y sin conexión, todos los temas, balones, coronas y partidos ilimitados",
 		"REPLAY_ASK": "¿Estás seguro de que quieres volver a jugar el mismo partido?",
 		"RANDOM": "ALEATORIO",
 		"AD_COOLDOWN_WAIT": "Por favor espera: %02d:%02d",
@@ -339,7 +339,7 @@ var LANG = {
 		"PRIVACY_POLICY": "Política de Privacidad", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDAD", "AD_PRIVACY_OPTIONS": "Privacidad y Anuncios", "AD_PRIVACY_UNAVAILABLE": "Las preferencias de privacidad se gestionan automáticamente en tu región.",
 		"RESTORE_CHECK": "Comprobando compras...", "RESTORE_SUCCESS": "¡Compras restauradas!",
 		"RESTORE_NONE": "No se encontraron compras activas en esta cuenta.", "RESTORE_UNAVAILABLE": "No se pudo conectar a Google Play Store. Comprueba tu conexión.",
-		"AD_FREE_TITLE": "JUEGO SIN ANUNCIOS", "AD_FREE_DESC": "Elimina banners e intersticiales para siempre", "AD_FREE_ACTIVE": "SIN ANUNCIOS",
+		"AD_FREE_TITLE": "JUEGO SIN ANUNCIOS", "AD_FREE_DESC": "Elimina banners e intersticiales para siempre + juega sin conexión", "AD_FREE_ACTIVE": "SIN ANUNCIOS",
 		"AD_FREE_CONFIRM_COINS": "¿Usar 10.000 Monedas para eliminar anuncios permanentemente?", "AD_FREE_UNLOCKED_TOAST": "¡Juego Sin Anuncios desbloqueado!", "AD_FREE_NOT_ENOUGH_COINS": "¡Monedas insuficientes! (Se requieren 10.000)",
 		"CLOUD_RESTORED_TOAST": "¡Tus estadísticas y progreso de Google Play se han restaurado!", "CONNECT_GOOGLE_PLAY_BTN": "Conectar con Google Play",
 		"STATS_FAV_EMPTY_TITLE": "ELIGE TU EQUIPO FAVORITO",
@@ -422,7 +422,7 @@ var LANG = {
 		"HOME": "CASA", "AWAY": "FORA", "SEARCH": "Pesquisar...",
 		"START_MATCH": "INICIAR JOGO", "LANG_BTN": "POR", "CLOSE": "FECHAR", "SAVE": "GUARDAR",
 		"LBL_MASTER": "VOL PRINCIPAL", "LBL_MENU_MUSIC": "MÚSICA DO MENU", "LBL_STADIUM": "ESTÁDIO", "LBL_MUSIC": "MÚSICA", "LBL_SFX": "EFEITOS",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAÇÃO", "LBL_VIBRATION": "VIBRAÇÃO", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_SPEED": "DURAÇÃO",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAÇÃO", "LBL_VIBRATION": "VIBRAÇÃO", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_NOTIFICATIONS": "ALERTAS DE JOGO", "LBL_SPEED": "DURAÇÃO",
 		"SEC_THEME": "TEMA", "SEC_GAME": "DEFINIÇÕES DE JOGO", "SEC_AUDIO": "ÁUDIO",
 		"STATS_TITLE": "ESTATÍSTICAS", "SHOP_TITLE": "LOJA",
 		"STATS_NO_DATA": "Ainda não há jogos.\nJogue uma partida e as suas estatísticas aparecerão aqui!",
@@ -432,7 +432,7 @@ var LANG = {
 		"SHOP_COSMETICS": "COSMÉTICOS", "SHOP_BALL_SKINS": "Visuais de Bola",
 		"PRO_PASS_TITLE": "CLUBE ELITE",
 		"SHOP_BUY": "%s — COMPRAR", "SHOP_CANCEL": "CANCELAR",
-		"SHOP_PRO_DESC": "Experiência sem anúncios, todos os temas, bolas, coroas e partidas ilimitadas",
+		"SHOP_PRO_DESC": "Experiência sem anúncios e offline, todos os temas, bolas, coroas e partidas ilimitadas",
 		"REPLAY_ASK": "Tem certeza de que deseja jogar a mesma partida?",
 		"RANDOM": "ALEATÓRIO",
 		"AD_COOLDOWN_WAIT": "Por favor aguarde: %02d:%02d",
@@ -462,7 +462,7 @@ var LANG = {
 		"PRIVACY_POLICY": "Política de Privacidade", "PRIVACY_TITLE": "POLÍTICA DE PRIVACIDADE", "AD_PRIVACY_OPTIONS": "Privacidade e Anúncios", "AD_PRIVACY_UNAVAILABLE": "As preferências de privacidade são geridas automaticamente na tua região.",
 		"RESTORE_CHECK": "A verificar compras...", "RESTORE_SUCCESS": "Compras restauradas!",
 		"RESTORE_NONE": "Nenhuma compra ativa encontrada nesta conta.", "RESTORE_UNAVAILABLE": "Não foi possível ligar à Google Play Store. Verifique a sua ligação.",
-		"AD_FREE_TITLE": "JOGO SEM ANÚNCIOS", "AD_FREE_DESC": "Remove banners e intersticiais para sempre", "AD_FREE_ACTIVE": "SEM ANÚNCIOS",
+		"AD_FREE_TITLE": "JOGO SEM ANÚNCIOS", "AD_FREE_DESC": "Remove banners e intersticiais para sempre + jogue offline", "AD_FREE_ACTIVE": "SEM ANÚNCIOS",
 		"AD_FREE_CONFIRM_COINS": "Usar 10.000 Moedas para remover anúncios permanentemente?", "AD_FREE_UNLOCKED_TOAST": "Jogo Sem Anúncios desbloqueado!", "AD_FREE_NOT_ENOUGH_COINS": "Moedas insuficientes! (10.000 necessárias)",
 		"CLOUD_RESTORED_TOAST": "As suas estatísticas e progresso do Google Play foram restaurados!", "CONNECT_GOOGLE_PLAY_BTN": "Ligar ao Google Play",
 		"STATS_FAV_EMPTY_TITLE": "ESCOLHA A SUA EQUIPA FAVORITA",
@@ -545,7 +545,7 @@ var LANG = {
 		"HOME": "CASA", "AWAY": "TRASFERTA", "SEARCH": "Cerca Squadra...",
 		"START_MATCH": "INIZIA PARTITA", "LANG_BTN": "ITA", "CLOSE": "CHIUDI", "SAVE": "SALVA",
 		"LBL_MASTER": "VOLUME GENERALE", "LBL_MENU_MUSIC": "MUSICA MENU", "LBL_STADIUM": "STADIO", "LBL_MUSIC": "MUSICA GOL", "LBL_SFX": "EFFETTI",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAZIONE SCHERMO", "LBL_VIBRATION": "VIBRAZIONE", "LBL_ANALYTICS": "ANALITICA ANONIMA", "LBL_SPEED": "DURATA PARTITA",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAZIONE SCHERMO", "LBL_VIBRATION": "VIBRAZIONE", "LBL_ANALYTICS": "ANALITICA ANONIMA", "LBL_NOTIFICATIONS": "AVVISI PARTITE", "LBL_SPEED": "DURATA PARTITA",
 		"SEC_THEME": "TEMA", "SEC_GAME": "IMPOSTAZIONI DI GIOCO", "SEC_AUDIO": "AUDIO",
 		"STATS_TITLE": "STATISTICHE", "SHOP_TITLE": "NEGOZIO",
 		"STATS_NO_DATA": "Nessuna partita giocata.\nGioca una partita e le tue statistiche appariranno qui!",
@@ -555,7 +555,7 @@ var LANG = {
 		"SHOP_COSMETICS": "COSMETICI", "SHOP_BALL_SKINS": "Aspetti Pallone",
 		"PRO_PASS_TITLE": "CLUB ÉLITE",
 		"SHOP_BUY": "%s — ACQUISTA", "SHOP_CANCEL": "ANNULLA",
-		"SHOP_PRO_DESC": "Esperienza senza pubblicità, tutti i temi, palloni, corone e partite illimitate",
+		"SHOP_PRO_DESC": "Esperienza senza pubblicità e offline, tutti i temi, palloni, corone e partite illimitate",
 		"REPLAY_ASK": "Sei sicuro di voler rigiocare la stessa partita?",
 		"RANDOM": "CASUALE",
 		"AD_COOLDOWN_WAIT": "Attendi: %02d:%02d",
@@ -585,7 +585,7 @@ var LANG = {
 		"PRIVACY_POLICY": "Informativa sulla Privacy", "PRIVACY_TITLE": "INFORMATIVA SULLA PRIVACY", "AD_PRIVACY_OPTIONS": "Privacy e Annunci", "AD_PRIVACY_UNAVAILABLE": "Le preferenze sulla privacy sono gestite automaticamente per la tua area.",
 		"RESTORE_CHECK": "Verifica acquisti...", "RESTORE_SUCCESS": "Acquisti ripristinati!",
 		"RESTORE_NONE": "Nessun acquisto attivo trovato su questo account.", "RESTORE_UNAVAILABLE": "Impossibile connettersi a Google Play Store. Controlla la connessione.",
-		"AD_FREE_TITLE": "GIOCO SENZA PUBBLICITÀ", "AD_FREE_DESC": "Rimuovi banner e interstitial per sempre", "AD_FREE_ACTIVE": "SENZA PUBBLICITÀ",
+		"AD_FREE_TITLE": "GIOCO SENZA PUBBLICITÀ", "AD_FREE_DESC": "Rimuovi banner e interstitial per sempre + gioca offline", "AD_FREE_ACTIVE": "SENZA PUBBLICITÀ",
 		"AD_FREE_CONFIRM_COINS": "Usare 10.000 Monete per rimuovere gli annunci per sempre?", "AD_FREE_UNLOCKED_TOAST": "Gioco Senza Pubblicità sbloccato!", "AD_FREE_NOT_ENOUGH_COINS": "Monete insufficienti! (Servono 10.000)",
 		"CLOUD_RESTORED_TOAST": "Statistiche e progressi di Google Play ripristinati!", "CONNECT_GOOGLE_PLAY_BTN": "Accedi con Google Play",
 		"STATS_FAV_EMPTY_TITLE": "SCEGLI LA TUA SQUADRA PREFERITA",
@@ -651,6 +651,498 @@ var LANG = {
 		"WHEEL_EXTRA_READY": "Giro gratis extra pronto!",
 		"WHEEL_NEXT_SPIN_PREFIX": "Prossimo giro tra: ",
 		"UNLIMITED_MATCHES_LABEL": "PARTITE ILLIMITATE"
+	},
+	"RUS": {
+		"TUTORIAL_TITLE_1": "ДОБРО ПОЖАЛОВАТЬ!",
+		"TUTORIAL_DESC_1": "Добро пожаловать в Bol Gol Futbol!\nВыбирай лиги и две команды для матча, а также укажи свой любимый клуб прямо здесь!",
+		"TUTORIAL_TITLE_2": "ЯЗЫК И БЫСТРОЕ МЕНЮ",
+		"TUTORIAL_DESC_2": "Меняй язык игры мгновенно в левом верхнем углу.\nВ правом верхнем меню доступен Конструктор состава, имена игроков и настройки!",
+		"TUTORIAL_TITLE_3": "СТАТИСТИКА, МАГАЗИН И МОНЕТЫ",
+		"TUTORIAL_DESC_3": "В нижней панели смотри статистику матчей и заходи в Магазин.\n\nМонеты: зарабатывай их за победы, видео, колесо удачи и задания. Трать на скины мяча, короны и матчи!\n\nВыходи на поле и побеждай!",
+		"TUTORIAL_BTN_NEXT": "ДАЛЕЕ ➔",
+		"TUTORIAL_BTN_FINISH": "ИГРАТЬ!",
+		"TUTORIAL_BTN_SKIP": "ПРОПУСТИТЬ",
+		"TUTORIAL_MENU_ITEM": "Обучение",
+		"TUTORIAL_STEP_FMT": "ШАГ %d / 3",
+		"TEAM_SELECTION": "ВЫБОР КОМАНД", "SETTINGS": "НАСТРОЙКИ",
+		"HOME": "ХОЗЯЕВА", "AWAY": "ГОСТИ", "SEARCH": "Поиск команды...",
+		"START_MATCH": "НАЧАТЬ МАТЧ", "LANG_BTN": "RUS", "CLOSE": "ЗАКРЫТЬ", "SAVE": "СОХРАНИТЬ",
+		"LBL_MASTER": "ОБЩАЯ ГРОМКОСТЬ", "LBL_MENU_MUSIC": "МУЗЫКА МЕНЮ", "LBL_STADIUM": "СТАДИОН", "LBL_MUSIC": "МУЗЫКА ГОЛА", "LBL_SFX": "ЭФФЕКТЫ",
+		"LBL_THEME": "ВЫБОР ТЕМЫ", "LBL_SHAKE": "ТРЯСКА ЭКРАНА", "LBL_VIBRATION": "ВИБРАЦИЯ", "LBL_ANALYTICS": "АНОНИМ. АНАЛИТИКА", "LBL_NOTIFICATIONS": "УВЕДОМЛ. О МАТЧАХ", "LBL_SPEED": "ДЛИТЕЛЬНОСТЬ",
+		"SEC_THEME": "ТЕМА", "SEC_GAME": "НАСТРОЙКИ ИГРЫ", "SEC_AUDIO": "ЗВУК",
+		"STATS_TITLE": "СТАТИСТИКА", "SHOP_TITLE": "МАГАЗИН",
+		"STATS_NO_DATA": "Матчи еще не сыграны.\nСыграй матч, и твоя статистика появится здесь!",
+		"STATS_RECENT": "Последние матчи", "STATS_TOTAL": "Всего матчей",
+		"STATS_HOME_W": "Победы (Дома)", "STATS_AWAY_W": "Победы (Гости)",
+		"STATS_DRAW": "Ничьи", "STATS_MOST_GOALS": "Макс. голов", "STATS_BIGGEST_WIN": "Крупнейшая победа",
+		"SHOP_COSMETICS": "КОСМЕТИКА", "SHOP_BALL_SKINS": "Скины мяча",
+		"PRO_PASS_TITLE": "ЭЛИТ КЛУБ",
+		"SHOP_BUY": "%s - КУПИТЬ", "SHOP_CANCEL": "ОТМЕНА",
+		"SHOP_PRO_DESC": "Без рекламы и игра офлайн, все темы, мячи, короны и безлимит матчей",
+		"REPLAY_ASK": "Уверен, что хочешь переиграть этот же матч?",
+		"RANDOM": "СЛУЧАЙНО",
+		"AD_COOLDOWN_WAIT": "Подождите: %02d:%02d",
+		"SHOP_WATCH_AD": "СМОТРЕТЬ ВИДЕО (+100 Монет)", "SHOP_EQUIPPED": "ВЫБРАНО", "SHOP_EQUIP": "ВЫБРАТЬ",
+		"SKIN_CLASSIC": "Классика", "SKIN_GOLD": "Золото", "SKIN_NEON": "Неон",
+		"SKIN_CHROME": "Хром", "SKIN_LAVA": "Лава", "SKIN_ICE": "Лед", "SKIN_OBSIDIAN": "Обсидиан",
+		"FAV_YOURS": "Любимый клуб", "FAV_MAKE": "В избранное",
+		"FAV_CONFIRM_TITLE": "Сменить любимый клуб",
+		"FAV_CONFIRM_DESC": "Сделать \"%s\" своей любимой командой?",
+		"CONFIRM_YES": "ПОДТВЕРДИТЬ",
+		"CURRENCY": "Монет",
+		"FAV_STATS_PLAYED": "Сыграно матчей",
+		"FAV_STATS_WINRATE": "Процент побед",
+		"FAV_STATS_GOALS_FOR": "Забито / Пропущ.",
+		"FAV_STATS_GOALS_AGAINST": "Пропущено голов",
+		"FAV_STATS_BIGGEST_WIN": "Крупнейшая победа",
+		"FAV_STATS_BIGGEST_LOSS": "Крупнейшее поражение",
+		"FAV_STATS_CARDS": "Карточки",
+		"ON": "ВКЛ", "OFF": "ВЫКЛ",
+		"STATS_GENERAL": "ОБЩАЯ СТАТИСТИКА", "STATS_TEAM": "СТАТИСТИКА: %s",
+		"GOALS_DIFF_LABEL": "Разница: %+d",
+		"FAV_STATS_YELLOW_CARDS": "Желтые карточки", "FAV_STATS_RED_CARDS": "Красные карточки",
+		"PLAYER_LIST_TITLE": "СОСТАВ", "PLAYER_LIST_BTN": "Состав команды",
+		"NO_FAV_TEAM_WARN": "Любимая команда не выбрана",
+		"MAX_CHAR_WARN": "Максимум 20 символов!", "ADD_PLAYER": "+ ДОБАВИТЬ ИГРОКА",
+		"PRO_ACTIVE": "ЭЛИТ АКТИВЕН", "PRO_OFF": "ВЫКЛ. ЭЛИТ", "PRO_OFF_TOAST": "ЭЛИТ КЛУБ ОТКЛЮЧЕН", "RESTORE_PURCHASES": "Восстановить покупки",
+		"PRIVACY_POLICY": "Политика конфиденциальности", "PRIVACY_TITLE": "КОНФИДЕНЦИАЛЬНОСТЬ", "AD_PRIVACY_OPTIONS": "Настройки рекламы и приватности", "AD_PRIVACY_UNAVAILABLE": "Настройки приватности управляются автоматически для вашего региона.",
+		"RESTORE_CHECK": "Проверка покупок...", "RESTORE_SUCCESS": "Покупки восстановлены!",
+		"RESTORE_NONE": "На этом аккаунте активных покупок не найдено.", "RESTORE_UNAVAILABLE": "Нет связи с Google Play. Проверьте интернет.",
+		"AD_FREE_TITLE": "ИГРА БЕЗ РЕКЛАМЫ", "AD_FREE_DESC": "Убрать баннеры и межстраничную рекламу навсегда + игра офлайн", "AD_FREE_ACTIVE": "БЕЗ РЕКЛАМЫ",
+		"AD_FREE_CONFIRM_COINS": "Потратить 10 000 Монет, чтобы навсегда убрать рекламу?", "AD_FREE_UNLOCKED_TOAST": "Игра без рекламы разблокирована навсегда!", "AD_FREE_NOT_ENOUGH_COINS": "Недостаточно монет! (Нужно 10 000)",
+		"CLOUD_RESTORED_TOAST": "Ваша статистика и прогресс Google Play восстановлены!", "CONNECT_GOOGLE_PLAY_BTN": "Войти через Google Play",
+		"STATS_FAV_EMPTY_TITLE": "ВЫБЕРИ ЛЮБИМУЮ КОМАНДУ",
+		"EXIT_CONFIRM": "Вы уверены, что хотите выйти?", "EXIT_TITLE": "ВЫХОД", "SEC_ACCOUNT": "АККАУНТ И ПРИВАТНОСТЬ", "SWITCH_ACCOUNT_BTN": "Сменить аккаунт",
+		"SHOP_HATS": "Короны и аксессуары", "HAT_KINGS_CROWN": "Корона короля", "HAT_QUEENS_CROWN": "Корона королевы",
+		"HAT_VIKING": "Шлем викинга", "HAT_MAGIC": "Шляпа мага", "HAT_PLAYER_MASK": "Маска игрока",
+		"HAT_NONE": "Без короны", "HAT_FAV_NOTICE": "Короны отображаются только на мяче любимой команды.",
+		"SHOP_UNEQUIP": "СНЯТЬ", "NEED_MORE_COINS": "Недостаточно монет!",
+		"ACHIEVEMENTS_BTN": "Достижения Google Play", "PLAY_LEADERBOARDS_BTN": "Рейтинги Google Play", "AD_PREPARING": "Реклама загружается, повторите через пару секунд...",
+		"DAILY_QUESTS_TITLE": "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ", "DAILY_QUESTS_BTN": "Ежедневные задания",
+		"QUEST_CLAIM": "ЗАБРАТЬ", "QUEST_CLAIMED": "ПОЛУЧЕНО", "QUEST_IN_PROGRESS": "В процессе",
+		"LUCKY_WHEEL_TITLE": "КОЛЕСО УДАЧИ", "LUCKY_WHEEL_BTN": "Колесо удачи",
+		"LUCKY_WHEEL_SPIN": "КРУТИТЬ", "LUCKY_WHEEL_FREE": "БЕСПЛАТНЫЙ СПИН", "LUCKY_WHEEL_AD": "ВИДЕО И СПИН",
+		"LUCKY_WHEEL_NO_SPINS": "Попытки на сегодня закончились! Возвращайся завтра.",
+		"LEADERBOARD_TITLE": "ТАБЛИЦА ЛИДЕРОВ", "LEADERBOARD_BTN": "Таблица лидеров",
+		"LEADERBOARD_PLAYER": "Игрок - Команда", "LEADERBOARD_GOALS": "Всего голов", "LEADERBOARD_RANK": "Место",
+		"QUEST_PROGRESS": "Прогресс", "QUEST_REWARD": "Награда", "REMAINING_AD_SPINS": "Осталось спинов за видео",
+		"LEADERBOARD_OPEN": "МИРОВОЙ РЕЙТИНГ", "LEADERBOARD_SYNC": "СИНХРОНИЗИРОВАТЬ",
+		"LEADERBOARD_HINT": "Присоединяйся к мировому рейтингу Google Play Games и соревнуйся со всеми!",
+		"GOALS_SUFFIX": "Голов", "STATS_DIFF_FORMAT": "(Разн. %d)", "SAME_TEAM_WARN": "Команда не может играть сама против себя!", "PRO_UPGRADE_TITLE": "ВСТУПИТЬ В ЭЛИТ КЛУБ", "LEADERBOARD_LOCAL_TITLE": "Твоя карточка",
+		"LEADERBOARD_GLOBAL_TITLE": "Мировой рейтинг Google Play Games",
+		"LEAGUE_TURKEY": "Лига Турции", "LEAGUE_NATIONAL": "Сборные", "LEAGUE_ENGLAND": "Лига Англии", "LEAGUE_SPAIN": "Лига Испании",
+		"LEAGUE_GERMANY": "Лига Германии", "LEAGUE_ITALY": "Лига Италии", "LEAGUE_FRANCE": "Лига Франции",
+		"LEAGUE_USA": "Лига США", "LEAGUE_SAUDI": "Лига Саудии", "LEAGUE_WORLD": "Клубы мира",
+		"LEAGUE_ALL": "Все команды", "LEAGUE_SELECT": "Выберите лигу...",
+		"STATS_FORM": "Последние 5 матчей", "STATS_CLEAN_SHEETS": "%d сухих матчей",
+		"STATS_TOTAL_GOALS": "Всего голов", "STATS_AVG_GOALS": "Голов за матч",
+		"STATS_SELECT_FAV_PROMPT": "Выбери любимую команду, чтобы отслеживать рекорды и подробную статистику!",
+		"STATS_CHOOSE_FAV_BTN": "ВЫБРАТЬ ЛЮБИМЫЙ КЛУБ",
+		"DUR_SHORT": "Короткий", "DUR_NORMAL": "Обычный", "DUR_LONG": "Длинный",
+		"EARNED_REWARD": "Получено +%s %s!",
+		"SQUAD_SUFFIX": "СОСТАВ", "TAP_TO_SWITCH_TEAM": "Нажми, чтобы сменить команду",
+		"SELECT_TEAM": "ВЫБРАТЬ КОМАНДУ", "SEARCH_TEAM": "Поиск команды...",
+		"VIP_TITLE": "УЧАСТНИК ЭЛИТ КЛУБА", "VIP_DESC": "Без рекламы • Игра офлайн • Вся косметика и безлимит матчей",
+		"HOUSE_AD_WHEEL_TITLE": "КОЛЕСО УДАЧИ",
+		"HOUSE_AD_WHEEL_DESC": "Используй бесплатный спин дня и забери монеты!",
+		"HOUSE_AD_FAV_TITLE": "ЛЮБИМЫЙ КЛУБ И СТАТИСТИКА",
+		"HOUSE_AD_FAV_DESC": "Выбери свою команду и следи за рекордами и голами!",
+		"HOUSE_AD_PRO_TITLE": "ПРИВИЛЕГИИ ЭЛИТ КЛУБА",
+		"HOUSE_AD_PRO_DESC": "Игра без рекламы, офлайн режим, все мячи, короны и безлимит матчей!",
+		"HOUSE_AD_QUEST_TITLE": "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ",
+		"HOUSE_AD_QUEST_DESC": "Выполняй задания дня и получай бонусные монеты!",
+		"HOUSE_AD_TIP1_TITLE": "ТАКТИКА: ОТСКОК ОТ БОРТА",
+		"HOUSE_AD_TIP1_DESC": "Используй угол арены, чтобы закрутить мяч мимо вратаря!",
+		"HOUSE_AD_TIP2_TITLE": "СОСТАВ И КАПИТАН",
+		"HOUSE_AD_TIP2_DESC": "Настрой стартовый состав и капитана своей команды!",
+		"HOUSE_AD_WEB_TITLE": "ЖИВОЙ РЕЙТИНГ: EBSTUDYO.COM",
+		"HOUSE_AD_WEB_DESC": "Смотри мировой рейтинг и рекорды турниров на сайте!",
+		"UPDATE_BANNER_FMT": "Доступна новая версия (v%s)!",
+		"UPDATE_BTN": "ОБНОВИТЬ",
+		"OUR_GAMES_BTN": "Наши игры",
+		"OUR_GAMES_TITLE": "НАШИ ИГРЫ",
+		"OUR_GAMES_SUBTITLE": "Каталог игр EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "ОЦЕНИТЬ",
+		"OUR_GAMES_OPEN_WEB": "САЙТ",
+		"OUR_GAMES_COMING_SOON": "СКОРО",
+		"OUR_GAMES_STUDIO_BTN": "ПЕРЕЙТИ",
+		"OUR_GAMES_MORE_SOON": "Новые игры EB Stüdyo скоро появятся здесь.",
+		"SHOP_FREE_GIFT": "ПОДАРОК (+50 Монет)",
+		"FREE_GIFT_TITLE": "ПОДАРОК!",
+		"WHEEL_EXTRA_REMAINING": "Осталось доп. спинов",
+		"WHEEL_EXTRA_READY": "Дополнительный спин готов!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Следующий спин через: ",
+		"UNLIMITED_MATCHES_LABEL": "БЕЗЛИМИТ МАТЧЕЙ"
+	},
+	"UZB": {
+		"TUTORIAL_TITLE_1": "XUSH KELIBSIZ!",
+		"TUTORIAL_DESC_1": "Bol Gol Futbol'ga xush kelibsiz!\nBu yerdan ligalar va o'yin uchun ikki jamoani tanlashingiz, sevimli klubingizni belgilashingiz mumkin.",
+		"TUTORIAL_TITLE_2": "TIL VA TEZKOR MENYU",
+		"TUTORIAL_DESC_2": "Chap yuqoridan o'yin tilini darhol o'zgartirishingiz mumkin.\nO'ng yuqori menyudan tarkib tuzish, futbolchi nomlarini tahrirlash va sozlamalarga kiring!",
+		"TUTORIAL_TITLE_3": "STATISTIKA, DO'KON VA TANGALAR",
+		"TUTORIAL_DESC_3": "Pastki paneldan o'yin statistikasini ko'ring va Do'konga o'ting.\n\nTangalar: o'yin yutib, video ko'rib, charx aylantirib yoki topshiriqlar bilan tanga yig'ing va to'p ko'rinishlari, tojlar hamda o'yin huquqlari oling!\n\nMaydonga tushing va zavqlaning!",
+		"TUTORIAL_BTN_NEXT": "KEYINGI ➔",
+		"TUTORIAL_BTN_FINISH": "BOSHLAYMIZ!",
+		"TUTORIAL_BTN_SKIP": "O'TKAZISH",
+		"TUTORIAL_MENU_ITEM": "Qo'llanma",
+		"TUTORIAL_STEP_FMT": "BOSQICH %d / 3",
+		"TEAM_SELECTION": "JAMOA TANLASH", "SETTINGS": "SOZLAMALAR",
+		"HOME": "MEZBON", "AWAY": "MEHMON", "SEARCH": "Jamoa qidirish...",
+		"START_MATCH": "O'YINNI BOSHLASH", "LANG_BTN": "UZB", "CLOSE": "YOPISH", "SAVE": "SAQLASH",
+		"LBL_MASTER": "UMUMIY OVOZ", "LBL_MENU_MUSIC": "MENYU MUSIQASI", "LBL_STADIUM": "STADION", "LBL_MUSIC": "GOL MUSIQASI", "LBL_SFX": "EFFEKTLAR",
+		"LBL_THEME": "MAVZU TANLASH", "LBL_SHAKE": "EKRAN TITRASHI", "LBL_VIBRATION": "TEBRANISH", "LBL_ANALYTICS": "ANONIM ANALITIKA", "LBL_NOTIFICATIONS": "O'YIN BILDIRISHLARI", "LBL_SPEED": "O'YIN DAVOMIYLIGI",
+		"SEC_THEME": "MAVZU", "SEC_GAME": "O'YIN SOZLAMALARI", "SEC_AUDIO": "OVOZ SOZLAMALARI",
+		"STATS_TITLE": "STATISTIKA", "SHOP_TITLE": "DO'KON",
+		"STATS_NO_DATA": "Hali o'yin o'ynalmadi.\nBir o'yin o'ynang va statistikangiz shu yerda ko'rinadi!",
+		"STATS_RECENT": "So'nggi o'yinlar", "STATS_TOTAL": "Jami o'yinlar",
+		"STATS_HOME_W": "Mezbon g'alabasi", "STATS_AWAY_W": "Mehmon g'alabasi",
+		"STATS_DRAW": "Durang", "STATS_MOST_GOALS": "Eng ko'p gol", "STATS_BIGGEST_WIN": "Eng yirik g'alaba",
+		"SHOP_COSMETICS": "BEZAKLAR", "SHOP_BALL_SKINS": "To'p ko'rinishlari",
+		"PRO_PASS_TITLE": "ELIT KLUB",
+		"SHOP_BUY": "%s - SOTIB OLISH", "SHOP_CANCEL": "BEKOR QILISH",
+		"SHOP_PRO_DESC": "Reklamasiz va oflayn o'yin, barcha mavzular, to'plar, tojlar va cheksiz o'yinlar",
+		"REPLAY_ASK": "Ayni o'yinni qayta o'ynashni xohlaysizmi?",
+		"RANDOM": "TASODIFIY",
+		"AD_COOLDOWN_WAIT": "Kuting: %02d:%02d",
+		"SHOP_WATCH_AD": "VIDEO KO'RISH (+100 Tanga)", "SHOP_EQUIPPED": "TANLANGAN", "SHOP_EQUIP": "TANLASH",
+		"SKIN_CLASSIC": "Klassik", "SKIN_GOLD": "Oltin", "SKIN_NEON": "Neon",
+		"SKIN_CHROME": "Xrom", "SKIN_LAVA": "Lava", "SKIN_ICE": "Muz", "SKIN_OBSIDIAN": "Obsidian",
+		"FAV_YOURS": "Sevimli jamoa", "FAV_MAKE": "Sevimli qilish",
+		"FAV_CONFIRM_TITLE": "Sevimli jamoani o'zgartirish",
+		"FAV_CONFIRM_DESC": "Sevimli jamoangizni \"%s\" ga o'zgartirasizmi?",
+		"CONFIRM_YES": "TASDIQLASH",
+		"CURRENCY": "Tanga",
+		"FAV_STATS_PLAYED": "O'ynalgan o'yinlar",
+		"FAV_STATS_WINRATE": "G'alaba foizi",
+		"FAV_STATS_GOALS_FOR": "Urilgan / O'tkaz.",
+		"FAV_STATS_GOALS_AGAINST": "O'tkazilgan gol",
+		"FAV_STATS_BIGGEST_WIN": "Eng yirik g'alaba",
+		"FAV_STATS_BIGGEST_LOSS": "Eng yirik mag'lubiyat",
+		"FAV_STATS_CARDS": "Kartochkalar",
+		"ON": "YOQILGAN", "OFF": "O'CHIK",
+		"STATS_GENERAL": "UMUMIY STATISTIKA", "STATS_TEAM": "%s STATISTIKASI",
+		"GOALS_DIFF_LABEL": "Farq: %+d",
+		"FAV_STATS_YELLOW_CARDS": "Sariq kartochka", "FAV_STATS_RED_CARDS": "Qizil kartochka",
+		"PLAYER_LIST_TITLE": "TARKIB", "PLAYER_LIST_BTN": "Jamoa tarkibi",
+		"NO_FAV_TEAM_WARN": "Sevimli jamoa tanlanmagan",
+		"MAX_CHAR_WARN": "Maksimum 20 belgi!", "ADD_PLAYER": "+ O'YINCHI QO'SHISH",
+		"PRO_ACTIVE": "ELIT FAOL", "PRO_OFF": "ELITNI O'CHIRISH", "PRO_OFF_TOAST": "ELIT KLUB O'CHIRILDI", "RESTORE_PURCHASES": "Xaridlarni tiklash",
+		"PRIVACY_POLICY": "Maxfiylik siyosati", "PRIVACY_TITLE": "MAXFIYLIK SIYOSATI", "AD_PRIVACY_OPTIONS": "Reklama va maxfiylik", "AD_PRIVACY_UNAVAILABLE": "Maxfiylik sozlamalari hududingiz uchun avtomatik sozlangan.",
+		"RESTORE_CHECK": "Xaridlar tekshirilmoqda...", "RESTORE_SUCCESS": "Xaridlar tiklandi!",
+		"RESTORE_NONE": "Ushbu hisobda faol xarid topilmadi.", "RESTORE_UNAVAILABLE": "Google Play bilan ulanib bo'lmadi. Internetni tekshiring.",
+		"AD_FREE_TITLE": "REKLAMASIZ O'YIN", "AD_FREE_DESC": "Banner va o'tish reklamalarini butunlay o'chirish + oflayn o'ynash", "AD_FREE_ACTIVE": "REKLAMASIZ FAOL",
+		"AD_FREE_CONFIRM_COINS": "Reklamalarni butunlay o'chirish uchun 10 000 Tanga sarflaysizmi?", "AD_FREE_UNLOCKED_TOAST": "Reklamasiz o'yin doimiy ochildi!", "AD_FREE_NOT_ENOUGH_COINS": "Tanga yetarli emas! (10 000 Tanga kerak)",
+		"CLOUD_RESTORED_TOAST": "Google Play statistikangiz va ma'lumotlaringiz tiklandi!", "CONNECT_GOOGLE_PLAY_BTN": "Google Play bilan ulanish",
+		"STATS_FAV_EMPTY_TITLE": "SEVIMLI JAMOANGIZNI TANLANG",
+		"EXIT_CONFIRM": "Chiqishni xohlaysizmi?", "EXIT_TITLE": "CHIQISH", "SEC_ACCOUNT": "HISOB VA MAXFIYLIK", "SWITCH_ACCOUNT_BTN": "Hisobni almashtirish",
+		"SHOP_HATS": "Tojlar va aksessuarlar", "HAT_KINGS_CROWN": "Qirol toji", "HAT_QUEENS_CROWN": "Qirolicha toji",
+		"HAT_VIKING": "Viking dubulg'asi", "HAT_MAGIC": "Sehrgar shlyapasi", "HAT_PLAYER_MASK": "Futbolchi niqobi",
+		"HAT_NONE": "Toj yo'q", "HAT_FAV_NOTICE": "Tojlar faqat sevimli jamoangiz to'pida ko'rinadi.",
+		"SHOP_UNEQUIP": "YECHISH", "NEED_MORE_COINS": "Tanga yetarli emas!",
+		"ACHIEVEMENTS_BTN": "Google Play yutuqlari", "PLAY_LEADERBOARDS_BTN": "Google Play reytinglari", "AD_PREPARING": "Reklama tayyorlanmoqda, birozdan keyin urinib ko'ring...",
+		"DAILY_QUESTS_TITLE": "KUNLIK TOPSHIRIQLAR", "DAILY_QUESTS_BTN": "Kunlik topshiriqlar",
+		"QUEST_CLAIM": "OLISH", "QUEST_CLAIMED": "OLINDI", "QUEST_IN_PROGRESS": "Jarayonda",
+		"LUCKY_WHEEL_TITLE": "OMAD CHARXI", "LUCKY_WHEEL_BTN": "Omad charxi",
+		"LUCKY_WHEEL_SPIN": "AYLANTIRISH", "LUCKY_WHEEL_FREE": "BEPUL AYLANTIRISH", "LUCKY_WHEEL_AD": "VIDEO KO'R VA AYLANTIR",
+		"LUCKY_WHEEL_NO_SPINS": "Bugungi urinishlar tugadi! Ertaga yana keling.",
+		"LEADERBOARD_TITLE": "REYTING JADVALI", "LEADERBOARD_BTN": "Reyting jadvali",
+		"LEADERBOARD_PLAYER": "O'yinchi - Jamoa", "LEADERBOARD_GOALS": "Jami gollar", "LEADERBOARD_RANK": "O'rin",
+		"QUEST_PROGRESS": "Jarayon", "QUEST_REWARD": "Mukofot", "REMAINING_AD_SPINS": "Qolgan video urinishlar",
+		"LEADERBOARD_OPEN": "JAHON REYTINGI", "LEADERBOARD_SYNC": "HISOBNI SINXRONLASH",
+		"LEADERBOARD_HINT": "Google Play Games jahon reytingiga qo'shiling va boshqalar bilan bellashing!",
+		"GOALS_SUFFIX": "Gol", "STATS_DIFF_FORMAT": "(%d gol farq)", "SAME_TEAM_WARN": "Bir xil jamoa o'ziga qarshi o'ynay olmaydi!", "PRO_UPGRADE_TITLE": "ELIT KLUBGA QO'SHILING", "LEADERBOARD_LOCAL_TITLE": "Natija kartangiz",
+		"LEADERBOARD_GLOBAL_TITLE": "Google Play Games Jahon Reytingi",
+		"LEAGUE_TURKEY": "Turkiya ligasi", "LEAGUE_NATIONAL": "Terma jamoalar", "LEAGUE_ENGLAND": "Angliya ligasi", "LEAGUE_SPAIN": "Ispaniya ligasi",
+		"LEAGUE_GERMANY": "Germaniya ligasi", "LEAGUE_ITALY": "Italiya ligasi", "LEAGUE_FRANCE": "Fransiya ligasi",
+		"LEAGUE_USA": "AQSh ligasi", "LEAGUE_SAUDI": "Saudiya ligasi", "LEAGUE_WORLD": "Jahon klublari",
+		"LEAGUE_ALL": "Barcha jamoalar", "LEAGUE_SELECT": "Liga tanlang...",
+		"STATS_FORM": "So'nggi 5 o'yin", "STATS_CLEAN_SHEETS": "%d quruq o'yin",
+		"STATS_TOTAL_GOALS": "Jami gollar", "STATS_AVG_GOALS": "O'yindagi o'rtacha gol",
+		"STATS_SELECT_FAV_PROMPT": "Jamoangiz rekordlari va batafsil statistikani ko'rish uchun sevimli jamoani tanlang!",
+		"STATS_CHOOSE_FAV_BTN": "SEVIMLI JAMOA TANLASH",
+		"DUR_SHORT": "Qisqa", "DUR_NORMAL": "O'rtacha", "DUR_LONG": "Uzun",
+		"EARNED_REWARD": "+%s %s yutdingiz!",
+		"SQUAD_SUFFIX": "TARKIBI", "TAP_TO_SWITCH_TEAM": "Jamoani almashtirish uchun bosing",
+		"SELECT_TEAM": "JAMOA TANLASH", "SEARCH_TEAM": "Jamoa qidirish...",
+		"VIP_TITLE": "ELIT KLUB A'ZOSI", "VIP_DESC": "Reklamasiz va oflayn o'yin • Barcha bezaklar va cheksiz o'yin",
+		"HOUSE_AD_WHEEL_TITLE": "OMAD CHARXI",
+		"HOUSE_AD_WHEEL_DESC": "Kunlik bepul aylantirishdan foydalaning va tanga yuting!",
+		"HOUSE_AD_FAV_TITLE": "SEVIMLI JAMOA VA STATISTIKA",
+		"HOUSE_AD_FAV_DESC": "Jamoangizni tanlang, rekord va gollarni kuzating!",
+		"HOUSE_AD_PRO_TITLE": "ELIT KLUB IMTIYOZLARI",
+		"HOUSE_AD_PRO_DESC": "Reklamasiz, oflayn o'yin, barcha to'plar, tojlar va cheksiz o'yinlar!",
+		"HOUSE_AD_QUEST_TITLE": "KUNLIK TOPSHIRIQLAR",
+		"HOUSE_AD_QUEST_DESC": "Kunlik topshiriqlarni bajaring va bonus tangalar oling!",
+		"HOUSE_AD_TIP1_TITLE": "TAKTIKA: ARENA BURCHAGI",
+		"HOUSE_AD_TIP1_DESC": "To'pni devordan sakratib darvozabonni dog'da qoldiring!",
+		"HOUSE_AD_TIP2_TITLE": "TARKIB VA SARDOR",
+		"HOUSE_AD_TIP2_DESC": "O'z tarkibingiz va sardoringizni sozlab maydonga tushing!",
+		"HOUSE_AD_WEB_TITLE": "JONLI REYTING: EBSTUDYO.COM",
+		"HOUSE_AD_WEB_DESC": "Global reyting va turnir rekordlarini vebda kuzating!",
+		"UPDATE_BANNER_FMT": "Yangi versiya (v%s) chiqdi!",
+		"UPDATE_BTN": "YANGILASH",
+		"OUR_GAMES_BTN": "Barcha o'yinlarimiz",
+		"OUR_GAMES_TITLE": "BARCHA O'YINLARIMIZ",
+		"OUR_GAMES_SUBTITLE": "EB Stüdyo o'yinlar katalogi",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "BAHOLASH",
+		"OUR_GAMES_OPEN_WEB": "VEB-SAYT",
+		"OUR_GAMES_COMING_SOON": "TEZ KUNDA",
+		"OUR_GAMES_STUDIO_BTN": "KO'RISH",
+		"OUR_GAMES_MORE_SOON": "Yangi EB Stüdyo o'yinlari tez kunda shu yerda bo'ladi.",
+		"SHOP_FREE_GIFT": "SOVG'A OLISH (+50 Tanga)",
+		"FREE_GIFT_TITLE": "BEPUL SOVG'A!",
+		"WHEEL_EXTRA_REMAINING": "Qolgan qo'shimcha urinish",
+		"WHEEL_EXTRA_READY": "Qo'shimcha bepul aylantirish tayyor!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Keyingi aylantirish: ",
+		"UNLIMITED_MATCHES_LABEL": "CHEKSIZ O'YINLAR"
+	},
+	"DEU": {
+		"TUTORIAL_TITLE_1": "WILLKOMMEN!",
+		"TUTORIAL_DESC_1": "Willkommen bei Bol Gol Futbol!\nWähle Ligen und zwei Teams für dein Match und lege hier direkt deinen Lieblingsverein fest!",
+		"TUTORIAL_TITLE_2": "SPRACHE & SCHNELLMENÜ",
+		"TUTORIAL_DESC_2": "Oben links wechselst du sofort die Sprache.\nIm Menü oben rechts findest du den Kader-Editor, Spielernamen und Einstellungen!",
+		"TUTORIAL_TITLE_3": "STATISTIK, SHOP & MÜNZEN",
+		"TUTORIAL_DESC_3": "Über die untere Leiste erreichst du Spielstatistiken und den Shop.\n\nMünzen: Verdiene Münzen durch Siege, Videos, Glücksrad oder Aufgaben für Ball-Skins, Kronen und Spiele!\n\nAb auf den Platz und viel Spaß!",
+		"TUTORIAL_BTN_NEXT": "WEITER ➔",
+		"TUTORIAL_BTN_FINISH": "LOS GEHT'S!",
+		"TUTORIAL_BTN_SKIP": "ÜBERSPRINGEN",
+		"TUTORIAL_MENU_ITEM": "Anleitung",
+		"TUTORIAL_STEP_FMT": "SCHRITT %d / 3",
+		"TEAM_SELECTION": "TEAMAUSWAHL", "SETTINGS": "EINSTELLUNGEN",
+		"HOME": "HEIM", "AWAY": "GAST", "SEARCH": "Team suchen...",
+		"START_MATCH": "SPIEL STARTEN", "LANG_BTN": "DEU", "CLOSE": "SCHLIESSEN", "SAVE": "SPEICHERN",
+		"LBL_MASTER": "GESAMTLAUTSTÄRKE", "LBL_MENU_MUSIC": "MENÜMUSIK", "LBL_STADIUM": "STADION", "LBL_MUSIC": "TORMUSIK", "LBL_SFX": "EFFEKTE",
+		"LBL_THEME": "DESIGN WÄHLEN", "LBL_SHAKE": "BILDSCHIRMWACKELN", "LBL_VIBRATION": "VIBRATION", "LBL_ANALYTICS": "ANONYME ANALYTIK", "LBL_NOTIFICATIONS": "SPIEL-ALERTS", "LBL_SPEED": "SPIELDAUER",
+		"SEC_THEME": "DESIGN", "SEC_GAME": "SPIELEINSTELLUNGEN", "SEC_AUDIO": "AUDIO",
+		"STATS_TITLE": "STATISTIKEN", "SHOP_TITLE": "SHOP",
+		"STATS_NO_DATA": "Noch keine Spiele gespielt.\nSpiele ein Match und deine Statistiken erscheinen hier!",
+		"STATS_RECENT": "Letzte Spiele", "STATS_TOTAL": "Spiele gesamt",
+		"STATS_HOME_W": "Heimsiege", "STATS_AWAY_W": "Auswärtssiege",
+		"STATS_DRAW": "Unentschieden", "STATS_MOST_GOALS": "Meiste Tore", "STATS_BIGGEST_WIN": "Höchster Sieg",
+		"SHOP_COSMETICS": "KOSMETIK", "SHOP_BALL_SKINS": "Ball-Skins",
+		"PRO_PASS_TITLE": "ELITE CLUB",
+		"SHOP_BUY": "%s - KAUFEN", "SHOP_CANCEL": "ABBRECHEN",
+		"SHOP_PRO_DESC": "Werbefrei & offline spielen, alle Designs, Bälle, Kronen und unbegrenzte Spiele",
+		"REPLAY_ASK": "Möchtest du genau dasselbe Spiel wiederholen?",
+		"RANDOM": "ZUFALL",
+		"AD_COOLDOWN_WAIT": "Bitte warten: %02d:%02d",
+		"SHOP_WATCH_AD": "VIDEO ANSEHEN (+100 Münzen)", "SHOP_EQUIPPED": "AKTIV", "SHOP_EQUIP": "WÄHLEN",
+		"SKIN_CLASSIC": "Klassik", "SKIN_GOLD": "Gold", "SKIN_NEON": "Neon",
+		"SKIN_CHROME": "Chrom", "SKIN_LAVA": "Lava", "SKIN_ICE": "Eis", "SKIN_OBSIDIAN": "Obsidian",
+		"FAV_YOURS": "Dein Favorit", "FAV_MAKE": "Als Favorit",
+		"FAV_CONFIRM_TITLE": "Lieblingsteam ändern",
+		"FAV_CONFIRM_DESC": "Möchtest du \"%s\" als dein Lieblingsteam festlegen?",
+		"CONFIRM_YES": "BESTÄTIGEN",
+		"CURRENCY": "Münzen",
+		"FAV_STATS_PLAYED": "Gespielte Spiele",
+		"FAV_STATS_WINRATE": "Siegquote",
+		"FAV_STATS_GOALS_FOR": "Tore (Für / Geg.)",
+		"FAV_STATS_GOALS_AGAINST": "Gegentore",
+		"FAV_STATS_BIGGEST_WIN": "Höchster Sieg",
+		"FAV_STATS_BIGGEST_LOSS": "Höchste Niederlage",
+		"FAV_STATS_CARDS": "Karten",
+		"ON": "AN", "OFF": "AUS",
+		"STATS_GENERAL": "ALLGEMEINE STATS", "STATS_TEAM": "%s STATISTIK",
+		"GOALS_DIFF_LABEL": "Diff: %+d",
+		"FAV_STATS_YELLOW_CARDS": "Gelbe Karten", "FAV_STATS_RED_CARDS": "Rote Karten",
+		"PLAYER_LIST_TITLE": "KADER", "PLAYER_LIST_BTN": "Spielerkader",
+		"NO_FAV_TEAM_WARN": "Kein Lieblingsteam gewählt",
+		"MAX_CHAR_WARN": "Maximal 20 Zeichen!", "ADD_PLAYER": "+ SPIELER HINZUFÜGEN",
+		"PRO_ACTIVE": "ELITE AKTIV", "PRO_OFF": "ELITE AUS", "PRO_OFF_TOAST": "ELITE CLUB DEAKTIVIERT", "RESTORE_PURCHASES": "Käufe wiederherstellen",
+		"PRIVACY_POLICY": "Datenschutz", "PRIVACY_TITLE": "DATENSCHUTZ", "AD_PRIVACY_OPTIONS": "Werbe- & Datenschutzoptionen", "AD_PRIVACY_UNAVAILABLE": "Datenschutzeinstellungen werden für deine Region automatisch verwaltet.",
+		"RESTORE_CHECK": "Käufe werden geprüft...", "RESTORE_SUCCESS": "Käufe wiederhergestellt!",
+		"RESTORE_NONE": "Keine aktiven Käufe in diesem Konto gefunden.", "RESTORE_UNAVAILABLE": "Keine Verbindung zu Google Play. Bitte prüfe dein Internet.",
+		"AD_FREE_TITLE": "WERBEFREIES SPIEL", "AD_FREE_DESC": "Banner & Zwischenwerbung dauerhaft entfernen + offline spielen", "AD_FREE_ACTIVE": "WERBEFREI AKTIV",
+		"AD_FREE_CONFIRM_COINS": "10.000 Münzen ausgeben, um Werbung dauerhaft zu entfernen?", "AD_FREE_UNLOCKED_TOAST": "Werbefreies Spiel dauerhaft freigeschaltet!", "AD_FREE_NOT_ENOUGH_COINS": "Nicht genug Münzen! (10.000 benötigt)",
+		"CLOUD_RESTORED_TOAST": "Deine Google Play Statistiken und Daten wurden wiederhergestellt!", "CONNECT_GOOGLE_PLAY_BTN": "Mit Google Play anmelden",
+		"STATS_FAV_EMPTY_TITLE": "WÄHLE DEIN LIEBLINGSTEAM",
+		"EXIT_CONFIRM": "Möchtest du das Spiel wirklich beenden?", "EXIT_TITLE": "BEENDEN", "SEC_ACCOUNT": "KONTO & DATENSCHUTZ", "SWITCH_ACCOUNT_BTN": "Konto wechseln",
+		"SHOP_HATS": "Kronen & Zubehör", "HAT_KINGS_CROWN": "Königskrone", "HAT_QUEENS_CROWN": "Königinnenkrone",
+		"HAT_VIKING": "Wikingerhelm", "HAT_MAGIC": "Zauberhut", "HAT_PLAYER_MASK": "Spielermaske",
+		"HAT_NONE": "Keine Krone", "HAT_FAV_NOTICE": "Kronen erscheinen nur auf dem Ball deines Lieblingsteams.",
+		"SHOP_UNEQUIP": "ABLEGEN", "NEED_MORE_COINS": "Nicht genug Münzen!",
+		"ACHIEVEMENTS_BTN": "Google Play Erfolge", "PLAY_LEADERBOARDS_BTN": "Google Play Ranglisten", "AD_PREPARING": "Werbung wird geladen, bitte gleich erneut versuchen...",
+		"DAILY_QUESTS_TITLE": "TÄGLICHE AUFGABEN", "DAILY_QUESTS_BTN": "Tägliche Aufgaben",
+		"QUEST_CLAIM": "ABHOLEN", "QUEST_CLAIMED": "ERHALTEN", "QUEST_IN_PROGRESS": "In Arbeit",
+		"LUCKY_WHEEL_TITLE": "GLÜCKSRAD", "LUCKY_WHEEL_BTN": "Glücksrad",
+		"LUCKY_WHEEL_SPIN": "DREHEN", "LUCKY_WHEEL_FREE": "GRATIS DREH", "LUCKY_WHEEL_AD": "VIDEO & DREHEN",
+		"LUCKY_WHEEL_NO_SPINS": "Heute keine Drehs mehr übrig! Komm morgen wieder.",
+		"LEADERBOARD_TITLE": "RANGLISTE", "LEADERBOARD_BTN": "Rangliste",
+		"LEADERBOARD_PLAYER": "Spieler - Team", "LEADERBOARD_GOALS": "Tore gesamt", "LEADERBOARD_RANK": "Rang",
+		"QUEST_PROGRESS": "Fortschritt", "QUEST_REWARD": "Belohnung", "REMAINING_AD_SPINS": "Verbleibende Video-Drehs",
+		"LEADERBOARD_OPEN": "WELTRANGLISTE ANSEHEN", "LEADERBOARD_SYNC": "PUNKTE SYNCHRONISIEREN",
+		"LEADERBOARD_HINT": "Tritt der globalen Google Play Games Rangliste bei und miss dich weltweit!",
+		"GOALS_SUFFIX": "Tore", "STATS_DIFF_FORMAT": "(Diff. %d)", "SAME_TEAM_WARN": "Dasselbe Team kann nicht gegen sich selbst spielen!", "PRO_UPGRADE_TITLE": "ELITE CLUB BEITRETEN", "LEADERBOARD_LOCAL_TITLE": "Deine Punktekarte",
+		"LEADERBOARD_GLOBAL_TITLE": "Google Play Games Weltrangliste",
+		"LEAGUE_TURKEY": "Türkische Liga", "LEAGUE_NATIONAL": "Nationalteams", "LEAGUE_ENGLAND": "Englische Liga", "LEAGUE_SPAIN": "Spanische Liga",
+		"LEAGUE_GERMANY": "Deutsche Liga", "LEAGUE_ITALY": "Italienische Liga", "LEAGUE_FRANCE": "Französische Liga",
+		"LEAGUE_USA": "US-Liga", "LEAGUE_SAUDI": "Saudi-Liga", "LEAGUE_WORLD": "Weltklubs",
+		"LEAGUE_ALL": "Alle Teams", "LEAGUE_SELECT": "Liga wählen...",
+		"STATS_FORM": "Letzte 5 Spiele", "STATS_CLEAN_SHEETS": "%d Spiele zu Null",
+		"STATS_TOTAL_GOALS": "Tore gesamt", "STATS_AVG_GOALS": "Tore pro Spiel",
+		"STATS_SELECT_FAV_PROMPT": "Wähle dein Lieblingsteam für Rekorde und detaillierte Statistiken!",
+		"STATS_CHOOSE_FAV_BTN": "LIEBLINGSTEAM WÄHLEN",
+		"DUR_SHORT": "Kurz", "DUR_NORMAL": "Normal", "DUR_LONG": "Lang",
+		"EARNED_REWARD": "+%s %s erhalten!",
+		"SQUAD_SUFFIX": "KADER", "TAP_TO_SWITCH_TEAM": "Tippen zum Teamwechsel",
+		"SELECT_TEAM": "TEAM WÄHLEN", "SEARCH_TEAM": "Team suchen...",
+		"VIP_TITLE": "ELITE CLUB MITGLIED", "VIP_DESC": "Werbefrei • Offline spielen • Alle Kosmetikartikel & Unbegrenzte Spiele",
+		"HOUSE_AD_WHEEL_TITLE": "GLÜCKSRAD",
+		"HOUSE_AD_WHEEL_DESC": "Hol dir deinen täglichen Gratis-Dreh und gewinne Münzen!",
+		"HOUSE_AD_FAV_TITLE": "LIEBLINGSTEAM & STATS",
+		"HOUSE_AD_FAV_DESC": "Wähle dein Team und verfolge Rekorde und Tore!",
+		"HOUSE_AD_PRO_TITLE": "ELITE CLUB VORTEILE",
+		"HOUSE_AD_PRO_DESC": "Werbefrei, offline spielen, alle Bälle, Kronen & unbegrenzte Spiele!",
+		"HOUSE_AD_QUEST_TITLE": "TÄGLICHE AUFGABEN",
+		"HOUSE_AD_QUEST_DESC": "Erfülle heutige Aufgaben und verdiene Extra-Münzen!",
+		"HOUSE_AD_TIP1_TITLE": "TAKTIK: BANDENABPRALLER",
+		"HOUSE_AD_TIP1_DESC": "Nutze die Arena-Kurve für angeschnittene Schüsse am Torwart vorbei!",
+		"HOUSE_AD_TIP2_TITLE": "KADER & KAPITÄN",
+		"HOUSE_AD_TIP2_DESC": "Stelle deine eigene Startelf und deinen Kapitän zusammen!",
+		"HOUSE_AD_WEB_TITLE": "LIVE-RANGLISTE: EBSTUDYO.COM",
+		"HOUSE_AD_WEB_DESC": "Sieh dir globale Ranglisten und Rekorde live im Web an!",
+		"UPDATE_BANNER_FMT": "Neue Version (v%s) verfügbar!",
+		"UPDATE_BTN": "UPDATEN",
+		"OUR_GAMES_BTN": "Unsere Spiele",
+		"OUR_GAMES_TITLE": "UNSERE SPIELE",
+		"OUR_GAMES_SUBTITLE": "EB Stüdyo Spielekatalog",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "BEWERTEN",
+		"OUR_GAMES_OPEN_WEB": "WEBSEITE",
+		"OUR_GAMES_COMING_SOON": "BALD",
+		"OUR_GAMES_STUDIO_BTN": "BESUCHEN",
+		"OUR_GAMES_MORE_SOON": "Weitere Spiele von EB Stüdyo erscheinen bald hier.",
+		"SHOP_FREE_GIFT": "GRATIS GESCHENK (+50 Münzen)",
+		"FREE_GIFT_TITLE": "GRATIS GESCHENK!",
+		"WHEEL_EXTRA_REMAINING": "Verbleibende Extra-Drehs",
+		"WHEEL_EXTRA_READY": "Extra Gratis-Dreh bereit!",
+		"WHEEL_NEXT_SPIN_PREFIX": "Nächster Dreh in: ",
+		"UNLIMITED_MATCHES_LABEL": "UNBEGRENZTE SPIELE"
+	},
+	"FRA": {
+		"TUTORIAL_TITLE_1": "BIENVENUE !",
+		"TUTORIAL_DESC_1": "Bienvenue sur Bol Gol Futbol !\nChoisis tes ligues, sélectionne deux équipes pour le match et définis ton club favori ici !",
+		"TUTORIAL_TITLE_2": "LANGUE & MENU RAPIDE",
+		"TUTORIAL_DESC_2": "Change la langue instantanément en haut à gauche.\nOuvre le menu en haut à droite pour l'Éditeur d'effectif, les noms des joueurs et les paramètres !",
+		"TUTORIAL_TITLE_3": "STATS, BOUTIQUE & PIÈCES",
+		"TUTORIAL_DESC_3": "Utilise la barre inférieure pour voir tes statistiques et ouvrir la Boutique.\n\nPièces : gagne des pièces en remportant des matchs, via les vidéos, la roue ou les quêtes pour débloquer ballons, couronnes et matchs !\n\nEntre sur le terrain et amuse-toi !",
+		"TUTORIAL_BTN_NEXT": "SUIVANT ➔",
+		"TUTORIAL_BTN_FINISH": "C'EST PARTI !",
+		"TUTORIAL_BTN_SKIP": "PASSER",
+		"TUTORIAL_MENU_ITEM": "Guide",
+		"TUTORIAL_STEP_FMT": "ÉTAPE %d / 3",
+		"TEAM_SELECTION": "CHOIX DES ÉQUIPES", "SETTINGS": "PARAMÈTRES",
+		"HOME": "DOMICILE", "AWAY": "EXTÉRIEUR", "SEARCH": "Chercher une équipe...",
+		"START_MATCH": "LANCER LE MATCH", "LANG_BTN": "FRA", "CLOSE": "FERMER", "SAVE": "ENREGISTRER",
+		"LBL_MASTER": "VOLUME GÉNÉRAL", "LBL_MENU_MUSIC": "MUSIQUE MENU", "LBL_STADIUM": "STADE", "LBL_MUSIC": "MUSIQUE BUT", "LBL_SFX": "EFFETS",
+		"LBL_THEME": "THÈME", "LBL_SHAKE": "SECOUSSE ÉCRAN", "LBL_VIBRATION": "VIBRATION", "LBL_ANALYTICS": "ANALYTIQUE ANONYME", "LBL_NOTIFICATIONS": "ALERTES MATCHS", "LBL_SPEED": "DURÉE DU MATCH",
+		"SEC_THEME": "THÈME", "SEC_GAME": "PARAMÈTRES DE JEU", "SEC_AUDIO": "AUDIO",
+		"STATS_TITLE": "STATISTIQUES", "SHOP_TITLE": "BOUTIQUE",
+		"STATS_NO_DATA": "Aucun match joué pour le moment.\nJoue un match et tes statistiques apparaîtront ici !",
+		"STATS_RECENT": "Matchs récents", "STATS_TOTAL": "Total matchs",
+		"STATS_HOME_W": "Victoires (Dom.)", "STATS_AWAY_W": "Victoires (Ext.)",
+		"STATS_DRAW": "Nuls", "STATS_MOST_GOALS": "Record de buts", "STATS_BIGGEST_WIN": "Plus large victoire",
+		"SHOP_COSMETICS": "COSMÉTIQUES", "SHOP_BALL_SKINS": "Skins de ballon",
+		"PRO_PASS_TITLE": "CLUB ÉLITE",
+		"SHOP_BUY": "%s - ACHETER", "SHOP_CANCEL": "ANNULER",
+		"SHOP_PRO_DESC": "Sans pub et jeu hors ligne, tous les thèmes, ballons, couronnes et matchs illimités",
+		"REPLAY_ASK": "Veux-tu vraiment rejouer le même match ?",
+		"RANDOM": "ALÉATOIRE",
+		"AD_COOLDOWN_WAIT": "Patientez : %02d:%02d",
+		"SHOP_WATCH_AD": "VOIR VIDÉO (+100 Pièces)", "SHOP_EQUIPPED": "ÉQUIPÉ", "SHOP_EQUIP": "ÉQUIPER",
+		"SKIN_CLASSIC": "Classique", "SKIN_GOLD": "Or", "SKIN_NEON": "Néon",
+		"SKIN_CHROME": "Chrome", "SKIN_LAVA": "Lave", "SKIN_ICE": "Glace", "SKIN_OBSIDIAN": "Obsidienne",
+		"FAV_YOURS": "Équipe favorite", "FAV_MAKE": "Mettre en favori",
+		"FAV_CONFIRM_TITLE": "Changer d'équipe favorite",
+		"FAV_CONFIRM_DESC": "Veux-tu définir \"%s\" comme ton équipe favorite ?",
+		"CONFIRM_YES": "CONFIRMER",
+		"CURRENCY": "Pièces",
+		"FAV_STATS_PLAYED": "Matchs joués",
+		"FAV_STATS_WINRATE": "Taux de victoire",
+		"FAV_STATS_GOALS_FOR": "Buts (Pour / Contre)",
+		"FAV_STATS_GOALS_AGAINST": "Buts encaissés",
+		"FAV_STATS_BIGGEST_WIN": "Plus large victoire",
+		"FAV_STATS_BIGGEST_LOSS": "Plus lourde défaite",
+		"FAV_STATS_CARDS": "Cartons",
+		"ON": "ACTIVÉ", "OFF": "DÉSACTIVÉ",
+		"STATS_GENERAL": "STATS GÉNÉRALES", "STATS_TEAM": "STATS DE %s",
+		"GOALS_DIFF_LABEL": "Diff : %+d",
+		"FAV_STATS_YELLOW_CARDS": "Cartons jaunes", "FAV_STATS_RED_CARDS": "Cartons rouges",
+		"PLAYER_LIST_TITLE": "EFFECTIF", "PLAYER_LIST_BTN": "Effectif",
+		"NO_FAV_TEAM_WARN": "Aucune équipe favorite choisie",
+		"MAX_CHAR_WARN": "20 caractères maximum !", "ADD_PLAYER": "+ AJOUTER UN JOUEUR",
+		"PRO_ACTIVE": "ÉLITE ACTIF", "PRO_OFF": "DÉSACTIVER ÉLITE", "PRO_OFF_TOAST": "CLUB ÉLITE DÉSACTIVÉ", "RESTORE_PURCHASES": "Restaurer les achats",
+		"PRIVACY_POLICY": "Confidentialité", "PRIVACY_TITLE": "CONFIDENTIALITÉ", "AD_PRIVACY_OPTIONS": "Confidentialité & Pubs", "AD_PRIVACY_UNAVAILABLE": "Les préférences de confidentialité sont gérées automatiquement dans votre région.",
+		"RESTORE_CHECK": "Vérification des achats...", "RESTORE_SUCCESS": "Achats restaurés !",
+		"RESTORE_NONE": "Aucun achat actif trouvé sur ce compte.", "RESTORE_UNAVAILABLE": "Impossible de joindre Google Play. Vérifiez votre connexion.",
+		"AD_FREE_TITLE": "JEU SANS PUB", "AD_FREE_DESC": "Supprime les bannières et interstitiels à vie + joue hors ligne", "AD_FREE_ACTIVE": "SANS PUB ACTIF",
+		"AD_FREE_CONFIRM_COINS": "Dépenser 10 000 Pièces pour supprimer définitivement la publicité ?", "AD_FREE_UNLOCKED_TOAST": "Jeu Sans Pub débloqué définitivement !", "AD_FREE_NOT_ENOUGH_COINS": "Pièces insuffisantes ! (10 000 requis)",
+		"CLOUD_RESTORED_TOAST": "Vos statistiques et sauvegardes Google Play ont été restaurées !", "CONNECT_GOOGLE_PLAY_BTN": "Se connecter avec Google Play",
+		"STATS_FAV_EMPTY_TITLE": "CHOISIS TON ÉQUIPE FAVORITE",
+		"EXIT_CONFIRM": "Veux-tu vraiment quitter ?", "EXIT_TITLE": "QUITTER", "SEC_ACCOUNT": "COMPTE & CONFIDENTIALITÉ", "SWITCH_ACCOUNT_BTN": "Changer de compte",
+		"SHOP_HATS": "Couronnes & Accessoires", "HAT_KINGS_CROWN": "Couronne du roi", "HAT_QUEENS_CROWN": "Couronne de la reine",
+		"HAT_VIKING": "Casque viking", "HAT_MAGIC": "Chapeau magique", "HAT_PLAYER_MASK": "Masque de joueur",
+		"HAT_NONE": "Aucune couronne", "HAT_FAV_NOTICE": "Les couronnes apparaissent uniquement sur le ballon de ton équipe favorite.",
+		"SHOP_UNEQUIP": "RETIRER", "NEED_MORE_COINS": "Pièces insuffisantes !",
+		"ACHIEVEMENTS_BTN": "Succès Google Play", "PLAY_LEADERBOARDS_BTN": "Classements Google Play", "AD_PREPARING": "Chargement de la pub, réessaie dans quelques secondes...",
+		"DAILY_QUESTS_TITLE": "QUÊTES DU JOUR", "DAILY_QUESTS_BTN": "Quêtes du jour",
+		"QUEST_CLAIM": "RÉCLAMER", "QUEST_CLAIMED": "RÉCLAMÉ", "QUEST_IN_PROGRESS": "En cours",
+		"LUCKY_WHEEL_TITLE": "ROUE DE LA CHANCE", "LUCKY_WHEEL_BTN": "Roue de la chance",
+		"LUCKY_WHEEL_SPIN": "TOURNER", "LUCKY_WHEEL_FREE": "TOUR GRATUIT", "LUCKY_WHEEL_AD": "PUB & TOURNER",
+		"LUCKY_WHEEL_NO_SPINS": "Plus de tours aujourd'hui ! Reviens demain.",
+		"LEADERBOARD_TITLE": "CLASSEMENT", "LEADERBOARD_BTN": "Classement",
+		"LEADERBOARD_PLAYER": "Joueur - Équipe", "LEADERBOARD_GOALS": "Total buts", "LEADERBOARD_RANK": "Rang",
+		"QUEST_PROGRESS": "Progression", "QUEST_REWARD": "Récompense", "REMAINING_AD_SPINS": "Tours pub restants",
+		"LEADERBOARD_OPEN": "CLASSEMENT MONDIAL", "LEADERBOARD_SYNC": "SYNCHRONISER",
+		"LEADERBOARD_HINT": "Rejoins le classement mondial Google Play Games et défie les joueurs !",
+		"GOALS_SUFFIX": "Buts", "STATS_DIFF_FORMAT": "(Diff. %d)", "SAME_TEAM_WARN": "Une équipe ne peut pas jouer contre elle-même !", "PRO_UPGRADE_TITLE": "REJOINDRE LE CLUB ÉLITE", "LEADERBOARD_LOCAL_TITLE": "Ta carte de score",
+		"LEADERBOARD_GLOBAL_TITLE": "Classement mondial Google Play Games",
+		"LEAGUE_TURKEY": "Ligue turque", "LEAGUE_NATIONAL": "Sélections", "LEAGUE_ENGLAND": "Ligue anglaise", "LEAGUE_SPAIN": "Ligue espagnole",
+		"LEAGUE_GERMANY": "Ligue allemande", "LEAGUE_ITALY": "Ligue italienne", "LEAGUE_FRANCE": "Ligue française",
+		"LEAGUE_USA": "Ligue américaine", "LEAGUE_SAUDI": "Ligue saoudienne", "LEAGUE_WORLD": "Clubs du monde",
+		"LEAGUE_ALL": "Toutes les équipes", "LEAGUE_SELECT": "Choisir une ligue...",
+		"STATS_FORM": "5 derniers matchs", "STATS_CLEAN_SHEETS": "%d matchs sans encaisser",
+		"STATS_TOTAL_GOALS": "Total buts", "STATS_AVG_GOALS": "Buts par match",
+		"STATS_SELECT_FAV_PROMPT": "Choisis ton équipe favorite pour suivre tes records et statistiques détaillées !",
+		"STATS_CHOOSE_FAV_BTN": "CHOISIR UNE ÉQUIPE FAVORITE",
+		"DUR_SHORT": "Court", "DUR_NORMAL": "Normal", "DUR_LONG": "Long",
+		"EARNED_REWARD": "+%s %s gagnées !",
+		"SQUAD_SUFFIX": "EFFECTIF", "TAP_TO_SWITCH_TEAM": "Appuie pour changer d'équipe",
+		"SELECT_TEAM": "CHOISIR ÉQUIPE", "SEARCH_TEAM": "Chercher une équipe...",
+		"VIP_TITLE": "MEMBRE CLUB ÉLITE", "VIP_DESC": "Sans pub • Jeu hors ligne • Tous les cosmétiques et matchs illimités",
+		"HOUSE_AD_WHEEL_TITLE": "ROUE DE LA CHANCE",
+		"HOUSE_AD_WHEEL_DESC": "Utilise ton tour gratuit du jour et gagne des pièces !",
+		"HOUSE_AD_FAV_TITLE": "ÉQUIPE FAVORITE & STATS",
+		"HOUSE_AD_FAV_DESC": "Choisis ton équipe et suis tes records et tes buts !",
+		"HOUSE_AD_PRO_TITLE": "AVANTAGES CLUB ÉLITE",
+		"HOUSE_AD_PRO_DESC": "Sans pub, hors ligne, tous les ballons, couronnes et matchs illimités !",
+		"HOUSE_AD_QUEST_TITLE": "QUÊTES DU JOUR",
+		"HOUSE_AD_QUEST_DESC": "Termine les quêtes du jour et gagne des pièces bonus !",
+		"HOUSE_AD_TIP1_TITLE": "TACTIQUE : REBOND SUR LA BANDE",
+		"HOUSE_AD_TIP1_DESC": "Utilise la courbe de l'arène pour tromper le gardien !",
+		"HOUSE_AD_TIP2_TITLE": "EFFECTIF & CAPITAINE",
+		"HOUSE_AD_TIP2_DESC": "Compose ton onze de départ et choisis ton capitaine !",
+		"HOUSE_AD_WEB_TITLE": "CLASSEMENT LIVE : EBSTUDYO.COM",
+		"HOUSE_AD_WEB_DESC": "Consulte le classement mondial et les records en ligne !",
+		"UPDATE_BANNER_FMT": "Nouvelle version (v%s) disponible !",
+		"UPDATE_BTN": "METTRE À JOUR",
+		"OUR_GAMES_BTN": "Nos jeux",
+		"OUR_GAMES_TITLE": "NOS JEUX",
+		"OUR_GAMES_SUBTITLE": "Catalogue de jeux EB Stüdyo",
+		"OUR_GAMES_PLAY_STORE": "GOOGLE PLAY",
+		"OUR_GAMES_RATE": "NOTER",
+		"OUR_GAMES_OPEN_WEB": "SITE WEB",
+		"OUR_GAMES_COMING_SOON": "BIENTÔT",
+		"OUR_GAMES_STUDIO_BTN": "VISITER",
+		"OUR_GAMES_MORE_SOON": "D'autres jeux EB Stüdyo arriveront bientôt ici.",
+		"SHOP_FREE_GIFT": "CADEAU GRATUIT (+50 Pièces)",
+		"FREE_GIFT_TITLE": "CADEAU GRATUIT !",
+		"WHEEL_EXTRA_REMAINING": "Tours bonus restants",
+		"WHEEL_EXTRA_READY": "Tour gratuit bonus prêt !",
+		"WHEEL_NEXT_SPIN_PREFIX": "Prochain tour dans : ",
+		"UNLIMITED_MATCHES_LABEL": "MATCHS ILLIMITÉS"
 	}
 }
 
@@ -1015,6 +1507,10 @@ func _ready():
 	lang_popup.add_item(" Español (ESP)", 2)
 	lang_popup.add_item(" Português (POR)", 3)
 	lang_popup.add_item(" Italiano (ITA)", 4)
+	lang_popup.add_item(" Русский (RUS)", 5)
+	lang_popup.add_item(" O'zbekcha (UZB)", 6)
+	lang_popup.add_item(" Deutsch (DEU)", 7)
+	lang_popup.add_item(" Français (FRA)", 8)
 	add_child(lang_popup)
 	
 	lang_btn.pressed.connect(func():
@@ -1023,7 +1519,7 @@ func _ready():
 	)
 	
 	lang_popup.id_pressed.connect(func(id):
-		var lang_map = {0: "TR", 1: "ENG", 2: "ESP", 3: "POR", 4: "ITA"}
+		var lang_map = {0: "TR", 1: "ENG", 2: "ESP", 3: "POR", 4: "ITA", 5: "RUS", 6: "UZB", 7: "DEU", 8: "FRA"}
 		_change_language(lang_map.get(id, "TR"))
 	)
 	
@@ -1669,6 +2165,7 @@ func _ready():
 	temp_settings["shake_enabled"] = Global.shake_enabled
 	temp_settings["vibration_enabled"] = Global.vibration_enabled
 	temp_settings["analytics_enabled"] = Global.analytics_enabled
+	temp_settings["notifications_enabled"] = Global.notifications_enabled
 	temp_settings["match_duration"] = Global.match_duration
 	temp_settings["current_theme"] = Global.current_theme
 	
@@ -1705,6 +2202,7 @@ func _ready():
 		call_deferred("show_google_play_prompt")
 	else:
 		call_deferred("_maybe_show_daily_login_reward")
+	call_deferred("_maybe_show_notification_permission_prompt")
 
 	if not Global.update_available_detected.is_connected(_on_update_available_detected):
 		Global.update_available_detected.connect(_on_update_available_detected)
@@ -1716,10 +2214,12 @@ func _ready():
 		Global.remote_asset_downloaded.connect(_on_remote_asset_downloaded)
 	if not Global.ad_config_updated.is_connected(_on_ad_config_updated):
 		Global.ad_config_updated.connect(_on_ad_config_updated)
+	if not Global.network_restored.is_connected(_on_network_restored):
+		Global.network_restored.connect(_on_network_restored)
 	Global.check_for_app_update()
 	Global.fetch_remote_cosmetics()
 	Global.fetch_remote_games()
-	Global.fetch_remote_ad_config(false)
+	Global.fetch_remote_ad_config(not Global._is_network_verified)
 	if Global.update_available and not Global.update_notice_dismissed_this_session:
 		call_deferred("_show_update_notice_banner", Global.latest_remote_version_name, Global.latest_store_url)
 
@@ -1764,6 +2264,26 @@ func _maybe_show_daily_login_reward():
 		sub_txt = "Torna ogni giorno per guadagnare fino a 500 Monete!"
 		day_prefix = "GIORNO"
 		claim_txt = "RISCATTA  +%d" % reward_coins
+	elif lang == "RUS":
+		title_txt = "ЕЖЕДНЕВНАЯ НАГРАДА"
+		sub_txt = "Заходи каждый день и получи до 500 Монет!"
+		day_prefix = "ДЕНЬ"
+		claim_txt = "ЗАБРАТЬ  +%d" % reward_coins
+	elif lang == "UZB":
+		title_txt = "KUNLIK KIRISH MUKOFOTI"
+		sub_txt = "Har kuni kiring va 500 Tangagacha yutib oling!"
+		day_prefix = "KUN"
+		claim_txt = "OLISH  +%d" % reward_coins
+	elif lang == "DEU":
+		title_txt = "TÄGLICHE BELOHNUNG"
+		sub_txt = "Komm täglich wieder und verdiene bis zu 500 Münzen!"
+		day_prefix = "TAG"
+		claim_txt = "ABHOLEN  +%d" % reward_coins
+	elif lang == "FRA":
+		title_txt = "RÉCOMPENSE DU JOUR"
+		sub_txt = "Reviens chaque jour et gagne jusqu'à 500 Pièces !"
+		day_prefix = "JOUR"
+		claim_txt = "RÉCLAMER  +%d" % reward_coins
 
 	var jeton_tex: Texture2D = load("res://jeton_icon.svg") if ResourceLoader.exists("res://jeton_icon.svg") else null
 	var vp = get_viewport_rect().size
@@ -1870,6 +2390,7 @@ func _maybe_show_daily_login_reward():
 		if is_instance_valid(daily_login_overlay):
 			daily_login_overlay.queue_free()
 			daily_login_overlay = null
+		call_deferred("_maybe_show_notification_permission_prompt")
 	)
 	header_hb.add_child(close_btn)
 
@@ -1992,6 +2513,7 @@ func _maybe_show_daily_login_reward():
 		if is_instance_valid(daily_login_overlay):
 			daily_login_overlay.queue_free()
 			daily_login_overlay = null
+		call_deferred("_maybe_show_notification_permission_prompt")
 	)
 
 	if Global.is_rewarded_ads_enabled() and Global.daily_login_2x_enabled:
@@ -2004,6 +2526,14 @@ func _maybe_show_daily_login_reward():
 			claim_2x_txt = "RECEBER 2x  +%d (VÍDEO)" % (reward_coins * 2)
 		elif lang == "ITA":
 			claim_2x_txt = "RISCATTA 2x  +%d (VIDEO)" % (reward_coins * 2)
+		elif lang == "RUS":
+			claim_2x_txt = "ЗАБРАТЬ 2x  +%d (ВИДЕО)" % (reward_coins * 2)
+		elif lang == "UZB":
+			claim_2x_txt = "2x OLISH  +%d (VIDEO)" % (reward_coins * 2)
+		elif lang == "DEU":
+			claim_2x_txt = "2x ABHOLEN  +%d (VIDEO)" % (reward_coins * 2)
+		elif lang == "FRA":
+			claim_2x_txt = "RÉCLAMER 2x  +%d (VIDÉO)" % (reward_coins * 2)
 
 		var claim_2x_btn = Button.new()
 		claim_2x_btn.name = "DailyLoginDoubleRewardButton"
@@ -2055,6 +2585,146 @@ func _maybe_show_daily_login_reward():
 	panel.modulate.a = 0.0
 	var tw = create_tween()
 	tw.tween_property(panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _maybe_show_notification_permission_prompt():
+	if not is_inside_tree() or Global.is_automation_mode:
+		return
+	if is_instance_valid(daily_login_overlay):
+		return
+	if not Global.should_prompt_notification_permission():
+		return
+
+	var lang = Global.current_lang
+	var has_fav = Global.favorite_team != ""
+	var fav_disp = Global.get_team_display_name(Global.favorite_team) if has_fav else ""
+	var title_txt = "MAÇ GÜNÜ BİLDİRİMLERİ"
+	var desc_txt = ("%s maçından 2 saat önce sana haber verelim! Spam yok, yalnızca maç günleri." % fav_disp) if has_fav else "Haftanın en büyük maç günlerinde (haftada en fazla 2 kez) sana haber verelim. Spam yok!"
+	var allow_txt = "İZİN VER"
+	var later_txt = "ŞİMDİ DEĞİL"
+	if lang == "ENG":
+		title_txt = "MATCHDAY ALERTS"
+		desc_txt = ("Get a heads-up 2h before %s kicks off! Zero spam, matchdays only." % fav_disp) if has_fav else "Get notified on the biggest matchdays (max 2 per week). Zero spam!"
+		allow_txt = "ALLOW"
+		later_txt = "NOT NOW"
+	elif lang == "ESP":
+		title_txt = "ALERTAS DE PARTIDO"
+		desc_txt = ("¡Te avisamos 2h antes del partido de %s! Sin spam, solo días de partido." % fav_disp) if has_fav else "Te avisamos en las grandes jornadas (máx. 2 por semana). ¡Sin spam!"
+		allow_txt = "PERMITIR"
+		later_txt = "AHORA NO"
+	elif lang == "POR":
+		title_txt = "ALERTAS DE JOGO"
+		desc_txt = ("Avisamos 2h antes do jogo do %s! Sem spam, só em dias de jogo." % fav_disp) if has_fav else "Avisamos nos maiores dias de jogo (máx. 2 por semana). Sem spam!"
+		allow_txt = "PERMITIR"
+		later_txt = "AGORA NÃO"
+	elif lang == "ITA":
+		title_txt = "AVVISI PARTITE"
+		desc_txt = ("Ti avvisiamo 2 ore prima della partita di %s! Zero spam, solo giorni di gara." % fav_disp) if has_fav else "Ti avvisiamo nelle grandi giornate di calcio (max 2 a settimana). Zero spam!"
+		allow_txt = "CONSENTI"
+		later_txt = "NON ORA"
+	elif lang == "RUS":
+		title_txt = "УВЕДОМЛЕНИЯ О МАТЧАХ"
+		desc_txt = ("Напомним за 2 часа до матча %s! Без спама, только дни матчей." % fav_disp) if has_fav else "Сообщим о главных матчах недели (не чаще 2 раз в неделю). Без спама!"
+		allow_txt = "РАЗРЕШИТЬ"
+		later_txt = "ПОЗЖЕ"
+	elif lang == "UZB":
+		title_txt = "O'YIN BILDIRISHNOMALARI"
+		desc_txt = ("%s o'yinidan 2 soat oldin xabar beramiz! Spam yo'q, faqat o'yin kunlari." % fav_disp) if has_fav else "Haftaning eng katta o'yin kunlarida (haftada ko'pi bilan 2 marta) xabar beramiz!"
+		allow_txt = "RUXSAT BERISH"
+		later_txt = "KEYINROQ"
+	elif lang == "DEU":
+		title_txt = "SPIELTAG-BENACHRICHTIGUNGEN"
+		desc_txt = ("Wir erinnern dich 2 Std. vor dem Spiel von %s! Kein Spam, nur Spieltage." % fav_disp) if has_fav else "Erhalte Hinweise an großen Spieltagen (max. 2x pro Woche). Kein Spam!"
+		allow_txt = "ERLAUBEN"
+		later_txt = "NICHT JETZT"
+	elif lang == "FRA":
+		title_txt = "ALERTES JOUR DE MATCH"
+		desc_txt = ("Alerte 2h avant le match de %s ! Zéro spam, uniquement les jours de match." % fav_disp) if has_fav else "Reçois une alerte lors des grosses journées (max 2 par semaine). Zéro spam !"
+		allow_txt = "AUTORISER"
+		later_txt = "PLUS TARD"
+
+	var overlay = ColorRect.new()
+	overlay.name = "NotificationPermissionOverlay"
+	overlay.color = Color(0, 0, 0, 0.78)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 124
+	add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var vp = get_viewport_rect().size
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(clampf(vp.x * 0.88, 330.0, 460.0), 0)
+	var p_sb = StyleBoxFlat.new()
+	var bg_c = active_theme.bg_bottom.darkened(0.24)
+	p_sb.bg_color = Color(bg_c.r, bg_c.g, bg_c.b, 0.98)
+	p_sb.corner_radius_top_left = 22; p_sb.corner_radius_top_right = 22
+	p_sb.corner_radius_bottom_left = 22; p_sb.corner_radius_bottom_right = 22
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 5
+	p_sb.border_color = active_theme.accent
+	p_sb.content_margin_left = 24; p_sb.content_margin_right = 24
+	p_sb.content_margin_top = 22; p_sb.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 32)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 224, 90))
+	_apply_text_outline(t_lbl, 2, Color8(0, 0, 0, 220))
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(t_lbl)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_txt
+	d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_lbl.add_theme_font_override("font", custom_font)
+	d_lbl.add_theme_font_size_override("font_size", 22)
+	d_lbl.add_theme_color_override("font_color", Color.WHITE)
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(d_lbl)
+
+	var allow_btn = Button.new()
+	allow_btn.text = allow_txt
+	allow_btn.custom_minimum_size = Vector2(240, 56)
+	allow_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	allow_btn.add_theme_font_override("font", custom_font)
+	allow_btn.add_theme_font_size_override("font_size", 26)
+	allow_btn.add_theme_color_override("font_color", Color.WHITE)
+	apply_3d_style_to_button(allow_btn, Color8(34, 175, 85), Color8(18, 110, 50), 14, 4, 24, 8)
+	allow_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		Global.request_native_notification_permission()
+	)
+	vbox.add_child(allow_btn)
+
+	var later_btn = Button.new()
+	later_btn.text = later_txt
+	later_btn.custom_minimum_size = Vector2(200, 48)
+	later_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	later_btn.add_theme_font_override("font", custom_font)
+	later_btn.add_theme_font_size_override("font_size", 22)
+	later_btn.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	apply_3d_style_to_button(later_btn, active_theme.bg_top.darkened(0.28), active_theme.bg_top.darkened(0.50), 12, 3, 16, 6)
+	later_btn.pressed.connect(func():
+		Global.play_click()
+		Global.notification_permission_asked = true
+		Global.save_progression(false)
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+	)
+	vbox.add_child(later_btn)
 
 func _connect_all_buttons(node: Node):
 	if node is Button and not node.has_meta("custom_sfx"):
@@ -2124,14 +2794,18 @@ func show_google_play_prompt():
 	var lang = Global.current_lang
 	
 	# Translations for prompt:
-	var titles = {"TR": "Google Play Bağlantısı", "ENG": "Google Play Connection", "ESP": "Conexión a Google Play", "POR": "Conexão Google Play", "ITA": "Connessione Google Play"}
+	var titles = {"TR": "Google Play Bağlantısı", "ENG": "Google Play Connection", "ESP": "Conexión a Google Play", "POR": "Conexão Google Play", "ITA": "Connessione Google Play", "RUS": "Подключение Google Play", "UZB": "Google Play ulanishi", "DEU": "Google Play Verbindung", "FRA": "Connexion Google Play"}
 	var descs = {"TR": "Maç istatistiklerinizi kaydetmek ve liderlik tablolarına katılmak için Google Play hesabınızı bağlamak ister misiniz?",
 				 "ENG": "Would you like to connect your Google Play account to save stats and join leaderboards?",
 				 "ESP": "¿Te gustaría conectar tu cuenta de Google Play para guardar estadísticas y unirte a las tablas de clasificación?",
 				 "POR": "Gostaria de ligar a sua conta Google Play para guardar estatísticas e juntar-se às tabelas de classificação?",
-				 "ITA": "Vuoi collegare il tuo account Google Play per salvare le statistiche e partecipare alle classifiche?"}
-	var yes_texts = {"TR": "BAĞLAN", "ENG": "CONNECT", "ESP": "CONECTAR", "POR": "CONECTAR", "ITA": "CONNETTI"}
-	var no_texts = {"TR": "DAHA SONRA", "ENG": "LATER", "ESP": "MÁS TARDE", "POR": "MAIS TARDE", "ITA": "PIÙ TARDI"}
+				 "ITA": "Vuoi collegare il tuo account Google Play per salvare le statistiche e partecipare alle classifiche?",
+				 "RUS": "Подключить аккаунт Google Play, чтобы сохранять статистику и участвовать в рейтингах?",
+				 "UZB": "Statistikangizni saqlash va reytinglarga qo'shilish uchun Google Play hisobingizni ulaysizmi?",
+				 "DEU": "Möchtest du dein Google Play Konto verbinden, um Statistiken zu speichern und Ranglisten beizutreten?",
+				 "FRA": "Souhaites-tu connecter ton compte Google Play pour sauvegarder tes stats et rejoindre les classements ?"}
+	var yes_texts = {"TR": "BAĞLAN", "ENG": "CONNECT", "ESP": "CONECTAR", "POR": "CONECTAR", "ITA": "CONNETTI", "RUS": "ПОДКЛЮЧИТЬ", "UZB": "ULANISH", "DEU": "VERBINDEN", "FRA": "CONNECTER"}
+	var no_texts = {"TR": "DAHA SONRA", "ENG": "LATER", "ESP": "MÁS TARDE", "POR": "MAIS TARDE", "ITA": "PIÙ TARDI", "RUS": "ПОЗЖЕ", "UZB": "KEYINROQ", "DEU": "SPÄTER", "FRA": "PLUS TARD"}
 
 	var dlg_title = Label.new()
 	dlg_title.text = titles.get(lang, titles["TR"])
@@ -2306,7 +2980,11 @@ func _get_premium_cta_verb() -> String:
 		"ENG": "BUY NOW",
 		"ESP": "COMPRAR",
 		"POR": "COMPRAR",
-		"ITA": "ACQUISTA"
+		"ITA": "ACQUISTA",
+		"RUS": "КУПИТЬ",
+		"UZB": "SOTIB OLISH",
+		"DEU": "KAUFEN",
+		"FRA": "ACHETER"
 	}
 	return verbs.get(lang, "BUY NOW")
 
@@ -2321,11 +2999,15 @@ func _format_premium_buy_text() -> String:
 func _get_elite_club_feature_tags() -> Array:
 	var lang = Global.current_lang
 	var tags_map = {
-		"TR": ["Reklamsız", "Tüm Kozmetikler", "Sınırsız Maç"],
-		"ENG": ["Ad-Free", "All Cosmetics", "Unlimited Matches"],
-		"ESP": ["Sin Anuncios", "Todos Cosméticos", "Partidos Ilimitados"],
-		"POR": ["Sem Anúncios", "Todos Cosméticos", "Jogos Ilimitados"],
-		"ITA": ["Zero Pubblicità", "Tutti Cosmetici", "Partite Illimitate"]
+		"TR": ["Reklamsız", "Çevrimdışı Oyna", "Tüm Kozmetikler", "Sınırsız Maç"],
+		"ENG": ["Ad-Free", "Play Offline", "All Cosmetics", "Unlimited Matches"],
+		"ESP": ["Sin Anuncios", "Juega Sin Conexión", "Todos Cosméticos", "Partidos Ilimitados"],
+		"POR": ["Sem Anúncios", "Jogue Offline", "Todos Cosméticos", "Jogos Ilimitados"],
+		"ITA": ["Zero Pubblicità", "Gioca Offline", "Tutti Cosmetici", "Partite Illimitate"],
+		"RUS": ["Без рекламы", "Игра офлайн", "Вся косметика", "Безлимит матчей"],
+		"UZB": ["Reklamasiz", "Oflayn O'yna", "Barcha Bezaklar", "Cheksiz O'yin"],
+		"DEU": ["Werbefrei", "Offline Spielen", "Alle Kosmetik", "Unbegrenzte Spiele"],
+		"FRA": ["Sans Pub", "Jouer Hors Ligne", "Tous Cosmétiques", "Matchs Illimités"]
 	}
 	return tags_map.get(lang, tags_map["ENG"])
 
@@ -2339,7 +3021,11 @@ func _get_elite_club_onetime_note() -> String:
 		"ENG": "ONE-TIME UNLOCK",
 		"ESP": "PAGO ÚNICO",
 		"POR": "PAGAMENTO ÚNICO",
-		"ITA": "ACQUISTO SINGOLO"
+		"ITA": "ACQUISTO SINGOLO",
+		"RUS": "РАЗОВАЯ ПОКУПКА",
+		"UZB": "BIR MARTALIK TO'LOV",
+		"DEU": "EINMALIGER KAUF",
+		"FRA": "ACHAT UNIQUE"
 	}
 	return notes.get(lang, notes["ENG"])
 
@@ -2966,6 +3652,7 @@ func _open_settings():
 	temp_settings["shake_enabled"] = Global.shake_enabled
 	temp_settings["vibration_enabled"] = Global.vibration_enabled
 	temp_settings["analytics_enabled"] = Global.analytics_enabled
+	temp_settings["notifications_enabled"] = Global.notifications_enabled
 	temp_settings["match_duration"] = Global.match_duration
 	temp_settings["current_theme"] = Global.current_theme
 	temp_settings["original_theme"] = Global.current_theme
@@ -3098,6 +3785,7 @@ func setup_settings_overlay():
 	scroll_vbox.add_child(game_vbox)
 	add_magnetic_slider_to_vbox(game_vbox, "SPEED", "LBL_SPEED", temp_settings["match_duration"])
 	add_centered_toggle_to_vbox(game_vbox, "VIBRATION", "LBL_VIBRATION", temp_settings.get("vibration_enabled", true))
+	add_centered_toggle_to_vbox(game_vbox, "NOTIFICATIONS", "LBL_NOTIFICATIONS", temp_settings.get("notifications_enabled", true))
 	add_centered_toggle_to_vbox(game_vbox, "ANALYTICS", "LBL_ANALYTICS", temp_settings.get("analytics_enabled", true))
 	
 	# SECTION 3: SES
@@ -3451,6 +4139,7 @@ func setup_settings_overlay():
 		Global.vol_settings = temp_settings["vol_settings"].duplicate()
 		Global.shake_enabled = temp_settings["shake_enabled"]
 		Global.vibration_enabled = temp_settings.get("vibration_enabled", true)
+		Global.set_notifications_enabled(temp_settings.get("notifications_enabled", true), true)
 		Global.set_analytics_enabled(temp_settings.get("analytics_enabled", true))
 		Global.match_duration = temp_settings["match_duration"]
 		Global.current_theme = temp_settings["current_theme"]
@@ -3628,28 +4317,44 @@ func setup_player_list_overlay():
 		"ENG": "★ CAPTAIN",
 		"ESP": "★ CAPITÁN",
 		"POR": "★ CAPITÃO",
-		"ITA": "★ CAPITANO"
+		"ITA": "★ CAPITANO",
+		"RUS": "★ КАПИТАН",
+		"UZB": "★ SARDOR",
+		"DEU": "★ KAPITÄN",
+		"FRA": "★ CAPITAINE"
 	}
 	var cap_ph_map = {
 		"TR": "Kaptan Adı...",
 		"ENG": "Captain Name...",
 		"ESP": "Nombre del Capitán...",
 		"POR": "Nome do Capitão...",
-		"ITA": "Nome del Capitano..."
+		"ITA": "Nome del Capitano...",
+		"RUS": "Имя капитана...",
+		"UZB": "Sardor ismi...",
+		"DEU": "Kapitänsname...",
+		"FRA": "Nom du capitaine..."
 	}
 	var player_ph_map = {
 		"TR": "Oyuncu Adı...",
 		"ENG": "Player Name...",
 		"ESP": "Nombre del Jugador...",
 		"POR": "Nome do Jogador...",
-		"ITA": "Nome del Giocatore..."
+		"ITA": "Nome del Giocatore...",
+		"RUS": "Имя игрока...",
+		"UZB": "O'yinchi ismi...",
+		"DEU": "Spielername...",
+		"FRA": "Nom du joueur..."
 	}
 	var add_player_text_map = {
 		"TR": "+ OYUNCU EKLE",
 		"ENG": "+ ADD PLAYER",
 		"ESP": "+ AÑADIR JUGADOR",
 		"POR": "+ ADICIONAR JOGADOR",
-		"ITA": "+ AGGIUNGI GIOCATORE"
+		"ITA": "+ AGGIUNGI GIOCATORE",
+		"RUS": "+ ДОБАВИТЬ ИГРОКА",
+		"UZB": "+ O'YINCHI QO'SHISH",
+		"DEU": "+ SPIELER HINZUFÜGEN",
+		"FRA": "+ AJOUTER UN JOUEUR"
 	}
 
 	# Array to track all active player row dictionaries
@@ -4635,6 +5340,7 @@ func add_centered_toggle_to_vbox(parent: Control, id: String, lang_key: String, 
 		# Trigger side-effects if needed
 		if id == "SHAKE": temp_settings["shake_enabled"] = st
 		elif id == "VIBRATION": temp_settings["vibration_enabled"] = st
+		elif id == "NOTIFICATIONS": temp_settings["notifications_enabled"] = st
 		elif id == "ANALYTICS": temp_settings["analytics_enabled"] = st
 	
 	# Initial state
@@ -4644,6 +5350,7 @@ func add_centered_toggle_to_vbox(parent: Control, id: String, lang_key: String, 
 		var is_on = false
 		if id == "SHAKE": is_on = not temp_settings["shake_enabled"]
 		elif id == "VIBRATION": is_on = not temp_settings.get("vibration_enabled", true)
+		elif id == "NOTIFICATIONS": is_on = not temp_settings.get("notifications_enabled", true)
 		elif id == "ANALYTICS": is_on = not temp_settings.get("analytics_enabled", true)
 		update_btn.call(is_on)
 		Global.play_click()
@@ -5038,6 +5745,7 @@ func _execute_favorite_team_change(target_team: String):
 	Global.favorite_team = target_team
 	Global.recalculate_favorite_team_goals()
 	Global.save_progression()
+	Global.refresh_matchday_notifications(false)
 	_update_fav_buttons()
 	populate_teams()
 	_refresh_stats_tab()
@@ -5199,6 +5907,7 @@ func _on_filter_changed(_arg = null):
 
 func _change_language(lang_code: String):
 	Global.current_lang = lang_code
+	Global.refresh_matchday_notifications(false)
 	if is_instance_valid(lang_btn):
 		lang_btn.text = " " + Global.current_lang
 	
@@ -5221,7 +5930,7 @@ func _change_language(lang_code: String):
 		burger_menu_overlay = null
 
 func _on_lang_dropdown_selected(idx: int):
-	var lang_map = {0: "TR", 1: "ENG", 2: "ESP", 3: "POR", 4: "ITA"}
+	var lang_map = {0: "TR", 1: "ENG", 2: "ESP", 3: "POR", 4: "ITA", 5: "RUS", 6: "UZB", 7: "DEU", 8: "FRA"}
 	_change_language(lang_map.get(idx, "TR"))
 
 func _update_start_button_display():
@@ -5265,6 +5974,10 @@ func _update_start_button_display():
 		elif Global.current_lang == "ESP": vip_txt = "PARTIDOS ILIMITADOS"
 		elif Global.current_lang == "POR": vip_txt = "PARTIDAS ILIMITADAS"
 		elif Global.current_lang == "ITA": vip_txt = "PARTITE ILLIMITATE"
+		elif Global.current_lang == "RUS": vip_txt = "БЕЗЛИМИТ МАТЧЕЙ"
+		elif Global.current_lang == "UZB": vip_txt = "CHEKSIZ O'YINLAR"
+		elif Global.current_lang == "DEU": vip_txt = "UNBEGRENZTE SPIELE"
+		elif Global.current_lang == "FRA": vip_txt = "MATCHS ILLIMITÉS"
 		match_fee_lbl.text = vip_txt
 	elif Global.is_unlimited_matches_promo_active():
 		if is_instance_valid(match_fee_chip): match_fee_chip.visible = false
@@ -5315,6 +6028,10 @@ func _update_start_button_display():
 			elif Global.current_lang == "ESP": free_txt = "PARTIDOS GRATIS: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
 			elif Global.current_lang == "POR": free_txt = "PARTIDAS GRÁTIS: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
 			elif Global.current_lang == "ITA": free_txt = "PARTITE GRATUITE: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "RUS": free_txt = "БЕСПЛАТНЫХ МАТЧЕЙ: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "UZB": free_txt = "BEPUL O'YINLAR: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "DEU": free_txt = "GRATIS SPIELE: %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
+			elif Global.current_lang == "FRA": free_txt = "MATCHS GRATUITS : %d/%d" % [rem_free, Global.DAILY_FREE_MATCH_LIMIT]
 			match_fee_lbl.text = free_txt
 		else:
 			sb.bg_color = Color8(38, 26, 12, 232)
@@ -5333,6 +6050,10 @@ func _update_start_button_display():
 			elif Global.current_lang == "ESP": cost_txt = "ENTRADA: 50 MONEDAS"
 			elif Global.current_lang == "POR": cost_txt = "ENTRADA: 50 MOEDAS"
 			elif Global.current_lang == "ITA": cost_txt = "INGRESSO: 50 MONETE"
+			elif Global.current_lang == "RUS": cost_txt = "ВХОД: 50 МОНЕТ"
+			elif Global.current_lang == "UZB": cost_txt = "KIRISH: 50 TANGA"
+			elif Global.current_lang == "DEU": cost_txt = "EINSATZ: 50 MÜNZEN"
+			elif Global.current_lang == "FRA": cost_txt = "ENTRÉE : 50 PIÈCES"
 			match_fee_lbl.text = cost_txt
 
 func _on_start_match():
@@ -5342,11 +6063,17 @@ func _on_start_match():
 		_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("SAME_TEAM_WARN", "Aynı iki takım karşı karşıya getirilemez!"))
 		return
 	Global.check_daily_reset()
+	if Global.is_offline_match_blocked():
+		Global.play_ui_error()
+		Global.track_friction_event("offline_gate", "menu_start")
+		_show_offline_connection_required_dialog()
+		return
 	if not Global.has_match_right() or not Global.consume_match_right():
 		Global.play_ui_error()
 		Global.track_friction_event("out_of_matches", "menu_start")
 		_show_insufficient_tokens_dialog()
 		return
+	Global.record_match_network_usage()
 	Global.play_click()
 	Global.track_event("match_start", {"source": "menu", "dur_mode": Global.match_duration})
 
@@ -5578,6 +6305,10 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ESP": t_txt = "¡JUGAR MÁS PARTIDOS!"
 	elif Global.current_lang == "POR": t_txt = "JOGAR MAIS PARTIDAS!"
 	elif Global.current_lang == "ITA": t_txt = "GIOCA ALTRE PARTITE!"
+	elif Global.current_lang == "RUS": t_txt = "ИГРАЙ БОЛЬШЕ МАТЧЕЙ!"
+	elif Global.current_lang == "UZB": t_txt = "KO'PROQ O'YIN O'YNA!"
+	elif Global.current_lang == "DEU": t_txt = "MEHR SPIELE SPIELEN!"
+	elif Global.current_lang == "FRA": t_txt = "JOUE PLUS DE MATCHS !"
 	title_lbl.text = t_txt
 	title_lbl.add_theme_font_override("font", custom_font)
 	title_lbl.add_theme_font_size_override("font_size", 38)
@@ -5598,6 +6329,14 @@ func _show_insufficient_tokens_dialog():
 		d_txt = "Usaste as tuas %d partidas grátis de hoje! São necessárias 50 moedas para jogar.\nAssiste a um vídeo ou gira a Roleta para ganhar moedas instantaneamente!" % lim
 	elif Global.current_lang == "ITA":
 		d_txt = "Hai usato le tue %d partite gratuite per oggi! Servono 50 monete per giocare.\nGuarda un video o gira la Ruota per guadagnare subito monete!" % lim
+	elif Global.current_lang == "RUS":
+		d_txt = "Ты использовал %d бесплатных матчей на сегодня! Для игры нужно 50 монет.\nПосмотри видео или покрути Колесо удачи, чтобы получить монеты сразу!" % lim
+	elif Global.current_lang == "UZB":
+		d_txt = "Bugungi %d ta bepul o'yiningiz tugadi! Yangi o'yin uchun 50 tanga kerak.\nVideo ko'ring yoki Omad charxini aylantirib darhol tanga oling!" % lim
+	elif Global.current_lang == "DEU":
+		d_txt = "Deine %d Gratis-Spiele für heute sind aufgebraucht! Für ein Match werden 50 Münzen benötigt.\nSieh ein Video oder dreh das Glücksrad für sofortige Münzen!" % lim
+	elif Global.current_lang == "FRA":
+		d_txt = "Tu as utilisé tes %d matchs gratuits aujourd'hui ! Il faut 50 pièces pour jouer.\nRegarde une vidéo ou tourne la Roue pour gagner des pièces tout de suite !" % lim
 	desc_lbl.text = d_txt
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_lbl.add_theme_font_override("font", custom_font)
@@ -5621,6 +6360,10 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ESP": bal_word = "Saldo Actual: %d Monedas" % Global.ad_credits
 	elif Global.current_lang == "POR": bal_word = "Saldo Atual: %d Moedas" % Global.ad_credits
 	elif Global.current_lang == "ITA": bal_word = "Saldo Attuale: %d Monete" % Global.ad_credits
+	elif Global.current_lang == "RUS": bal_word = "Текущий баланс: %d Монет" % Global.ad_credits
+	elif Global.current_lang == "UZB": bal_word = "Joriy balans: %d Tanga" % Global.ad_credits
+	elif Global.current_lang == "DEU": bal_word = "Aktuelles Guthaben: %d Münzen" % Global.ad_credits
+	elif Global.current_lang == "FRA": bal_word = "Solde actuel : %d Pièces" % Global.ad_credits
 	bal_lbl.text = bal_word
 	bal_lbl.add_theme_font_override("font", custom_font)
 	bal_lbl.add_theme_font_size_override("font_size", 22)
@@ -5666,6 +6409,10 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ESP": wheel_txt = "RULETA DE LA SUERTE"
 	elif Global.current_lang == "POR": wheel_txt = "ROLETA DA SORTE"
 	elif Global.current_lang == "ITA": wheel_txt = "RUOTA DELLA FORTUNA"
+	elif Global.current_lang == "RUS": wheel_txt = "КОЛЕСО УДАЧИ"
+	elif Global.current_lang == "UZB": wheel_txt = "OMAD CHARXI"
+	elif Global.current_lang == "DEU": wheel_txt = "GLÜCKSRAD"
+	elif Global.current_lang == "FRA": wheel_txt = "ROUE DE LA CHANCE"
 	wheel_btn.text = wheel_txt
 	if ResourceLoader.exists("res://wheel_icon.svg"):
 		wheel_btn.icon = TEX_WHEEL
@@ -5690,6 +6437,10 @@ func _show_insufficient_tokens_dialog():
 	elif Global.current_lang == "ESP": shop_txt = "IR A LA TIENDA"
 	elif Global.current_lang == "POR": shop_txt = "IR PARA A LOJA"
 	elif Global.current_lang == "ITA": shop_txt = "VAI AL NEGOZIO"
+	elif Global.current_lang == "RUS": shop_txt = "В МАГАЗИН"
+	elif Global.current_lang == "UZB": shop_txt = "DO'KONGA O'TISH"
+	elif Global.current_lang == "DEU": shop_txt = "ZUM SHOP"
+	elif Global.current_lang == "FRA": shop_txt = "ALLER À LA BOUTIQUE"
 	shop_btn.text = shop_txt
 	if ResourceLoader.exists("res://shoppingcarticon.svg"):
 		shop_btn.icon = TEX_SHOPPING_CART
@@ -6464,7 +7215,13 @@ func _build_stats_tab() -> Control:
 						f_biggest_win_score = "%d - %d" % [fav_s, opp_s]
 						f_biggest_win_opp = "vs " + Global.get_team_display_name(opp_name)
 					if fav_recent_results.size() < 5:
-						var c = "G" if lang == "TR" else ("W" if lang == "ENG" else "V")
+						var c = "W"
+						match lang:
+							"TR": c = "G"
+							"ESP", "POR", "ITA", "FRA": c = "V"
+							"RUS": c = "В"
+							"UZB": c = "G"
+							"DEU": c = "S"
 						fav_recent_results.append({"char": c, "col": Color8(34, 160, 75)})
 				elif opp_s > fav_s:
 					f_losses += 1
@@ -6474,12 +7231,26 @@ func _build_stats_tab() -> Control:
 						f_biggest_loss_score = "%d - %d" % [fav_s, opp_s]
 						f_biggest_loss_opp = "vs " + Global.get_team_display_name(opp_name)
 					if fav_recent_results.size() < 5:
-						var c = "M" if lang == "TR" else ("L" if lang == "ENG" else "D")
+						var c = "L"
+						match lang:
+							"TR", "UZB": c = "M"
+							"ESP", "POR", "FRA": c = "D"
+							"ITA": c = "S"
+							"RUS": c = "П"
+							"DEU": c = "N"
 						fav_recent_results.append({"char": c, "col": Color8(200, 45, 50)})
 				else:
 					f_draws += 1
 					if fav_recent_results.size() < 5:
-						var c = "B" if lang == "TR" else ("D" if lang == "ENG" else "E")
+						var c = "D"
+						match lang:
+							"TR": c = "B"
+							"ESP", "POR": c = "E"
+							"ITA": c = "P"
+							"RUS": c = "Н"
+							"UZB": c = "D"
+							"DEU": c = "U"
+							"FRA": c = "N"
 						fav_recent_results.append({"char": c, "col": Color8(210, 150, 20)})
 
 		fav_recent_results.reverse() # Chronological: oldest to newest
@@ -6564,7 +7335,13 @@ func _build_stats_tab() -> Control:
 		fav_vbox.add_child(fav_grid)
 
 		# Cell 1: Matches Played & Wins Breakdown
-		var wins_sub_str = "%dG • %dB • %dM" % [f_wins, f_draws, f_losses] if lang == "TR" else ("%dW • %dD • %dL" % [f_wins, f_draws, f_losses])
+		var wdl_map = {
+			"TR": ["G", "B", "M"], "ENG": ["W", "D", "L"], "ESP": ["V", "E", "D"],
+			"POR": ["V", "E", "D"], "ITA": ["V", "P", "S"], "RUS": ["В", "Н", "П"],
+			"UZB": ["G", "D", "M"], "DEU": ["S", "U", "N"], "FRA": ["V", "N", "D"]
+		}
+		var wdl = wdl_map.get(lang, ["W", "D", "L"])
+		var wins_sub_str = "%d%s • %d%s • %d%s" % [f_wins, wdl[0], f_draws, wdl[1], f_losses, wdl[2]]
 		fav_grid.add_child(create_stat_tile.call("FAV_STATS_PLAYED", str(f_played), wins_sub_str))
 
 		# Cell 2: Win Rate with Progress Bar
@@ -7113,28 +7890,30 @@ func _build_stats_tab() -> Control:
 			var badge_bg_col = Color8(210, 150, 20)
 			var fav = Global.favorite_team
 
+			var wdl_b = {
+				"TR": ["G", "B", "M"], "ENG": ["W", "D", "L"], "ESP": ["V", "E", "D"],
+				"POR": ["V", "E", "D"], "ITA": ["V", "P", "S"], "RUS": ["В", "Н", "П"],
+				"UZB": ["G", "D", "M"], "DEU": ["S", "U", "N"], "FRA": ["V", "N", "D"]
+			}.get(lang, ["W", "D", "L"])
 			if fav != "" and (m_home == fav or m_away == fav):
 				var fav_won = (m_home == fav and m_h_score > m_a_score) or (m_away == fav and m_a_score > m_h_score)
 				var fav_lost = (m_home == fav and m_h_score < m_a_score) or (m_away == fav and m_a_score < m_h_score)
 				if fav_won:
 					badge_bg_col = Color8(34, 160, 75)
-					badge_char = "G" if lang == "TR" else ("W" if lang == "ENG" else "V")
+					badge_char = wdl_b[0]
 				elif fav_lost:
 					badge_bg_col = Color8(200, 45, 50)
-					badge_char = "M" if lang == "TR" else ("L" if lang == "ENG" else "D")
+					badge_char = wdl_b[2]
 				else:
 					badge_bg_col = Color8(210, 150, 20)
-					badge_char = "B" if lang == "TR" else ("D" if lang == "ENG" else "E")
+					badge_char = wdl_b[1]
 			else:
-				if m_h_score > m_a_score:
+				if m_h_score > m_a_score or m_a_score > m_h_score:
 					badge_bg_col = Color8(34, 160, 75)
-					badge_char = "G" if lang == "TR" else ("W" if lang == "ENG" else "V")
-				elif m_a_score > m_h_score:
-					badge_bg_col = Color8(34, 160, 75)
-					badge_char = "G" if lang == "TR" else ("W" if lang == "ENG" else "V")
+					badge_char = wdl_b[0]
 				else:
 					badge_bg_col = Color8(210, 150, 20)
-					badge_char = "B" if lang == "TR" else ("D" if lang == "ENG" else "E")
+					badge_char = wdl_b[1]
 
 			var badge_p = PanelContainer.new()
 			var bps = StyleBoxFlat.new()
@@ -8602,18 +9381,26 @@ func _on_buy_premium_pressed():
 		"ENG": "JOIN ELITE CLUB",
 		"ESP": "ÚNETE AL CLUB ÉLITE",
 		"POR": "ENTRE NO CLUBE ELITE",
-		"ITA": "UNISCITI AL CLUB ÉLITE"
+		"ITA": "UNISCITI AL CLUB ÉLITE",
+		"RUS": "ВСТУПИТЬ В ЭЛИТ КЛУБ",
+		"UZB": "ELIT KLUBGA QO'SHILING",
+		"DEU": "ELITE CLUB BEITRETEN",
+		"FRA": "REJOINDRE LE CLUB ÉLITE"
 	}
 	
 	var dlg_fp = Global.get_formatted_premium_price()
 	var dlg_cc_str = Global.get_premium_currency_code()
 	var p_price = _format_premium_currency_badge_text()
 	var desc_dict = {
-		"TR": "%s karşılığında Elit Kulüp üyeliğiyle reklamsız deneyime, tüm özel kozmetiklere ve sınırsız maç hakkına kalıcı erişim elde et. Bu satın alım Google Play üzerinden gerçekleşir." % p_price,
-		"ENG": "Get permanent access to Elite Club perks (ad-free play, all custom cosmetics, and unlimited matches) for %s via Google Play." % p_price,
-		"ESP": "Obtén acceso permanente al Club Élite (juego sin anuncios, todos los cosméticos y partidos ilimitados) por %s a través de Google Play." % p_price,
-		"POR": "Obtenha acesso permanente ao Clube Elite (sem anúncios, todos os cosméticos e partidas ilimitadas) por %s através do Google Play." % p_price,
-		"ITA": "Ottieni l'accesso permanente al Club Élite (senza pubblicità, tutti i cosmetici e partite illimitate) per %s tramite Google Play." % p_price
+		"TR": "%s karşılığında Elit Kulüp üyeliğiyle reklamsız ve çevrimdışı deneyime, tüm özel kozmetiklere ve sınırsız maç hakkına kalıcı erişim elde et. Bu satın alım Google Play üzerinden gerçekleşir." % p_price,
+		"ENG": "Get permanent access to Elite Club perks (ad-free & offline play, all custom cosmetics, and unlimited matches) for %s via Google Play." % p_price,
+		"ESP": "Obtén acceso permanente al Club Élite (juego sin anuncios ni conexión, todos los cosméticos y partidos ilimitados) por %s a través de Google Play." % p_price,
+		"POR": "Obtenha acesso permanente ao Clube Elite (sem anúncios, jogo offline, todos os cosméticos e partidas ilimitadas) por %s através do Google Play." % p_price,
+		"ITA": "Ottieni l'accesso permanente al Club Élite (senza pubblicità, gioco offline, tutti i cosmetici e partite illimitate) per %s tramite Google Play." % p_price,
+		"RUS": "Получи постоянный доступ к Элит Клубу (без рекламы, игра офлайн, вся косметика и безлимит матчей) за %s через Google Play." % p_price,
+		"UZB": "%s evaziga Elit Klub a'zoligi bilan reklamasiz va oflayn o'yin, barcha bezaklar va cheksiz o'yinlarga doimiy ega bo'ling (Google Play orqali)." % p_price,
+		"DEU": "Erhalte dauerhaften Zugang zum Elite Club (werbefrei & offline spielen, alle Kosmetikartikel und unbegrenzte Spiele) für %s über Google Play." % p_price,
+		"FRA": "Accède à vie au Club Élite (sans pub, jeu hors ligne, tous les cosmétiques et matchs illimités) pour %s via Google Play." % p_price
 	}
 
 	var dlg_title = Label.new()
@@ -9116,7 +9903,11 @@ func _open_privacy_policy_modal():
 		"ENG": "Bol Gol Futbol respects your privacy. We do not collect or sell personal data. In-game ads (Google AdMob), purchases (Google Play Billing), and sign-in (Play Games) operate under Google's standard secure privacy framework.",
 		"ESP": "Bol Gol Futbol respeta su privacidad. No recopilamos ni vendemos datos personales. Los anuncios (AdMob), compras (Google Play Billing) e inicio de sesión funcionan bajo los estándares de privacidad de Google.",
 		"POR": "Bol Gol Futbol respeita a sua privacidade. Não coletamos nem vendemos dados pessoais. Anúncios (AdMob), compras (Google Play Billing) e login funcionam sob os padrões de privacidade da Google.",
-		"ITA": "Bol Gol Futbol rispetta la tua privacy. Non raccogliamo né vendiamo dati personali. Annunci (AdMob), acquisti (Google Play Billing) e accesso (Play Games) operano secondo gli standard di sicurezza di Google."
+		"ITA": "Bol Gol Futbol rispetta la tua privacy. Non raccogliamo né vendiamo dati personali. Annunci (AdMob), acquisti (Google Play Billing) e accesso (Play Games) operano secondo gli standard di sicurezza di Google.",
+		"RUS": "Bol Gol Futbol уважает вашу конфиденциальность. Мы не собираем и не продаем личные данные. Реклама (Google AdMob), покупки (Google Play Billing) и вход (Play Games) работают по стандартам безопасности Google.",
+		"UZB": "Bol Gol Futbol maxfiyligingizni hurmat qiladi. Biz shaxsiy ma'lumotlarni yig'maymiz va sotmaymiz. Reklamalar (Google AdMob), xaridlar (Google Play Billing) va kirish (Play Games) Google xavfsizlik standartlari asosida ishlaydi.",
+		"DEU": "Bol Gol Futbol respektiert deine Privatsphäre. Wir sammeln oder verkaufen keine persönlichen Daten. Werbung (Google AdMob), Käufe (Google Play Billing) und Anmeldung (Play Games) laufen über Googles sichere Datenschutzstandards.",
+		"FRA": "Bol Gol Futbol respecte votre vie privée. Nous ne collectons ni ne vendons de données personnelles. Les annonces (Google AdMob), achats (Google Play Billing) et connexions (Play Games) respectent les normes de sécurité de Google."
 	}
 	
 	var p_body = Label.new()
@@ -9226,7 +10017,11 @@ func _open_switch_account_modal():
 		"ENG": "Choose another Gmail account in Google Play Games and return to the game, or log out to the welcome screen. Your stats stay synced to your account.",
 		"ESP": "Elige otra cuenta de Gmail en Google Play Games y vuelve al juego, o regresa a la pantalla de inicio. Tus estadísticas se guardan en tu cuenta.",
 		"POR": "Escolha outra conta Gmail no Google Play Games e volte ao jogo, ou saia para a tela inicial. As suas estatísticas ficam salvas na conta.",
-		"ITA": "Scegli un altro account Gmail su Google Play Games e torna al gioco, oppure esci alla schermata iniziale. Le tue statistiche restano salvate."
+		"ITA": "Scegli un altro account Gmail su Google Play Games e torna al gioco, oppure esci alla schermata iniziale. Le tue statistiche restano salvate.",
+		"RUS": "Выберите другой аккаунт Gmail в Google Play Games и вернитесь в игру или выйдите на экран входа. Ваша статистика сохранится в аккаунте.",
+		"UZB": "Google Play Games orqali boshqa Gmail hisobini tanlab o'yinga qayting yoki kirish ekraniga chiqing. Statistikangiz hisobingizda saqlanadi.",
+		"DEU": "Wähle ein anderes Gmail-Konto in Google Play Games und kehre zurück, oder melde dich ab. Deine Statistiken bleiben gespeichert.",
+		"FRA": "Choisis un autre compte Gmail dans Google Play Games et reviens en jeu, ou déconnecte-toi. Tes statistiques restent sauvegardées."
 	}
 	var desc_lbl = Label.new()
 	desc_lbl.text = desc_map.get(lang, desc_map["ENG"])
@@ -9238,7 +10033,7 @@ func _open_switch_account_modal():
 	vb.add_child(desc_lbl)
 
 	var pg_btn = Button.new()
-	var pg_texts = {"TR": "Google Play Games'i Aç & Değiştir", "ENG": "Open Google Play Games & Switch", "ESP": "Abrir Google Play Games", "POR": "Abrir Google Play Games", "ITA": "Apri Google Play Games"}
+	var pg_texts = {"TR": "Google Play Games'i Aç & Değiştir", "ENG": "Open Google Play Games & Switch", "ESP": "Abrir Google Play Games", "POR": "Abrir Google Play Games", "ITA": "Apri Google Play Games", "RUS": "Открыть Google Play Games", "UZB": "Google Play Games'ni ochish", "DEU": "Google Play Games öffnen", "FRA": "Ouvrir Google Play Games"}
 	pg_btn.text = pg_texts.get(lang, pg_texts["ENG"])
 	pg_btn.add_theme_font_override("font", custom_font)
 	pg_btn.add_theme_font_size_override("font_size", 22)
@@ -9255,7 +10050,7 @@ func _open_switch_account_modal():
 	vb.add_child(pg_btn)
 
 	var out_btn = Button.new()
-	var out_texts = {"TR": "Çıkış Yap (Giriş Ekranı)", "ENG": "Sign Out (Welcome Screen)", "ESP": "Cerrar Sesión", "POR": "Terminar Sessão", "ITA": "Esci (Schermata Iniziale)"}
+	var out_texts = {"TR": "Çıkış Yap (Giriş Ekranı)", "ENG": "Sign Out (Welcome Screen)", "ESP": "Cerrar Sesión", "POR": "Terminar Sessão", "ITA": "Esci (Schermata Iniziale)", "RUS": "Выйти (Экран входа)", "UZB": "Chiqish (Kirish ekrani)", "DEU": "Abmelden (Startbildschirm)", "FRA": "Déconnexion (Accueil)"}
 	out_btn.text = out_texts.get(lang, out_texts["ENG"])
 	out_btn.add_theme_font_override("font", custom_font)
 	out_btn.add_theme_font_size_override("font_size", 22)
@@ -9506,7 +10301,7 @@ func _ensure_menu_top_banner():
 	if admob_node.has_method("set_banner_collapsible_position"):
 		admob_node.set_banner_collapsible_position(LoadAdRequest.CollapsiblePosition.DISABLED)
 	if admob_node.has_method("set_banner_anchor_to_safe_area"):
-		admob_node.set_banner_anchor_to_safe_area(true)
+		admob_node.set_banner_anchor_to_safe_area(false)
 	
 	if admob_node.has_method("create_banner_ad_request") and admob_node.has_method("load_banner_ad"):
 		get_tree().create_timer(12.0).timeout.connect(func():
@@ -9520,7 +10315,7 @@ func _ensure_menu_top_banner():
 		if req.has_method("set_collapsible_position"):
 			req.set_collapsible_position(LoadAdRequest.CollapsiblePosition.DISABLED)
 		if req.has_method("set_anchor_to_safe_area"):
-			req.set_anchor_to_safe_area(true)
+			req.set_anchor_to_safe_area(false)
 		admob_node.load_banner_ad(req)
 	elif admob_node.has_method("show_banner_ad"):
 		is_banner_loading = false
@@ -9897,6 +10692,10 @@ func _get_shop_watch_ad_label() -> String:
 		"ESP": return "VER VIDEO (+%d Monedas)" % amt
 		"POR": return "VER VÍDEO (+%d Moedas)" % amt
 		"ITA": return "GUARDA VIDEO (+%d Monete)" % amt
+		"RUS": return "СМОТРЕТЬ ВИДЕО (+%d Монет)" % amt
+		"UZB": return "VIDEO KO'RISH (+%d Tanga)" % amt
+		"DEU": return "VIDEO ANSEHEN (+%d Münzen)" % amt
+		"FRA": return "VOIR VIDÉO (+%d Pièces)" % amt
 		_: return "VİDEO İZLE (+%d Jeton)" % amt
 
 func _request_rewarded_ad():
@@ -9953,6 +10752,14 @@ func _claim_free_gift_reward():
 		bal_prefix = "Saldo Atual: "
 	elif Global.current_lang == "ITA":
 		bal_prefix = "Saldo Attuale: "
+	elif Global.current_lang == "RUS":
+		bal_prefix = "Текущий баланс: "
+	elif Global.current_lang == "UZB":
+		bal_prefix = "Joriy balans: "
+	elif Global.current_lang == "DEU":
+		bal_prefix = "Aktuelles Guthaben: "
+	elif Global.current_lang == "FRA":
+		bal_prefix = "Solde actuel : "
 
 	var curr_name = lang_dict.get("CURRENCY", "Jeton")
 	_show_prize_dialog(title_txt, "+" + str(earned) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
@@ -9971,6 +10778,11 @@ func _show_admob_rewarded():
 		_show_toast(fmt % [mins, secs])
 		return
 
+	if OS.get_name() == "Android" and not Global.has_device_internet_now():
+		Global.trigger_network_recovery_now()
+		_show_toast(_get_offline_or_loading_ad_toast())
+		return
+
 	var admob_node = Global.get_admob()
 	if admob_node and admob_node.has_method("show_rewarded_ad"):
 		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
@@ -9979,15 +10791,210 @@ func _show_admob_rewarded():
 			wheel_on_reward_callback = Callable()
 			admob_node.show_rewarded_ad()
 		else:
-			_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin..."))
+			Global.trigger_network_recovery_now()
+			_show_toast(_get_offline_or_loading_ad_toast())
 			_request_rewarded_ad()
-	else:
-		# Fallback for testing on PC without plugin
-		print("AdMob plugin not loaded. Mocking reward +50 credits.")
+	elif OS.is_debug_build() and not (OS.get_name() in ["Android", "iOS"]):
+		# Fallback strictly for desktop PC editor testing without mobile AdMob SDK
+		print("AdMob plugin not loaded on desktop debug. Mocking reward.")
 		reward_session_token += 1
 		active_reward_purpose = "general"
 		wheel_on_reward_callback = Callable()
 		_on_rewarded_video_earned(null, null)
+	else:
+		Global.trigger_network_recovery_now()
+		_show_toast(_get_offline_or_loading_ad_toast())
+
+func _get_offline_or_loading_ad_toast() -> String:
+	if not Global._is_network_verified:
+		match Global.current_lang:
+			"ENG": return "Internet connection required to watch ads and earn rewards."
+			"ESP": return "Se requiere conexión a internet para ver anuncios y ganar recompensas."
+			"POR": return "É necessária ligação à internet para ver anúncios e ganhar prémios."
+			"ITA": return "Connessione internet richiesta per guardare annunci e ottenere premi."
+			"RUS": return "Для просмотра рекламы и получения наград нужен интернет."
+			"UZB": return "Reklama ko'rish va mukofot olish uchun internet kerak."
+			"DEU": return "Internetverbindung erforderlich, um Werbung anzusehen und Belohnungen zu erhalten."
+			"FRA": return "Connexion internet requise pour regarder une pub et gagner des récompenses."
+			_: return "Bu ödülü kazanmak için internet bağlantısı gerekiyor."
+	return LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin...")
+
+func _show_offline_connection_required_dialog():
+	var existing = get_node_or_null("OfflineRequiredOverlay")
+	if is_instance_valid(existing):
+		existing.queue_free()
+	var lang = Global.current_lang
+	var title_txt = "İNTERNET BAĞLANTISI GEREKLİ"
+	var desc_txt = "Çevrimdışı ücretsiz maç limitine (%d maç) ulaştın. Devam etmek için interneti aç veya Reklamsız Oyun ile her yerde çevrimdışı oyna!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+	var retry_txt = "TEKRAR DENE"
+	var shop_txt = "REKLAMSIZ OYUN"
+	var checking_txt = "Bağlantı kontrol ediliyor..."
+	var still_off_txt = "Hâlâ internet bağlantısı yok. Lütfen Wi-Fi veya mobil veriyi aç."
+	if lang == "ENG":
+		title_txt = "INTERNET CONNECTION REQUIRED"
+		desc_txt = "You've reached the offline free match limit (%d matches). Turn on internet to continue or unlock Ad-Free Game to play offline anytime!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "TRY AGAIN"
+		shop_txt = "AD-FREE GAME"
+		checking_txt = "Checking connection..."
+		still_off_txt = "Still offline. Please enable Wi-Fi or mobile data."
+	elif lang == "ESP":
+		title_txt = "CONEXIÓN A INTERNET REQUERIDA"
+		desc_txt = "Alcanzaste el límite de partidos sin conexión (%d). Activa internet para seguir o desbloquea Juego Sin Anuncios." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "REINTENTAR"
+		shop_txt = "SIN ANUNCIOS"
+		checking_txt = "Comprobando conexión..."
+		still_off_txt = "Sin conexión. Activa Wi-Fi o datos móviles."
+	elif lang == "POR":
+		title_txt = "LIGAÇÃO À INTERNET NECESSÁRIA"
+		desc_txt = "Atingiste o limite de jogos offline (%d). Liga a internet para continuar ou desbloqueia o Jogo Sem Anúncios." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "TENTAR NOVAMENTE"
+		shop_txt = "SEM ANÚNCIOS"
+		checking_txt = "A verificar ligação..."
+		still_off_txt = "Ainda sem internet. Ativa o Wi-Fi ou dados móveis."
+	elif lang == "ITA":
+		title_txt = "CONNESSIONE INTERNET RICHIESTA"
+		desc_txt = "Hai raggiunto il limite di partite offline (%d). Attiva internet per continuare o sblocca Gioco Senza Pubblicità." % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "RIPROVA"
+		shop_txt = "SENZA PUBBLICITÀ"
+		checking_txt = "Controllo connessione..."
+		still_off_txt = "Ancora offline. Attiva Wi-Fi o dati mobili."
+	elif lang == "RUS":
+		title_txt = "ТРЕБУЕТСЯ ИНТЕРНЕТ"
+		desc_txt = "Достигнут лимит офлайн-матчей (%d). Включи интернет для продолжения или открой Игру без рекламы для офлайн-режима!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "ПОВТОРИТЬ"
+		shop_txt = "БЕЗ РЕКЛАМЫ"
+		checking_txt = "Проверка связи..."
+		still_off_txt = "Нет интернета. Включи Wi-Fi или мобильные данные."
+	elif lang == "UZB":
+		title_txt = "INTERNET ULANISHI KERAK"
+		desc_txt = "Oflayn bepul o'yinlar chegarasiga (%d ta o'yin) yetdingiz. Davom etish uchun internetni yoqing yoki Reklamasiz O'yinni oching!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "QAYTA URINISH"
+		shop_txt = "REKLAMASIZ O'YIN"
+		checking_txt = "Ulanish tekshirilmoqda..."
+		still_off_txt = "Hali ham internet yo'q. Wi-Fi yoki mobil internetni yoqing."
+	elif lang == "DEU":
+		title_txt = "INTERNETVERBINDUNG ERFORDERLICH"
+		desc_txt = "Offline-Gratislimit (%d Spiele) erreicht. Aktiviere das Internet oder schalte Werbefreies Spiel für Offline-Spiele frei!" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "ERNEUT VERSUCHEN"
+		shop_txt = "WERBEFREIES SPIEL"
+		checking_txt = "Verbindung wird geprüft..."
+		still_off_txt = "Weiterhin offline. Bitte aktiviere WLAN oder mobile Daten."
+	elif lang == "FRA":
+		title_txt = "CONNEXION INTERNET REQUISE"
+		desc_txt = "Limite de matchs hors ligne atteinte (%d). Active internet pour continuer ou débloque Jeu Sans Pub pour jouer hors ligne !" % Global.OFFLINE_FREE_MATCH_ALLOWANCE
+		retry_txt = "RÉESSAYER"
+		shop_txt = "JEU SANS PUB"
+		checking_txt = "Vérification..."
+		still_off_txt = "Toujours hors ligne. Active le Wi-Fi ou les données mobiles."
+
+	var overlay = ColorRect.new()
+	overlay.name = "OfflineRequiredOverlay"
+	overlay.color = Color(0, 0, 0, 0.84)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.z_index = 140
+	add_child(overlay)
+
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(clampf(get_viewport_rect().size.x * 0.94, 400.0, 565.0), 0)
+	var p_sb = StyleBoxFlat.new()
+	p_sb.bg_color = active_theme.bg_bottom.darkened(0.24)
+	p_sb.bg_color.a = 0.98
+	p_sb.corner_radius_top_left = 26; p_sb.corner_radius_top_right = 26
+	p_sb.corner_radius_bottom_left = 26; p_sb.corner_radius_bottom_right = 26
+	p_sb.border_width_left = 2; p_sb.border_width_right = 2
+	p_sb.border_width_top = 2; p_sb.border_width_bottom = 6
+	p_sb.border_color = active_theme.accent
+	p_sb.content_margin_left = 30; p_sb.content_margin_right = 30
+	p_sb.content_margin_top = 28; p_sb.content_margin_bottom = 28
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox = VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 18)
+	panel.add_child(vbox)
+
+	var t_lbl = Label.new()
+	t_lbl.text = title_txt
+	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t_lbl.add_theme_font_override("font", custom_font)
+	t_lbl.add_theme_font_size_override("font_size", 36)
+	t_lbl.add_theme_color_override("font_color", Color8(255, 220, 80))
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(t_lbl)
+
+	var d_lbl = Label.new()
+	d_lbl.text = desc_txt
+	d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_lbl.add_theme_font_override("font", custom_font)
+	d_lbl.add_theme_font_size_override("font_size", 26)
+	d_lbl.add_theme_color_override("font_color", Color.WHITE)
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(d_lbl)
+
+	var retry_btn = Button.new()
+	retry_btn.text = retry_txt
+	retry_btn.custom_minimum_size = Vector2(312, 68)
+	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	retry_btn.add_theme_font_override("font", custom_font)
+	retry_btn.add_theme_font_size_override("font_size", 30)
+	retry_btn.add_theme_color_override("font_color", Color.WHITE)
+	apply_3d_style_to_button(retry_btn, Color8(34, 175, 85), Color8(18, 110, 50), 16, 4.5, 24, 10)
+	retry_btn.pressed.connect(func():
+		Global.play_click()
+		retry_btn.disabled = true
+		retry_btn.text = checking_txt
+		Global.fetch_remote_ad_config(true, func(is_ok: bool):
+			if not is_instance_valid(self):
+				return
+			if is_ok:
+				if is_instance_valid(overlay):
+					overlay.queue_free()
+				_on_network_restored()
+			else:
+				if is_instance_valid(retry_btn):
+					retry_btn.disabled = false
+					retry_btn.text = retry_txt
+				_show_toast(still_off_txt)
+		)
+	)
+	vbox.add_child(retry_btn)
+
+	var shop_btn = Button.new()
+	shop_btn.text = shop_txt
+	shop_btn.custom_minimum_size = Vector2(288, 58)
+	shop_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	shop_btn.add_theme_font_override("font", custom_font)
+	shop_btn.add_theme_font_size_override("font_size", 26)
+	shop_btn.add_theme_color_override("font_color", Color.WHITE)
+	apply_3d_style_to_button(shop_btn, active_theme.accent.darkened(0.18), active_theme.accent.darkened(0.45), 14, 3.5, 20, 8)
+	shop_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+		_switch_tab(2)
+	)
+	vbox.add_child(shop_btn)
+
+	var close_btn = Button.new()
+	close_btn.text = LANG.get(lang, LANG["ENG"]).get("CLOSE", "KAPAT")
+	close_btn.custom_minimum_size = Vector2(216, 54)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.add_theme_font_override("font", custom_font)
+	close_btn.add_theme_font_size_override("font_size", 24)
+	close_btn.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96))
+	apply_3d_style_to_button(close_btn, active_theme.bg_top.darkened(0.32), active_theme.bg_top.darkened(0.55), 12, 2.5, 16, 6)
+	close_btn.pressed.connect(func():
+		Global.play_click()
+		if is_instance_valid(overlay):
+			overlay.queue_free()
+	)
+	vbox.add_child(close_btn)
 
 func _show_prize_dialog(title_txt: String, amount_txt: String, sub_txt: String = ""):
 	Global.play_reward_collect()
@@ -10116,6 +11123,10 @@ func _show_prize_dialog(title_txt: String, amount_txt: String, sub_txt: String =
 	elif Global.current_lang == "ESP": ok_txt = "¡GENIAL!"
 	elif Global.current_lang == "POR": ok_txt = "ÓTIMO!"
 	elif Global.current_lang == "ITA": ok_txt = "FANTASTICO!"
+	elif Global.current_lang == "RUS": ok_txt = "ОТЛИЧНО!"
+	elif Global.current_lang == "UZB": ok_txt = "AJOYIB!"
+	elif Global.current_lang == "DEU": ok_txt = "SUPER!"
+	elif Global.current_lang == "FRA": ok_txt = "GÉNIAL !"
 	ok_btn.text = ok_txt
 	ok_btn.add_theme_font_override("font", custom_font)
 	ok_btn.add_theme_font_size_override("font_size", 30)
@@ -10190,6 +11201,18 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	elif Global.current_lang == "ITA":
 		title_txt = "CONGRATULAZIONI!"
 		bal_prefix = "Saldo Attuale: "
+	elif Global.current_lang == "RUS":
+		title_txt = "ПОЗДРАВЛЯЕМ!"
+		bal_prefix = "Текущий баланс: "
+	elif Global.current_lang == "UZB":
+		title_txt = "TABRIKLAYMIZ!"
+		bal_prefix = "Joriy balans: "
+	elif Global.current_lang == "DEU":
+		title_txt = "GLÜCKWUNSCH!"
+		bal_prefix = "Aktuelles Guthaben: "
+	elif Global.current_lang == "FRA":
+		title_txt = "FÉLICITATIONS !"
+		bal_prefix = "Solde actuel : "
 		
 	var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
 	_show_prize_dialog(title_txt, "+" + str(earned_amt) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
@@ -10244,6 +11267,30 @@ func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
 		_ensure_menu_top_banner()
 	_update_start_button_display()
 	_update_shop_notification()
+	if current_tab == 2:
+		_refresh_shop_tab()
+	elif current_shop_reward_btn_refresh.is_valid():
+		current_shop_reward_btn_refresh.call()
+
+func _on_network_restored():
+	if not is_inside_tree():
+		return
+	menu_banner_retry_count = 0
+	rewarded_retry_count = 0
+	is_banner_loading = false
+	is_rewarded_loading = false
+	if Global.is_ads_enabled():
+		_setup_admob()
+		if Global.is_banner_ads_enabled():
+			_ensure_menu_top_banner()
+		if Global.is_rewarded_ads_enabled():
+			_request_rewarded_ad()
+	_update_start_button_display()
+	_update_shop_notification()
+	if current_tab == 2:
+		_refresh_shop_tab()
+	elif current_shop_reward_btn_refresh.is_valid():
+		current_shop_reward_btn_refresh.call()
 	if current_shop_reward_btn_refresh.is_valid():
 		current_shop_reward_btn_refresh.call()
 	if current_wheel_status_callback.is_valid():
@@ -10740,6 +11787,8 @@ func _exit_tree():
 		Global.remote_asset_downloaded.disconnect(_on_remote_asset_downloaded)
 	if Global.ad_config_updated.is_connected(_on_ad_config_updated):
 		Global.ad_config_updated.disconnect(_on_ad_config_updated)
+	if Global.network_restored.is_connected(_on_network_restored):
+		Global.network_restored.disconnect(_on_network_restored)
 	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		if admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_loaded")):
@@ -10822,6 +11871,7 @@ func _on_banner_loaded(ad_info, _response_info = null):
 		return
 			
 	menu_banner_ad_id = ad_id
+	Global.mark_network_online()
 	print("[AdMob] Unified Menu Banner loaded. (ad_id: ", ad_id, ")")
 	_set_house_ad_visible(false)
 	
@@ -11237,15 +12287,28 @@ func _open_lucky_wheel():
 		var s = int(secs_left % 60)
 		var time_str = "%02d:%02d:%02d" % [h, m, s]
 		
+		var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
+		if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
+		elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
+		elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
+		elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
+		elif Global.current_lang == "RUS": next_spin_prefix = "Следующий спин через: "
+		elif Global.current_lang == "UZB": next_spin_prefix = "Keyingi bepul aylantirish: "
+		elif Global.current_lang == "DEU": next_spin_prefix = "Nächster Gratis-Dreh in: "
+		elif Global.current_lang == "FRA": next_spin_prefix = "Prochain tour gratuit dans : "
+
 		if free_avail:
-			status_lbl.text = "1 " + LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_FREE", "Ücretsiz Çevirme") + " Hazır!"
-			status_lbl.add_theme_color_override("font_color", Color8(100, 255, 120))
-			
 			var ready_txt = "Ücretsiz çevirme hakkınız hazır!"
 			if Global.current_lang == "ENG": ready_txt = "Free spin is available!"
 			elif Global.current_lang == "ESP": ready_txt = "¡Giro gratis disponible!"
 			elif Global.current_lang == "POR": ready_txt = "Rodada grátis disponível!"
 			elif Global.current_lang == "ITA": ready_txt = "Giro gratis disponibile!"
+			elif Global.current_lang == "RUS": ready_txt = "Бесплатный спин доступен!"
+			elif Global.current_lang == "UZB": ready_txt = "Bepul aylantirish tayyor!"
+			elif Global.current_lang == "DEU": ready_txt = "Gratis-Dreh verfügbar!"
+			elif Global.current_lang == "FRA": ready_txt = "Tour gratuit disponible !"
+			status_lbl.text = ready_txt
+			status_lbl.add_theme_color_override("font_color", Color8(100, 255, 120))
 			timer_lbl.text = ready_txt
 			timer_lbl.add_theme_color_override("font_color", Color8(120, 255, 140))
 			
@@ -11254,22 +12317,19 @@ func _open_lucky_wheel():
 			apply_3d_style_to_button(spin_btn, Color8(40, 155, 75), Color8(20, 90, 40), 16, 4.5, 30, 10)
 			spin_btn.add_theme_color_override("font_color", Color.WHITE)
 		elif pending_ad:
-			status_lbl.text = "1 " + LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_FREE", "Çevirme Hakkı") + " Hazır!"
-			status_lbl.add_theme_color_override("font_color", Color8(100, 255, 120))
-			
-			var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
-			if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
-			elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
-			elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
-			elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
-			timer_lbl.text = next_spin_prefix + time_str
-			timer_lbl.add_theme_color_override("font_color", Color.WHITE)
-			
 			var spin_now_txt = "ŞİMDİ ÇEVİR!"
 			if Global.current_lang == "ENG": spin_now_txt = "SPIN NOW!"
 			elif Global.current_lang == "ESP": spin_now_txt = "¡GIRAR AHORA!"
 			elif Global.current_lang == "POR": spin_now_txt = "RODAR AGORA!"
 			elif Global.current_lang == "ITA": spin_now_txt = "GIRA ORA!"
+			elif Global.current_lang == "RUS": spin_now_txt = "КРУТИТЬ СЕЙЧАС!"
+			elif Global.current_lang == "UZB": spin_now_txt = "HOZIR AYLANTIR!"
+			elif Global.current_lang == "DEU": spin_now_txt = "JETZT DREHEN!"
+			elif Global.current_lang == "FRA": spin_now_txt = "TOURNER MAINTENANT !"
+			status_lbl.text = "1 " + LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_FREE", "ÜCRETSİZ ÇEVİR")
+			status_lbl.add_theme_color_override("font_color", Color8(100, 255, 120))
+			timer_lbl.text = next_spin_prefix + time_str
+			timer_lbl.add_theme_color_override("font_color", Color.WHITE)
 			spin_btn.text = spin_now_txt
 			spin_btn.disabled = false
 			apply_3d_style_to_button(spin_btn, Color8(40, 155, 75), Color8(20, 90, 40), 16, 4.5, 30, 10)
@@ -11281,12 +12341,6 @@ func _open_lucky_wheel():
 				var ad_spins_lbl = wheel_lang.get("REMAINING_AD_SPINS", "Kalan Reklamlı Çevirme")
 				status_lbl.text = ad_spins_lbl + ": " + str(left_ads) + " / 3"
 				status_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
-				
-				var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
-				if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
-				elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
-				elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
-				elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
 				timer_lbl.text = next_spin_prefix + time_str
 				timer_lbl.add_theme_color_override("font_color", Color.WHITE)
 				
@@ -11323,12 +12377,6 @@ func _open_lucky_wheel():
 		else:
 			status_lbl.text = LANG.get(Global.current_lang, LANG["ENG"]).get("LUCKY_WHEEL_NO_SPINS", "Bugünkü hakların bitti! Yarın tekrar gel.")
 			status_lbl.add_theme_color_override("font_color", Color.WHITE)
-			
-			var next_spin_prefix = "Sonraki Ücretsiz Çevirme: "
-			if Global.current_lang == "ENG": next_spin_prefix = "Next Free Spin in: "
-			elif Global.current_lang == "ESP": next_spin_prefix = "Próximo giro gratis en: "
-			elif Global.current_lang == "POR": next_spin_prefix = "Próxima rodada grátis em: "
-			elif Global.current_lang == "ITA": next_spin_prefix = "Prossimo giro gratis tra: "
 			timer_lbl.text = next_spin_prefix + time_str
 			timer_lbl.add_theme_color_override("font_color", Color8(255, 215, 0))
 			
@@ -11365,6 +12413,10 @@ func _open_lucky_wheel():
 		elif Global.current_lang == "ESP": spinning_txt = "GIRANDO..."
 		elif Global.current_lang == "POR": spinning_txt = "RODANDO..."
 		elif Global.current_lang == "ITA": spinning_txt = "GIRANDO..."
+		elif Global.current_lang == "RUS": spinning_txt = "ВРАЩЕНИЕ..."
+		elif Global.current_lang == "UZB": spinning_txt = "AYLANMOQDA..."
+		elif Global.current_lang == "DEU": spinning_txt = "DREHT SICH..."
+		elif Global.current_lang == "FRA": spinning_txt = "EN COURS..."
 		spin_btn.text = spinning_txt
 		status_lbl.text = spinning_txt
 		status_lbl.add_theme_color_override("font_color", active_theme.accent)
@@ -11433,6 +12485,18 @@ func _open_lucky_wheel():
 			elif Global.current_lang == "ITA":
 				title_txt = "PREMIO DELLA RUOTA"
 				bal_prefix = "Saldo Attuale: "
+			elif Global.current_lang == "RUS":
+				title_txt = "ПРИЗ КОЛЕСА УДАЧИ"
+				bal_prefix = "Текущий баланс: "
+			elif Global.current_lang == "UZB":
+				title_txt = "OMAD CHARXI MUKOFOTI"
+				bal_prefix = "Joriy balans: "
+			elif Global.current_lang == "DEU":
+				title_txt = "GLÜCKSRAD-GEWINN"
+				bal_prefix = "Aktuelles Guthaben: "
+			elif Global.current_lang == "FRA":
+				title_txt = "GAIN DE LA ROUE"
+				bal_prefix = "Solde actuel : "
 			var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
 			_show_prize_dialog(title_txt, "+" + str(coins_won) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
 			update_wheel_status.call()
@@ -11471,6 +12535,10 @@ func _open_lucky_wheel():
 					elif Global.current_lang == "ESP": earned_txt = "¡Enhorabuena! ¡Ganaste 1 Tirada!"
 					elif Global.current_lang == "POR": earned_txt = "Parabéns! Ganhaste 1 Rodada!"
 					elif Global.current_lang == "ITA": earned_txt = "Congratulazioni! Hai vinto 1 Giro!"
+					elif Global.current_lang == "RUS": earned_txt = "Поздравляем! Получен 1 спин!"
+					elif Global.current_lang == "UZB": earned_txt = "Tabriklaymiz! 1 ta aylantirish yutdingiz!"
+					elif Global.current_lang == "DEU": earned_txt = "Glückwunsch! Du hast 1 Dreh erhalten!"
+					elif Global.current_lang == "FRA": earned_txt = "Félicitations ! Tu as gagné 1 tour !"
 					_show_toast(earned_txt)
 				)
 				if started:
@@ -11499,6 +12567,10 @@ func _open_lucky_wheel():
 	vbox.add_child(close_btn)
 
 func _show_admob_rewarded_for_wheel(on_reward_callback: Callable) -> bool:
+	if OS.get_name() == "Android" and not Global.has_device_internet_now():
+		Global.trigger_network_recovery_now()
+		_show_toast(_get_offline_or_loading_ad_toast())
+		return false
 	var admob_node = Global.get_admob()
 	if admob_node and admob_node.has_method("show_rewarded_ad"):
 		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
@@ -11508,17 +12580,22 @@ func _show_admob_rewarded_for_wheel(on_reward_callback: Callable) -> bool:
 			admob_node.show_rewarded_ad()
 			return true
 		else:
-			_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin..."))
+			Global.trigger_network_recovery_now()
+			_show_toast(_get_offline_or_loading_ad_toast())
 			_request_rewarded_ad()
 			return false
-	else:
-		# Fallback / editor test mode: trigger wheel reward callback immediately!
-		print("[AdMob] Rewarded ad fallback for Lucky Wheel...")
+	elif OS.is_debug_build() and not (OS.get_name() in ["Android", "iOS"]):
+		# Fallback strictly for desktop PC editor testing without mobile AdMob SDK
+		print("[AdMob] Rewarded ad fallback for Lucky Wheel (desktop debug only)...")
 		reward_session_token += 1
 		active_reward_purpose = "wheel"
 		wheel_on_reward_callback = on_reward_callback
 		_on_rewarded_video_earned()
 		return true
+	else:
+		Global.trigger_network_recovery_now()
+		_show_toast(_get_offline_or_loading_ad_toast())
+		return false
 
 # ======================================================
 # LEADERBOARD MODAL
@@ -11665,6 +12742,10 @@ func _open_leaderboard():
 			elif Global.current_lang == "ESP": warn_txt = "¡Selecciona un equipo favorito antes de sincronizar!"
 			elif Global.current_lang == "POR": warn_txt = "Selecione uma equipa favorita antes de sincronizar!"
 			elif Global.current_lang == "ITA": warn_txt = "Seleziona una squadra preferita prima di sincronizzare!"
+			elif Global.current_lang == "RUS": warn_txt = "Сначала выберите любимую команду перед синхронизацией!"
+			elif Global.current_lang == "UZB": warn_txt = "Sinxronlashdan oldin sevimli jamoangizni tanlang!"
+			elif Global.current_lang == "DEU": warn_txt = "Bitte wähle zuerst ein Lieblingsteam vor dem Synchronisieren!"
+			elif Global.current_lang == "FRA": warn_txt = "Choisis d'abord une équipe favorite avant de synchroniser !"
 			_show_toast(warn_txt)
 			return
 
@@ -11686,6 +12767,10 @@ func _open_leaderboard():
 	elif Global.current_lang == "ESP": lead_btn_text = "CLASIFICACIÓN GLOBAL ↗"
 	elif Global.current_lang == "POR": lead_btn_text = "TABELA GLOBAL ↗"
 	elif Global.current_lang == "ITA": lead_btn_text = "CLASSIFICA GLOBALE ↗"
+	elif Global.current_lang == "RUS": lead_btn_text = "МИРОВОЙ РЕЙТИНГ ↗"
+	elif Global.current_lang == "UZB": lead_btn_text = "JAHON REYTINGI ↗"
+	elif Global.current_lang == "DEU": lead_btn_text = "WELTRANGLISTE ↗"
+	elif Global.current_lang == "FRA": lead_btn_text = "CLASSEMENT MONDIAL ↗"
 	open_lead_btn.text = lead_btn_text
 	open_lead_btn.add_theme_font_override("font", custom_font)
 	open_lead_btn.add_theme_font_size_override("font_size", 22)
@@ -11721,6 +12806,10 @@ func _sync_score_to_web(p_name: String, _team: String, _goals: int):
 			elif Global.current_lang == "ESP": succ_txt = "¡Puntuación sincronizada con éxito! (%d Goles)"
 			elif Global.current_lang == "POR": succ_txt = "Pontuação sincronizada com sucesso! (%d Golos)"
 			elif Global.current_lang == "ITA": succ_txt = "Punteggio sincronizzato con successo! (%d Gol)"
+			elif Global.current_lang == "RUS": succ_txt = "Счет успешно синхронизирован! (%d голов)"
+			elif Global.current_lang == "UZB": succ_txt = "Hisob muvaffaqiyatli sinxronlandi! (%d Gol)"
+			elif Global.current_lang == "DEU": succ_txt = "Punkte erfolgreich synchronisiert! (%d Tore)"
+			elif Global.current_lang == "FRA": succ_txt = "Score synchronisé avec succès ! (%d buts)"
 			_show_toast(succ_txt % goals)
 		else:
 			var err_txt = "Skor eşitlenemedi. Lütfen internet bağlantınızı kontrol edin."
@@ -11728,6 +12817,10 @@ func _sync_score_to_web(p_name: String, _team: String, _goals: int):
 			elif Global.current_lang == "ESP": err_txt = "No se pudo sincronizar. Por favor verifica tu conexión a internet."
 			elif Global.current_lang == "POR": err_txt = "Não foi possível sincronizar. Verifique a sua ligação à internet."
 			elif Global.current_lang == "ITA": err_txt = "Impossibile sincronizzare. Controlla la tua connessione internet."
+			elif Global.current_lang == "RUS": err_txt = "Не удалось синхронизировать. Проверьте подключение к интернету."
+			elif Global.current_lang == "UZB": err_txt = "Sinxronlab bo'lmadi. Internet aloqasini tekshiring."
+			elif Global.current_lang == "DEU": err_txt = "Synchronisierung fehlgeschlagen. Bitte prüfe deine Internetverbindung."
+			elif Global.current_lang == "FRA": err_txt = "Synchronisation impossible. Vérifie ta connexion internet."
 			_show_toast(err_txt)
 	)
 

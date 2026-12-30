@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T01:18:16Z",
+  "generated_at_utc": "2026-12-30T18:28:11Z",
   "apps": {
     "com.ebstudyo.bolgol": {
       "package": "com.ebstudyo.bolgol",
@@ -11,9 +11,9 @@
       "tracks": [
         {
           "track": "production",
-          "name": "46 (1.2.5)",
+          "name": "47 (1.2.6)",
           "versionCodes": [
-            "46"
+            "47"
           ],
           "status": "completed"
         },
