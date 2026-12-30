@@ -53,7 +53,7 @@ var LANG = {
 		"HOME": "EV SAHİBİ", "AWAY": "DEPLASMAN", "SEARCH": "Takım Ara...",
 		"START_MATCH": "MAÇI BAŞLAT", "LANG_BTN": "TR", "CLOSE": "KAPAT", "SAVE": "KAYDET",
 		"LBL_MASTER": "GENEL SES", "LBL_MENU_MUSIC": "MENÜ MÜZİĞİ", "LBL_STADIUM": "STADYUM", "LBL_MUSIC": "GOL MÜZİĞİ", "LBL_SFX": "EFEKT SESİ",
-		"LBL_THEME": "TEMA SEÇİMİ", "LBL_SHAKE": "EKRAN TİTREŞİMİ", "LBL_VIBRATION": "TİTREŞİM", "LBL_SPEED": "MAÇ SÜRESİ",
+		"LBL_THEME": "TEMA SEÇİMİ", "LBL_SHAKE": "EKRAN TİTREŞİMİ", "LBL_VIBRATION": "TİTREŞİM", "LBL_ANALYTICS": "ANONİM ANALİTİK", "LBL_SPEED": "MAÇ SÜRESİ",
 		"SEC_THEME": "TEMA", "SEC_GAME": "OYUN AYARLARI", "SEC_AUDIO": "SES AYARLARI",
 		"STATS_TITLE": "İSTATİSTİKLER", "SHOP_TITLE": "MAĞAZA",
 		"STATS_NO_DATA": "Henüz maç oynanmadı.\nBir maç oyna ve istatistiklerin burada görünecek!",
@@ -176,7 +176,7 @@ var LANG = {
 		"HOME": "HOME", "AWAY": "AWAY", "SEARCH": "Search Team...",
 		"START_MATCH": "START MATCH", "LANG_BTN": "ENG", "CLOSE": "CLOSE", "SAVE": "SAVE",
 		"LBL_MASTER": "MASTER VOL", "LBL_MENU_MUSIC": "MENU MUSIC", "LBL_STADIUM": "STADIUM", "LBL_MUSIC": "GOAL MUSIC", "LBL_SFX": "SFX VOL",
-		"LBL_THEME": "SELECT THEME", "LBL_SHAKE": "SCREEN SHAKE", "LBL_VIBRATION": "VIBRATION", "LBL_SPEED": "MATCH DURATION",
+		"LBL_THEME": "SELECT THEME", "LBL_SHAKE": "SCREEN SHAKE", "LBL_VIBRATION": "VIBRATION", "LBL_ANALYTICS": "ANONYMOUS ANALYTICS", "LBL_SPEED": "MATCH DURATION",
 		"SEC_THEME": "THEME", "SEC_GAME": "GAME SETTINGS", "SEC_AUDIO": "AUDIO SETTINGS",
 		"STATS_TITLE": "STATISTICS", "SHOP_TITLE": "SHOP",
 		"STATS_NO_DATA": "No matches played yet.\nPlay a match and your stats will appear here!",
@@ -299,7 +299,7 @@ var LANG = {
 		"HOME": "LOCAL", "AWAY": "VISITANTE", "SEARCH": "Buscar...",
 		"START_MATCH": "INICIAR PARTIDO", "LANG_BTN": "ESP", "CLOSE": "CERRAR", "SAVE": "GUARDAR",
 		"LBL_MASTER": "VOL MAESTRO", "LBL_MENU_MUSIC": "MÚSICA DEL MENÚ", "LBL_STADIUM": "ESTADIO", "LBL_MUSIC": "MÚSICA", "LBL_SFX": "EFECTOS",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRACIÓN", "LBL_VIBRATION": "VIBRACIÓN", "LBL_SPEED": "DURACIÓN",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRACIÓN", "LBL_VIBRATION": "VIBRACIÓN", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_SPEED": "DURACIÓN",
 		"SEC_THEME": "TEMA", "SEC_GAME": "AJUSTES DE JUEGO", "SEC_AUDIO": "AUDIO",
 		"STATS_TITLE": "ESTADÍSTICAS", "SHOP_TITLE": "TIENDA",
 		"STATS_NO_DATA": "Aún no hay partidos.\n¡Juega un partido y tus estadísticas aparecerán aquí!",
@@ -422,7 +422,7 @@ var LANG = {
 		"HOME": "CASA", "AWAY": "FORA", "SEARCH": "Pesquisar...",
 		"START_MATCH": "INICIAR JOGO", "LANG_BTN": "POR", "CLOSE": "FECHAR", "SAVE": "GUARDAR",
 		"LBL_MASTER": "VOL PRINCIPAL", "LBL_MENU_MUSIC": "MÚSICA DO MENU", "LBL_STADIUM": "ESTÁDIO", "LBL_MUSIC": "MÚSICA", "LBL_SFX": "EFEITOS",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAÇÃO", "LBL_VIBRATION": "VIBRAÇÃO", "LBL_SPEED": "DURAÇÃO",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAÇÃO", "LBL_VIBRATION": "VIBRAÇÃO", "LBL_ANALYTICS": "ANALÍTICA ANÓNIMA", "LBL_SPEED": "DURAÇÃO",
 		"SEC_THEME": "TEMA", "SEC_GAME": "DEFINIÇÕES DE JOGO", "SEC_AUDIO": "ÁUDIO",
 		"STATS_TITLE": "ESTATÍSTICAS", "SHOP_TITLE": "LOJA",
 		"STATS_NO_DATA": "Ainda não há jogos.\nJogue uma partida e as suas estatísticas aparecerão aqui!",
@@ -545,7 +545,7 @@ var LANG = {
 		"HOME": "CASA", "AWAY": "TRASFERTA", "SEARCH": "Cerca Squadra...",
 		"START_MATCH": "INIZIA PARTITA", "LANG_BTN": "ITA", "CLOSE": "CHIUDI", "SAVE": "SALVA",
 		"LBL_MASTER": "VOLUME GENERALE", "LBL_MENU_MUSIC": "MUSICA MENU", "LBL_STADIUM": "STADIO", "LBL_MUSIC": "MUSICA GOL", "LBL_SFX": "EFFETTI",
-		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAZIONE SCHERMO", "LBL_VIBRATION": "VIBRAZIONE", "LBL_SPEED": "DURATA PARTITA",
+		"LBL_THEME": "TEMA", "LBL_SHAKE": "VIBRAZIONE SCHERMO", "LBL_VIBRATION": "VIBRAZIONE", "LBL_ANALYTICS": "ANALITICA ANONIMA", "LBL_SPEED": "DURATA PARTITA",
 		"SEC_THEME": "TEMA", "SEC_GAME": "IMPOSTAZIONI DI GIOCO", "SEC_AUDIO": "AUDIO",
 		"STATS_TITLE": "STATISTICHE", "SHOP_TITLE": "NEGOZIO",
 		"STATS_NO_DATA": "Nessuna partita giocata.\nGioca una partita e le tue statistiche appariranno qui!",
@@ -1668,6 +1668,7 @@ func _ready():
 	temp_settings["vol_settings"] = Global.vol_settings.duplicate()
 	temp_settings["shake_enabled"] = Global.shake_enabled
 	temp_settings["vibration_enabled"] = Global.vibration_enabled
+	temp_settings["analytics_enabled"] = Global.analytics_enabled
 	temp_settings["match_duration"] = Global.match_duration
 	temp_settings["current_theme"] = Global.current_theme
 	
@@ -1985,6 +1986,7 @@ func _maybe_show_daily_login_reward():
 		var res = Global.claim_daily_login_reward(1)
 		if bool(res.get("claimed", false)):
 			Global.play_reward_collect()
+			Global.track_economy_event("daily_login_claim", "1x", reward_coins)
 			_update_shop_notification()
 			_update_start_button_display()
 		if is_instance_valid(daily_login_overlay):
@@ -2028,6 +2030,8 @@ func _maybe_show_daily_login_reward():
 					var res2 = Global.claim_daily_login_reward(2)
 					if bool(res2.get("claimed", false)):
 						Global.play_reward_collect()
+						Global.track_ad_event("rewarded", "earned", "daily_login_2x")
+						Global.track_economy_event("daily_login_claim", "2x", reward_coins * 2)
 						_update_shop_notification()
 						_update_start_button_display()
 					if is_instance_valid(daily_login_overlay):
@@ -2961,6 +2965,7 @@ func _open_settings():
 	temp_settings["vol_settings"] = Global.vol_settings.duplicate()
 	temp_settings["shake_enabled"] = Global.shake_enabled
 	temp_settings["vibration_enabled"] = Global.vibration_enabled
+	temp_settings["analytics_enabled"] = Global.analytics_enabled
 	temp_settings["match_duration"] = Global.match_duration
 	temp_settings["current_theme"] = Global.current_theme
 	temp_settings["original_theme"] = Global.current_theme
@@ -3093,6 +3098,7 @@ func setup_settings_overlay():
 	scroll_vbox.add_child(game_vbox)
 	add_magnetic_slider_to_vbox(game_vbox, "SPEED", "LBL_SPEED", temp_settings["match_duration"])
 	add_centered_toggle_to_vbox(game_vbox, "VIBRATION", "LBL_VIBRATION", temp_settings.get("vibration_enabled", true))
+	add_centered_toggle_to_vbox(game_vbox, "ANALYTICS", "LBL_ANALYTICS", temp_settings.get("analytics_enabled", true))
 	
 	# SECTION 3: SES
 	add_section_header(scroll_vbox, "SEC_AUDIO")
@@ -3445,6 +3451,7 @@ func setup_settings_overlay():
 		Global.vol_settings = temp_settings["vol_settings"].duplicate()
 		Global.shake_enabled = temp_settings["shake_enabled"]
 		Global.vibration_enabled = temp_settings.get("vibration_enabled", true)
+		Global.set_analytics_enabled(temp_settings.get("analytics_enabled", true))
 		Global.match_duration = temp_settings["match_duration"]
 		Global.current_theme = temp_settings["current_theme"]
 		temp_settings["original_theme"] = temp_settings["current_theme"]
@@ -4628,6 +4635,7 @@ func add_centered_toggle_to_vbox(parent: Control, id: String, lang_key: String, 
 		# Trigger side-effects if needed
 		if id == "SHAKE": temp_settings["shake_enabled"] = st
 		elif id == "VIBRATION": temp_settings["vibration_enabled"] = st
+		elif id == "ANALYTICS": temp_settings["analytics_enabled"] = st
 	
 	# Initial state
 	update_btn.call(default_val)
@@ -4636,6 +4644,7 @@ func add_centered_toggle_to_vbox(parent: Control, id: String, lang_key: String, 
 		var is_on = false
 		if id == "SHAKE": is_on = not temp_settings["shake_enabled"]
 		elif id == "VIBRATION": is_on = not temp_settings.get("vibration_enabled", true)
+		elif id == "ANALYTICS": is_on = not temp_settings.get("analytics_enabled", true)
 		update_btn.call(is_on)
 		Global.play_click()
 	)
@@ -5335,9 +5344,11 @@ func _on_start_match():
 	Global.check_daily_reset()
 	if not Global.has_match_right() or not Global.consume_match_right():
 		Global.play_ui_error()
+		Global.track_friction_event("out_of_matches", "menu_start")
 		_show_insufficient_tokens_dialog()
 		return
 	Global.play_click()
+	Global.track_event("match_start", {"source": "menu", "dur_mode": Global.match_duration})
 
 	_update_start_button_display()
 
@@ -5964,6 +5975,10 @@ func _switch_tab(idx: int, instant: bool = false):
 
 	var tab_changed = (idx != current_tab)
 	current_tab = idx
+	if tab_changed:
+		var tab_names = ["stats", "home", "shop"]
+		if idx >= 0 and idx < tab_names.size():
+			Global.track_screen_view(tab_names[idx])
 	var target_x = -idx * sw
 	if is_instance_valid(tabs_hbox):
 		if instant:
@@ -8517,6 +8532,7 @@ func _on_buy_ad_free_coins_pressed():
 	ok_btn.pressed.connect(func():
 		overlay.queue_free()
 		if Global.buy_ad_free_with_coins():
+			Global.track_economy_event("buy_ad_free_coins", "ad_free", Global.AD_FREE_COIN_COST)
 			_activate_ad_free_entitlement(true, false, true)
 	)
 	hb.add_child(ok_btn)
@@ -8525,6 +8541,7 @@ func _on_buy_ad_free_iap_pressed():
 	Global.play_click()
 	if Global.has_no_ads():
 		return
+	Global.track_economy_event("iap_click", Global.AD_FREE_PRODUCT_ID, 0)
 	if billing:
 		if not billing.is_ready():
 			_show_toast(LANG[Global.current_lang].get("AD_PREPARING", "Lütfen birkaç saniye sonra tekrar deneyin..."))
@@ -10134,6 +10151,7 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 
 	if purpose == "wheel":
 		Global.mark_rewarded_ad_completed(false)
+		Global.track_ad_event("rewarded", "earned", "lucky_wheel")
 		if wheel_on_reward_callback.is_valid():
 			var cb = wheel_on_reward_callback
 			wheel_on_reward_callback = Callable()
@@ -10153,6 +10171,7 @@ func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
 	var earned_amt = Global.rewarded_coin_amount
 	Global.ad_credits += earned_amt
 	Global.mark_rewarded_ad_completed(true)
+	Global.track_ad_event("rewarded", "earned", "shop_watch")
 	Global.save_progression()
 	_refresh_shop_tab()
 	_update_start_button_display()
@@ -10811,6 +10830,7 @@ func _on_banner_loaded(ad_info, _response_info = null):
 			admob_node.show_banner_ad(ad_id)
 		else:
 			admob_node.show_banner_ad()
+	Global.track_ad_event("banner", "shown", "menu_top")
 
 func _on_banner_failed_to_load(ad_info, error_data):
 	is_banner_loading = false

@@ -122,18 +122,33 @@ const DEFAULT_INTERSTITIAL_EVERY_N_MATCHES: int = 3
 const DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC: float = 120.0
 const DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC: float = 90.0
 const DEFAULT_REWARDED_COIN_AMOUNT: int = 100
+const DEFAULT_POST_MATCH_REWARD_MULTIPLIER: int = 3
 
 var interstitial_grace_matches: int = DEFAULT_INTERSTITIAL_GRACE_MATCHES
 var interstitial_every_n_matches: int = DEFAULT_INTERSTITIAL_EVERY_N_MATCHES
 var interstitial_min_interval_sec: float = DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC
 var interstitial_rewarded_shield_sec: float = DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC
 var rewarded_coin_amount: int = DEFAULT_REWARDED_COIN_AMOUNT
+var post_match_reward_multiplier: int = DEFAULT_POST_MATCH_REWARD_MULTIPLIER
 var post_match_2x_enabled: bool = true
 var daily_login_2x_enabled: bool = true
-var ad_max_content_rating: String = "PG"
+var ad_max_content_rating: String = "T"
 var last_interstitial_shown_time: float = 0.0
 var last_rewarded_completed_time: float = 0.0
 var session_interstitials_shown: int = 0
+
+# --- LIGHTWEIGHT PRIVACY-COMPLIANT GAMEPLAY ANALYTICS (BATCHED, EPHEMERAL SID, ZERO PII) ---
+var analytics_enabled: bool = true
+const MAX_ANALYTICS_QUEUE: int = 40
+const ANALYTICS_FLUSH_BATCH_SIZE: int = 12
+const ANALYTICS_FLUSH_INTERVAL_SEC: float = 90.0
+var _analytics_session_id: String = ""
+var _analytics_session_start_unix: float = 0.0
+var _analytics_session_matches: int = 0
+var _analytics_session_rewarded: int = 0
+var _analytics_queue: Array = []
+var _analytics_flush_in_flight: bool = false
+var _analytics_flush_timer: Timer = null
 
 # --- PROGRESSION & ADS ---
 var ad_credits: int = 0
@@ -1547,13 +1562,13 @@ func _apply_admob_content_rating(admob_node: Node) -> void:
 	if not is_instance_valid(admob_node):
 		return
 	var rating_str = ad_max_content_rating.strip_edges().to_upper()
-	var rating_val = AdmobConfig.ContentRating.PG
+	var rating_val = AdmobConfig.ContentRating.T
 	if rating_str == "G":
 		rating_val = AdmobConfig.ContentRating.G
-	elif rating_str == "T":
-		rating_val = AdmobConfig.ContentRating.T
 	elif rating_str == "PG":
 		rating_val = AdmobConfig.ContentRating.PG
+	elif rating_str == "T":
+		rating_val = AdmobConfig.ContentRating.T
 	if admob_node.has_method("set_max_ad_content_rating"):
 		admob_node.set_max_ad_content_rating(rating_val)
 	if admob_node.get("is_initialization_completed") == true and admob_node.has_method("set_request_configuration"):
@@ -1797,6 +1812,7 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 	if last_interstitial_shown_time > 0.0 and (now - last_interstitial_shown_time) < interstitial_min_interval_sec:
 		var left_sec = int(ceil(interstitial_min_interval_sec - (now - last_interstitial_shown_time)))
 		print("[Global] Skipping Interstitial ad (min cooldown active: %ds left)." % left_sec)
+		track_ad_event("interstitial", "skipped_cooldown", "match_transition")
 		maybe_preload_interstitial_if_due()
 		if on_complete.is_valid():
 			on_complete.call()
@@ -1805,6 +1821,7 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 	if last_rewarded_completed_time > 0.0 and (now - last_rewarded_completed_time) < interstitial_rewarded_shield_sec:
 		var shield_left = int(ceil(interstitial_rewarded_shield_sec - (now - last_rewarded_completed_time)))
 		print("[Global] Skipping Interstitial ad (rewarded video shield active: %ds left)." % shield_left)
+		track_ad_event("interstitial", "skipped_shield", "match_transition")
 		if on_complete.is_valid():
 			on_complete.call()
 		return
@@ -1824,10 +1841,13 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 			last_interstitial_shown_time = Time.get_unix_time_from_system()
 			interstitial_return_counter = 0
 			session_interstitials_shown += 1
+			track_ad_event("interstitial", "shown", "match_transition")
 			save_progression()
 
 		var dis_callable = func(_ad_info = null): cleanup_and_callback.call()
-		var fail_callable = func(_ad_info = null, _err = null): cleanup_and_callback.call()
+		var fail_callable = func(_ad_info = null, _err = null):
+			track_ad_event("interstitial", "failed", "match_transition")
+			cleanup_and_callback.call()
 
 		if admob_node.has_signal("interstitial_ad_showed_full_screen_content"):
 			admob_node.connect("interstitial_ad_showed_full_screen_content", show_callable, CONNECT_ONE_SHOT)
@@ -2771,6 +2791,7 @@ func _ready():
 	# Load persisted audio & progression settings BEFORE initializing or playing audio
 	load_progression()
 	init_remote_catalogs()
+	_init_analytics_engine()
 	call_deferred("send_startup_telemetry")
 	
 	bg_music_player = AudioStreamPlayer.new()
@@ -2873,6 +2894,8 @@ func _notification(what: int) -> void:
 		var now_u = Time.get_unix_time_from_system()
 		if now_u - _ad_config_last_fetch_unix >= AD_CONFIG_RESUMED_REFRESH_SEC:
 			fetch_remote_ad_config(true)
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		flush_analytics_queue(true)
 
 
 func is_on_match_pitch() -> bool:
@@ -3905,6 +3928,8 @@ func _apply_remote_ad_config(parsed: Dictionary, emit_update: bool):
 		interstitial_rewarded_shield_sec = clampf(float(parsed["interstitial_rewarded_shield_sec"]), 0.0, 300.0)
 	if parsed.has("rewarded_coin_amount"):
 		rewarded_coin_amount = clampi(int(parsed["rewarded_coin_amount"]), 25, 500)
+	if parsed.has("post_match_reward_multiplier"):
+		post_match_reward_multiplier = clampi(int(parsed["post_match_reward_multiplier"]), 2, 5)
 	if parsed.has("post_match_2x_enabled"):
 		post_match_2x_enabled = bool(parsed["post_match_2x_enabled"])
 	if parsed.has("daily_login_2x_enabled"):
@@ -4100,6 +4125,133 @@ func send_startup_telemetry():
 	if err != OK and is_instance_valid(http):
 		http.queue_free()
 
+func _init_analytics_engine() -> void:
+	if _analytics_session_id == "":
+		var rng = RandomNumberGenerator.new()
+		rng.randomize()
+		_analytics_session_id = "%08x%04x" % [rng.randi(), rng.randi() & 0xffff]
+	_analytics_session_start_unix = Time.get_unix_time_from_system()
+	if _analytics_flush_timer == null or not is_instance_valid(_analytics_flush_timer):
+		_analytics_flush_timer = Timer.new()
+		_analytics_flush_timer.name = "AnalyticsFlushTimer"
+		_analytics_flush_timer.wait_time = ANALYTICS_FLUSH_INTERVAL_SEC
+		_analytics_flush_timer.one_shot = false
+		_analytics_flush_timer.autostart = true
+		_analytics_flush_timer.timeout.connect(func():
+			if _analytics_queue.size() > 0 and not is_on_match_pitch():
+				flush_analytics_queue(false)
+		)
+		add_child(_analytics_flush_timer)
+
+func set_analytics_enabled(val: bool) -> void:
+	analytics_enabled = val
+	if not val:
+		_analytics_queue.clear()
+	save_progression(false)
+
+func track_event(event_name: String, props: Dictionary = {}) -> void:
+	if is_automation_mode or not analytics_enabled or OS.get_name() == "Web":
+		return
+	var clean_name = event_name.strip_edges().to_lower()
+	if clean_name == "":
+		return
+	var safe_props: Dictionary = {}
+	var key_count = 0
+	for k in props.keys():
+		if key_count >= 6:
+			break
+		var ks = str(k).strip_edges().left(24)
+		var v = props[k]
+		if v is bool or v is int or v is float:
+			safe_props[ks] = v
+			key_count += 1
+		elif v is String:
+			safe_props[ks] = v.strip_edges().left(36)
+			key_count += 1
+	if _analytics_queue.size() >= MAX_ANALYTICS_QUEUE:
+		_analytics_queue.pop_front()
+	_analytics_queue.append({
+		"n": clean_name.left(32),
+		"t": int(Time.get_unix_time_from_system()),
+		"p": safe_props
+	})
+	if _analytics_queue.size() >= ANALYTICS_FLUSH_BATCH_SIZE and not is_on_match_pitch():
+		flush_analytics_queue(false)
+
+func track_screen_view(screen_name: String) -> void:
+	track_event("screen_view", {"screen": screen_name})
+
+func track_ad_event(ad_type: String, action: String, placement: String) -> void:
+	if ad_type == "rewarded" and action == "earned":
+		_analytics_session_rewarded += 1
+	track_event("ad_event", {
+		"type": ad_type,
+		"action": action,
+		"placement": placement
+	})
+
+func track_economy_event(action: String, item: String = "", value: int = 0) -> void:
+	var p: Dictionary = {"action": action}
+	if item != "":
+		p["item"] = item
+	if value != 0:
+		p["val"] = value
+	track_event("economy_event", p)
+
+func track_friction_event(friction_type: String, detail: String = "") -> void:
+	var p: Dictionary = {"type": friction_type}
+	if detail != "":
+		p["detail"] = detail
+	track_event("friction_event", p)
+
+func flush_analytics_queue(include_session_summary: bool = false) -> void:
+	if is_automation_mode or not analytics_enabled or OS.get_name() == "Web":
+		_analytics_queue.clear()
+		return
+	if include_session_summary and _analytics_session_start_unix > 0.0:
+		var dur_sec = max(0, int(Time.get_unix_time_from_system() - _analytics_session_start_unix))
+		if dur_sec >= 5:
+			track_event("session_summary", {
+				"dur_s": dur_sec,
+				"matches": _analytics_session_matches,
+				"interstitials": session_interstitials_shown,
+				"rewarded": _analytics_session_rewarded,
+				"ad_free": has_no_ads()
+			})
+	if _analytics_queue.is_empty() or _analytics_flush_in_flight:
+		return
+	var batch = _analytics_queue.duplicate()
+	_analytics_queue.clear()
+	_analytics_flush_in_flight = true
+	var http = HTTPRequest.new()
+	http.timeout = 4.0
+	add_child(http)
+	http.request_completed.connect(func(_result: int, _response_code: int, _headers: PackedStringArray, _body: PackedByteArray):
+		_analytics_flush_in_flight = false
+		if is_instance_valid(http):
+			http.queue_free()
+	)
+	var payload = JSON.stringify({
+		"event": "behavior_batch",
+		"sid": _analytics_session_id,
+		"app": "bol_gol_futbol",
+		"version_code": CURRENT_VERSION_CODE,
+		"version_name": CURRENT_GAME_VERSION,
+		"platform": OS.get_name().to_lower(),
+		"lang": current_lang,
+		"region": get_player_region_code(),
+		"events": batch
+	})
+	var headers = PackedStringArray([
+		"Content-Type: application/json",
+		"User-Agent: BolGolFutbol/" + CURRENT_GAME_VERSION
+	])
+	var err = http.request(TELEMETRY_URL, headers, HTTPClient.METHOD_POST, payload)
+	if err != OK:
+		_analytics_flush_in_flight = false
+		if is_instance_valid(http):
+			http.queue_free()
+
 const SAVE_SALT = "bol_gol_futbol_anti_cheat_salt_2026"
 func generate_save_hash(data_str: String) -> String:
 	return (data_str + SAVE_SALT).sha256_text()
@@ -4170,7 +4322,8 @@ func save_progression(sync_cloud: bool = true):
 			"ad_free_price_currency_code": ad_free_price_currency_code,
 			"ad_free_price_amount_micros": ad_free_price_amount_micros,
 			"ad_free_price_source_region": ad_free_price_source_region,
-			"first_install_ping_sent": first_install_ping_sent
+			"first_install_ping_sent": first_install_ping_sent,
+			"analytics_enabled": analytics_enabled
 		}
 		var json_str = JSON.stringify(data)
 		var hash_val = generate_save_hash(json_str)
@@ -4237,6 +4390,7 @@ func load_progression(force: bool = false):
 			if data_to_load.has("is_ad_free"): is_ad_free = bool(data_to_load["is_ad_free"])
 			if data_to_load.has("is_ad_free_iap_owned"): is_ad_free_iap_owned = bool(data_to_load["is_ad_free_iap_owned"])
 			if data_to_load.has("vibration_enabled"): vibration_enabled = bool(data_to_load["vibration_enabled"])
+			if data_to_load.has("analytics_enabled"): analytics_enabled = bool(data_to_load["analytics_enabled"])
 			if data_to_load.has("home_team_name"): home_team_name = data_to_load["home_team_name"]
 			if data_to_load.has("away_team_name"): away_team_name = data_to_load["away_team_name"]
 			if data_to_load.has("home_selected"): home_selected = bool(data_to_load["home_selected"])

@@ -574,6 +574,10 @@ def test_remote_ad_recovery_and_button_restoration():
         "func show_rewarded_ad_for_reward(",
         "func show_ump_privacy_options(",
         "if not ad_did_open:",
+        "const DEFAULT_POST_MATCH_REWARD_MULTIPLIER: int = 3",
+        "func track_event(event_name: String, props: Dictionary = {}) -> void:",
+        "func flush_analytics_queue(include_session_summary: bool = false) -> void:",
+        "func set_analytics_enabled(val: bool) -> void:",
     ]
     for tok in req_global:
         if tok not in g_content:
@@ -637,16 +641,16 @@ def test_remote_ad_recovery_and_button_restoration():
     if "globe_icon.svg" in m_content:
         print("FAIL: main_menu.gd still references missing res://globe_icon.svg!")
         return False
-    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL", "AD_PRIVACY_OPTIONS", "AD_PRIVACY_UNAVAILABLE"]:
+    for lang_key in ["SHOP_FREE_GIFT", "FREE_GIFT_TITLE", "WHEEL_EXTRA_REMAINING", "WHEEL_EXTRA_READY", "WHEEL_NEXT_SPIN_PREFIX", "UNLIMITED_MATCHES_LABEL", "AD_PRIVACY_OPTIONS", "AD_PRIVACY_UNAVAILABLE", "LBL_ANALYTICS"]:
         if m_content.count(f'"{lang_key}":') < 5:
             print(f"FAIL: main_menu.gd missing 5-language LANG key: {lang_key}")
             return False
     if "DailyLoginDoubleRewardButton" not in m_content or "AdPrivacyOptionsButton" not in m_content:
         print("FAIL: main_menu.gd missing DailyLoginDoubleRewardButton or AdPrivacyOptionsButton!")
         return False
-    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 2x daily login, UMP privacy UI & 5-lang keys verified!")
+    print("PASS: main_menu.gd dynamic reward dispatcher, live ad-config restoration, 2x daily login, UMP privacy UI, analytics toggle & 5-lang keys verified!")
 
-    # 7. pitch.gd live banner config reaction, 2x post-match rewarded, pitch rescue & direct admob_instance cleanup
+    # 7. pitch.gd live banner config reaction, 3x post-match rewarded, pitch rescue & direct admob_instance cleanup
     req_pitch = [
         "Global.ad_config_updated.connect(_on_ad_config_updated)",
         "Global.ad_config_updated.disconnect(_on_ad_config_updated)",
@@ -654,6 +658,7 @@ def test_remote_ad_recovery_and_button_restoration():
         "if not Global.is_banner_ads_enabled(): return",
         "Global.admob_instance",
         "PostMatchDoubleCoinsButton",
+        "Global.post_match_reward_multiplier",
         "func _show_pitch_out_of_matches_rescue(",
         "Global.MATCH_BANNER_AD_UNIT_ID",
     ]
@@ -663,10 +668,10 @@ def test_remote_ad_recovery_and_button_restoration():
             return False
     with open(r"c:\Users\egebatir\Documents\futbol\admob.tscn", "r", encoding="utf-8") as f:
         admob_tscn = f.read()
-    if "max_ad_content_rating = 1" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
-        print("FAIL: admob.tscn missing max_ad_content_rating=1 (PG) or remove_interstitial_ads_after_displayed=true!")
+    if "max_ad_content_rating = 2" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
+        print("FAIL: admob.tscn missing max_ad_content_rating=2 (T / 13+) or remove_interstitial_ads_after_displayed=true!")
         return False
-    print("PASS: pitch.gd 2x post-match rewarded, rescue modal, dedicated match banner & admob.tscn PG/cleanup verified!")
+    print("PASS: pitch.gd 3x post-match rewarded, rescue modal, dedicated match banner & admob.tscn T(13+)/cleanup verified!")
     return True
 
 def test_v122_polish_rating_and_sfx():

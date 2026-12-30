@@ -870,6 +870,7 @@ func _on_banner_ad_loaded(ad_info, _response_info = null):
 		match_banner_ad_id = ad_info.get_ad_id()
 		if admob_node.has_method("show_banner_ad"):
 			admob_node.show_banner_ad(match_banner_ad_id)
+		Global.track_ad_event("banner", "shown", "match_bottom")
 		print("[Pitch] Match bottom banner loaded & shown: ", match_banner_ad_id)
 
 func _on_banner_ad_failed_to_load(ad_info, error_data):
@@ -995,6 +996,12 @@ func setup_scoreboard():
 			Global.play_menu_music(true)
 		abandon_btn.disabled = true
 		_clean_match_banner()
+		if state != "FULLTIME":
+			Global.track_event("match_end", {
+				"goals": score1 + score2,
+				"early_exit": true,
+				"coins": 0
+			})
 		if state == "FIRST_HALF" or state == "INTRO":
 			Global.change_scene_with_loading("res://main_menu.tscn")
 		else:
@@ -1600,9 +1607,11 @@ func _generate_added_time_2() -> int:
 func _on_restart_pressed():
 	Global.check_daily_reset()
 	if not Global.has_match_right():
+		Global.track_friction_event("out_of_matches", "pitch_replay")
 		if Global.is_rewarded_ads_enabled():
 			_show_pitch_out_of_matches_rescue(func():
 				if Global.consume_match_right():
+					Global.track_event("match_start", {"source": "replay_rescue", "dur_mode": Global.match_duration})
 					_reset_match_for_replay()
 			)
 		else:
@@ -1611,6 +1620,7 @@ func _on_restart_pressed():
 	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
+	Global.track_event("match_start", {"source": "replay", "dur_mode": Global.match_duration})
 	if is_instance_valid(restart_btn):
 		restart_btn.disabled = true
 	if is_instance_valid(next_derby_btn):
@@ -1628,6 +1638,7 @@ func _on_restart_pressed():
 func _on_next_derby_pressed():
 	Global.check_daily_reset()
 	if not Global.has_match_right():
+		Global.track_friction_event("out_of_matches", "pitch_next_derby")
 		if Global.is_rewarded_ads_enabled():
 			_show_pitch_out_of_matches_rescue(func():
 				if Global.consume_match_right():
@@ -1635,6 +1646,7 @@ func _on_next_derby_pressed():
 					Global.home_team_name = str(derby_r.get("home", Global.home_team_name))
 					Global.away_team_name = str(derby_r.get("away", Global.away_team_name))
 					Global.save_progression()
+					Global.track_event("match_start", {"source": "next_derby_rescue", "dur_mode": Global.match_duration})
 					Global.change_scene_with_loading("res://pitch.tscn")
 			)
 		else:
@@ -1643,6 +1655,7 @@ func _on_next_derby_pressed():
 	if not Global.consume_match_right():
 		Global.change_scene_with_loading("res://main_menu.tscn")
 		return
+	Global.track_event("match_start", {"source": "next_derby", "dur_mode": Global.match_duration})
 	if is_instance_valid(restart_btn):
 		restart_btn.disabled = true
 	if is_instance_valid(next_derby_btn):
@@ -1666,6 +1679,7 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 	var existing = layer.get_node_or_null("PitchRescueOverlay")
 	if is_instance_valid(existing):
 		existing.queue_free()
+	Global.track_friction_event("pitch_rescue_shown", "out_of_matches")
 
 	var custom_font = preload("res://Teko-Bold.ttf")
 	var lang = Global.current_lang
@@ -1782,6 +1796,8 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 				Global.ad_credits += coins_amt
 				Global.save_progression()
 				Global.play_reward_collect()
+				Global.track_ad_event("rewarded", "earned", "pitch_rescue")
+				Global.track_friction_event("pitch_rescue_accepted", "rewarded")
 				if is_instance_valid(overlay):
 					overlay.queue_free()
 				if on_unlocked.is_valid():
@@ -1790,6 +1806,7 @@ func _show_pitch_out_of_matches_rescue(on_unlocked: Callable):
 				if is_instance_valid(watch_btn):
 					watch_btn.disabled = false,
 			func():
+				Global.track_ad_event("rewarded", "unavailable", "pitch_rescue")
 				if is_instance_valid(watch_btn):
 					watch_btn.text = wait_txt
 					get_tree().create_timer(1.8).timeout.connect(func():
@@ -2179,6 +2196,13 @@ func _physics_process(delta):
 				pending_match_reward = Global.award_post_match_coins(score1, score2)
 				post_match_reward_shown = false
 				if not Global.is_automation_mode:
+					Global._analytics_session_matches += 1
+					Global.track_event("match_end", {
+						"goals": score1 + score2,
+						"early_exit": false,
+						"coins": int(pending_match_reward.get("total", 0)),
+						"fav_win": bool(pending_match_reward.get("fav_win", false))
+					})
 					Global.maybe_preload_interstitial_if_due()
 					Global.preload_rewarded_ad()
 					
@@ -2891,29 +2915,32 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 
 	var double_btn: Button = null
 	if show_2x_btn:
-		var lbl_2x = "2x JETON (+%d)" % total_c
-		var lbl_2x_done = "✓ 2x ALINDI! (+%d)" % (total_c * 2)
-		var lbl_2x_wait = "Reklam hazırlanıyor..."
+		var mult = clampi(Global.post_match_reward_multiplier, 2, 5)
+		var bonus_c = total_c * (mult - 1)
+		var final_total_c = total_c * mult
+		var lbl_mult = "%dx JETON (+%d)" % [mult, bonus_c]
+		var lbl_mult_done = "✓ %dx ALINDI! (+%d)" % [mult, final_total_c]
+		var lbl_mult_wait = "Reklam hazırlanıyor..."
 		if lang == "ENG":
-			lbl_2x = "2x COINS (+%d)" % total_c
-			lbl_2x_done = "✓ 2x CLAIMED! (+%d)" % (total_c * 2)
-			lbl_2x_wait = "Ad loading..."
+			lbl_mult = "%dx COINS (+%d)" % [mult, bonus_c]
+			lbl_mult_done = "✓ %dx CLAIMED! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Ad loading..."
 		elif lang == "ESP":
-			lbl_2x = "2x MONEDAS (+%d)" % total_c
-			lbl_2x_done = "✓ ¡2x OBTENIDO! (+%d)" % (total_c * 2)
-			lbl_2x_wait = "Cargando anuncio..."
+			lbl_mult = "%dx MONEDAS (+%d)" % [mult, bonus_c]
+			lbl_mult_done = "✓ ¡%dx OBTENIDO! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Cargando anuncio..."
 		elif lang == "POR":
-			lbl_2x = "2x MOEDAS (+%d)" % total_c
-			lbl_2x_done = "✓ 2x RECEBIDO! (+%d)" % (total_c * 2)
-			lbl_2x_wait = "A carregar anúncio..."
+			lbl_mult = "%dx MOEDAS (+%d)" % [mult, bonus_c]
+			lbl_mult_done = "✓ %dx RECEBIDO! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "A carregar anúncio..."
 		elif lang == "ITA":
-			lbl_2x = "2x MONETE (+%d)" % total_c
-			lbl_2x_done = "✓ 2x RISCATTATO! (+%d)" % (total_c * 2)
-			lbl_2x_wait = "Caricamento..."
+			lbl_mult = "%dx MONETE (+%d)" % [mult, bonus_c]
+			lbl_mult_done = "✓ %dx RISCATTATO! (+%d)" % [mult, final_total_c]
+			lbl_mult_wait = "Caricamento..."
 
 		double_btn = Button.new()
 		double_btn.name = "PostMatchDoubleCoinsButton"
-		double_btn.text = " " + lbl_2x
+		double_btn.text = " " + lbl_mult
 		if ResourceLoader.exists("res://video.svg"):
 			double_btn.icon = load("res://video.svg")
 			double_btn.expand_icon = true
@@ -2946,6 +2973,7 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 		double_btn.add_theme_stylebox_override("disabled", d_dis)
 		double_btn.modulate.a = 0.0
 		var claimed_ref = [false]
+		var placement_tag = "post_match_%dx" % mult
 		double_btn.pressed.connect(func():
 			if claimed_ref[0]:
 				return
@@ -2954,25 +2982,27 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 			Global.show_rewarded_ad_for_reward(
 				func():
 					claimed_ref[0] = true
-					Global.ad_credits += total_c
+					Global.ad_credits += bonus_c
 					Global.save_progression()
 					Global.play_reward_collect()
+					Global.track_ad_event("rewarded", "earned", placement_tag)
 					if is_instance_valid(tot_val_lbl):
-						tot_val_lbl.text = "+" + str(total_c * 2) + " " + curr_name
+						tot_val_lbl.text = "+" + str(final_total_c) + " " + curr_name
 						tot_val_lbl.add_theme_color_override("font_color", Color8(255, 225, 65))
 					if is_instance_valid(double_btn):
 						double_btn.icon = null
-						double_btn.text = lbl_2x_done
+						double_btn.text = lbl_mult_done
 						double_btn.disabled = true,
 				func():
 					if not claimed_ref[0] and is_instance_valid(double_btn):
 						double_btn.disabled = false,
 				func():
+					Global.track_ad_event("rewarded", "unavailable", placement_tag)
 					if not claimed_ref[0] and is_instance_valid(double_btn):
-						double_btn.text = lbl_2x_wait
+						double_btn.text = lbl_mult_wait
 						get_tree().create_timer(1.8).timeout.connect(func():
 							if not claimed_ref[0] and is_instance_valid(double_btn):
-								double_btn.text = " " + lbl_2x
+								double_btn.text = " " + lbl_mult
 								double_btn.disabled = false
 						)
 			)
