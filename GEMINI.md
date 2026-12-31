@@ -77,7 +77,7 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
 3. **CTA Block Placement & Localization:**
    - Modern glassmorphism `ebstudyo.com` CTA badge must strictly be positioned between the scoreboard bottom (y~215) and arena circle top (y~570) at y = 265..373.
    - Dimensions: Compact width (`badge_w = 660px`) and increased vertical size (`badge_h = 108px`, logo 70px, large fonts 38px/23px) for maximum readability.
-   - **Language Localization:** On English channels (`EB Studio`), CTA badge text is strictly in English (`ebstudyo.com | PLAY FREE`, `Google Play & Web • Link in Bio`). On Turkish channel (`EB Stüdyo`), it remains in Turkish (`ebstudyo.com | ÜCRETSİZ OYNA`, `Google Play & Web • Link Kanalda`).
+   - **Language Localization:** On English channels (`EB Studio`), CTA badge text is strictly in English (`ebstudyo.com/indir/ | PLAY FREE`, `Google Play & Web • Link in Bio`). On Turkish channel (`EB Stüdyo`), it remains in Turkish (`ebstudyo.com/indir/ | ÜCRETSİZ OYNA`, `Google Play & Web • Link Kanalda`).
 
 4. **Dynamic Stoppage / Extra Time:**
    - Never hardcode added time (+1', +2', etc.). Keep extra time dynamic to reflect natural match simulation events and late drama.
@@ -102,11 +102,11 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
      5. **Stadium / Derby Intensity:** High-tension atmospheric hooks (`RAMS PARK'TA BÜYÜK DEPREM!`, `KADIKÖY'DE NEFESLER TUTULDU!`, `SHOCKWAVE AT THE BERNABÉU!`).
    - Title Suffix Format: `[DYNAMIC HOOK]! | [Team A] [Score or vs] [Team B] | [Tournament] | BolGol`
    - **Title Length Budgeting (Strictly <= 92 Chars):** Titles must never be truncated on mobile devices or lose the `| BolGol` brand suffix. Clean tournament names (`Champions League` / `UCL` instead of `UEFA Champions League - League Phase - MD2`) and clean internal team strings (`Roma` instead of `ROMA SC`).
-   - **Evergreen Search Descriptions & Antislop Compliance:** Descriptions must drive search traffic long after the initial viral window. In addition to the conversion funnel (`https://ebstudyo.com`), include official game metadata (`Bol Gol Futbol`, Godot Engine, Android / Web), 2D elastic physics simulation explanations, featured player lineups, and community discussion prompts. Strictly adhere to antislop R-02 (zero em dashes `-`, zero synthetic buzzwords).
-   - **Conversion Funnel in Descriptions (Lead with `ebstudyo.com`):** The primary goal is pulling viewers to the website and Google Play downloads. Every video description MUST strictly lead with:
-     - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com\n📲 Google Play Store'da Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz indirin.`
-     - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com\n📲 Live on Google Play Store!\n🔥 Experience authentic physics-driven football simulation built from scratch on Android and Web.`
-     - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com\n📲 ¡Disponible gratis en Google Play Store!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
+   - **Evergreen Search Descriptions & Antislop Compliance:** Descriptions must drive search traffic long after the initial viral window. In addition to the conversion funnel (`https://ebstudyo.com/indir/?src=yt`), include official game metadata (`Bol Gol Futbol`, Godot Engine, Android / Web), 2D elastic physics simulation explanations, featured player lineups, and community discussion prompts. Strictly adhere to antislop R-02 (zero em dashes `-`, zero synthetic buzzwords).
+   - **Conversion Funnel in Descriptions (Lead with `ebstudyo.com/indir/`):** The primary goal is pulling viewers to Bol Gol Futbol downloads (smart redirect bridge: Android 1.0-1.2s Play Store + `referrer` UTM, iOS web preview). Always use source-tagged trailing-slash URLs (`?src=yt`, `?src=ig`, `?src=tt`, `&utm_medium=live` for live streams; visual HUD badges show `ebstudyo.com/indir/`):
+     - TR: `⚽ OYUNU HEMEN ÜCRETSİZ OYNAYIN: https://ebstudyo.com/indir/?src=yt\n📲 Google Play Store'da Yayında!\n🔥 Bağımsız Türk futbol simülasyonumuzu web sitemizden veya Android cihazınızdan hemen ücretsiz indirin.`
+     - EN: `⚽ PLAY THE FREE GAME NOW: https://ebstudyo.com/indir/?src=yt\n📲 Live on Google Play Store!\n🔥 Experience authentic physics-driven football simulation built from scratch on Android and Web.`
+     - ESP: `⚽ JUEGA GRATIS EN NUESTRA WEB: https://ebstudyo.com/indir/?src=yt\n📲 ¡Disponible gratis en Google Play Store!\n🔥 Prueba nuestro simulador de fútbol independiente gratis desde el navegador o en tu móvil Android.`
    - **Empirical Pillar-Aware Tag & Hashtag Strategy (Updated 2026-12-23 from 203 Live Channel Shorts - `src/qa/seo_control_loop.py`):**
      - **Mandatory App Name:** `Bol Gol Futbol` MUST appear in title, description, tags (#1 position), AND spoken audio/on-screen HUD copy.
      - **Match / Historic / Special Clash Pillars (`fixture`, `pillar_a_historic`, `pillar_b_popvs`):** Use **7-16 focused high-intent search tags** (`Bol Gol Futbol`, `BolGol`, both teams/characters, tournament, `maç özeti`/`match highlights`, `futbol simülasyonu`/`football simulation`, star players; YouTube API total strictly `<= 494` chars) + **4-8 focused topic hashtags**. Never stuff 30-40 generic/spam tags.
@@ -137,7 +137,7 @@ This workspace is part of the **EB Stüdyo Multi-App Ecosystem**:
 1. **Social Media Growth (YouTube Shorts, TikTok, Instagram Reels):**
    - Apply `content-marketer` patterns: first 1.2s hook must create cognitive dissonance or high-tension anticipation with dynamic punch-in zoom.
    - Maintain platform-specific narrative rhythm: YouTube Shorts (tactical suspense & score curiosity), TikTok (fast cuts, audio trends, high-energy goal replay), Instagram Reels (clean aesthetic showcase & stadium vibe).
-   - End cards must drive traffic directly to `ebstudyo.com` or Google Play closed beta with clear, low-friction CTA.
+   - End cards must drive traffic directly to `ebstudyo.com/indir/` (social bios use `https://ebstudyo.com/indir/?src=ig`, `?src=tt`, `?src=yt`) with clear, low-friction CTA.
 
 2. **ASO & Store Discovery (Google Play Store):**
    - Enforce `seo-keyword-strategist` and `seo-meta-optimizer` guidelines for 5 languages (TR, ENG, ESP, POR, ITA).
