@@ -15,7 +15,7 @@
 > **✅ 31 ARALIK 2026 - SOSYAL PROFİL LİNKLERİ & `/indir/` İNGİLİZCE YÖNLENDİRME SENKRONU**
 > - **YouTube TR (`@EB_Studyoo`):** `ÜCRETSİZ WEB SİTEMİZ` (`https://www.ebstudyo.com`) korundu; `Bol Gol Futbol İndir` -> `https://www.ebstudyo.com/indir/?src=yt&utm_medium=bio&lang=tr` canlıya alındı.
 > - **YouTube ENG (`@EB_Studioo`):** `FREE TO PLAY WEBSITE` -> `https://www.ebstudyo.com/en/` ve `Download Bol Gol Futbol` -> `https://www.ebstudyo.com/indir/?src=yt&utm_medium=bio&lang=en` canlıya alındı.
-> - **Instagram (`@eb_studyo`):** Web arayüzü biyografi linki düzenlemeyi kilitliyor (yalnızca mobil uygulama). Hedef link: `https://www.ebstudyo.com/indir/?src=ig&lang=tr` (`Bol Gol Futbol İndir`).
+> - **Instagram (`@eb_studyo`):** Meta Business Suite (`Edit Instagram Profile -> Edit Links`) üzerinden güncellendi ve canlıda doğrulandı: `Bol Gol Futbol İndir` -> `https://www.ebstudyo.com/indir/?src=ig&lang=tr`.
 > - **Köprü Sayfası & Çoklu Dil Düzeltmesi (`webfutbol`):** `indir/index.html` açık `?lang=` parametresini artık Google Play (`&hl=en`), oyun sayfası (`?lang=en`) ve üst marka bağlantısına (`/en/`) aktarıyor (parametresiz ziyaretlerde diğer ülkelerin Play dili ezilmiyor). `/` ve `/bol-gol-futbol/` sayfalarındaki kalan üst/alt menü, `<title>`, simülatör ve fikstür etiketleri 5 dilde (`tr`, `en`, `es`, `pt`, `it`) `i18n-home.js?v=20261231a` içine eklendi.
 > - **DNS Notu:** `indir.ebstudyo.com` alt alan adı henüz çözümlenmediği için aktif canlı adres `https://www.ebstudyo.com/indir/` olarak kullanılıyor.
 
