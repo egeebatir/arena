@@ -37,11 +37,11 @@ def main():
     assert "promo_video_url" not in data, "Global promo_video_url is forbidden; use per-locale promo_video_urls"
     promo_map = data.get("promo_video_urls", {})
     assert "default" not in promo_map, "promo_video_urls must not have a default fallback"
+    assert set(promo_map.keys()) == {"en-US", "en-GB", "en-IN"}, (
+        f"Promo video must ONLY be set on EN locales (en-US, en-GB, en-IN), got {sorted(promo_map.keys())}"
+    )
     for v_loc, v_url in promo_map.items():
-        if v_url.endswith("ujeYp2FrSlg"):
-            assert v_loc.startswith("en-"), f"EN trailer must only map to en-* locales, got {v_loc}"
-        elif v_url.endswith("ryiay5ZITMk"):
-            assert v_loc in ("tr-TR", "az-AZ"), f"TR trailer must only map to tr-TR/az-AZ, got {v_loc}"
+        assert v_url == "https://www.youtube.com/watch?v=ujeYp2FrSlg", f"Unexpected video URL on {v_loc}: {v_url}"
     locales = data.get("locales", {})
     assert set(locales.keys()) == EXPECTED_LOCALES, f"Locale mismatch: {set(locales.keys())} != {EXPECTED_LOCALES}"
 
