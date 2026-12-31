@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-31T16:36:23Z",
+  "generated_at_utc": "2026-12-31T19:32:14Z",
   "date": "2026-12-31",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 16,
+        "dirty_files": 11,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 14,
+        "dirty_files": 37,
         "audited": true
       },
       {
@@ -108,9 +108,9 @@
     "runner_synced": true,
     "parser_synced": true,
     "runner_hashes": {
-      "bolgol-live-youtube": "26bd919a747f76ac672fce97a819cf1630c9a2ca0b3bee557d2e6c4df8a8a2c3",
-      "bolgol-live-tiktok": "26bd919a747f76ac672fce97a819cf1630c9a2ca0b3bee557d2e6c4df8a8a2c3",
-      "futbol_live": "26bd919a747f76ac672fce97a819cf1630c9a2ca0b3bee557d2e6c4df8a8a2c3"
+      "bolgol-live-youtube": "9d38252ee27fb736dd5e8659ad3c26b7c546234d5b15a71677af49b7356d5564",
+      "bolgol-live-tiktok": "9d38252ee27fb736dd5e8659ad3c26b7c546234d5b15a71677af49b7356d5564",
+      "futbol_live": "9d38252ee27fb736dd5e8659ad3c26b7c546234d5b15a71677af49b7356d5564"
     },
     "parser_hashes": {
       "bolgol-live-youtube": "9902ce1fd699c43ca77b1d8be56f7367abfeea00b543d1ada004726be0d27bbc",
@@ -121,9 +121,9 @@
   "web_and_revenue": {
     "total_views": 2320467,
     "total_downloads": 112,
-    "total_matches": 2184,
-    "global_player_matches": 2114,
-    "stats_age_hours": 5.1,
+    "total_matches": 2187,
+    "global_player_matches": 2117,
+    "stats_age_hours": 0.0,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -3,
@@ -131,7 +131,7 @@
     "audited": true
   },
   "experiments": {
-    "ran_analyzer": false,
+    "ran_analyzer": true,
     "matrix_version": "2.1",
     "total_logged_videos": 12,
     "anti_sameness_compliant": false,
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-30T12:29:04Z",
-    "age_hours": 28.1,
+    "age_hours": 31.0,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -210,8 +210,8 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-31T16:35:11Z",
-    "age_hours": 0.0,
-    "stale": false,
+    "age_hours": 2.93,
+    "stale": true,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
@@ -224,7 +224,7 @@
     "completed": [
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
-      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,184 toplam mac (2,114 gercek oyuncu).",
+      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,187 toplam mac (2,117 gercek oyuncu).",
       "GA4 temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim), Play Store tiklamasi: 17 (8 kullanici), Google organik: 27 ve ChatGPT AI arama: 7 kullanici.",
       "AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).",
       "Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN)."
@@ -245,10 +245,11 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 16 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 14 degisiklik var.",
+      "futbol reposunda commitlenmemis 11 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 37 degisiklik var.",
       "webfutbol reposunda commitlenmemis 1 degisiklik var.",
-      "GOOGLE_INSIGHTS_REPORT.json eskidi (28.1 saat); '--refresh-insights' ile yenilenmeli."
+      "GOOGLE_INSIGHTS_REPORT.json eskidi (31.0 saat); '--refresh-insights' ile yenilenmeli.",
+      "PLAY_CONSOLE_AUDIT.json eskidi (2.93 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",
