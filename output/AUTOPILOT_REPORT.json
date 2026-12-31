@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-31T11:31:30Z",
+  "generated_at_utc": "2026-12-31T15:15:57Z",
   "date": "2026-12-31",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 12,
+        "dirty_files": 21,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 32,
+        "dirty_files": 14,
         "audited": true
       },
       {
@@ -123,7 +123,7 @@
     "total_downloads": 112,
     "total_matches": 2184,
     "global_player_matches": 2114,
-    "stats_age_hours": 0.0,
+    "stats_age_hours": 3.7,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -3,
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-30T12:29:04Z",
-    "age_hours": 23.0,
+    "age_hours": 26.8,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -209,9 +209,9 @@
   "play_console": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2026-12-30T19:10:18Z",
-    "age_hours": 16.33,
-    "stale": true,
+    "generated_at_utc": "2026-12-31T15:14:44Z",
+    "age_hours": 0.0,
+    "stale": false,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
@@ -245,11 +245,10 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 12 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 32 degisiklik var.",
+      "futbol reposunda commitlenmemis 21 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 14 degisiklik var.",
       "webfutbol reposunda commitlenmemis 1 degisiklik var.",
-      "GOOGLE_INSIGHTS_REPORT.json eskidi (23.0 saat); '--refresh-insights' ile yenilenmeli.",
-      "PLAY_CONSOLE_AUDIT.json eskidi (16.33 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
+      "GOOGLE_INSIGHTS_REPORT.json eskidi (26.8 saat); '--refresh-insights' ile yenilenmeli."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",

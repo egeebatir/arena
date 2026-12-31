@@ -64,8 +64,23 @@ def audit_package(pub_svc, rep_svc, pkg: str) -> dict:
                     "status": r0.get("status", ""),
                 })
 
+        expected_videos = {}
+        aso_path = os.path.join(ROOT, "store_assets", "aso_listings.json")
+        if pkg == "com.ebstudyo.bolgol" and os.path.isfile(aso_path):
+            try:
+                with open(aso_path, "r", encoding="utf-8") as af:
+                    aso_cfg = json.load(af)
+                expected_videos = {
+                    k: str(v).strip()
+                    for k, v in (aso_cfg.get("promo_video_urls") or {}).items()
+                    if k != "default" and str(v).strip()
+                }
+            except Exception:
+                expected_videos = {}
+
         listings = pub_svc.edits().listings().list(packageName=pkg, editId=eid).execute().get("listings", [])
         missing_video = 0
+        mismatched_videos = []
         missing_tablet = 0
         short_full = 0
         for l in listings:
@@ -80,7 +95,11 @@ def audit_package(pub_svc, rep_svc, pkg: str) -> dict:
                     imgs[itype] = -1
             vid = l.get("video", "")
             full_len = len(l.get("fullDescription", ""))
-            if not vid:
+            if expected_videos:
+                exp_vid = expected_videos.get(lang, "")
+                if vid != exp_vid:
+                    mismatched_videos.append(f"{lang} (live={vid or 'NONE'}, expected={exp_vid or 'NONE'})")
+            elif not vid:
                 missing_video += 1
             if imgs.get("sevenInchScreenshots", 0) < 3 or imgs.get("tenInchScreenshots", 0) < 3:
                 missing_tablet += 1
@@ -96,7 +115,10 @@ def audit_package(pub_svc, rep_svc, pkg: str) -> dict:
                 "images": imgs,
             })
 
-        if missing_video:
+        if expected_videos:
+            if mismatched_videos:
+                res["gaps"].append(f"Promo video locale mismatch ({len(mismatched_videos)}): " + "; ".join(mismatched_videos[:5]))
+        elif missing_video:
             res["gaps"].append(f"{missing_video}/{len(listings)} locales missing Promo Video URL")
         if missing_tablet:
             res["gaps"].append(f"{missing_tablet}/{len(listings)} locales missing 7in/10in tablet landscape screenshots")

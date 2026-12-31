@@ -500,6 +500,12 @@ def validate_aso_listings_data(data: dict) -> list:
         errors.append("No 'locales' dictionary found in ASO listings JSON.")
         return errors
 
+    if data.get("promo_video_url"):
+        errors.append("Global 'promo_video_url' is forbidden; use strictly localized 'promo_video_urls' map.")
+    promo_map = data.get("promo_video_urls", {}) or {}
+    if "default" in promo_map:
+        errors.append("'promo_video_urls.default' fallback is forbidden to prevent wrong-language videos.")
+
     banned_substrings = ["—", "--"]
     for lang, item in locales.items():
         title = item.get("title", "").strip()
@@ -578,14 +584,18 @@ def update_listings(aso_json_path=None, dry_run=False, include_video=False, only
             print(f"[Play Console] No matching locales found for --lang '{only_lang}'")
             return False
 
-    promo_video = data.get("promo_video_url", "") if include_video else ""
+    promo_video_map = data.get("promo_video_urls", {}) or {}
 
     print(f"[ASO Validation PASS] Prepared {len(locales)} locale(s):")
     for lang, item in locales.items():
         t = item["title"].strip()
         s = item["shortDescription"].strip()
         fd = item["fullDescription"].strip()
-        print(f"  * {lang:6s} | Title ({len(t):2d}/30): {t} | Short ({len(s):2d}/80) | Full ({len(fd):4d}/4000)")
+        vid_tag = ""
+        if include_video:
+            rv = str(promo_video_map.get(lang, "")).strip()
+            vid_tag = f" | Video={rv[-11:] if rv else 'CLEARED'}"
+        print(f"  * {lang:6s} | Title ({len(t):2d}/30): {t} | Short ({len(s):2d}/80) | Full ({len(fd):4d}/4000){vid_tag}")
 
     if dry_run:
         print("[Dry Run] Skipping Google Play Console API write (--dry-run enabled).")
@@ -614,15 +624,17 @@ def update_listings(aso_json_path=None, dry_run=False, include_video=False, only
                 "shortDescription": item["shortDescription"].strip(),
                 "fullDescription": item["fullDescription"].strip(),
             }
-            if promo_video:
-                body["video"] = promo_video
+            if include_video:
+                resolved_vid = str(promo_video_map.get(lang, "")).strip()
+                if resolved_vid:
+                    body["video"] = resolved_vid
             service.edits().listings().update(
                 packageName=PACKAGE_NAME,
                 editId=edit_id,
                 language=lang,
                 body=body
             ).execute()
-            print(f"  - Staged listing update for {lang}")
+            print(f"  - Staged listing update for {lang} (video={body.get('video', 'CLEARED') if include_video else 'UNCHANGED/OMITTED'})")
 
         commit_res = _commit_edit_with_fallback(service, edit_id)
         print(f"[Play Console] Committed store listings for {len(locales)} locale(s)! Edit ID: {commit_res.get('id', edit_id)}")
@@ -743,25 +755,18 @@ def deploy_storefront_atomic(
         if not locales:
             errors.append(f"No matching locales found for --lang '{only_lang}'")
 
-    promo_video_url = data.get("promo_video_url", "").strip()
     promo_video_map = data.get("promo_video_urls", {}) or {}
     if video_locales:
         video_target_locales = {x.strip() for x in video_locales.split(",") if x.strip()}
     elif include_video:
-        video_target_locales = set(locales.keys())
+        video_target_locales = {k for k in locales.keys() if str(promo_video_map.get(k, "")).strip()}
     else:
         video_target_locales = set()
 
     def _resolve_promo_video(loc_code: str) -> str:
         if loc_code not in video_target_locales:
             return ""
-        v = str(promo_video_map.get(loc_code, "")).strip()
-        if v:
-            return v
-        v_def = str(promo_video_map.get("default", "")).strip()
-        if v_def:
-            return v_def
-        return promo_video_url
+        return str(promo_video_map.get(loc_code, "")).strip()
 
     asset_plan = {}
     landscape_plan = {}

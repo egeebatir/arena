@@ -34,6 +34,14 @@ def main():
         data = json.load(f)
 
     assert data.get("package_name") == "com.ebstudyo.bolgol", "Package name mismatch"
+    assert "promo_video_url" not in data, "Global promo_video_url is forbidden; use per-locale promo_video_urls"
+    promo_map = data.get("promo_video_urls", {})
+    assert "default" not in promo_map, "promo_video_urls must not have a default fallback"
+    for v_loc, v_url in promo_map.items():
+        if v_url.endswith("ujeYp2FrSlg"):
+            assert v_loc.startswith("en-"), f"EN trailer must only map to en-* locales, got {v_loc}"
+        elif v_url.endswith("ryiay5ZITMk"):
+            assert v_loc in ("tr-TR", "az-AZ"), f"TR trailer must only map to tr-TR/az-AZ, got {v_loc}"
     locales = data.get("locales", {})
     assert set(locales.keys()) == EXPECTED_LOCALES, f"Locale mismatch: {set(locales.keys())} != {EXPECTED_LOCALES}"
 
