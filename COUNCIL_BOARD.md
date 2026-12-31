@@ -12,6 +12,14 @@
 > - **Adımlar:** Register.it panelinde Transfer Lock kapat -> Auth Code (EPP) al -> yeni firmada Transfer Domain başlat -> DNS kesintisiz geçişi doğrula.
 
 > [!NOTE]
+> **✅ 31 ARALIK 2026 - SOSYAL PROFİL LİNKLERİ & `/indir/` İNGİLİZCE YÖNLENDİRME SENKRONU**
+> - **YouTube TR (`@EB_Studyoo`):** `ÜCRETSİZ WEB SİTEMİZ` (`https://www.ebstudyo.com`) korundu; `Bol Gol Futbol İndir` -> `https://www.ebstudyo.com/indir/?src=yt&utm_medium=bio&lang=tr` canlıya alındı.
+> - **YouTube ENG (`@EB_Studioo`):** `FREE TO PLAY WEBSITE` -> `https://www.ebstudyo.com/en/` ve `Download Bol Gol Futbol` -> `https://www.ebstudyo.com/indir/?src=yt&utm_medium=bio&lang=en` canlıya alındı.
+> - **Instagram (`@eb_studyo`):** Web arayüzü biyografi linki düzenlemeyi kilitliyor (yalnızca mobil uygulama). Hedef link: `https://www.ebstudyo.com/indir/?src=ig&lang=tr` (`Bol Gol Futbol İndir`).
+> - **Köprü Sayfası & Çoklu Dil Düzeltmesi (`webfutbol`):** `indir/index.html` açık `?lang=` parametresini artık Google Play (`&hl=en`), oyun sayfası (`?lang=en`) ve üst marka bağlantısına (`/en/`) aktarıyor (parametresiz ziyaretlerde diğer ülkelerin Play dili ezilmiyor). `/` ve `/bol-gol-futbol/` sayfalarındaki kalan üst/alt menü, `<title>`, simülatör ve fikstür etiketleri 5 dilde (`tr`, `en`, `es`, `pt`, `it`) `i18n-home.js?v=20261231a` içine eklendi.
+> - **DNS Notu:** `indir.ebstudyo.com` alt alan adı henüz çözümlenmediği için aktif canlı adres `https://www.ebstudyo.com/indir/` olarak kullanılıyor.
+
+> [!NOTE]
 > **✅ 30 ARALIK 2026 - BOL GOL FUTBOL v1.2.6 (BUILD 47) PRODUCTION YAYINI & ADMOB/WEB SENKRONU TAMAMLANDI**
 > - **Google Play Production:** `bol_gol_v47_1.2.6.aab` (`SHA256: 1eb2396a...`, Edit ID `08013633467733514289`) 8 dilde yama notlarıyla `production` kanalına yayınlandı; `premium_unlock` ve `ad_free_unlock` IAP açıklamaları 24 dilde `Çevrimdışı Oyna / Play Offline` ayrıcalığıyla güncellendi.
 > - **9 Dil & Otomatik Ülke Algılama:** `TR`, `ENG`, `ESP`, `POR`, `ITA` + yeni `RUS` (statik Oswald Kiril fallback fontlarla), `UZB`, `DEU`, `FRA` tüm sahnelerde 213/213 anahtar eşitliğiyle doğrulandı ve 32 ülke/saat dilimi otomatik açılış testi geçti.
