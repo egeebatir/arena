@@ -1,23 +1,58 @@
 {
-  "home_team": "BARSELONA SC",
-  "away_team": "PARIS SC",
+  "home_team": "CUSTOM_IOS",
+  "away_team": "CUSTOM_ANDR",
   "home_stars": [
-    "Lionel Messi",
-    "Neymar Jr",
-    "Luis Suarez"
+    "Titanyum Şut",
+    "Süper Ekran",
+    "Hızlı İşlemci"
   ],
   "away_stars": [
-    "Edinson Cavani",
-    "Angel Di Maria",
-    "Marco Verratti"
+    "Özgür Şut",
+    "Turbo Pil",
+    "Açık Güç"
   ],
   "mode": "regular",
-  "max_seconds": 50.0,
+  "max_seconds": 45.0,
   "lang": "TR",
-  "arena_preset": "retro_vintage",
+  "arena_preset": "cyber_neon",
   "arena_meta": {
-    "year_label": "2017",
-    "hide_bottom_crowd": false
+    "hide_bottom_crowd": true
   },
-  "duration_mode": 1
+  "home_custom": {
+    "key": "CUSTOM_IOS",
+    "display_name": {
+      "TR": "iPHONE",
+      "ENG": "iPHONE"
+    },
+    "short": "iOS",
+    "colors": [
+      "#CBD5E1",
+      "#334155"
+    ],
+    "icon_file": "iphone_style.png",
+    "portrait_mode": "full_circle",
+    "ball_skin": "chrome",
+    "icon_path": "c:/Users/egebatir/Documents/futbol_automation/assets/custom_fighters/iphone_style.png"
+  },
+  "away_custom": {
+    "key": "CUSTOM_ANDR",
+    "display_name": {
+      "TR": "ANDROID",
+      "ENG": "ANDROID"
+    },
+    "short": "AND",
+    "colors": [
+      "#10B981",
+      "#064E3B"
+    ],
+    "icon_file": "android_style.png",
+    "portrait_mode": "full_circle",
+    "ball_skin": "neon",
+    "icon_path": "c:/Users/egebatir/Documents/futbol_automation/assets/custom_fighters/android_style.png"
+  },
+  "goal_callout": {
+    "TR": "GOL!",
+    "ENG": "GOAL!"
+  },
+  "duration_mode": 0
 }

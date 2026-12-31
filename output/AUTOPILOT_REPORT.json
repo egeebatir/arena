@@ -1,15 +1,15 @@
 {
-  "generated_at_utc": "2026-12-30T20:57:25Z",
-  "date": "2026-12-30",
+  "generated_at_utc": "2026-12-31T11:31:30Z",
+  "date": "2026-12-31",
   "skipped_count": 0,
   "coverage": {
     "repos": [
       {
         "id": "futbol",
         "name": "Bol Gol Futbol",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 13,
+        "dirty_files": 12,
         "audited": true
       },
       {
@@ -23,15 +23,15 @@
       {
         "id": "futbol_automation",
         "name": "Futbol Automation",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_automation",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 17,
+        "dirty_files": 32,
         "audited": true
       },
       {
         "id": "futbol_live",
         "name": "Futbol Live (Godot)",
-        "path": "C:\\Users\\egebatir\\Documents\\futbol_live",
+        "path": "c:\\Users\\egebatir\\Documents\\futbol_live",
         "exists": true,
         "dirty_files": null,
         "audited": true
@@ -39,7 +39,7 @@
       {
         "id": "bolgol-live-youtube",
         "name": "BolGol Live YouTube",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-youtube",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -47,7 +47,7 @@
       {
         "id": "bolgol-live-tiktok",
         "name": "BolGol Live TikTok",
-        "path": "C:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
+        "path": "c:\\Users\\egebatir\\Documents\\bolgol-live-tiktok",
         "exists": true,
         "dirty_files": 0,
         "audited": true
@@ -55,9 +55,9 @@
       {
         "id": "webfutbol",
         "name": "ebstudyo.com Web",
-        "path": "C:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
+        "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 0,
+        "dirty_files": 1,
         "audited": true
       }
     ],
@@ -67,7 +67,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studyoo (TR)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=105, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -75,7 +75,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studioo (EN)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=105, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -91,7 +91,7 @@
         "platform": "TikTok",
         "handle": "@eb_studyo",
         "status": "scheduled_today",
-        "detail": "ScheduledToday=2, TodayBundles=2, CalendarDays=30, CommunitySeriesReady=7",
+        "detail": "ScheduledToday=1, TodayBundles=2, CalendarDays=30, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -121,17 +121,17 @@
   "web_and_revenue": {
     "total_views": 2320467,
     "total_downloads": 112,
-    "total_matches": 2135,
-    "global_player_matches": 2065,
-    "stats_age_hours": 19.6,
+    "total_matches": 2184,
+    "global_player_matches": 2114,
+    "stats_age_hours": 0.0,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
-    "days_to_admob_unlock": -2,
+    "days_to_admob_unlock": -3,
     "admob_guard_safe": true,
     "audited": true
   },
   "experiments": {
-    "ran_analyzer": true,
+    "ran_analyzer": false,
     "matrix_version": "2.1",
     "total_logged_videos": 12,
     "anti_sameness_compliant": false,
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-30T12:29:04Z",
-    "age_hours": 8.5,
+    "age_hours": 23.0,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -210,8 +210,8 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2026-12-30T19:10:18Z",
-    "age_hours": 1.76,
-    "stale": false,
+    "age_hours": 16.33,
+    "stale": true,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
@@ -224,7 +224,7 @@
     "completed": [
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
-      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,135 toplam mac (2,065 gercek oyuncu).",
+      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,184 toplam mac (2,114 gercek oyuncu).",
       "GA4 temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim), Play Store tiklamasi: 17 (8 kullanici), Google organik: 27 ve ChatGPT AI arama: 7 kullanici.",
       "AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).",
       "Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN)."
@@ -245,8 +245,11 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 13 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 17 degisiklik var."
+      "futbol reposunda commitlenmemis 12 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 32 degisiklik var.",
+      "webfutbol reposunda commitlenmemis 1 degisiklik var.",
+      "GOOGLE_INSIGHTS_REPORT.json eskidi (23.0 saat); '--refresh-insights' ile yenilenmeli.",
+      "PLAY_CONSOLE_AUDIT.json eskidi (16.33 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",
