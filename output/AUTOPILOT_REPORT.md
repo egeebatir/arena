@@ -1,16 +1,16 @@
 # EB Stüdyo Zero-Token Autopilot Report
-- Generated (UTC): 2027-01-01T03:34:21Z
+- Generated (UTC): 2027-01-01T03:41:46Z
 - Coverage: 7/7 Repos | 5/5 Social Channels | Web: OK | Live: OK | Experiments: OK | Skipped: 0
 
 ## Coverage Verification Table
 | Scope | Target | Status | Details |
 |---|---|---|---|
-| Repo | futbol | OK | dirty=21 |
+| Repo | futbol | OK | dirty=15 |
 | Repo | DashDog | OK | dirty=0 |
-| Repo | futbol_automation | OK | dirty=50 |
+| Repo | futbol_automation | OK | dirty=39 |
 | Repo | futbol_live | OK | no-git |
-| Repo | bolgol-live-youtube | OK | dirty=1 |
-| Repo | bolgol-live-tiktok | OK | dirty=1 |
+| Repo | bolgol-live-youtube | OK | dirty=0 |
+| Repo | bolgol-live-tiktok | OK | dirty=0 |
 | Repo | webfutbol | OK | dirty=0 |
 | Social | YouTube @EB_Studyoo (TR) | ready | OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7 |
 | Social | YouTube @EB_Studioo (EN) | ready | OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7 |
@@ -20,8 +20,8 @@
 | Web/Revenue | ebstudyo.com | GUARD_OK | views=2,320,467, downloads=112, ads=True |
 | Live Sync | 3 Live Repos | SYNCED | runner=True, parser=True |
 | Experiments | matrix v2.1 | ACTIVE | logged=12, winners=0, queued=6 |
-| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=18, AdSense=READY, AdMob=ok, GSC=ok, age=0.1h |
-| Play Console | BolGol & DashDog | OK | bolgol_prod=47 (1.2.6) (completed), dashdog_alpha=1.2.2 (completed), age=0.05h |
+| Google Insights | GA4/AdSense/AdMob/GSC | OK | GA4=ok, clean_human=49u/61s, play_clicks=18, AdSense=READY, AdMob=ok, GSC=ok, age=0.2h |
+| Play Console | BolGol & DashDog | OK | bolgol_prod=47 (1.2.6) (completed), dashdog_alpha=1.2.2 (completed), age=0.18h |
 
 ## 1. Yapılmış (Completed)
 - Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).
@@ -47,10 +47,8 @@
 - Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap.
 
 ## 4. Yapılması Gereken Ama Yapılmamış (Overdue / Missed / Gaps)
-- futbol reposunda commitlenmemis 21 degisiklik var.
-- futbol_automation reposunda commitlenmemis 50 degisiklik var.
-- bolgol-live-youtube reposunda commitlenmemis 1 degisiklik var.
-- bolgol-live-tiktok reposunda commitlenmemis 1 degisiklik var.
+- futbol reposunda commitlenmemis 15 degisiklik var.
+- futbol_automation reposunda commitlenmemis 39 degisiklik var.
 
 ## 5. Kullanıcıdan Yetki / Karar Bekleyenler (Requires User Approval)
 - AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.

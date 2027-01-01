@@ -196,7 +196,7 @@ func _finish_match(reason: String):
 	var is_comeback = (final_s1 > final_s2 and home_trailed) or (final_s2 > final_s1 and away_trailed)
 	var is_draw = (final_s1 == final_s2)
 	var goal_diff = abs(final_s1 - final_s2)
-	var is_blowout = (goal_diff >= 3)
+	var is_blowout = (goal_diff >= 2)
 	var is_last_minute_goal = false
 	for ev in exported_events:
 		if typeof(ev) != TYPE_DICTIONARY:
