@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-01T03:41:46Z",
+  "generated_at_utc": "2027-01-01T13:02:43Z",
   "date": "2027-01-01",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 15,
+        "dirty_files": 17,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 39,
+        "dirty_files": 41,
         "audited": true
       },
       {
@@ -57,7 +57,7 @@
         "name": "ebstudyo.com Web",
         "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 0,
+        "dirty_files": 1,
         "audited": true
       }
     ],
@@ -67,7 +67,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studyoo (TR)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=117, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -75,7 +75,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studioo (EN)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=100, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=117, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -121,9 +121,9 @@
   "web_and_revenue": {
     "total_views": 2320467,
     "total_downloads": 112,
-    "total_matches": 2187,
-    "global_player_matches": 2117,
-    "stats_age_hours": 8.2,
+    "total_matches": 2197,
+    "global_player_matches": 2127,
+    "stats_age_hours": 0.0,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -4,
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2027-01-01T03:29:41Z",
-    "age_hours": 0.2,
+    "age_hours": 9.5,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -210,8 +210,8 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2027-01-01T03:29:53Z",
-    "age_hours": 0.18,
-    "stale": false,
+    "age_hours": 9.52,
+    "stale": true,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
@@ -224,7 +224,7 @@
     "completed": [
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
-      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,187 toplam mac (2,117 gercek oyuncu).",
+      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,197 toplam mac (2,127 gercek oyuncu).",
       "GA4 temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim), Play Store tiklamasi: 18 (9 kullanici), Google organik: 26 ve ChatGPT AI arama: 7 kullanici.",
       "AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).",
       "Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN)."
@@ -245,8 +245,10 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 15 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 39 degisiklik var."
+      "futbol reposunda commitlenmemis 17 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 41 degisiklik var.",
+      "webfutbol reposunda commitlenmemis 1 degisiklik var.",
+      "PLAY_CONSOLE_AUDIT.json eskidi (9.52 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",

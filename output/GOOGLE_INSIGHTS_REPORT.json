@@ -1,77 +1,68 @@
 {
-  "generated_at_utc": "2026-12-30T12:29:04Z",
+  "generated_at_utc": "2027-01-01T03:29:41Z",
   "window_days": 28,
   "ga4": {
     "status": "ok",
     "property_id": "528474395",
     "window_days": 28,
     "summary_window": {
-      "activeUsers": 185,
-      "newUsers": 179,
-      "sessions": 233,
-      "engagedSessions": 71,
-      "engagementRate": 0.3047,
-      "screenPageViews": 365,
-      "averageSessionDuration": 100.7128
+      "activeUsers": 192,
+      "newUsers": 187,
+      "sessions": 240,
+      "engagedSessions": 68,
+      "engagementRate": 0.2833,
+      "screenPageViews": 360,
+      "averageSessionDuration": 98.8437
     },
     "summary_7d": {
-      "activeUsers": 85,
-      "newUsers": 82,
-      "sessions": 103,
-      "screenPageViews": 168
+      "activeUsers": 59,
+      "newUsers": 55,
+      "sessions": 76,
+      "screenPageViews": 141
     },
     "top_pages": [
       {
         "pagePath": "/",
-        "screenPageViews": 216,
-        "activeUsers": 137,
-        "engagedSessions": 59,
-        "averageSessionDuration": 74.2677,
+        "screenPageViews": 214,
+        "activeUsers": 138,
+        "engagedSessions": 56,
+        "averageSessionDuration": 72.9594,
         "play_store_clicks": 11,
         "play_store_users": 6
       },
       {
+        "pagePath": "/liderlik-tablosu/",
+        "screenPageViews": 28,
+        "activeUsers": 11,
+        "engagedSessions": 17,
+        "averageSessionDuration": 195.4261,
+        "play_store_clicks": 1,
+        "play_store_users": 1
+      },
+      {
         "pagePath": "/bol-gol-futbol/",
-        "screenPageViews": 27,
-        "activeUsers": 14,
-        "engagedSessions": 19,
-        "averageSessionDuration": 61.2915,
+        "screenPageViews": 26,
+        "activeUsers": 15,
+        "engagedSessions": 17,
+        "averageSessionDuration": 36.6824,
         "play_store_clicks": 2,
         "play_store_users": 2
       },
       {
         "pagePath": "/canli/",
-        "screenPageViews": 26,
-        "activeUsers": 19,
+        "screenPageViews": 25,
+        "activeUsers": 18,
         "engagedSessions": 8,
-        "averageSessionDuration": 84.5754,
+        "averageSessionDuration": 88.6727,
         "play_store_clicks": 0,
         "play_store_users": 0
-      },
-      {
-        "pagePath": "/liderlik-tablosu/",
-        "screenPageViews": 26,
-        "activeUsers": 9,
-        "engagedSessions": 16,
-        "averageSessionDuration": 184.5288,
-        "play_store_clicks": 1,
-        "play_store_users": 1
       },
       {
         "pagePath": "/simulasyon/",
-        "screenPageViews": 18,
-        "activeUsers": 11,
-        "engagedSessions": 10,
-        "averageSessionDuration": 25.0532,
-        "play_store_clicks": 0,
-        "play_store_users": 0
-      },
-      {
-        "pagePath": "/fikstur/",
-        "screenPageViews": 11,
-        "activeUsers": 3,
-        "engagedSessions": 9,
-        "averageSessionDuration": 96.2501,
+        "screenPageViews": 16,
+        "activeUsers": 10,
+        "engagedSessions": 8,
+        "averageSessionDuration": 28.7797,
         "play_store_clicks": 0,
         "play_store_users": 0
       },
@@ -83,6 +74,33 @@
         "averageSessionDuration": 105.2254,
         "play_store_clicks": 3,
         "play_store_users": 2
+      },
+      {
+        "pagePath": "/fikstur/",
+        "screenPageViews": 7,
+        "activeUsers": 2,
+        "engagedSessions": 6,
+        "averageSessionDuration": 104.8167,
+        "play_store_clicks": 0,
+        "play_store_users": 0
+      },
+      {
+        "pagePath": "/en/",
+        "screenPageViews": 5,
+        "activeUsers": 4,
+        "engagedSessions": 2,
+        "averageSessionDuration": 43.3401,
+        "play_store_clicks": 1,
+        "play_store_users": 1
+      },
+      {
+        "pagePath": "/oyunlar/",
+        "screenPageViews": 5,
+        "activeUsers": 2,
+        "engagedSessions": 4,
+        "averageSessionDuration": 163.6681,
+        "play_store_clicks": 0,
+        "play_store_users": 0
       },
       {
         "pagePath": "/privacy.html",
@@ -103,20 +121,11 @@
         "play_store_users": 0
       },
       {
-        "pagePath": "/oyunlar/",
-        "screenPageViews": 4,
-        "activeUsers": 2,
-        "engagedSessions": 3,
-        "averageSessionDuration": 187.6671,
-        "play_store_clicks": 0,
-        "play_store_users": 0
-      },
-      {
-        "pagePath": "/en/",
+        "pagePath": "/iletisim/",
         "screenPageViews": 3,
-        "activeUsers": 2,
-        "engagedSessions": 2,
-        "averageSessionDuration": 85.0058,
+        "activeUsers": 3,
+        "engagedSessions": 1,
+        "averageSessionDuration": 9.6779,
         "play_store_clicks": 0,
         "play_store_users": 0
       },
@@ -130,24 +139,6 @@
         "play_store_users": 0
       },
       {
-        "pagePath": "/takimlar/",
-        "screenPageViews": 3,
-        "activeUsers": 1,
-        "engagedSessions": 2,
-        "averageSessionDuration": 13.1809,
-        "play_store_clicks": 0,
-        "play_store_users": 0
-      },
-      {
-        "pagePath": "/iletisim/",
-        "screenPageViews": 2,
-        "activeUsers": 2,
-        "engagedSessions": 1,
-        "averageSessionDuration": 14.5168,
-        "play_store_clicks": 0,
-        "play_store_users": 0
-      },
-      {
         "pagePath": "/simulasyon/fenerbahce-besiktas/",
         "screenPageViews": 2,
         "activeUsers": 2,
@@ -155,26 +146,35 @@
         "averageSessionDuration": 0,
         "play_store_clicks": 0,
         "play_store_users": 0
+      },
+      {
+        "pagePath": "/takimlar/",
+        "screenPageViews": 2,
+        "activeUsers": 1,
+        "engagedSessions": 1,
+        "averageSessionDuration": 15.5092,
+        "play_store_clicks": 0,
+        "play_store_users": 0
       }
     ],
     "top_sources": [
       {
         "sessionSourceMedium": "(direct) / (none)",
-        "sessions": 81,
-        "activeUsers": 41,
-        "engagedSessions": 42
+        "sessions": 83,
+        "activeUsers": 43,
+        "engagedSessions": 40
       },
       {
         "sessionSourceMedium": "youtube_shorts / short_video",
-        "sessions": 77,
-        "activeUsers": 77,
+        "sessions": 79,
+        "activeUsers": 79,
         "engagedSessions": 0
       },
       {
         "sessionSourceMedium": "google / organic",
-        "sessions": 33,
-        "activeUsers": 27,
-        "engagedSessions": 15
+        "sessions": 31,
+        "activeUsers": 26,
+        "engagedSessions": 14
       },
       {
         "sessionSourceMedium": "Antigravity_AI_Agent / ai_qa_check",
@@ -196,21 +196,21 @@
       },
       {
         "sessionSourceMedium": "youtube / video",
+        "sessions": 7,
+        "activeUsers": 7,
+        "engagedSessions": 0
+      },
+      {
+        "sessionSourceMedium": "youtube.com / referral",
         "sessions": 4,
         "activeUsers": 4,
-        "engagedSessions": 0
+        "engagedSessions": 2
       },
       {
         "sessionSourceMedium": "youtube_shorts / devlog",
         "sessions": 4,
         "activeUsers": 4,
         "engagedSessions": 0
-      },
-      {
-        "sessionSourceMedium": "youtube.com / referral",
-        "sessions": 3,
-        "activeUsers": 3,
-        "engagedSessions": 2
       },
       {
         "sessionSourceMedium": "ig / social",
@@ -234,13 +234,13 @@
     "top_countries": [
       {
         "country": "Italy",
-        "activeUsers": 114,
-        "sessions": 158
+        "activeUsers": 121,
+        "sessions": 166
       },
       {
         "country": "Türkiye",
-        "activeUsers": 32,
-        "sessions": 34
+        "activeUsers": 30,
+        "sessions": 31
       },
       {
         "country": "China",
@@ -248,7 +248,7 @@
         "sessions": 10
       },
       {
-        "country": "United States",
+        "country": "Singapore",
         "activeUsers": 6,
         "sessions": 6
       },
@@ -258,9 +258,9 @@
         "sessions": 5
       },
       {
-        "country": "Singapore",
-        "activeUsers": 3,
-        "sessions": 3
+        "country": "United States",
+        "activeUsers": 5,
+        "sessions": 5
       },
       {
         "country": "South Africa",
@@ -286,33 +286,33 @@
     "top_events": [
       {
         "eventName": "page_view",
-        "eventCount": 365,
-        "totalUsers": 186
+        "eventCount": 360,
+        "totalUsers": 193
       },
       {
         "eventName": "session_start",
-        "eventCount": 233,
-        "totalUsers": 186
+        "eventCount": 240,
+        "totalUsers": 193
       },
       {
         "eventName": "first_visit",
-        "eventCount": 179,
-        "totalUsers": 179
+        "eventCount": 187,
+        "totalUsers": 187
       },
       {
         "eventName": "user_engagement",
-        "eventCount": 172,
-        "totalUsers": 35
+        "eventCount": 161,
+        "totalUsers": 34
       },
       {
         "eventName": "scroll",
-        "eventCount": 43,
-        "totalUsers": 21
+        "eventCount": 45,
+        "totalUsers": 24
       },
       {
         "eventName": "run_quick_sim",
-        "eventCount": 40,
-        "totalUsers": 11
+        "eventCount": 32,
+        "totalUsers": 10
       },
       {
         "eventName": "ai_agent_visit",
@@ -321,12 +321,12 @@
       },
       {
         "eventName": "click_google_play",
-        "eventCount": 17,
-        "totalUsers": 8
+        "eventCount": 18,
+        "totalUsers": 9
       },
       {
         "eventName": "click",
-        "eventCount": 14,
+        "eventCount": 13,
         "totalUsers": 7
       },
       {
@@ -336,8 +336,8 @@
       },
       {
         "eventName": "start_web_game",
-        "eventCount": 5,
-        "totalUsers": 5
+        "eventCount": 4,
+        "totalUsers": 4
       },
       {
         "eventName": "click_social_channel",
@@ -345,17 +345,7 @@
         "totalUsers": 3
       },
       {
-        "eventName": "click_fixture_simulate",
-        "eventCount": 1,
-        "totalUsers": 1
-      },
-      {
-        "eventName": "click_google_play_test",
-        "eventCount": 1,
-        "totalUsers": 1
-      },
-      {
-        "eventName": "form_start",
+        "eventName": "share_matchup",
         "eventCount": 1,
         "totalUsers": 1
       }
@@ -365,30 +355,30 @@
         "clean_human": {
           "sessions": 61,
           "activeUsers": 49,
-          "engagedSessions": 35,
-          "engagement_rate_pct": 57.4,
-          "weighted_avg_duration_sec": 103.2
+          "engagedSessions": 34,
+          "engagement_rate_pct": 55.7,
+          "weighted_avg_duration_sec": 110.5
         },
         "owner_internal_estimate": {
           "sessions": 44,
-          "activeUsers": 10,
-          "engagedSessions": 30,
-          "engagement_rate_pct": 68.2,
-          "weighted_avg_duration_sec": 336.7
+          "activeUsers": 11,
+          "engagedSessions": 28,
+          "engagement_rate_pct": 63.6,
+          "weighted_avg_duration_sec": 332.1
         },
         "automation_or_qa": {
-          "sessions": 98,
-          "activeUsers": 96,
+          "sessions": 100,
+          "activeUsers": 98,
           "engagedSessions": 7,
-          "engagement_rate_pct": 7.1,
-          "weighted_avg_duration_sec": 24.0
+          "engagement_rate_pct": 7.0,
+          "weighted_avg_duration_sec": 23.6
         },
         "zero_sec_bots": {
-          "sessions": 31,
-          "activeUsers": 31,
+          "sessions": 36,
+          "activeUsers": 36,
           "engagedSessions": 0,
           "engagement_rate_pct": 0.0,
-          "weighted_avg_duration_sec": 0.0
+          "weighted_avg_duration_sec": 0.2
         }
       },
       "clean_human_channels": [
@@ -396,19 +386,19 @@
           "source_medium": "google / organic",
           "country": "Türkiye",
           "device": "mobile",
-          "sessions": 18,
-          "activeUsers": 17,
-          "engagedSessions": 5,
-          "avg_sec": 98.8
+          "sessions": 16,
+          "activeUsers": 16,
+          "engagedSessions": 4,
+          "avg_sec": 110.4
         },
         {
           "source_medium": "(direct) / (none)",
           "country": "Italy",
           "device": "mobile",
-          "sessions": 9,
+          "sessions": 10,
           "activeUsers": 5,
-          "engagedSessions": 6,
-          "avg_sec": 113.8
+          "engagedSessions": 7,
+          "avg_sec": 103.4
         },
         {
           "source_medium": "google / organic",
@@ -418,15 +408,6 @@
           "activeUsers": 2,
           "engagedSessions": 3,
           "avg_sec": 99.9
-        },
-        {
-          "source_medium": "(direct) / (none)",
-          "country": "Türkiye",
-          "device": "mobile",
-          "sessions": 3,
-          "activeUsers": 3,
-          "engagedSessions": 2,
-          "avg_sec": 63.6
         },
         {
           "source_medium": "google / organic",
@@ -457,12 +438,21 @@
         },
         {
           "source_medium": "(direct) / (none)",
+          "country": "Türkiye",
+          "device": "mobile",
+          "sessions": 2,
+          "activeUsers": 2,
+          "engagedSessions": 1,
+          "avg_sec": 80.1
+        },
+        {
+          "source_medium": "(direct) / (none)",
           "country": "United States",
           "device": "mobile",
           "sessions": 2,
           "activeUsers": 2,
           "engagedSessions": 2,
-          "avg_sec": 170.2
+          "avg_sec": 404.1
         },
         {
           "source_medium": "google / organic",
@@ -481,6 +471,15 @@
           "activeUsers": 1,
           "engagedSessions": 1,
           "avg_sec": 13.3
+        },
+        {
+          "source_medium": "(not set)",
+          "country": "Italy",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 5.9
         },
         {
           "source_medium": "chatgpt.com / ai-assistant",
@@ -583,6 +582,15 @@
         },
         {
           "source_medium": "youtube.com / referral",
+          "country": "Italy",
+          "device": "desktop",
+          "sessions": 1,
+          "activeUsers": 1,
+          "engagedSessions": 0,
+          "avg_sec": 4.5
+        },
+        {
+          "source_medium": "youtube.com / referral",
           "country": "Netherlands",
           "device": "mobile",
           "sessions": 1,
@@ -600,29 +608,29 @@
           "avg_sec": 224.9
         }
       ],
-      "rows_scanned": 48
+      "rows_scanned": 49
     },
     "conversion_funnel": {
       "events": {
         "click_google_play": {
-          "count": 17,
-          "users": 8
+          "count": 18,
+          "users": 9
         },
         "run_quick_sim": {
-          "count": 40,
-          "users": 11
+          "count": 32,
+          "users": 10
         },
         "start_web_game": {
-          "count": 5,
-          "users": 5
+          "count": 4,
+          "users": 4
         },
         "randomize_sim_teams": {
           "count": 10,
           "users": 5
         },
         "click_fixture_simulate": {
-          "count": 1,
-          "users": 1
+          "count": 0,
+          "users": 0
         },
         "click_social_channel": {
           "count": 3,
@@ -630,8 +638,8 @@
         }
       },
       "clean_human_users": 49,
-      "play_store_click_rate_vs_clean_human_pct": 16.3,
-      "quick_sim_rate_vs_clean_human_pct": 22.4
+      "play_store_click_rate_vs_clean_human_pct": 18.4,
+      "quick_sim_rate_vs_clean_human_pct": 20.4
     }
   },
   "adsense": {
@@ -701,38 +709,48 @@
       }
     ],
     "network_summary": {
-      "estimated_earnings": 0.0166,
-      "impressions": 13,
-      "matched_requests": 31,
-      "clicks": 0
+      "estimated_earnings": 0.0473,
+      "impressions": 83,
+      "matched_requests": 139,
+      "clicks": 2
     },
     "by_ad_unit": [
       {
         "ad_unit": "Bol Gol - Match End Interstitial",
         "format": "interstitial",
-        "estimated_earnings": 0.0,
-        "impressions": 0,
-        "matched_requests": 14,
+        "estimated_earnings": 0.0139,
+        "impressions": 8,
+        "matched_requests": 40,
         "match_rate": 100.0,
-        "clicks": 0,
-        "ecpm": 0.0
+        "clicks": 1,
+        "ecpm": 1.7322
       },
       {
         "ad_unit": "Stats bottom",
         "format": "banner",
-        "estimated_earnings": 0.0166,
-        "impressions": 13,
-        "matched_requests": 13,
-        "match_rate": 34.21,
+        "estimated_earnings": 0.0295,
+        "impressions": 68,
+        "matched_requests": 70,
+        "match_rate": 45.16,
+        "clicks": 1,
+        "ecpm": 0.434
+      },
+      {
+        "ad_unit": "Bol Gol - Stats Banner",
+        "format": "banner",
+        "estimated_earnings": 0.0039,
+        "impressions": 7,
+        "matched_requests": 7,
+        "match_rate": 36.84,
         "clicks": 0,
-        "ecpm": 1.276
+        "ecpm": 0.5617
       },
       {
         "ad_unit": "reklam token",
         "format": "rewarded",
         "estimated_earnings": 0.0,
         "impressions": 0,
-        "matched_requests": 4,
+        "matched_requests": 22,
         "match_rate": 100.0,
         "clicks": 0,
         "ecpm": 0.0
@@ -744,7 +762,7 @@
     "site_url": "https://www.ebstudyo.com/",
     "site_entries": [
       {
-        "siteUrl": "https://www.ebstudyo.com/",
+        "siteUrl": "sc-creator-profile:youtube.com/channel/pkqfkb1358oxyso25ndloq",
         "permissionLevel": "siteOwner"
       },
       {
@@ -752,7 +770,7 @@
         "permissionLevel": "siteOwner"
       },
       {
-        "siteUrl": "sc-creator-profile:youtube.com/channel/pkqfkb1358oxyso25ndloq",
+        "siteUrl": "https://www.ebstudyo.com/",
         "permissionLevel": "siteOwner"
       },
       {
@@ -761,20 +779,20 @@
       }
     ],
     "verified_sites": [
-      "https://www.ebstudyo.com/",
-      "https://ebstudyo.com/",
       "sc-creator-profile:youtube.com/channel/pkqfkb1358oxyso25ndloq",
+      "https://ebstudyo.com/",
+      "https://www.ebstudyo.com/",
       "sc-creator-profile:youtube.com/channel/ft0071yudvzpfad0x-wxnq"
     ],
-    "start_date": "2026-11-30",
-    "end_date": "2026-12-28",
+    "start_date": "2026-12-02",
+    "end_date": "2026-12-30",
     "top_queries": [
       {
         "query": "bolgol",
         "clicks": 2,
-        "impressions": 23,
-        "ctr_pct": 8.7,
-        "position": 21.09
+        "impressions": 24,
+        "ctr_pct": 8.33,
+        "position": 20.42
       },
       {
         "query": "ve gol maç izle",
@@ -786,9 +804,9 @@
       {
         "query": "bol gol",
         "clicks": 1,
-        "impressions": 9,
-        "ctr_pct": 11.11,
-        "position": 5.33
+        "impressions": 8,
+        "ctr_pct": 12.5,
+        "position": 5.0
       },
       {
         "query": "canli maç",
@@ -800,9 +818,9 @@
       {
         "query": "canlı maç izle",
         "clicks": 1,
-        "impressions": 1,
-        "ctr_pct": 100.0,
-        "position": 26.0
+        "impressions": 2,
+        "ctr_pct": 50.0,
+        "position": 57.5
       },
       {
         "query": "taraftar 24 canlı yayın",
@@ -868,26 +886,26 @@
         "position": 11.0
       },
       {
-        "query": "bol l gol",
+        "query": "argentina virtuell simulator",
         "clicks": 0,
         "impressions": 1,
         "ctr_pct": 0.0,
-        "position": 8.0
+        "position": 45.0
       }
     ],
     "top_pages": [
       {
         "page": "https://www.ebstudyo.com/canli/",
         "clicks": 21,
-        "impressions": 313,
-        "ctr_pct": 6.71,
-        "position": 13.0
+        "impressions": 310,
+        "ctr_pct": 6.77,
+        "position": 13.21
       },
       {
         "page": "https://www.ebstudyo.com/",
         "clicks": 14,
-        "impressions": 170,
-        "ctr_pct": 8.24,
+        "impressions": 167,
+        "ctr_pct": 8.38,
         "position": 8.16
       },
       {
@@ -900,16 +918,30 @@
       {
         "page": "https://www.ebstudyo.com/devlog/",
         "clicks": 1,
-        "impressions": 11,
-        "ctr_pct": 9.09,
-        "position": 16.18
+        "impressions": 10,
+        "ctr_pct": 10.0,
+        "position": 10.3
       },
       {
-        "page": "https://www.ebstudyo.com/nasil-oynanir/",
+        "page": "https://www.ebstudyo.com/simulasyon/everton-manchester-city/",
         "clicks": 1,
-        "impressions": 23,
-        "ctr_pct": 4.35,
-        "position": 10.22
+        "impressions": 3,
+        "ctr_pct": 33.33,
+        "position": 3.33
+      },
+      {
+        "page": "https://www.ebstudyo.com/dashdog/preset.html",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 8.0
+      },
+      {
+        "page": "https://www.ebstudyo.com/dashdog/presets.html",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 1.0
       },
       {
         "page": "https://www.ebstudyo.com/devlog/136-takim-ve-7-dunya-ligi/",
@@ -921,24 +953,59 @@
       {
         "page": "https://www.ebstudyo.com/iletisim/",
         "clicks": 0,
-        "impressions": 11,
+        "impressions": 10,
         "ctr_pct": 0.0,
-        "position": 5.45
+        "position": 5.6
       },
       {
         "page": "https://www.ebstudyo.com/liderlik-tablosu/",
         "clicks": 0,
-        "impressions": 50,
+        "impressions": 36,
         "ctr_pct": 0.0,
-        "position": 10.2
+        "position": 10.28
+      },
+      {
+        "page": "https://www.ebstudyo.com/nasil-oynanir/",
+        "clicks": 0,
+        "impressions": 22,
+        "ctr_pct": 0.0,
+        "position": 10.5
+      },
+      {
+        "page": "https://www.ebstudyo.com/simulasyon/",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 10.0
+      },
+      {
+        "page": "https://www.ebstudyo.com/simulasyon/argentina-france/",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 45.0
+      },
+      {
+        "page": "https://www.ebstudyo.com/simulasyon/galatasaray-real-madrid/",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 42.0
+      },
+      {
+        "page": "https://www.ebstudyo.com/takimlar/",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr_pct": 0.0,
+        "position": 40.0
       }
     ]
   },
   "growth_actions": [
-    "Temiz insan trafigi: 49 kullanici / 61 oturum (%57.4 etkilesim, ort 103.2 sn).",
-    "Otomasyon/QA kaynakli 98 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
+    "Temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim, ort 110.5 sn).",
+    "Otomasyon/QA kaynakli 100 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
     "ChatGPT AI arama 7 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.",
     "En cok goruntulenen pSEO mac sayfasi /simulasyon/arsenal-chelsea/ (9 goruntuleme); benzer derbi sayfalarina Play Store CTA guclendirmesi ekle.",
-    "Google Play tiklama donusumu: 17 tiklama / 8 kullanici (temiz insan oranina gore %16.3)."
+    "Google Play tiklama donusumu: 18 tiklama / 9 kullanici (temiz insan oranina gore %18.4)."
   ]
 }
