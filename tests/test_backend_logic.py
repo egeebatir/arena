@@ -353,10 +353,10 @@ def test_closed_beta_updates():
         return False
     nat_keys = re.findall(r'"([^"]+)":\s*\{"colors":.*?"type":\s*"national"\}', g_content)
     missing_nat = [k for k in nat_keys if f'"{k}":' not in g_content.split("const NATIONAL_NAMES =")[1].split("func get_team_display_name")[0]]
-    if len(nat_keys) != 46 or missing_nat:
+    if len(nat_keys) != 47 or missing_nat:
         print(f"FAIL: National names coverage issue (total={len(nat_keys)}, missing={missing_nat})")
         return False
-    print("PASS: All 46 national teams translated across 5 languages while clubs remain canonical!")
+    print("PASS: All 47 national teams translated across 5 languages while clubs remain canonical!")
 
     # 6. Match Penalty Bonus System (+10% speed, +15% bounciness, +10% goal width)
     required_p = [

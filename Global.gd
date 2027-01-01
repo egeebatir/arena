@@ -2495,7 +2495,7 @@ const NATIONAL_FLAG_MAP = {
 	"GHA": "res://gha1.png", "JPN": "res://jpn1.png", "KOR": "res://kor1.png", "KSA": "res://ksa1.png",
 	"IRN": "res://irn1.png", "AUS": "res://aus1.png", "QAT": "res://qat1.png", "MEX": "res://mex1.png",
 	"CAN": "res://can1.png", "GEO": "res://geo1.png", "SWE": "res://swe1.png", "GRE": "res://gre1.png",
-	"ROU": "res://rou1.png", "WAL": "res://wal1.png"
+	"ROU": "res://rou1.png", "WAL": "res://wal1.png", "CUB": "res://cub1.png"
 }
 
 var TEAMS = {
@@ -2546,6 +2546,7 @@ var TEAMS = {
 	# Kuzey/Orta Amerika & Avrupa Kült Ekipleri
 	"MEKSİKA":        {"colors": [Color8(0, 104, 71), Color8(255, 255, 255)],   "short": "MEX", "league": "NATIONAL", "type": "national"},
 	"KANADA":         {"colors": [Color8(255, 0, 0), Color8(255, 255, 255)],    "short": "CAN", "league": "NATIONAL", "type": "national"},
+	"KÜBA":           {"colors": [Color8(0, 42, 143), Color8(207, 20, 43)],     "short": "CUB", "league": "NATIONAL", "type": "national"},
 	"GÜRCİSTAN":      {"colors": [Color8(255, 255, 255), Color8(255, 0, 0)],    "short": "GEO", "league": "NATIONAL", "type": "national"},
 	"İSVEÇ":          {"colors": [Color8(254, 204, 0), Color8(0, 106, 167)],    "short": "SWE", "league": "NATIONAL", "type": "national"},
 	"YUNANİSTAN":     {"colors": [Color8(13, 94, 175), Color8(255, 255, 255)],  "short": "GRE", "league": "NATIONAL", "type": "national"},
@@ -2757,7 +2758,7 @@ var TEAMS = {
 	"CELTIC SC":      {"colors": [Color8(0, 128, 0), Color8(255, 255, 255)],   "short": "CLT", "league": "WORLD", "type": "club"}
 }
 
-# Localized display names for the 46 national teams only (clubs stay canonical across all languages).
+# Localized display names for the 47 national teams only (clubs stay canonical across all languages).
 const NATIONAL_NAMES = {
 	"TÜRKİYE":         {"TR": "TÜRKİYE",         "ENG": "TURKEY",         "ESP": "TURQUÍA",        "POR": "TURQUIA",        "ITA": "TURCHIA",       "RUS": "ТУРЦИЯ",           "UZB": "TURKIYA",          "DEU": "TÜRKEI",        "FRA": "TURQUIE"},
 	"ARJANTİN":        {"TR": "ARJANTİN",        "ENG": "ARGENTINA",      "ESP": "ARGENTINA",      "POR": "ARGENTINA",      "ITA": "ARGENTINA",     "RUS": "АРГЕНТИНА",        "UZB": "ARGENTINA",        "DEU": "ARGENTINIEN",   "FRA": "ARGENTINE"},
@@ -2800,6 +2801,7 @@ const NATIONAL_NAMES = {
 	"KATAR":           {"TR": "KATAR",           "ENG": "QATAR",          "ESP": "CATAR",          "POR": "CATAR",          "ITA": "QATAR",         "RUS": "КАТАР",            "UZB": "QATAR",            "DEU": "KATAR",         "FRA": "QATAR"},
 	"MEKSİKA":         {"TR": "MEKSİKA",         "ENG": "MEXICO",         "ESP": "MÉXICO",         "POR": "MÉXICO",         "ITA": "MESSICO",       "RUS": "МЕКСИКА",          "UZB": "MEKSIKA",          "DEU": "MEXIKO",        "FRA": "MEXIQUE"},
 	"KANADA":          {"TR": "KANADA",          "ENG": "CANADA",         "ESP": "CANADÁ",         "POR": "CANADÁ",         "ITA": "CANADA",        "RUS": "КАНАДА",           "UZB": "KANADA",           "DEU": "KANADA",        "FRA": "CANADA"},
+	"KÜBA":            {"TR": "KÜBA",            "ENG": "CUBA",           "ESP": "CUBA",           "POR": "CUBA",           "ITA": "CUBA",          "RUS": "КУБА",             "UZB": "KUBA",             "DEU": "KUBA",          "FRA": "CUBA"},
 	"GÜRCİSTAN":       {"TR": "GÜRCİSTAN",       "ENG": "GEORGIA",        "ESP": "GEORGIA",        "POR": "GEÓRGIA",        "ITA": "GEORGIA",       "RUS": "ГРУЗИЯ",           "UZB": "GRUZIYA",          "DEU": "GEORGIEN",      "FRA": "GÉORGIE"},
 	"İSVEÇ":           {"TR": "İSVEÇ",           "ENG": "SWEDEN",         "ESP": "SUECIA",         "POR": "SUÉCIA",         "ITA": "SVEZIA",        "RUS": "ШВЕЦИЯ",           "UZB": "SHVETSIYA",        "DEU": "SCHWEDEN",      "FRA": "SUÈDE"},
 	"YUNANİSTAN":      {"TR": "YUNANİSTAN",      "ENG": "GREECE",         "ESP": "GRECIA",         "POR": "GRÉCIA",         "ITA": "GRECIA",        "RUS": "ГРЕЦИЯ",           "UZB": "GRETSIYA",         "DEU": "GRIECHENLAND",  "FRA": "GRÈCE"},

@@ -14,6 +14,7 @@ func _ready():
 	print("==================================================")
 	print("[Bol Gol Automation] Starting Match Runner...")
 	print("==================================================")
+	randomize()
 
 	# Rule 1: STRICTLY NO ADS - Enable Premium Mode & Automation Flag
 	Global.is_automation_mode = true
@@ -43,6 +44,7 @@ func _ready():
 	var theme_override = ""
 	var goal_callout: Dictionary = {}
 
+	var reroll_attempt = 1
 	if FileAccess.file_exists(config_path):
 		var file = FileAccess.open(config_path, FileAccess.READ)
 		var json_str = file.get_as_text()
@@ -59,6 +61,9 @@ func _ready():
 			max_seconds = float(d.get("max_seconds", 45.0))
 			target_lang = str(d.get("lang", "TR"))
 			duration_mode = int(d.get("duration_mode", 1))
+			reroll_attempt = int(d.get("reroll_attempt", 1))
+			if d.has("seed"):
+				seed(int(d.get("seed")))
 			arena_preset = str(d.get("arena_preset", "")).strip_edges()
 			if typeof(d.get("arena_meta")) == TYPE_DICTIONARY:
 				arena_meta = d.get("arena_meta")
@@ -189,6 +194,28 @@ func _finish_match(reason: String):
 			away_trailed = true
 
 	var is_comeback = (final_s1 > final_s2 and home_trailed) or (final_s2 > final_s1 and away_trailed)
+	var is_draw = (final_s1 == final_s2)
+	var goal_diff = abs(final_s1 - final_s2)
+	var is_blowout = (goal_diff >= 3)
+	var is_last_minute_goal = false
+	for ev in exported_events:
+		if typeof(ev) != TYPE_DICTIONARY:
+			continue
+		var ev_min = str(ev.get("minute", ""))
+		var ev_sec = float(ev.get("video_sec", 0.0))
+		if ("+" in ev_min) or (ev_min.is_valid_int() and int(ev_min) >= 85) or (elapsed_time > 8.0 and ev_sec >= elapsed_time * 0.78):
+			is_last_minute_goal = true
+	var drama_tags: Array = []
+	if is_comeback:
+		drama_tags.append("comeback")
+	if is_blowout:
+		drama_tags.append("blowout")
+	if is_last_minute_goal:
+		drama_tags.append("last_minute_goal")
+	if (final_s1 + final_s2) >= 5:
+		drama_tags.append("high_scoring")
+	if is_draw:
+		drama_tags.append("draw")
 
 	var result_data = {
 		"home_team": Global.home_team_name,
@@ -200,7 +227,12 @@ func _finish_match(reason: String):
 		"goal_events": exported_events,
 		"scorers_home": scorers_home,
 		"scorers_away": scorers_away,
-		"is_comeback": is_comeback
+		"is_comeback": is_comeback,
+		"is_draw": is_draw,
+		"goal_diff": goal_diff,
+		"is_blowout": is_blowout,
+		"is_last_minute_goal": is_last_minute_goal,
+		"match_drama_tags": drama_tags
 	}
 	var res_file = FileAccess.open("res://tools/automation_result.json", FileAccess.WRITE)
 	if res_file:
