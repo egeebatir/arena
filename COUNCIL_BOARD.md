@@ -1,6 +1,12 @@
 # 🏛️ EB STÜDYO: ÇOKLU-AJAN MECLİSİ (COUNCIL BOARD)
 > **Ekosistem Durum ve Karar Masası (Blackboard)**  
-> *Son Güncelleme: 2026-12-30* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+> *Son Güncelleme: 2027-01-02* | *Aktif Görev: 🚀 60 GÜNLÜK MASTER BÜYÜME SEFERİ (2026-12-13 -> 2027-02-13)*
+
+> [!IMPORTANT]
+> **🎯 2 OCAK 2027 - GOOGLE PLAY DÖNÜŞÜM, MAĞAZA MÜKEMMELLEŞTİRME & TUTUNMA MASTER PLANI OLUŞTURULDU**
+> - **Canlı Teşhis (`com.ebstudyo.bolgol`, Son 28g):** `26.800` gösterim (%99.8 Explore) -> `534` ziyaretçi (`%1.99`) -> `148` yükleme tıklaması (`%27.7`; TR `%46.1`, LATAM `%19-%22`) -> `141` kurulum / `73` silme (`%51.8`, son 7g `%57.1`), `0` crash / `0` ANR. Oyun içi telemetride maç tamamlama oranı `%39.1` (`9` tam / `14` erken çıkış).
+> - **Onaylanan Hızlı Ayar:** `webfutbol/api/ad_config.json` içinde `interstitial_grace_matches: 3` yerel olarak güncellendi (canlıya geçiş için FTP deploy onayı bekleniyor).
+> - **Master Plan & Ajan İş Bölümü:** Tüm sıralama, Faz 1 (AAB gerektirmeyen 24-dil ekran görüntüsü temizliği + 4 dilde 18-20 sn Promo Video + ASO beklenti hizası), Faz 2 (2.32M sosyal huni & 10+ puan rozeti) ve Faz 3 (kodlanmadan stres testi yapılmış Maç Öncesi Mikro Tahmin Bloğu, 8'li/16'lı Hızlı Kupa/Turnuva Modu ve sıfır fonksiyon kayıplı WebP/R8 boyut optimizasyonu) `docs/PLAY_STORE_AND_RETENTION_MASTER_PLAN.md` dosyasına işlendi. Şimdilik yeni `.aab` yayını ve büyük kapsamlı geliştirme başlatılmadı; kullanıcıdan Faz 1 başlangıç onayı bekleniyor.
 
 > [!CAUTION]
 > **🌐 14 MART 2027 — `ebstudyo.com` DOMAIN TRANSFER PROTOKOLÜ (76.43 EUR YENİLEME TUZAĞI)**
