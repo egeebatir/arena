@@ -2547,6 +2547,8 @@ func _maybe_show_daily_login_reward():
 		claim_2x_btn.pressed.connect(func():
 			Global.play_click()
 			claim_2x_btn.disabled = true
+			if not Global.is_rewarded_ad_loaded_now():
+				_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin..."))
 			Global.show_rewarded_ad_for_reward(
 				func():
 					var res2 = Global.claim_daily_login_reward(2)
@@ -10758,6 +10760,9 @@ func _show_admob_rewarded():
 		var fmt = LANG.get(Global.current_lang, LANG["ENG"]).get("AD_COOLDOWN_WAIT", "Lütfen bekle: %02d:%02d")
 		_show_toast(fmt % [mins, secs])
 		return
+
+	if not Global.is_rewarded_ad_loaded_now():
+		_show_toast(LANG.get(Global.current_lang, LANG["ENG"]).get("AD_PREPARING", "Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin..."))
 
 	Global.show_rewarded_ad_for_reward(
 		func():

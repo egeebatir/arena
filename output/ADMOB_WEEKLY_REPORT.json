@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02T01:04:08.264464+00:00",
+  "generated_at_utc": "2027-01-02T01:27:21.299593+00:00",
   "account_name": "accounts/pub-7323450546679743",
   "publisher_id": "pub-7323450546679743",
   "currency_code": "EUR",
@@ -23,23 +23,18 @@
       "format": "INTERSTITIAL"
     },
     {
-      "ad_unit_id": "ca-app-pub-7323450546679743/3689820769",
-      "name": "Bol Gol - Shop Banner",
-      "format": "BANNER"
-    },
-    {
       "ad_unit_id": "ca-app-pub-7323450546679743/4717442614",
-      "name": "Stats bottom",
+      "name": "Bol Gol - Menu Top Banner",
       "format": "BANNER"
     },
     {
       "ad_unit_id": "ca-app-pub-7323450546679743/9404452927",
-      "name": "Bol Gol - Stats Banner",
+      "name": "Bol Gol - Match Bottom Banner",
       "format": "BANNER"
     },
     {
       "ad_unit_id": "ca-app-pub-7323450546679743/9893418413",
-      "name": "reklam token",
+      "name": "Bol Gol - Rewarded Video",
       "format": "REWARDED"
     }
   ],
@@ -128,68 +123,32 @@
     },
     "ad_config_sync": {
       "remote_url": "https://www.ebstudyo.com/api/ad_config.json",
-      "local_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\ad_config.json",
+      "local_path": "C:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\ad_config.json",
       "http_status": 200,
       "remote_ok": true,
       "remote_error": null,
       "local_ok": true,
       "local_error": null,
-      "in_sync": false,
-      "diff_count": 7,
-      "diffs": [
-        {
-          "field": "interstitial_grace_matches",
-          "live": 3,
-          "local_staged": 2
-        },
-        {
-          "field": "interstitial_every_n_matches",
-          "live": 3,
-          "local_staged": 2
-        },
-        {
-          "field": "interstitial_min_interval_sec",
-          "live": 120,
-          "local_staged": 90
-        },
-        {
-          "field": "interstitial_rewarded_shield_sec",
-          "live": 90,
-          "local_staged": 60
-        },
-        {
-          "field": "rewarded_ad_cooldown_sec",
-          "live": 120,
-          "local_staged": 60
-        },
-        {
-          "field": "rewarded_coin_amount",
-          "live": 100,
-          "local_staged": 150
-        },
-        {
-          "field": "updated_at_utc",
-          "live": "2026-12-30T13:10:00Z",
-          "local_staged": "2027-01-02T01:00:00Z"
-        }
-      ],
-      "live_max_ad_content_rating": "PG",
-      "local_max_ad_content_rating": "PG",
+      "in_sync": true,
+      "diff_count": 0,
+      "diffs": [],
+      "live_max_ad_content_rating": "T",
+      "local_max_ad_content_rating": "T",
       "live_snapshot": {
         "schema_version": 2,
         "ads_enabled": true,
         "banner_enabled": true,
         "interstitial_enabled": true,
         "rewarded_enabled": true,
-        "interstitial_grace_matches": 3,
-        "interstitial_every_n_matches": 3,
-        "interstitial_min_interval_sec": 120,
-        "interstitial_rewarded_shield_sec": 90,
-        "rewarded_ad_cooldown_sec": 120,
-        "rewarded_coin_amount": 100,
+        "interstitial_grace_matches": 2,
+        "interstitial_every_n_matches": 2,
+        "interstitial_min_interval_sec": 90,
+        "interstitial_rewarded_shield_sec": 60,
+        "rewarded_ad_cooldown_sec": 60,
+        "rewarded_coin_amount": 150,
         "post_match_reward_multiplier": 3,
-        "max_ad_content_rating": "PG",
-        "updated_at_utc": "2026-12-30T13:10:00Z"
+        "max_ad_content_rating": "T",
+        "updated_at_utc": "2027-01-02T01:18:00Z"
       },
       "local_snapshot": {
         "schema_version": 2,
@@ -204,8 +163,8 @@
         "rewarded_ad_cooldown_sec": 60,
         "rewarded_coin_amount": 150,
         "post_match_reward_multiplier": 3,
-        "max_ad_content_rating": "PG",
-        "updated_at_utc": "2027-01-02T01:00:00Z"
+        "max_ad_content_rating": "T",
+        "updated_at_utc": "2027-01-02T01:18:00Z"
       }
     }
   },
@@ -220,7 +179,7 @@
       "clicks": 1,
       "ctr_pct": 1.05,
       "ecpm": 0.3682,
-      "ad_unit": "Stats bottom",
+      "ad_unit": "Bol Gol - Menu Top Banner",
       "ad_unit_raw": "ca-app-pub-7323450546679743/4717442614",
       "format": "banner",
       "format_raw": "banner"
@@ -250,7 +209,7 @@
       "clicks": 1,
       "ctr_pct": 2.44,
       "ecpm": 0.2472,
-      "ad_unit": "Bol Gol - Stats Banner",
+      "ad_unit": "Bol Gol - Match Bottom Banner",
       "ad_unit_raw": "ca-app-pub-7323450546679743/9404452927",
       "format": "banner",
       "format_raw": "banner"
@@ -265,7 +224,7 @@
       "clicks": 0,
       "ctr_pct": 0.0,
       "ecpm": 1.3974,
-      "ad_unit": "reklam token",
+      "ad_unit": "Bol Gol - Rewarded Video",
       "ad_unit_raw": "ca-app-pub-7323450546679743/9893418413",
       "format": "rewarded",
       "format_raw": "rewarded"
@@ -282,7 +241,7 @@
       "clicks": 1,
       "ctr_pct": 1.05,
       "ecpm": 0.3682,
-      "ad_unit": "Stats bottom",
+      "ad_unit": "Bol Gol - Menu Top Banner",
       "ad_unit_raw": "ca-app-pub-7323450546679743/4717442614",
       "format": "banner",
       "format_raw": "banner"
@@ -312,7 +271,7 @@
       "clicks": 1,
       "ctr_pct": 2.44,
       "ecpm": 0.2472,
-      "ad_unit": "Bol Gol - Stats Banner",
+      "ad_unit": "Bol Gol - Match Bottom Banner",
       "ad_unit_raw": "ca-app-pub-7323450546679743/9404452927",
       "format": "banner",
       "format_raw": "banner"
@@ -327,7 +286,7 @@
       "clicks": 0,
       "ctr_pct": 0.0,
       "ecpm": 1.3974,
-      "ad_unit": "reklam token",
+      "ad_unit": "Bol Gol - Rewarded Video",
       "ad_unit_raw": "ca-app-pub-7323450546679743/9893418413",
       "format": "rewarded",
       "format_raw": "rewarded"
@@ -562,10 +521,9 @@
     "Gelir Hizi: Son 7 gun 0.0635 EUR (onceki 7 gun: 0.0000 EUR, degisim: yeni). Haftalik $100 hedefine ulasmak icin mevcut eCPM (0.43 EUR) ile yaklasik 234,631 haftalik gosterim gerekiyor.",
     "[KRITIK - SHOW RATE] Son 28 gunde Show Rate %61.8 (149/241 eslesen istek). 92 yuklenen reklam hic gosterilmeden harcanmis! Interstitial/Rewarded on-yukleme (preload) zamanlamasini sadece gercekten gosterilecek ekranlara daraltmak eCPM ve doluluk skorunu artirir.",
     "[UYARI - MATCH RATE] Doluluk orani %60.5 (241/398 istek). Reklam birimi eCPM taban (floor) ayarlarini veya mediation kaynaklarini gozden gecir.",
-    "[FORMAT] En yuksek gelir getiren birim: 'Stats bottom' (banner, 0.0350 EUR, 95 gosterim). En yuksek eCPM: 'Bol Gol - Match End Interstitial' (1.41 EUR).",
+    "[FORMAT] En yuksek gelir getiren birim: 'Bol Gol - Menu Top Banner' (banner, 0.0350 EUR, 95 gosterim). En yuksek eCPM: 'Bol Gol - Match End Interstitial' (1.41 EUR).",
     "[BIRIM VERIMSIZLIGI] 'Bol Gol - Match End Interstitial' (interstitial) Show Rate sadece %20.8 (11/53). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
-    "[BIRIM VERIMSIZLIGI] 'reklam token' (rewarded) Show Rate sadece %4.2 (2/48). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
-    "[PASIF BIRIMLER] Son 28 gunde hic gosterim almayan 1 AdMob birimi var: Bol Gol - Shop Banner. Uygulama icinde tetiklenmiyorsa (orn. Rewarded/Interstitial) stratejik odullu yerlesim eklenebilir.",
+    "[BIRIM VERIMSIZLIGI] 'Bol Gol - Rewarded Video' (rewarded) Show Rate sadece %4.2 (2/48). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
     "[ULKE DAGILIMI] En cok gosterim: TR (63 gosterim, eCPM 0.49 EUR). En yuksek eCPM: US (eCPM 15.15 EUR, 1 gosterim).",
     "[BUYUME FIRSATI] US eCPM degeri TR ulkesinin 30.8 kati. EN YouTube kanali (@EB_Studioo) ve cok dilli ASO ile Tier-1 indirme payini artirmak geliri carpan etkisiyle buyutur."
   ]

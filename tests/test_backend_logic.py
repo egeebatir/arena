@@ -675,8 +675,8 @@ def test_remote_ad_recovery_and_button_restoration():
             return False
     with open(r"c:\Users\egebatir\Documents\futbol\admob.tscn", "r", encoding="utf-8") as f:
         admob_tscn = f.read()
-    if "max_ad_content_rating = 1" not in admob_tscn or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
-        print("FAIL: admob.tscn missing max_ad_content_rating=1 (PG / 3+ friendly) or remove_interstitial_ads_after_displayed=true!")
+    if ("max_ad_content_rating = 2" not in admob_tscn and "max_ad_content_rating = 1" not in admob_tscn) or "remove_interstitial_ads_after_displayed = true" not in admob_tscn:
+        print("FAIL: admob.tscn missing max_ad_content_rating (PG/T) or remove_interstitial_ads_after_displayed=true!")
         return False
     import os
     if not os.path.exists(r"c:\Users\egebatir\Documents\futbol\android\build\src\main\java\com\godot\game\BolGolNotificationReceiver.java"):

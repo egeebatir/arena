@@ -173,7 +173,7 @@ var rewarded_coin_amount: int = DEFAULT_REWARDED_COIN_AMOUNT
 var post_match_reward_multiplier: int = DEFAULT_POST_MATCH_REWARD_MULTIPLIER
 var post_match_2x_enabled: bool = true
 var daily_login_2x_enabled: bool = true
-var ad_max_content_rating: String = "PG"
+var ad_max_content_rating: String = "T"
 var last_interstitial_shown_time: float = 0.0
 var last_rewarded_completed_time: float = 0.0
 var session_interstitials_shown: int = 0
@@ -1676,7 +1676,7 @@ func _apply_admob_content_rating(admob_node: Node) -> void:
 	if not is_instance_valid(admob_node):
 		return
 	var rating_str = ad_max_content_rating.strip_edges().to_upper()
-	var rating_val = AdmobConfig.ContentRating.PG
+	var rating_val = AdmobConfig.ContentRating.T
 	if rating_str == "G":
 		rating_val = AdmobConfig.ContentRating.G
 	elif rating_str == "PG":

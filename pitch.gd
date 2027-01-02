@@ -631,10 +631,12 @@ var arena_ambient_fx: ArenaAmbientFX
 @onready var ball2 = $Ball2
 
 var _match_interstitial_preloaded: bool = false
+var match_banner_loading: bool = false
 
 func _ready():
 	Engine.time_scale = 1.0 # Remove raw time_scale speedup/slowdown 
 	_match_interstitial_preloaded = false
+	match_banner_loading = false
 	if is_instance_valid(Global.bg_music_player) and Global.bg_music_player.playing:
 		Global.bg_music_player.stop()
 	
@@ -790,6 +792,7 @@ func _get_match_banner_ad_unit(admob_node: Node) -> String:
 
 func _request_match_bottom_banner():
 	if not Global.is_banner_ads_enabled(): return
+	if match_banner_loading or match_banner_ad_id != "": return
 	var admob_node = Global.get_admob()
 	if not admob_node: return
 	
@@ -802,8 +805,15 @@ func _request_match_bottom_banner():
 			admob_node.connect("initialization_completed", Callable(self, "_on_admob_ready_for_banner"), CONNECT_ONE_SHOT)
 		return
 
+	match_banner_loading = true
+	get_tree().create_timer(12.0).timeout.connect(func():
+		if is_instance_valid(self) and match_banner_loading and match_banner_ad_id == "":
+			match_banner_loading = false
+	)
 	await get_tree().create_timer(0.3).timeout
-	if not is_inside_tree() or not Global.is_banner_ads_enabled(): return
+	if not is_inside_tree() or not Global.is_banner_ads_enabled() or match_banner_ad_id != "":
+		match_banner_loading = false
+		return
 
 	if admob_node.has_signal("banner_ad_loaded"):
 		for conn in admob_node.get_signal_connection_list("banner_ad_loaded"):
@@ -865,6 +875,7 @@ func _on_network_restored():
 		_request_match_bottom_banner()
 
 func _on_banner_ad_loaded(ad_info, _response_info = null):
+	match_banner_loading = false
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
 		var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 		if admob_node and ad_info and admob_node.has_method("destroy_banner_ad"):
@@ -882,6 +893,7 @@ func _on_banner_ad_loaded(ad_info, _response_info = null):
 		print("[Pitch] Match bottom banner loaded & shown: ", match_banner_ad_id)
 
 func _on_banner_ad_failed_to_load(ad_info, error_data):
+	match_banner_loading = false
 	var err_code = error_data.get_code() if error_data and error_data.has_method("get_code") else -1
 	var err_msg = error_data.get_message() if error_data and error_data.has_method("get_message") else ""
 	print("[Pitch] Match bottom banner failed to load. Code: ", err_code, " Msg: ", err_msg)
@@ -910,6 +922,7 @@ func _on_banner_ad_failed_to_load(ad_info, error_data):
 		admob_node.load_banner_ad(req)
 
 func _clean_match_banner():
+	match_banner_loading = false
 	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		if admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_ad_loaded")):
@@ -3434,6 +3447,8 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 				return
 			Global.play_click()
 			double_btn.disabled = true
+			if not Global.is_rewarded_ad_loaded_now():
+				double_btn.text = lbl_mult_wait
 			Global.show_rewarded_ad_for_reward(
 				func():
 					claimed_ref[0] = true
@@ -3450,6 +3465,7 @@ func _show_post_match_coin_reward(reward_data: Dictionary):
 						double_btn.disabled = true,
 				func():
 					if not claimed_ref[0] and is_instance_valid(double_btn):
+						double_btn.text = " " + lbl_mult
 						double_btn.disabled = false,
 				func():
 					Global.trigger_network_recovery_now()

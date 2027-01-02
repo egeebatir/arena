@@ -223,7 +223,7 @@ def test_pitch_jit_interstitial_preload() -> None:
 
 def test_admob_tscn_safety() -> None:
     tscn = read_text(ADMOB_TSCN)
-    assert "max_ad_content_rating = 1" in tscn
+    assert "max_ad_content_rating = 2" in tscn
     assert "remove_interstitial_ads_after_displayed = true" in tscn
     assert "banner_anchor_to_safe_area = false" in tscn
     assert "is_real = true" in tscn
@@ -442,7 +442,7 @@ def test_ad_config_and_clamp_bounds() -> None:
 
     assert cfg["schema_version"] == 2
     assert cfg["ads_enabled"] is True
-    assert cfg["max_ad_content_rating"] == "PG"
+    assert cfg["max_ad_content_rating"] == "T"
 
     global_src = read_text(GLOBAL_GD)
     apply_fn = extract_gd_func(global_src, "_apply_remote_ad_config")
@@ -463,7 +463,7 @@ def test_ad_config_and_clamp_bounds() -> None:
             lo, hi = float(lo_s), float(hi_s)
         assert lo <= val <= hi, f"{field}={val} outside Global.gd clamp [{lo}, {hi}]"
 
-    print(f"[PASS] ad_config.json valid (schema=2, PG, {len(clamps)}/{len(clamps)} fields inside Global.gd clamps)")
+    print(f"[PASS] ad_config.json valid (schema=2, T, {len(clamps)}/{len(clamps)} fields inside Global.gd clamps)")
 
 
 def test_runbook_and_code_dashes() -> None:
