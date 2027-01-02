@@ -504,12 +504,43 @@ def test_runbook_and_code_dashes() -> None:
     print("[PASS] Runbook (5/5 Ad Unit IDs, 0 dashes) and all AdMob code blocks (0 dashes)")
 
 
+def test_banner_lifecycle_race_guards() -> None:
+    menu_src = read_text(MAIN_MENU_GD)
+    pitch_src = read_text(PITCH_GD)
+
+    # 1. No nonexistent destroy_banner_ad call anywhere in pitch.gd
+    assert "destroy_banner_ad" not in pitch_src, "pitch.gd still calls nonexistent destroy_banner_ad()"
+
+    # 2. Symmetric TOP/BOTTOM rejection guards without wiping Global.remove_all_banners()
+    menu_loaded_fn = extract_gd_func(menu_src, "_on_banner_loaded")
+    pitch_loaded_fn = extract_gd_func(pitch_src, "_on_banner_ad_loaded")
+    assert "if is_bottom:" in menu_loaded_fn
+    assert "Global.remove_all_banners()" not in menu_loaded_fn.split("if is_bottom:", 1)[1].split("return", 1)[0]
+    assert "if is_top:" in pitch_loaded_fn
+    assert "Global.remove_all_banners()" not in pitch_loaded_fn
+
+    # 3. Custom/Historic launchers reset menu_banner_ad_id before changing scene
+    for fn_name in ("_launch_pc_custom_vs", "_launch_pc_historic_match"):
+        fn_body = extract_gd_func(menu_src, fn_name)
+        assert 'menu_banner_ad_id = ""' in fn_body, f"{fn_name} must reset menu_banner_ad_id"
+
+    # 4. Faster first retry (10.0s -> 30.0s -> 60.0s) and match_banner_loading lock
+    assert "var match_banner_loading: bool = false" in pitch_src
+    assert "10.0 if menu_banner_retry_count == 1" in menu_src
+    assert "10.0 if match_banner_retry_count == 1" in pitch_src
+    assert_no_em_en_dashes(pitch_loaded_fn, "pitch._on_banner_ad_loaded")
+    assert_no_em_en_dashes(menu_loaded_fn, "main_menu._on_banner_loaded")
+
+    print("[PASS] Banner lifecycle race guards (TOP/BOTTOM isolation, remove_banner_ad, 10s retry, id resets)")
+
+
 def main() -> int:
     test_zero_preload_leaks_and_repo_scan()
     test_single_rewarded_signal_owner()
     test_locks_cache_limits_and_ump_timeout()
     test_ondemand_rewarded_and_cancel_hooks()
     test_pitch_jit_interstitial_preload()
+    test_banner_lifecycle_race_guards()
     test_admob_tscn_safety()
     test_state_machine_simulations()
     test_ad_config_and_clamp_bounds()
