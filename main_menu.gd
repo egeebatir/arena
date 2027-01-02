@@ -6112,6 +6112,7 @@ func _launch_pc_custom_vs(entry: Dictionary, fighters_dir: String) -> void:
 	if is_instance_valid(Global.bg_music_player):
 		Global.bg_music_player.stop()
 	Global.remove_all_banners()
+	menu_banner_ad_id = ""
 	Global.change_scene_with_loading("res://pitch.tscn")
 
 func _launch_pc_historic_match(entry: Dictionary) -> void:
@@ -6136,6 +6137,7 @@ func _launch_pc_historic_match(entry: Dictionary) -> void:
 	if is_instance_valid(Global.bg_music_player):
 		Global.bg_music_player.stop()
 	Global.remove_all_banners()
+	menu_banner_ad_id = ""
 	Global.change_scene_with_loading("res://pitch.tscn")
 
 func _show_pc_special_clashes_modal() -> void:
@@ -11746,10 +11748,10 @@ func _on_banner_loaded(ad_info, _response_info = null):
 		if admob_node:
 			if ad_id != "" and admob_node.has_method("remove_banner_ad"):
 				admob_node.remove_banner_ad(ad_id)
-			elif admob_node.has_method("hide_banner_ad"):
+			elif ad_id != "" and admob_node.has_method("hide_banner_ad"):
 				admob_node.hide_banner_ad(ad_id)
-			Global.remove_all_banners()
-		_ensure_menu_top_banner()
+		if menu_banner_ad_id == "" and not is_banner_loading:
+			_ensure_menu_top_banner()
 		return
 			
 	menu_banner_ad_id = ad_id
@@ -11777,7 +11779,7 @@ func _on_banner_failed_to_load(ad_info, error_data):
 		return
 
 	menu_banner_retry_count += 1
-	var delay = 30.0 * pow(2.0, menu_banner_retry_count - 1) # 30s -> 60s -> 120s
+	var delay = 10.0 if menu_banner_retry_count == 1 else (30.0 if menu_banner_retry_count == 2 else 60.0)
 	print("[AdMob] Scheduling menu banner retry #", menu_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
 	if is_inside_tree() and Global.is_banner_ads_enabled() and menu_banner_ad_id == "":

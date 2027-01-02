@@ -876,17 +876,39 @@ func _on_network_restored():
 
 func _on_banner_ad_loaded(ad_info, _response_info = null):
 	match_banner_loading = false
+	var admob_node_raw = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
+	var loaded_ad_id = ad_info.get_ad_id() if ad_info else ""
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
-		var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
-		if admob_node and ad_info and admob_node.has_method("destroy_banner_ad"):
-			admob_node.destroy_banner_ad(ad_info.get_ad_id())
-		Global.remove_all_banners()
+		if admob_node_raw and loaded_ad_id != "" and admob_node_raw.has_method("remove_banner_ad"):
+			admob_node_raw.remove_banner_ad(loaded_ad_id)
+		elif admob_node_raw and loaded_ad_id != "" and admob_node_raw.has_method("hide_banner_ad"):
+			admob_node_raw.hide_banner_ad(loaded_ad_id)
+		return
+	var is_top = false
+	if ad_info:
+		if ad_info.has_method("get_load_ad_request"):
+			var lreq = ad_info.get_load_ad_request()
+			if lreq and lreq.has_method("get_ad_position"):
+				if lreq.get_ad_position() == LoadAdRequest.AdPosition.TOP:
+					is_top = true
+		if not is_top and "_data" in ad_info:
+			var raw_req = ad_info._data.get("load_ad_request", {})
+			if raw_req is Dictionary and str(raw_req.get("ad_position", "")).to_upper() == "TOP":
+				is_top = true
+	if is_top:
+		print("[Pitch] Rejected lingering TOP banner inside match.")
+		if admob_node_raw and loaded_ad_id != "" and admob_node_raw.has_method("remove_banner_ad"):
+			admob_node_raw.remove_banner_ad(loaded_ad_id)
+		elif admob_node_raw and loaded_ad_id != "" and admob_node_raw.has_method("hide_banner_ad"):
+			admob_node_raw.hide_banner_ad(loaded_ad_id)
+		if match_banner_ad_id == "" and not match_banner_loading:
+			_request_match_bottom_banner()
 		return
 	var admob_node = Global.get_admob()
 	match_banner_retry_count = 0
 	Global.mark_network_online()
 	if admob_node and ad_info:
-		match_banner_ad_id = ad_info.get_ad_id()
+		match_banner_ad_id = loaded_ad_id
 		if admob_node.has_method("show_banner_ad"):
 			admob_node.show_banner_ad(match_banner_ad_id)
 		Global.track_ad_event("banner", "shown", "match_bottom")
@@ -903,7 +925,7 @@ func _on_banner_ad_failed_to_load(ad_info, error_data):
 		print("[Pitch] Match banner retry cap reached (3). Stopping automatic retries.")
 		return
 	match_banner_retry_count += 1
-	var delay = 30.0 * pow(2.0, match_banner_retry_count - 1) # 30s -> 60s -> 120s
+	var delay = 10.0 if match_banner_retry_count == 1 else (30.0 if match_banner_retry_count == 2 else 60.0)
 	print("[Pitch] Scheduling match banner retry #", match_banner_retry_count, " in ", delay, " seconds...")
 	await get_tree().create_timer(delay).timeout
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self or match_banner_ad_id != "": return
