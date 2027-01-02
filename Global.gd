@@ -143,6 +143,7 @@ var unlimited_matches_promo: bool = DEFAULT_UNLIMITED_MATCHES_PROMO
 var ad_banner_enabled: bool = true
 var ad_interstitial_enabled: bool = true
 var ad_rewarded_enabled: bool = true
+var ad_app_open_enabled: bool = true
 var ad_auto_enable_after_unix: int = 0
 var promo_end_unix: int = 0
 var min_version_code_for_ads: int = 0
@@ -164,11 +165,22 @@ const DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC: float = 120.0
 const DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC: float = 90.0
 const DEFAULT_REWARDED_COIN_AMOUNT: int = 100
 const DEFAULT_POST_MATCH_REWARD_MULTIPLIER: int = 3
+const DEFAULT_APP_OPEN_MIN_BG_SEC: float = 45.0
+const DEFAULT_APP_OPEN_MIN_INTERVAL_SEC: float = 120.0
+const DEFAULT_APP_OPEN_FULLSCREEN_SHIELD_SEC: float = 90.0
+const DEFAULT_APP_OPEN_GRACE_MATCHES: int = 2
+const DEFAULT_APP_OPEN_MAX_PER_SESSION: int = 3
+const APP_OPEN_AD_EXPIRY_SEC: float = 14100.0 # 3h55m (Google expires App Open ads at 4h)
 
 var interstitial_grace_matches: int = DEFAULT_INTERSTITIAL_GRACE_MATCHES
 var interstitial_every_n_matches: int = DEFAULT_INTERSTITIAL_EVERY_N_MATCHES
 var interstitial_min_interval_sec: float = DEFAULT_INTERSTITIAL_MIN_INTERVAL_SEC
 var interstitial_rewarded_shield_sec: float = DEFAULT_INTERSTITIAL_REWARDED_SHIELD_SEC
+var app_open_min_bg_sec: float = DEFAULT_APP_OPEN_MIN_BG_SEC
+var app_open_min_interval_sec: float = DEFAULT_APP_OPEN_MIN_INTERVAL_SEC
+var app_open_fullscreen_shield_sec: float = DEFAULT_APP_OPEN_FULLSCREEN_SHIELD_SEC
+var app_open_grace_matches: int = DEFAULT_APP_OPEN_GRACE_MATCHES
+var app_open_max_per_session: int = DEFAULT_APP_OPEN_MAX_PER_SESSION
 var rewarded_coin_amount: int = DEFAULT_REWARDED_COIN_AMOUNT
 var post_match_reward_multiplier: int = DEFAULT_POST_MATCH_REWARD_MULTIPLIER
 var post_match_2x_enabled: bool = true
@@ -176,7 +188,9 @@ var daily_login_2x_enabled: bool = true
 var ad_max_content_rating: String = "T"
 var last_interstitial_shown_time: float = 0.0
 var last_rewarded_completed_time: float = 0.0
+var last_app_open_shown_time: float = 0.0
 var session_interstitials_shown: int = 0
+var session_app_open_shown: int = 0
 
 # --- LIGHTWEIGHT PRIVACY-COMPLIANT GAMEPLAY ANALYTICS (BATCHED, EPHEMERAL SID, ZERO PII) ---
 var analytics_enabled: bool = true
@@ -242,6 +256,9 @@ func is_interstitial_ads_enabled() -> bool:
 
 func is_rewarded_ads_enabled() -> bool:
 	return is_ads_enabled() and ad_rewarded_enabled
+
+func is_app_open_ads_enabled() -> bool:
+	return is_ads_enabled() and ad_app_open_enabled and not is_premium and not is_ad_free
 
 func is_unlimited_matches_promo_active() -> bool:
 	if is_ads_enabled():
@@ -1670,7 +1687,32 @@ var _pending_rewarded_autoshow_active: bool = false
 var _pending_rewarded_autoshow_token: int = 0
 const AD_LOAD_STALE_TIMEOUT_SEC: float = 20.0
 const REWARDED_ON_DEMAND_WAIT_SEC: float = 4.5
+const FULLSCREEN_AD_STUCK_TIMEOUT_SEC: float = 65.0
+var _global_app_open_loading: bool = false
+var _global_app_open_load_started_unix: float = 0.0
+var _app_open_loaded_unix: float = 0.0
+var _app_paused_at_unix: float = 0.0
+var _is_fullscreen_ad_showing: bool = false
+var _fullscreen_ad_started_unix: float = 0.0
+var _suppress_next_app_open: bool = false
+var _app_open_music_was_playing: bool = false
 var _ump_manual_privacy_cb: Callable = Callable()
+
+func suppress_next_app_open_once() -> void:
+	_suppress_next_app_open = true
+
+func _mark_fullscreen_ad_showing(showing: bool) -> void:
+	_is_fullscreen_ad_showing = showing
+	_fullscreen_ad_started_unix = Time.get_unix_time_from_system() if showing else 0.0
+
+func _is_any_fullscreen_ad_showing_now() -> bool:
+	if not _is_fullscreen_ad_showing:
+		return false
+	if _fullscreen_ad_started_unix > 0.0 and (Time.get_unix_time_from_system() - _fullscreen_ad_started_unix) >= FULLSCREEN_AD_STUCK_TIMEOUT_SEC:
+		_is_fullscreen_ad_showing = false
+		_fullscreen_ad_started_unix = 0.0
+		return false
+	return true
 
 func _apply_admob_content_rating(admob_node: Node) -> void:
 	if not is_instance_valid(admob_node):
@@ -1713,6 +1755,8 @@ func init_admob() -> Node:
 			admob_instance.set_max_interstitial_ad_cache(1)
 		if admob_instance.has_method("set_max_rewarded_ad_cache"):
 			admob_instance.set_max_rewarded_ad_cache(1)
+		if admob_instance.has_method("set_auto_show_on_resume"):
+			admob_instance.set_auto_show_on_resume(false)
 		if OS.is_debug_build():
 			admob_instance.is_real = false
 			print("[Global] DEBUG BUILD detected: AdMob is_real zorla FALSE yapildi (Gecersiz Trafik ve Ban Korumasi Aktif).")
@@ -1811,6 +1855,7 @@ func show_ump_privacy_options(on_done: Callable = Callable()) -> bool:
 			on_done.call(false)
 		return false
 	_ump_manual_privacy_cb = on_done
+	suppress_next_app_open_once()
 	admob_node.load_consent_form()
 	return true
 
@@ -1846,6 +1891,20 @@ func _on_admob_initialized(_status):
 			admob_node.connect("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_global_rewarded_dismissed"))
 		if not admob_node.is_connected("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_global_rewarded_failed_to_show")):
 			admob_node.connect("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_global_rewarded_failed_to_show"))
+		if admob_node.has_signal("interstitial_ad_showed_full_screen_content") and not admob_node.is_connected("interstitial_ad_showed_full_screen_content", Callable(self, "_on_interstitial_showed")):
+			admob_node.connect("interstitial_ad_showed_full_screen_content", Callable(self, "_on_interstitial_showed"))
+		if admob_node.has_signal("rewarded_ad_showed_full_screen_content") and not admob_node.is_connected("rewarded_ad_showed_full_screen_content", Callable(self, "_on_global_rewarded_showed")):
+			admob_node.connect("rewarded_ad_showed_full_screen_content", Callable(self, "_on_global_rewarded_showed"))
+		if admob_node.has_signal("app_open_ad_loaded") and not admob_node.is_connected("app_open_ad_loaded", Callable(self, "_on_app_open_ad_loaded")):
+			admob_node.connect("app_open_ad_loaded", Callable(self, "_on_app_open_ad_loaded"))
+		if admob_node.has_signal("app_open_ad_failed_to_load") and not admob_node.is_connected("app_open_ad_failed_to_load", Callable(self, "_on_app_open_ad_failed_to_load")):
+			admob_node.connect("app_open_ad_failed_to_load", Callable(self, "_on_app_open_ad_failed_to_load"))
+		if admob_node.has_signal("app_open_ad_showed_full_screen_content") and not admob_node.is_connected("app_open_ad_showed_full_screen_content", Callable(self, "_on_app_open_ad_showed")):
+			admob_node.connect("app_open_ad_showed_full_screen_content", Callable(self, "_on_app_open_ad_showed"))
+		if admob_node.has_signal("app_open_ad_dismissed_full_screen_content") and not admob_node.is_connected("app_open_ad_dismissed_full_screen_content", Callable(self, "_on_app_open_ad_dismissed")):
+			admob_node.connect("app_open_ad_dismissed_full_screen_content", Callable(self, "_on_app_open_ad_dismissed"))
+		if admob_node.has_signal("app_open_ad_failed_to_show_full_screen_content") and not admob_node.is_connected("app_open_ad_failed_to_show_full_screen_content", Callable(self, "_on_app_open_ad_failed_to_show")):
+			admob_node.connect("app_open_ad_failed_to_show_full_screen_content", Callable(self, "_on_app_open_ad_failed_to_show"))
 
 func is_interstitial_due_soon() -> bool:
 	if not is_interstitial_ads_enabled():
@@ -1893,12 +1952,17 @@ func _on_interstitial_failed_to_load(_ad_info = null, error_data = null):
 	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
 	print("[Global] Interstitial ad failed to load: ", err_msg)
 
+func _on_interstitial_showed(_ad_info = null):
+	_mark_fullscreen_ad_showing(true)
+
 func _on_interstitial_dismissed(_ad_info = null):
 	_global_interstitial_loading = false
+	_mark_fullscreen_ad_showing(false)
 	print("[Global] Interstitial ad dismissed.")
 
 func _on_interstitial_failed_to_show(_ad_info = null, _error_data = null):
 	_global_interstitial_loading = false
+	_mark_fullscreen_ad_showing(false)
 	print("[Global] Interstitial ad failed to show.")
 
 func show_interstitial_ad(on_complete: Callable = Callable()):
@@ -1976,6 +2040,7 @@ func show_interstitial_ad(on_complete: Callable = Callable()):
 		get_tree().create_timer(65.0, true, false, true).timeout.connect(cleanup_and_callback)
 
 		print("[Global] Showing Interstitial ad...")
+		_mark_fullscreen_ad_showing(true)
 		admob_node.show_interstitial_ad()
 	else:
 		print("[Global] Interstitial ad not ready or platform not supported.")
@@ -2035,6 +2100,7 @@ func show_rewarded_ad_for_reward(on_earned: Callable, on_closed_without_reward: 
 			_global_rewarded_session_token += 1
 			_global_rewarded_on_earned = on_earned
 			_global_rewarded_on_closed = on_closed_without_reward
+			_mark_fullscreen_ad_showing(true)
 			admob_node.show_rewarded_ad()
 			return true
 		_pending_rewarded_autoshow_token += 1
@@ -2076,6 +2142,7 @@ func _on_global_rewarded_loaded(_ad_info = null, _response_info = null) -> void:
 		if is_rewarded_ads_enabled() and admob_node and admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded() and admob_node.has_method("show_rewarded_ad"):
 			_global_rewarded_session_token += 1
 			_global_rewarded_on_unavailable = Callable()
+			_mark_fullscreen_ad_showing(true)
 			admob_node.show_rewarded_ad()
 		else:
 			var cb_u = _global_rewarded_on_unavailable
@@ -2113,8 +2180,12 @@ func _on_global_rewarded_earned(_ad_info = null, _reward_data = null) -> void:
 	_global_rewarded_on_unavailable = Callable()
 	cb.call()
 
+func _on_global_rewarded_showed(_ad_info = null) -> void:
+	_mark_fullscreen_ad_showing(true)
+
 func _on_global_rewarded_dismissed(_ad_info = null) -> void:
 	_global_rewarded_loading = false
+	_mark_fullscreen_ad_showing(false)
 	var dismissed_tok = _global_rewarded_session_token
 	get_tree().create_timer(0.45, true, false, true).timeout.connect(func():
 		if _global_rewarded_session_token == dismissed_tok and _global_rewarded_earned_token != dismissed_tok:
@@ -2128,6 +2199,7 @@ func _on_global_rewarded_dismissed(_ad_info = null) -> void:
 
 func _on_global_rewarded_failed_to_show(_ad_info = null, _error_data = null) -> void:
 	_global_rewarded_loading = false
+	_mark_fullscreen_ad_showing(false)
 	if _pending_rewarded_autoshow_active:
 		return
 	var cb = _global_rewarded_on_closed
@@ -2136,6 +2208,121 @@ func _on_global_rewarded_failed_to_show(_ad_info = null, _error_data = null) -> 
 	_global_rewarded_on_unavailable = Callable()
 	if cb.is_valid():
 		cb.call()
+
+func _is_app_open_cache_fresh(now_unix: float) -> bool:
+	return _app_open_loaded_unix > 0.0 and (now_unix - _app_open_loaded_unix) < APP_OPEN_AD_EXPIRY_SEC
+
+func can_preload_app_open_ad() -> bool:
+	if not is_app_open_ads_enabled():
+		return false
+	if lifetime_matches_played < max(0, app_open_grace_matches):
+		return false
+	if session_app_open_shown >= max(1, app_open_max_per_session):
+		return false
+	return true
+
+func maybe_preload_app_open_ad() -> void:
+	if not can_preload_app_open_ad():
+		return
+	var now_unix = Time.get_unix_time_from_system()
+	if _global_app_open_loading and (now_unix - _global_app_open_load_started_unix) < AD_LOAD_STALE_TIMEOUT_SEC:
+		return
+	var admob_node = get_admob()
+	if not admob_node or not admob_node.has_method("load_app_open_ad"):
+		return
+	if admob_node.get("is_initialization_completed") != true:
+		return
+	if admob_node.is_real and str(admob_node.get("android_real_app_open_id")) == "" and OS.get_name() == "Android":
+		return
+	if admob_node.has_method("is_app_open_ad_available") and admob_node.is_app_open_ad_available() and _is_app_open_cache_fresh(now_unix):
+		return
+	_global_app_open_loading = true
+	_global_app_open_load_started_unix = now_unix
+	if admob_node.has_method("set_auto_show_on_resume"):
+		admob_node.set_auto_show_on_resume(false)
+	print("[Global] Preloading App Open ad (eligible return user)...")
+	admob_node.load_app_open_ad()
+
+func _should_show_app_open_on_resume(now_unix: float) -> bool:
+	if not can_preload_app_open_ad():
+		return false
+	if _app_paused_at_unix <= 0.0:
+		return false
+	if (now_unix - _app_paused_at_unix) < app_open_min_bg_sec:
+		return false
+	if _suppress_next_app_open:
+		return false
+	if _is_any_fullscreen_ad_showing_now():
+		return false
+	if is_on_match_pitch():
+		return false
+	if last_app_open_shown_time > 0.0 and (now_unix - last_app_open_shown_time) < app_open_min_interval_sec:
+		return false
+	var last_other_fs = maxf(last_interstitial_shown_time, last_rewarded_completed_time)
+	if last_other_fs > 0.0 and (now_unix - last_other_fs) < app_open_fullscreen_shield_sec:
+		return false
+	if not _is_app_open_cache_fresh(now_unix):
+		return false
+	return true
+
+func try_show_app_open_ad_on_resume() -> bool:
+	var now_unix = Time.get_unix_time_from_system()
+	var was_suppressed = _suppress_next_app_open
+	_suppress_next_app_open = false
+	if was_suppressed:
+		_app_paused_at_unix = 0.0
+		return false
+	if not _should_show_app_open_on_resume(now_unix):
+		_app_paused_at_unix = 0.0
+		return false
+	_app_paused_at_unix = 0.0
+	var admob_node = get_admob()
+	if admob_node and admob_node.has_method("is_app_open_ad_available") and admob_node.is_app_open_ad_available() and admob_node.has_method("show_app_open_ad"):
+		_mark_fullscreen_ad_showing(true)
+		_app_open_loaded_unix = 0.0
+		print("[Global] Showing App Open ad on foreground resume...")
+		admob_node.show_app_open_ad()
+		return true
+	return false
+
+func _on_app_open_ad_loaded(_ad_info = null, _response_info = null) -> void:
+	_global_app_open_loading = false
+	_app_open_loaded_unix = Time.get_unix_time_from_system()
+	mark_network_online()
+	print("[Global] App Open ad loaded and cached.")
+
+func _on_app_open_ad_failed_to_load(_ad_info = null, error_data = null) -> void:
+	_global_app_open_loading = false
+	var err_msg = error_data.get_message() if (error_data != null and error_data.has_method("get_message")) else str(error_data)
+	print("[Global] App Open ad failed to load: ", err_msg)
+
+func _on_app_open_ad_showed(_ad_info = null) -> void:
+	_mark_fullscreen_ad_showing(true)
+	last_app_open_shown_time = Time.get_unix_time_from_system()
+	session_app_open_shown += 1
+	_app_open_loaded_unix = 0.0
+	if is_instance_valid(bg_music_player) and bg_music_player.playing and not bg_music_player.stream_paused:
+		_app_open_music_was_playing = true
+		bg_music_player.stream_paused = true
+	track_ad_event("app_open", "shown", "foreground_resume")
+	print("[Global] App Open ad showed (%d/%d this session)." % [session_app_open_shown, app_open_max_per_session])
+
+func _on_app_open_ad_dismissed(_ad_info = null) -> void:
+	_global_app_open_loading = false
+	_mark_fullscreen_ad_showing(false)
+	if _app_open_music_was_playing and is_instance_valid(bg_music_player):
+		bg_music_player.stream_paused = false
+	_app_open_music_was_playing = false
+	print("[Global] App Open ad dismissed.")
+
+func _on_app_open_ad_failed_to_show(_ad_info = null, _error_data = null) -> void:
+	_global_app_open_loading = false
+	_mark_fullscreen_ad_showing(false)
+	if _app_open_music_was_playing and is_instance_valid(bg_music_player):
+		bg_music_player.stream_paused = false
+	_app_open_music_was_playing = false
+	track_ad_event("app_open", "failed", "foreground_resume")
+	print("[Global] App Open ad failed to show.")
 
 func remove_all_banners():
 	var admob_node: Node = null
@@ -3111,7 +3298,12 @@ func _notification(what: int) -> void:
 		var now_u = Time.get_unix_time_from_system()
 		if not _is_network_verified or _ad_config_last_success_unix <= 0.0 or (now_u - _ad_config_last_success_unix) >= AD_CONFIG_RESUMED_REFRESH_SEC:
 			fetch_remote_ad_config(true)
+		try_show_app_open_ad_on_resume()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if what == NOTIFICATION_APPLICATION_PAUSED and not _is_any_fullscreen_ad_showing_now():
+			_app_paused_at_unix = Time.get_unix_time_from_system()
+			if not is_on_match_pitch():
+				maybe_preload_app_open_ad()
 		flush_analytics_queue(true)
 		refresh_matchday_notifications(false)
 
@@ -3352,6 +3544,7 @@ func request_native_in_app_review() -> bool:
 		return false
 	var launched = bool(godot_app.requestInAppReview())
 	if launched:
+		suppress_next_app_open_once()
 		mark_rating_prompt_shown()
 	return launched
 
@@ -4259,6 +4452,18 @@ func _apply_remote_ad_config(parsed: Dictionary, emit_update: bool):
 		ad_interstitial_enabled = bool(parsed["interstitial_enabled"])
 	if parsed.has("rewarded_enabled"):
 		ad_rewarded_enabled = bool(parsed["rewarded_enabled"])
+	if parsed.has("app_open_enabled"):
+		ad_app_open_enabled = bool(parsed["app_open_enabled"])
+	if parsed.has("app_open_min_bg_sec"):
+		app_open_min_bg_sec = clampf(float(parsed["app_open_min_bg_sec"]), 15.0, 600.0)
+	if parsed.has("app_open_min_interval_sec"):
+		app_open_min_interval_sec = clampf(float(parsed["app_open_min_interval_sec"]), 60.0, 900.0)
+	if parsed.has("app_open_fullscreen_shield_sec"):
+		app_open_fullscreen_shield_sec = clampf(float(parsed["app_open_fullscreen_shield_sec"]), 30.0, 300.0)
+	if parsed.has("app_open_grace_matches"):
+		app_open_grace_matches = clampi(int(parsed["app_open_grace_matches"]), 0, 20)
+	if parsed.has("app_open_max_per_session"):
+		app_open_max_per_session = clampi(int(parsed["app_open_max_per_session"]), 1, 10)
 	if parsed.has("min_version_code_for_ads"):
 		min_version_code_for_ads = max(0, int(parsed["min_version_code_for_ads"]))
 	if parsed.has("auto_enable_ads_after_utc"):

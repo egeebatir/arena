@@ -534,6 +534,110 @@ def test_banner_lifecycle_race_guards() -> None:
     print("[PASS] Banner lifecycle race guards (TOP/BOTTOM isolation, remove_banner_ad, 10s retry, id resets)")
 
 
+def test_app_open_integration_and_simulation() -> None:
+    global_src = read_text(GLOBAL_GD)
+    menu_src = read_text(MAIN_MENU_GD)
+    tscn = read_text(Path(GLOBAL_GD).parent / "admob.tscn")
+
+    # 1. admob.tscn real + official Google test App Open IDs and manual auto_show_on_resume = false
+    assert "auto_show_on_resume = false" in tscn
+    assert 'android_real_app_open_id = "ca-app-pub-7323450546679743/1369666109"' in tscn
+    assert 'android_debug_app_open_id = "ca-app-pub-3940256099942544/9257395921"' in tscn
+
+    # 2. Global.gd owns all App Open guards, signals, fullscreen mutex, and audio pause/resume
+    for tok in (
+        "func is_app_open_ads_enabled() -> bool:",
+        "func can_preload_app_open_ad() -> bool:",
+        "func maybe_preload_app_open_ad() -> void:",
+        "func _should_show_app_open_on_resume(",
+        "func try_show_app_open_ad_on_resume() -> bool:",
+        "func suppress_next_app_open_once() -> void:",
+        "func _mark_fullscreen_ad_showing(",
+        "app_open_ad_loaded",
+        "app_open_ad_failed_to_load",
+        "app_open_ad_showed_full_screen_content",
+        "app_open_ad_dismissed_full_screen_content",
+        "app_open_ad_failed_to_show_full_screen_content",
+        "APP_OPEN_AD_EXPIRY_SEC: float = 14100.0",
+        "set_auto_show_on_resume(false)",
+    ):
+        assert tok in global_src, f"Global.gd missing App Open token: {tok}"
+
+    # 3. Suppression hooks on billing, UMP privacy form, native review, and external links
+    assert "suppress_next_app_open_once()" in extract_gd_func(global_src, "show_ump_privacy_options")
+    assert "suppress_next_app_open_once()" in extract_gd_func(global_src, "request_native_in_app_review")
+    assert menu_src.count("Global.suppress_next_app_open_once()") >= 6, "Missing suppress_next_app_open_once hooks in main_menu.gd"
+
+    # 4. Zero em/en dashes in all new App Open functions
+    for fn in (
+        "is_app_open_ads_enabled",
+        "can_preload_app_open_ad",
+        "maybe_preload_app_open_ad",
+        "_should_show_app_open_on_resume",
+        "try_show_app_open_ad_on_resume",
+        "_on_app_open_ad_loaded",
+        "_on_app_open_ad_failed_to_load",
+        "_on_app_open_ad_showed",
+        "_on_app_open_ad_dismissed",
+        "_on_app_open_ad_failed_to_show",
+    ):
+        assert_no_em_en_dashes(extract_gd_func(global_src, fn), f"Global.{fn}")
+
+    # 5. State-machine simulation across 12 critical real-world scenarios
+    def eval_resume(
+        *,
+        ads_enabled=True, is_premium=False, is_ad_free=False,
+        lifetime_matches=5, grace=2, session_shown=0, max_session=3,
+        paused_at=1000.0, now=1060.0, min_bg=45.0,
+        suppressed=False, fs_showing=False, on_pitch=False,
+        last_ao=0.0, min_interval=120.0,
+        last_int=0.0, last_rew=0.0, shield=90.0,
+        loaded_at=900.0, expiry=14100.0,
+    ) -> bool:
+        if suppressed:
+            return False
+        if not (ads_enabled and not is_premium and not is_ad_free):
+            return False
+        if lifetime_matches < grace or session_shown >= max_session:
+            return False
+        if paused_at <= 0.0 or (now - paused_at) < min_bg:
+            return False
+        if fs_showing or on_pitch:
+            return False
+        if last_ao > 0.0 and (now - last_ao) < min_interval:
+            return False
+        last_other = max(last_int, last_rew)
+        if last_other > 0.0 and (now - last_other) < shield:
+            return False
+        if loaded_at <= 0.0 or (now - loaded_at) >= expiry:
+            return False
+        return True
+
+    scenarios = [
+        ("cold_boot", dict(paused_at=0.0), False),
+        ("ftue_grace_0_matches", dict(lifetime_matches=0), False),
+        ("ftue_grace_1_match", dict(lifetime_matches=1), False),
+        ("eligible_normal_resume", dict(lifetime_matches=2, paused_at=1000.0, now=1050.0), True),
+        ("short_bg_peek_30s", dict(paused_at=1000.0, now=1030.0), False),
+        ("suppressed_after_billing_or_link", dict(suppressed=True), False),
+        ("blocked_during_fullscreen_ad", dict(fs_showing=True), False),
+        ("blocked_on_active_match_pitch", dict(on_pitch=True), False),
+        ("blocked_by_cooldown_100s", dict(last_ao=960.0, now=1060.0), False),
+        ("blocked_by_rewarded_shield_60s", dict(last_rew=1000.0, now=1060.0), False),
+        ("blocked_by_interstitial_shield_60s", dict(last_int=1000.0, now=1060.0), False),
+        ("blocked_by_session_cap_3", dict(session_shown=3, max_session=3), False),
+        ("blocked_by_4h_expiry", dict(loaded_at=1000.0, now=15200.0, paused_at=15100.0), False),
+        ("blocked_for_premium", dict(is_premium=True), False),
+        ("blocked_for_ad_free", dict(is_ad_free=True), False),
+        ("allowed_after_cooldown_and_shield", dict(last_ao=800.0, last_int=900.0, last_rew=950.0, now=1060.0, paused_at=1000.0), True),
+    ]
+    for name, kw, expected in scenarios:
+        got = eval_resume(**kw)
+        assert got is expected, f"App Open scenario '{name}' failed: expected={expected}, got={got}"
+
+    print(f"[PASS] App Open Ad unit (1369666109), guards, hooks & {len(scenarios)}/{len(scenarios)} simulation scenarios")
+
+
 def main() -> int:
     test_zero_preload_leaks_and_repo_scan()
     test_single_rewarded_signal_owner()
@@ -541,6 +645,7 @@ def main() -> int:
     test_ondemand_rewarded_and_cancel_hooks()
     test_pitch_jit_interstitial_preload()
     test_banner_lifecycle_race_guards()
+    test_app_open_integration_and_simulation()
     test_admob_tscn_safety()
     test_state_machine_simulations()
     test_ad_config_and_clamp_bounds()

@@ -682,7 +682,7 @@
 - [x] **Devlog & Web Arşiv Kaydı & v1.2.4 (Build 45) Resmi Yayını:** Tüm veriler `DEVLOG_ARCHIVE.md` dosyasına eklendi (`test_backend_logic.py` 15/15 PASS + Godot 4.6.1 Google Play auth runtime testi 17/17 PASS). İmzalı release AAB (`bol_gol_v45_1.2.4.aab`, `87.3 MB`, SHA256 `48782f629bd3a3f17a29a8c8f538597e040b7ecb62eec8fc439e05e1ca6cabb4`) Google Play Console (`internal`, `alpha`, `production` — Edit ID `08797494540280747574`) ve `BOL GOL FUTBOL YEDEK/release_archives/` altına yüklendi; `ebstudyo.com` v1.2.4 senkronu yapıldı.
 
 <!-- AUTOPILOT_SUMMARY_START -->
-### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2027-01-02T01:27:21Z)
+### 🤖 Otomatik Sistem Özeti (Zero-Token Autopilot - 2027-01-02T02:09:27Z)
 - **Kapsam:** 7/7 Repo, 5/5 Sosyal Kanal, Web, Canlı Yayın ve Deney Motoru tarandı (**0 atlanan**).
 - **Canlı Sayaçlar:** 2,320,467 izlenme | 112 indirme | AdMob: CANLI.
 - **Kullanıcı Onayı Bekleyenler:** AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor. ; ebstudyo.com FTP deploy onayi (canli web guncellemeleri hazir oldugunda). ; Google Play uretim AAB yayini onayi (yeni surum hazir oldugunda).

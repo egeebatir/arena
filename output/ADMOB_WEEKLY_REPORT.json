@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02T01:27:21.299593+00:00",
+  "generated_at_utc": "2027-01-02T02:09:26.963015+00:00",
   "account_name": "accounts/pub-7323450546679743",
   "publisher_id": "pub-7323450546679743",
   "currency_code": "EUR",
@@ -17,6 +17,11 @@
     }
   ],
   "ad_units": [
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/1369666109",
+      "name": "Bol Gol - App Open",
+      "format": "APP_OPEN"
+    },
     {
       "ad_unit_id": "ca-app-pub-7323450546679743/2839044573",
       "name": "Bol Gol - Match End Interstitial",
@@ -95,6 +100,17 @@
       "status": "BELOW_TARGET"
     },
     {
+      "label": "App Open Show Rate",
+      "format": "app_open",
+      "metric": "show_rate_pct",
+      "target_pct": 50.0,
+      "actual_pct": null,
+      "gap_pp": null,
+      "numerator": 0,
+      "denominator": 0,
+      "status": "NO_DATA"
+    },
+    {
       "label": "Banner Match Rate",
       "format": "banner",
       "metric": "match_rate_pct",
@@ -140,6 +156,12 @@
         "banner_enabled": true,
         "interstitial_enabled": true,
         "rewarded_enabled": true,
+        "app_open_enabled": true,
+        "app_open_min_bg_sec": 45,
+        "app_open_min_interval_sec": 120,
+        "app_open_fullscreen_shield_sec": 90,
+        "app_open_grace_matches": 2,
+        "app_open_max_per_session": 3,
         "interstitial_grace_matches": 2,
         "interstitial_every_n_matches": 2,
         "interstitial_min_interval_sec": 90,
@@ -156,6 +178,12 @@
         "banner_enabled": true,
         "interstitial_enabled": true,
         "rewarded_enabled": true,
+        "app_open_enabled": true,
+        "app_open_min_bg_sec": 45,
+        "app_open_min_interval_sec": 120,
+        "app_open_fullscreen_shield_sec": 90,
+        "app_open_grace_matches": 2,
+        "app_open_max_per_session": 3,
         "interstitial_grace_matches": 2,
         "interstitial_every_n_matches": 2,
         "interstitial_min_interval_sec": 90,
@@ -524,6 +552,7 @@
     "[FORMAT] En yuksek gelir getiren birim: 'Bol Gol - Menu Top Banner' (banner, 0.0350 EUR, 95 gosterim). En yuksek eCPM: 'Bol Gol - Match End Interstitial' (1.41 EUR).",
     "[BIRIM VERIMSIZLIGI] 'Bol Gol - Match End Interstitial' (interstitial) Show Rate sadece %20.8 (11/53). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
     "[BIRIM VERIMSIZLIGI] 'Bol Gol - Rewarded Video' (rewarded) Show Rate sadece %4.2 (2/48). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
+    "[PASIF BIRIMLER] Son 28 gunde hic gosterim almayan 1 AdMob birimi var: Bol Gol - App Open. Uygulama icinde tetiklenmiyorsa (orn. Rewarded/Interstitial) stratejik odullu yerlesim eklenebilir.",
     "[ULKE DAGILIMI] En cok gosterim: TR (63 gosterim, eCPM 0.49 EUR). En yuksek eCPM: US (eCPM 15.15 EUR, 1 gosterim).",
     "[BUYUME FIRSATI] US eCPM degeri TR ulkesinin 30.8 kati. EN YouTube kanali (@EB_Studioo) ve cok dilli ASO ile Tier-1 indirme payini artirmak geliri carpan etkisiyle buyutur."
   ]

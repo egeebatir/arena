@@ -57,6 +57,12 @@ AD_CONFIG_COMPARE_KEYS = [
     "banner_enabled",
     "interstitial_enabled",
     "rewarded_enabled",
+    "app_open_enabled",
+    "app_open_min_bg_sec",
+    "app_open_min_interval_sec",
+    "app_open_fullscreen_shield_sec",
+    "app_open_grace_matches",
+    "app_open_max_per_session",
     "interstitial_grace_matches",
     "interstitial_every_n_matches",
     "interstitial_min_interval_sec",
@@ -71,6 +77,7 @@ AD_CONFIG_COMPARE_KEYS = [
 KPI_TARGET_SPECS = [
     ("interstitial", "show_rate_pct", 65.0, "Interstitial Show Rate"),
     ("rewarded", "show_rate_pct", 50.0, "Rewarded Show Rate"),
+    ("app_open", "show_rate_pct", 50.0, "App Open Show Rate"),
     ("banner", "match_rate_pct", 75.0, "Banner Match Rate"),
 ]
 

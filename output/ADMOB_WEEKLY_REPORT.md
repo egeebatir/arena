@@ -1,6 +1,6 @@
 # EB Stüdyo Haftalık Derin AdMob Analiz Raporu (2027-01-02)
 
-- **Hesap:** `accounts/pub-7323450546679743` | **Para Birimi:** `EUR` | **Uygulama Sayısı:** 1 | **Reklam Birimi:** 4
+- **Hesap:** `accounts/pub-7323450546679743` | **Para Birimi:** `EUR` | **Uygulama Sayısı:** 1 | **Reklam Birimi:** 5
 - **Son 7 Gün (2026-12-27 -> 2027-01-02):** Gelir=`0.0635 EUR` (yeni WoW) | İstek=`398` | Eşleşen=`241` (Match `%60.55`) | Gösterim=`149` (Show `%61.83`) | Tıklama=`3` (CTR `%2.01`) | eCPM=`0.43 EUR`
 - **Son 28 Gün (2026-12-06 -> 2027-01-02):** Gelir=`0.0635 EUR` | İstek=`398` | Eşleşen=`241` (Match `%60.55`) | Gösterim=`149` (Show `%61.83`) | Tıklama=`3` (CTR `%2.01`) | eCPM=`0.43 EUR`
 
@@ -44,6 +44,7 @@
 |---|---:|---:|---:|---|
 | **Interstitial Show Rate** | %20.75 (11/53) | >=%65 | -44.25 puan | [HEDEF ALTINDA] |
 | **Rewarded Show Rate** | %4.17 (2/48) | >=%50 | -45.83 puan | [HEDEF ALTINDA] |
+| **App Open Show Rate** | Veri yok | >=%50 | - | [VERI YOK] |
 | **Banner Match Rate** | %47.14 (140/297) | >=%75 | -27.86 puan | [HEDEF ALTINDA] |
 
 - Gelir Hizi: Son 7 gun 0.0635 EUR (onceki 7 gun: 0.0000 EUR, degisim: yeni). Haftalik $100 hedefine ulasmak icin mevcut eCPM (0.43 EUR) ile yaklasik 234,631 haftalik gosterim gerekiyor.
@@ -52,6 +53,7 @@
 - [FORMAT] En yuksek gelir getiren birim: 'Bol Gol - Menu Top Banner' (banner, 0.0350 EUR, 95 gosterim). En yuksek eCPM: 'Bol Gol - Match End Interstitial' (1.41 EUR).
 - [BIRIM VERIMSIZLIGI] 'Bol Gol - Match End Interstitial' (interstitial) Show Rate sadece %20.8 (11/53). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.
 - [BIRIM VERIMSIZLIGI] 'Bol Gol - Rewarded Video' (rewarded) Show Rate sadece %4.2 (2/48). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.
+- [PASIF BIRIMLER] Son 28 gunde hic gosterim almayan 1 AdMob birimi var: Bol Gol - App Open. Uygulama icinde tetiklenmiyorsa (orn. Rewarded/Interstitial) stratejik odullu yerlesim eklenebilir.
 - [ULKE DAGILIMI] En cok gosterim: TR (63 gosterim, eCPM 0.49 EUR). En yuksek eCPM: US (eCPM 15.15 EUR, 1 gosterim).
 - [BUYUME FIRSATI] US eCPM degeri TR ulkesinin 30.8 kati. EN YouTube kanali (@EB_Studioo) ve cok dilli ASO ile Tier-1 indirme payini artirmak geliri carpan etkisiyle buyutur.
 

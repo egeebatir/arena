@@ -2186,6 +2186,8 @@ func _ready():
 	
 	var returned_from_match = Global.came_from_completed_match
 	Global.came_from_completed_match = false
+	if returned_from_match:
+		Global.maybe_preload_app_open_ad()
 	if Global.should_show_rating_prompt(returned_from_match):
 		Global.call_deferred("request_native_in_app_review")
 	elif returned_from_match and Global.login_method == "guest" and Global.matches_played_since_prompt >= 3:
@@ -3997,6 +3999,7 @@ func setup_settings_overlay():
 	priv_btn.add_theme_stylebox_override("focus", priv_s)
 	priv_btn.pressed.connect(func():
 		Global.play_click()
+		Global.suppress_next_app_open_once()
 		OS.shell_open("https://ebstudyo.com/privacy.html")
 	)
 	acc_vbox.add_child(priv_btn)
@@ -9326,6 +9329,7 @@ func _on_buy_ad_free_iap_pressed():
 			return
 		if ad_free_purchase_option_id == "":
 			billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
+		Global.suppress_next_app_open_once()
 		var response = billing.purchase(Global.AD_FREE_PRODUCT_ID, _safe_billing_str(ad_free_purchase_option_id), _safe_billing_str(ad_free_offer_id))
 		var r_code = response.get("response_code", -1)
 		if r_code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED:
@@ -9523,6 +9527,7 @@ func _on_buy_premium_pressed():
 			
 			if premium_purchase_option_id == "":
 				billing.query_product_details(PackedStringArray(["premium_unlock", Global.AD_FREE_PRODUCT_ID]), BillingClient.ProductType.INAPP)
+			Global.suppress_next_app_open_once()
 			var response = billing.purchase("premium_unlock", _safe_billing_str(premium_purchase_option_id), _safe_billing_str(premium_offer_id))
 			print("Billing purchase started: ", response)
 			var r_code = response.get("response_code", -1)
@@ -10041,6 +10046,7 @@ func _open_switch_account_modal():
 	pg_btn.pressed.connect(func():
 		Global.play_click()
 		Global.switch_local_account_session(false)
+		Global.suppress_next_app_open_once()
 		OS.shell_open("https://play.google.com/store/apps/details?id=com.google.android.play.games")
 		overlay.queue_free()
 		get_tree().change_scene_to_file("res://welcome_screen.tscn")
@@ -10144,6 +10150,7 @@ func _show_update_notice_banner(version_name: String, store_url: String):
 	apply_3d_style_to_button(upd_btn, active_theme.accent.darkened(0.15), active_theme.accent.darkened(0.45), 12, 3, 14, 6)
 	upd_btn.pressed.connect(func():
 		Global.play_click()
+		Global.suppress_next_app_open_once()
 		OS.shell_open(store_url)
 	)
 	hb.add_child(upd_btn)
@@ -11688,6 +11695,7 @@ func _open_our_games():
 	apply_3d_style_to_button(st_btn, active_theme.accent.darkened(0.10), active_theme.accent.darkened(0.38), 12, 3.0, 12, 6)
 	st_btn.pressed.connect(func():
 		Global.play_click()
+		Global.suppress_next_app_open_once()
 		OS.shell_open(studio_portal_url)
 	)
 	st_hb.add_child(st_btn)
@@ -12663,6 +12671,7 @@ func _open_leaderboard():
 	open_lead_btn.add_theme_color_override("font_color", Color8(20, 15, 0) if active_theme.accent.get_luminance() > 0.5 else Color.WHITE)
 	open_lead_btn.pressed.connect(func():
 		Global.play_click()
+		Global.suppress_next_app_open_once()
 		OS.shell_open("https://www.ebstudyo.com/liderlik-tablosu/")
 	)
 	global_vbox.add_child(open_lead_btn)

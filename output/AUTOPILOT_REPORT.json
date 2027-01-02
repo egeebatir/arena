@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02T01:27:21Z",
+  "generated_at_utc": "2027-01-02T02:09:27Z",
   "date": "2027-01-02",
   "skipped_count": 0,
   "coverage": {
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "C:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 20,
+        "dirty_files": 25,
         "audited": true
       },
       {
@@ -123,7 +123,7 @@
     "total_downloads": 112,
     "total_matches": 2215,
     "global_player_matches": 2144,
-    "stats_age_hours": 2.0,
+    "stats_age_hours": 2.7,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
     "days_to_admob_unlock": -5,
@@ -180,16 +180,16 @@
   "google_insights": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2027-01-01T03:29:41Z",
-    "age_hours": 22.0,
+    "generated_at_utc": "2027-01-02T02:03:12Z",
+    "age_hours": 0.1,
     "ga4_status": "ok",
-    "clean_human_users": 49,
-    "clean_human_sessions": 61,
-    "clean_human_engagement_pct": 55.7,
+    "clean_human_users": 56,
+    "clean_human_sessions": 69,
+    "clean_human_engagement_pct": 50.7,
     "play_store_clicks": 18,
     "play_store_click_users": 9,
-    "chatgpt_users": 7,
-    "organic_users": 26,
+    "chatgpt_users": 6,
+    "organic_users": 27,
     "adsense_state": "READY",
     "adsense_alerts": [
       "ua-conflict-policy-update",
@@ -198,20 +198,20 @@
     "admob_status": "ok",
     "gsc_status": "ok",
     "growth_actions": [
-      "Temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim, ort 110.5 sn).",
+      "Temiz insan trafigi: 56 kullanici / 69 oturum (%50.7 etkilesim, ort 98.8 sn).",
       "Otomasyon/QA kaynakli 100 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
-      "ChatGPT AI arama 7 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.",
+      "ChatGPT AI arama 6 kullanici getirdi; /llms.txt, JSON-LD ve /simulasyon/ iceriklerini guncel tut.",
       "En cok goruntulenen pSEO mac sayfasi /simulasyon/arsenal-chelsea/ (9 goruntuleme); benzer derbi sayfalarina Play Store CTA guclendirmesi ekle.",
-      "Google Play tiklama donusumu: 18 tiklama / 9 kullanici (temiz insan oranina gore %18.4)."
+      "Google Play tiklama donusumu: 18 tiklama / 9 kullanici (temiz insan oranina gore %16.1)."
     ],
     "audited": true
   },
   "play_console": {
     "exists": true,
     "refreshed": false,
-    "generated_at_utc": "2027-01-01T03:29:53Z",
-    "age_hours": 21.94,
-    "stale": true,
+    "generated_at_utc": "2027-01-02T02:03:32Z",
+    "age_hours": 0.08,
+    "stale": false,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
     "audited": true
@@ -225,12 +225,12 @@
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
       "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,215 toplam mac (2,144 gercek oyuncu).",
-      "GA4 temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim), Play Store tiklamasi: 18 (9 kullanici), Google organik: 26 ve ChatGPT AI arama: 7 kullanici.",
+      "GA4 temiz insan trafigi: 56 kullanici / 69 oturum (%50.7 etkilesim), Play Store tiklamasi: 18 (9 kullanici), Google organik: 27 ve ChatGPT AI arama: 6 kullanici.",
       "AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).",
       "Surekli deney motoru v2.1 aktif (13 kayitli video, anti-tekrar=WARN)."
     ],
     "next_actions": [
-      "Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim, ort 110.5 sn).",
+      "Google Insights aksiyonu: Temiz insan trafigi: 56 kullanici / 69 oturum (%50.7 etkilesim, ort 98.8 sn).",
       "Google Insights aksiyonu: Otomasyon/QA kaynakli 100 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
       "Deney sirasi: [content_pillar] boyutunda 'pillar_a_historic' varyantini test et (0/5 ornek).",
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
@@ -245,11 +245,9 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 20 degisiklik var.",
+      "futbol reposunda commitlenmemis 25 degisiklik var.",
       "futbol_automation reposunda commitlenmemis 32 degisiklik var.",
-      "webfutbol reposunda commitlenmemis 1 degisiklik var.",
-      "GOOGLE_INSIGHTS_REPORT.json eskidi (22.0 saat); '--refresh-insights' ile yenilenmeli.",
-      "PLAY_CONSOLE_AUDIT.json eskidi (21.94 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
+      "webfutbol reposunda commitlenmemis 1 degisiklik var."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",
