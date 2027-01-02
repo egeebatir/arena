@@ -1,0 +1,572 @@
+{
+  "generated_at_utc": "2027-01-02T01:04:08.264464+00:00",
+  "account_name": "accounts/pub-7323450546679743",
+  "publisher_id": "pub-7323450546679743",
+  "currency_code": "EUR",
+  "windows": {
+    "current_7d": "2026-12-27 -> 2027-01-02",
+    "previous_7d": "2026-12-20 -> 2026-12-26",
+    "last_28d": "2026-12-06 -> 2027-01-02"
+  },
+  "apps": [
+    {
+      "app_id": "ca-app-pub-7323450546679743~1161340980",
+      "platform": "ANDROID",
+      "approval_state": "APPROVED",
+      "display_name": "Bol Gol Futbol: Soccer Sim"
+    }
+  ],
+  "ad_units": [
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/2839044573",
+      "name": "Bol Gol - Match End Interstitial",
+      "format": "INTERSTITIAL"
+    },
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/3689820769",
+      "name": "Bol Gol - Shop Banner",
+      "format": "BANNER"
+    },
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/4717442614",
+      "name": "Stats bottom",
+      "format": "BANNER"
+    },
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/9404452927",
+      "name": "Bol Gol - Stats Banner",
+      "format": "BANNER"
+    },
+    {
+      "ad_unit_id": "ca-app-pub-7323450546679743/9893418413",
+      "name": "reklam token",
+      "format": "REWARDED"
+    }
+  ],
+  "summary_7d": {
+    "earnings": 0.0635,
+    "requests": 398,
+    "matched": 241,
+    "match_rate_pct": 60.55,
+    "impressions": 149,
+    "show_rate_pct": 61.83,
+    "clicks": 3,
+    "ctr_pct": 2.01,
+    "ecpm": 0.4262
+  },
+  "summary_prev_7d": {
+    "earnings": 0,
+    "requests": 0,
+    "matched": 0,
+    "match_rate_pct": 0.0,
+    "impressions": 0,
+    "show_rate_pct": 0.0,
+    "clicks": 0,
+    "ctr_pct": 0.0,
+    "ecpm": 0.0
+  },
+  "summary_28d": {
+    "earnings": 0.0635,
+    "requests": 398,
+    "matched": 241,
+    "match_rate_pct": 60.55,
+    "impressions": 149,
+    "show_rate_pct": 61.83,
+    "clicks": 3,
+    "ctr_pct": 2.01,
+    "ecpm": 0.4262
+  },
+  "kpi_targets": [
+    {
+      "label": "Interstitial Show Rate",
+      "format": "interstitial",
+      "metric": "show_rate_pct",
+      "target_pct": 65.0,
+      "actual_pct": 20.75,
+      "gap_pp": -44.25,
+      "numerator": 11,
+      "denominator": 53,
+      "status": "BELOW_TARGET"
+    },
+    {
+      "label": "Rewarded Show Rate",
+      "format": "rewarded",
+      "metric": "show_rate_pct",
+      "target_pct": 50.0,
+      "actual_pct": 4.17,
+      "gap_pp": -45.83,
+      "numerator": 2,
+      "denominator": 48,
+      "status": "BELOW_TARGET"
+    },
+    {
+      "label": "Banner Match Rate",
+      "format": "banner",
+      "metric": "match_rate_pct",
+      "target_pct": 75.0,
+      "actual_pct": 47.14,
+      "gap_pp": -27.86,
+      "numerator": 140,
+      "denominator": 297,
+      "status": "BELOW_TARGET"
+    }
+  ],
+  "health_checks": {
+    "app_ads_txt": {
+      "url": "https://ebstudyo.com/app-ads.txt",
+      "http_status": 200,
+      "http_ok": true,
+      "has_pub_id": true,
+      "expected_pub_id": "pub-7323450546679743",
+      "has_cert_id": true,
+      "expected_cert_id": "f08c47fec0942fa0",
+      "healthy": true,
+      "matching_lines": [
+        "google.com, pub-7323450546679743, DIRECT, f08c47fec0942fa0"
+      ],
+      "error": null
+    },
+    "ad_config_sync": {
+      "remote_url": "https://www.ebstudyo.com/api/ad_config.json",
+      "local_path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol\\api\\ad_config.json",
+      "http_status": 200,
+      "remote_ok": true,
+      "remote_error": null,
+      "local_ok": true,
+      "local_error": null,
+      "in_sync": false,
+      "diff_count": 7,
+      "diffs": [
+        {
+          "field": "interstitial_grace_matches",
+          "live": 3,
+          "local_staged": 2
+        },
+        {
+          "field": "interstitial_every_n_matches",
+          "live": 3,
+          "local_staged": 2
+        },
+        {
+          "field": "interstitial_min_interval_sec",
+          "live": 120,
+          "local_staged": 90
+        },
+        {
+          "field": "interstitial_rewarded_shield_sec",
+          "live": 90,
+          "local_staged": 60
+        },
+        {
+          "field": "rewarded_ad_cooldown_sec",
+          "live": 120,
+          "local_staged": 60
+        },
+        {
+          "field": "rewarded_coin_amount",
+          "live": 100,
+          "local_staged": 150
+        },
+        {
+          "field": "updated_at_utc",
+          "live": "2026-12-30T13:10:00Z",
+          "local_staged": "2027-01-02T01:00:00Z"
+        }
+      ],
+      "live_max_ad_content_rating": "PG",
+      "local_max_ad_content_rating": "PG",
+      "live_snapshot": {
+        "schema_version": 2,
+        "ads_enabled": true,
+        "banner_enabled": true,
+        "interstitial_enabled": true,
+        "rewarded_enabled": true,
+        "interstitial_grace_matches": 3,
+        "interstitial_every_n_matches": 3,
+        "interstitial_min_interval_sec": 120,
+        "interstitial_rewarded_shield_sec": 90,
+        "rewarded_ad_cooldown_sec": 120,
+        "rewarded_coin_amount": 100,
+        "post_match_reward_multiplier": 3,
+        "max_ad_content_rating": "PG",
+        "updated_at_utc": "2026-12-30T13:10:00Z"
+      },
+      "local_snapshot": {
+        "schema_version": 2,
+        "ads_enabled": true,
+        "banner_enabled": true,
+        "interstitial_enabled": true,
+        "rewarded_enabled": true,
+        "interstitial_grace_matches": 2,
+        "interstitial_every_n_matches": 2,
+        "interstitial_min_interval_sec": 90,
+        "interstitial_rewarded_shield_sec": 60,
+        "rewarded_ad_cooldown_sec": 60,
+        "rewarded_coin_amount": 150,
+        "post_match_reward_multiplier": 3,
+        "max_ad_content_rating": "PG",
+        "updated_at_utc": "2027-01-02T01:00:00Z"
+      }
+    }
+  },
+  "by_ad_unit_7d": [
+    {
+      "earnings": 0.035,
+      "requests": 207,
+      "matched": 98,
+      "match_rate_pct": 47.34,
+      "impressions": 95,
+      "show_rate_pct": 96.94,
+      "clicks": 1,
+      "ctr_pct": 1.05,
+      "ecpm": 0.3682,
+      "ad_unit": "Stats bottom",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/4717442614",
+      "format": "banner",
+      "format_raw": "banner"
+    },
+    {
+      "earnings": 0.0156,
+      "requests": 53,
+      "matched": 53,
+      "match_rate_pct": 100.0,
+      "impressions": 11,
+      "show_rate_pct": 20.75,
+      "clicks": 1,
+      "ctr_pct": 9.09,
+      "ecpm": 1.4141,
+      "ad_unit": "Bol Gol - Match End Interstitial",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/2839044573",
+      "format": "interstitial",
+      "format_raw": "interstitial"
+    },
+    {
+      "earnings": 0.0101,
+      "requests": 90,
+      "matched": 42,
+      "match_rate_pct": 46.67,
+      "impressions": 41,
+      "show_rate_pct": 97.62,
+      "clicks": 1,
+      "ctr_pct": 2.44,
+      "ecpm": 0.2472,
+      "ad_unit": "Bol Gol - Stats Banner",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/9404452927",
+      "format": "banner",
+      "format_raw": "banner"
+    },
+    {
+      "earnings": 0.0028,
+      "requests": 48,
+      "matched": 48,
+      "match_rate_pct": 100.0,
+      "impressions": 2,
+      "show_rate_pct": 4.17,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 1.3974,
+      "ad_unit": "reklam token",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/9893418413",
+      "format": "rewarded",
+      "format_raw": "rewarded"
+    }
+  ],
+  "by_ad_unit_28d": [
+    {
+      "earnings": 0.035,
+      "requests": 207,
+      "matched": 98,
+      "match_rate_pct": 47.34,
+      "impressions": 95,
+      "show_rate_pct": 96.94,
+      "clicks": 1,
+      "ctr_pct": 1.05,
+      "ecpm": 0.3682,
+      "ad_unit": "Stats bottom",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/4717442614",
+      "format": "banner",
+      "format_raw": "banner"
+    },
+    {
+      "earnings": 0.0156,
+      "requests": 53,
+      "matched": 53,
+      "match_rate_pct": 100.0,
+      "impressions": 11,
+      "show_rate_pct": 20.75,
+      "clicks": 1,
+      "ctr_pct": 9.09,
+      "ecpm": 1.4141,
+      "ad_unit": "Bol Gol - Match End Interstitial",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/2839044573",
+      "format": "interstitial",
+      "format_raw": "interstitial"
+    },
+    {
+      "earnings": 0.0101,
+      "requests": 90,
+      "matched": 42,
+      "match_rate_pct": 46.67,
+      "impressions": 41,
+      "show_rate_pct": 97.62,
+      "clicks": 1,
+      "ctr_pct": 2.44,
+      "ecpm": 0.2472,
+      "ad_unit": "Bol Gol - Stats Banner",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/9404452927",
+      "format": "banner",
+      "format_raw": "banner"
+    },
+    {
+      "earnings": 0.0028,
+      "requests": 48,
+      "matched": 48,
+      "match_rate_pct": 100.0,
+      "impressions": 2,
+      "show_rate_pct": 4.17,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 1.3974,
+      "ad_unit": "reklam token",
+      "ad_unit_raw": "ca-app-pub-7323450546679743/9893418413",
+      "format": "rewarded",
+      "format_raw": "rewarded"
+    }
+  ],
+  "by_country_28d": [
+    {
+      "earnings": 0.031,
+      "requests": 157,
+      "matched": 108,
+      "match_rate_pct": 68.79,
+      "impressions": 63,
+      "show_rate_pct": 58.33,
+      "clicks": 1,
+      "ctr_pct": 1.59,
+      "ecpm": 0.492,
+      "country": "TR",
+      "country_raw": "TR"
+    },
+    {
+      "earnings": 0.0151,
+      "requests": 5,
+      "matched": 5,
+      "match_rate_pct": 100.0,
+      "impressions": 1,
+      "show_rate_pct": 20.0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 15.1491,
+      "country": "US",
+      "country_raw": "US"
+    },
+    {
+      "earnings": 0.0049,
+      "requests": 50,
+      "matched": 26,
+      "match_rate_pct": 52.0,
+      "impressions": 23,
+      "show_rate_pct": 88.46,
+      "clicks": 1,
+      "ctr_pct": 4.35,
+      "ecpm": 0.212,
+      "country": "ES",
+      "country_raw": "ES"
+    },
+    {
+      "earnings": 0.0039,
+      "requests": 19,
+      "matched": 19,
+      "match_rate_pct": 100.0,
+      "impressions": 16,
+      "show_rate_pct": 84.21,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.2432,
+      "country": "NL",
+      "country_raw": "NL"
+    },
+    {
+      "earnings": 0.0026,
+      "requests": 41,
+      "matched": 17,
+      "match_rate_pct": 41.46,
+      "impressions": 11,
+      "show_rate_pct": 64.71,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.2384,
+      "country": "HU",
+      "country_raw": "HU"
+    },
+    {
+      "earnings": 0.0022,
+      "requests": 8,
+      "matched": 8,
+      "match_rate_pct": 100.0,
+      "impressions": 5,
+      "show_rate_pct": 62.5,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.4349,
+      "country": "ID",
+      "country_raw": "ID"
+    },
+    {
+      "earnings": 0.0014,
+      "requests": 40,
+      "matched": 4,
+      "match_rate_pct": 10.0,
+      "impressions": 2,
+      "show_rate_pct": 50.0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.6955,
+      "country": "IT",
+      "country_raw": "IT"
+    },
+    {
+      "earnings": 0.0013,
+      "requests": 17,
+      "matched": 17,
+      "match_rate_pct": 100.0,
+      "impressions": 10,
+      "show_rate_pct": 58.82,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.1259,
+      "country": "PL",
+      "country_raw": "PL"
+    },
+    {
+      "earnings": 0.0006,
+      "requests": 8,
+      "matched": 8,
+      "match_rate_pct": 100.0,
+      "impressions": 4,
+      "show_rate_pct": 50.0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.1626,
+      "country": "CG",
+      "country_raw": "CG"
+    },
+    {
+      "earnings": 0.0002,
+      "requests": 3,
+      "matched": 3,
+      "match_rate_pct": 100.0,
+      "impressions": 1,
+      "show_rate_pct": 33.33,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.1516,
+      "country": "SD",
+      "country_raw": "SD"
+    },
+    {
+      "earnings": 0.0001,
+      "requests": 13,
+      "matched": 13,
+      "match_rate_pct": 100.0,
+      "impressions": 10,
+      "show_rate_pct": 76.92,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.0112,
+      "country": "CO",
+      "country_raw": "CO"
+    },
+    {
+      "earnings": 0.0001,
+      "requests": 4,
+      "matched": 4,
+      "match_rate_pct": 100.0,
+      "impressions": 2,
+      "show_rate_pct": 50.0,
+      "clicks": 1,
+      "ctr_pct": 50.0,
+      "ecpm": 0.0539,
+      "country": "GR",
+      "country_raw": "GR"
+    },
+    {
+      "earnings": 0.0001,
+      "requests": 16,
+      "matched": 4,
+      "match_rate_pct": 25.0,
+      "impressions": 1,
+      "show_rate_pct": 25.0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.0901,
+      "country": "IQ",
+      "country_raw": "IQ"
+    },
+    {
+      "earnings": 0.0,
+      "requests": 17,
+      "matched": 5,
+      "match_rate_pct": 29.41,
+      "impressions": 0,
+      "show_rate_pct": 0.0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "ecpm": 0.0,
+      "country": "AZ",
+      "country_raw": "AZ"
+    }
+  ],
+  "daily_14d": [
+    {
+      "earnings": 0.0269,
+      "requests": 211,
+      "matched": 114,
+      "match_rate_pct": 54.03,
+      "impressions": 73,
+      "show_rate_pct": 64.04,
+      "clicks": 1,
+      "ctr_pct": 1.37,
+      "ecpm": 0.3692,
+      "date": "20261230",
+      "date_raw": "20261230"
+    },
+    {
+      "earnings": 0.0204,
+      "requests": 25,
+      "matched": 25,
+      "match_rate_pct": 100.0,
+      "impressions": 10,
+      "show_rate_pct": 40.0,
+      "clicks": 1,
+      "ctr_pct": 10.0,
+      "ecpm": 2.0355,
+      "date": "20261231",
+      "date_raw": "20261231"
+    },
+    {
+      "earnings": 0.0162,
+      "requests": 162,
+      "matched": 102,
+      "match_rate_pct": 62.96,
+      "impressions": 66,
+      "show_rate_pct": 64.71,
+      "clicks": 1,
+      "ctr_pct": 1.52,
+      "ecpm": 0.2449,
+      "date": "20270101",
+      "date_raw": "20270101"
+    }
+  ],
+  "notes": [
+    "Gelir Hizi: Son 7 gun 0.0635 EUR (onceki 7 gun: 0.0000 EUR, degisim: yeni). Haftalik $100 hedefine ulasmak icin mevcut eCPM (0.43 EUR) ile yaklasik 234,631 haftalik gosterim gerekiyor.",
+    "[KRITIK - SHOW RATE] Son 28 gunde Show Rate %61.8 (149/241 eslesen istek). 92 yuklenen reklam hic gosterilmeden harcanmis! Interstitial/Rewarded on-yukleme (preload) zamanlamasini sadece gercekten gosterilecek ekranlara daraltmak eCPM ve doluluk skorunu artirir.",
+    "[UYARI - MATCH RATE] Doluluk orani %60.5 (241/398 istek). Reklam birimi eCPM taban (floor) ayarlarini veya mediation kaynaklarini gozden gecir.",
+    "[FORMAT] En yuksek gelir getiren birim: 'Stats bottom' (banner, 0.0350 EUR, 95 gosterim). En yuksek eCPM: 'Bol Gol - Match End Interstitial' (1.41 EUR).",
+    "[BIRIM VERIMSIZLIGI] 'Bol Gol - Match End Interstitial' (interstitial) Show Rate sadece %20.8 (11/53). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
+    "[BIRIM VERIMSIZLIGI] 'reklam token' (rewarded) Show Rate sadece %4.2 (2/48). Gereksiz preload veya kullanicinin ekrandan erken cikisi incelenmeli.",
+    "[PASIF BIRIMLER] Son 28 gunde hic gosterim almayan 1 AdMob birimi var: Bol Gol - Shop Banner. Uygulama icinde tetiklenmiyorsa (orn. Rewarded/Interstitial) stratejik odullu yerlesim eklenebilir.",
+    "[ULKE DAGILIMI] En cok gosterim: TR (63 gosterim, eCPM 0.49 EUR). En yuksek eCPM: US (eCPM 15.15 EUR, 1 gosterim).",
+    "[BUYUME FIRSATI] US eCPM degeri TR ulkesinin 30.8 kati. EN YouTube kanali (@EB_Studioo) ve cok dilli ASO ile Tier-1 indirme payini artirmak geliri carpan etkisiyle buyutur."
+  ]
+}

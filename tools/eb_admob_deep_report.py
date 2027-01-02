@@ -17,6 +17,8 @@ import io
 import json
 import os
 import sys
+import urllib.error
+import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -36,6 +38,41 @@ from eb_google_insights import get_credentials, _extract_http_error
 REPORT_MD_PATH = os.path.join(OUTPUT_DIR, "ADMOB_WEEKLY_REPORT.md")
 REPORT_JSON_PATH = os.path.join(OUTPUT_DIR, "ADMOB_WEEKLY_REPORT.json")
 HISTORY_JSON_PATH = os.path.join(OUTPUT_DIR, "admob_weekly_history.json")
+
+APP_ADS_TXT_URL = "https://ebstudyo.com/app-ads.txt"
+REMOTE_AD_CONFIG_URL = "https://www.ebstudyo.com/api/ad_config.json"
+EXPECTED_PUB_ID = "pub-7323450546679743"
+EXPECTED_CERT_ID = "f08c47fec0942fa0"
+LOCAL_AD_CONFIG_PATH = os.path.join(
+    os.path.dirname(FUTBOL_DIR),
+    "Bol Gol Futbol",
+    "webfutbol",
+    "api",
+    "ad_config.json",
+)
+
+AD_CONFIG_COMPARE_KEYS = [
+    "schema_version",
+    "ads_enabled",
+    "banner_enabled",
+    "interstitial_enabled",
+    "rewarded_enabled",
+    "interstitial_grace_matches",
+    "interstitial_every_n_matches",
+    "interstitial_min_interval_sec",
+    "interstitial_rewarded_shield_sec",
+    "rewarded_ad_cooldown_sec",
+    "rewarded_coin_amount",
+    "post_match_reward_multiplier",
+    "max_ad_content_rating",
+    "updated_at_utc",
+]
+
+KPI_TARGET_SPECS = [
+    ("interstitial", "show_rate_pct", 65.0, "Interstitial Show Rate"),
+    ("rewarded", "show_rate_pct", 50.0, "Rewarded Show Rate"),
+    ("banner", "match_rate_pct", 75.0, "Banner Match Rate"),
+]
 
 ALL_METRICS = [
     "ESTIMATED_EARNINGS",
@@ -147,6 +184,179 @@ def _pct_delta(curr: float, prev: float) -> str:
     diff = ((curr - prev) / prev) * 100.0
     sign = "+" if diff > 0 else ""
     return f"{sign}{diff:.1f}%"
+
+
+def _http_get_text(url: str, timeout: float = 10.0) -> Dict[str, Any]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "EBStudioAdMobAudit/1.0",
+            "Cache-Control": "no-cache",
+            "Accept": "text/plain, application/json, */*",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status = int(resp.getcode() or 0)
+            body = resp.read().decode("utf-8", errors="replace")
+            return {
+                "url": url,
+                "ok": status == 200,
+                "status_code": status,
+                "body": body,
+                "error": None,
+            }
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="replace")
+        except Exception:
+            body = ""
+        return {
+            "url": url,
+            "ok": False,
+            "status_code": int(exc.code),
+            "body": body,
+            "error": f"HTTP {exc.code}: {exc.reason}",
+        }
+    except Exception as exc:
+        return {
+            "url": url,
+            "ok": False,
+            "status_code": None,
+            "body": "",
+            "error": str(exc),
+        }
+
+
+def check_app_ads_txt() -> Dict[str, Any]:
+    resp = _http_get_text(APP_ADS_TXT_URL)
+    body = resp.get("body", "")
+    has_pub_id = EXPECTED_PUB_ID in body
+    has_cert_id = EXPECTED_CERT_ID in body
+    matching_lines = [
+        line.strip()
+        for line in body.splitlines()
+        if EXPECTED_PUB_ID in line or EXPECTED_CERT_ID in line
+    ]
+    healthy = bool(resp["ok"] and has_pub_id and has_cert_id)
+    return {
+        "url": APP_ADS_TXT_URL,
+        "http_status": resp["status_code"],
+        "http_ok": resp["ok"],
+        "has_pub_id": has_pub_id,
+        "expected_pub_id": EXPECTED_PUB_ID,
+        "has_cert_id": has_cert_id,
+        "expected_cert_id": EXPECTED_CERT_ID,
+        "healthy": healthy,
+        "matching_lines": matching_lines,
+        "error": resp["error"],
+    }
+
+
+def check_ad_config_sync() -> Dict[str, Any]:
+    local_cfg: Dict[str, Any] = {}
+    local_error: Optional[str] = None
+    if os.path.isfile(LOCAL_AD_CONFIG_PATH):
+        try:
+            with open(LOCAL_AD_CONFIG_PATH, "r", encoding="utf-8") as fh:
+                parsed = json.load(fh)
+            if isinstance(parsed, dict):
+                local_cfg = parsed
+            else:
+                local_error = "Local ad_config.json root is not a JSON object"
+        except Exception as exc:
+            local_error = str(exc)
+    else:
+        local_error = f"Local file not found: {LOCAL_AD_CONFIG_PATH}"
+
+    resp = _http_get_text(REMOTE_AD_CONFIG_URL)
+    remote_cfg: Dict[str, Any] = {}
+    remote_error = resp["error"]
+    if resp["ok"]:
+        try:
+            parsed = json.loads(resp["body"])
+            if isinstance(parsed, dict):
+                remote_cfg = parsed
+            else:
+                remote_error = "Remote ad_config.json root is not a JSON object"
+        except Exception as exc:
+            remote_error = f"Invalid JSON from remote: {exc}"
+
+    diffs: List[Dict[str, Any]] = []
+    if local_cfg and remote_cfg:
+        for key in AD_CONFIG_COMPARE_KEYS:
+            live_val = remote_cfg.get(key)
+            local_val = local_cfg.get(key)
+            if live_val != local_val:
+                diffs.append({
+                    "field": key,
+                    "live": live_val,
+                    "local_staged": local_val,
+                })
+
+    live_rating = remote_cfg.get("max_ad_content_rating")
+    local_rating = local_cfg.get("max_ad_content_rating")
+    return {
+        "remote_url": REMOTE_AD_CONFIG_URL,
+        "local_path": LOCAL_AD_CONFIG_PATH,
+        "http_status": resp["status_code"],
+        "remote_ok": bool(resp["ok"] and remote_cfg and not remote_error),
+        "remote_error": remote_error,
+        "local_ok": bool(local_cfg and not local_error),
+        "local_error": local_error,
+        "in_sync": bool(remote_cfg and local_cfg and not diffs),
+        "diff_count": len(diffs),
+        "diffs": diffs,
+        "live_max_ad_content_rating": live_rating,
+        "local_max_ad_content_rating": local_rating,
+        "live_snapshot": {k: remote_cfg.get(k) for k in AD_CONFIG_COMPARE_KEYS} if remote_cfg else {},
+        "local_snapshot": {k: local_cfg.get(k) for k in AD_CONFIG_COMPARE_KEYS} if local_cfg else {},
+    }
+
+
+def build_kpi_targets(by_unit_28d: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    by_fmt: Dict[str, List[Dict[str, Any]]] = {}
+    for row in by_unit_28d:
+        fmt = str(row.get("format") or "").strip().lower()
+        if fmt:
+            by_fmt.setdefault(fmt, []).append(row)
+
+    results: List[Dict[str, Any]] = []
+    for fmt, metric_key, target_pct, label in KPI_TARGET_SPECS:
+        rows = by_fmt.get(fmt, [])
+        agg = _aggregate_rows(rows) if rows else {
+            "requests": 0,
+            "matched": 0,
+            "impressions": 0,
+            "match_rate_pct": 0.0,
+            "show_rate_pct": 0.0,
+        }
+        denom = agg["matched"] if metric_key == "show_rate_pct" else agg["requests"]
+        actual_pct = float(agg[metric_key]) if denom > 0 else None
+        if actual_pct is None:
+            status = "NO_DATA"
+            gap_pp = None
+        elif actual_pct >= target_pct:
+            status = "PASS"
+            gap_pp = round(actual_pct - target_pct, 2)
+        else:
+            status = "BELOW_TARGET"
+            gap_pp = round(actual_pct - target_pct, 2)
+
+        results.append({
+            "label": label,
+            "format": fmt,
+            "metric": metric_key,
+            "target_pct": target_pct,
+            "actual_pct": round(actual_pct, 2) if actual_pct is not None else None,
+            "gap_pp": gap_pp,
+            "numerator": agg["impressions"] if metric_key == "show_rate_pct" else agg["matched"],
+            "denominator": denom,
+            "status": status,
+        })
+    return results
 
 
 def _build_notes(data: Dict[str, Any]) -> List[str]:
@@ -271,6 +481,9 @@ def run_deep_admob_report() -> Dict[str, Any]:
     summary_7d = _aggregate_rows(by_unit_7d)
     summary_prev_7d = _aggregate_rows(by_unit_prev_7d)
     summary_28d = _aggregate_rows(by_unit_28d)
+    kpi_targets = build_kpi_targets(by_unit_28d)
+    app_ads_health = check_app_ads_txt()
+    ad_config_sync = check_ad_config_sync()
 
     data: Dict[str, Any] = {
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -287,6 +500,11 @@ def run_deep_admob_report() -> Dict[str, Any]:
         "summary_7d": summary_7d,
         "summary_prev_7d": summary_prev_7d,
         "summary_28d": summary_28d,
+        "kpi_targets": kpi_targets,
+        "health_checks": {
+            "app_ads_txt": app_ads_health,
+            "ad_config_sync": ad_config_sync,
+        },
         "by_ad_unit_7d": by_unit_7d,
         "by_ad_unit_28d": by_unit_28d,
         "by_country_28d": by_country_28d[:15],
@@ -377,8 +595,86 @@ def render_markdown(data: Dict[str, Any]) -> str:
         "",
         "## 4. Derin Analiz Notları & Optimizasyon Önerileri",
     ])
+
+    kpi_targets = data.get("kpi_targets") or []
+    if kpi_targets:
+        lines.extend([
+            "",
+            "### KPI Hedef Rozetleri (Son 28 Gün)",
+            "| Metrik | Canlı Değer | Hedef | Fark | Durum |",
+            "|---|---:|---:|---:|---|",
+        ])
+        for kt in kpi_targets:
+            actual = kt.get("actual_pct")
+            target = kt.get("target_pct")
+            gap = kt.get("gap_pp")
+            status = kt.get("status")
+            if status == "PASS":
+                badge = "[OK / HEDEFE ULASTI]"
+            elif status == "BELOW_TARGET":
+                badge = "[HEDEF ALTINDA]"
+            else:
+                badge = "[VERI YOK]"
+            actual_str = f"%{actual:.2f} ({kt['numerator']}/{kt['denominator']})" if actual is not None else "Veri yok"
+            gap_str = f"{gap:+.2f} puan" if gap is not None else "-"
+            lines.append(
+                f"| **{kt['label']}** | {actual_str} | >=%{target:.0f} | {gap_str} | {badge} |"
+            )
+        lines.append("")
+
     for n in data.get("notes") or []:
         lines.append(f"- {n}")
+
+    health = data.get("health_checks") or {}
+    app_ads = health.get("app_ads_txt") or {}
+    cfg_sync = health.get("ad_config_sync") or {}
+
+    lines.extend([
+        "",
+        "## 5. Canlı Yapılandırma & `app-ads.txt` Sağlık Denetimi",
+    ])
+
+    if app_ads:
+        ads_badge = "[OK]" if app_ads.get("healthy") else "[SORUN]"
+        pub_mark = "VAR" if app_ads.get("has_pub_id") else "YOK"
+        cert_mark = "VAR" if app_ads.get("has_cert_id") else "YOK"
+        err_part = f" | Hata: `{app_ads['error']}`" if app_ads.get("error") else ""
+        lines.append(
+            f"- **`app-ads.txt` ({app_ads.get('url')}):** {ads_badge} HTTP `{app_ads.get('http_status')}` | "
+            f"`{app_ads.get('expected_pub_id')}`: **{pub_mark}** | "
+            f"`{app_ads.get('expected_cert_id')}`: **{cert_mark}**{err_part}"
+        )
+
+    if cfg_sync:
+        if not cfg_sync.get("remote_ok"):
+            cfg_badge = "[CANLI OKUMA HATASI]"
+        elif not cfg_sync.get("local_ok"):
+            cfg_badge = "[YEREL OKUMA HATASI]"
+        elif cfg_sync.get("in_sync"):
+            cfg_badge = "[SENKRON]"
+        else:
+            cfg_badge = f"[FARK VAR: {cfg_sync.get('diff_count')} alan]"
+
+        err_bits: List[str] = []
+        if cfg_sync.get("remote_error"):
+            err_bits.append(f"canli hata: `{cfg_sync['remote_error']}`")
+        if cfg_sync.get("local_error"):
+            err_bits.append(f"yerel hata: `{cfg_sync['local_error']}`")
+        err_str = f" | {', '.join(err_bits)}" if err_bits else ""
+        lines.append(
+            f"- **`ad_config.json` Canlı vs Yerel:** {cfg_badge} HTTP `{cfg_sync.get('http_status')}` | "
+            f"`max_ad_content_rating` Canlı=`{cfg_sync.get('live_max_ad_content_rating')}` / Yerel=`{cfg_sync.get('local_max_ad_content_rating')}`{err_str}"
+        )
+
+        diffs = cfg_sync.get("diffs") or []
+        if diffs:
+            lines.extend([
+                "",
+                "| Alan | Canlı (ebstudyo.com) | Yerel (Staged) |",
+                "|---|---:|---:|",
+            ])
+            for df in diffs:
+                lines.append(f"| `{df['field']}` | `{df['live']}` | `{df['local_staged']}` |")
 
     lines.append("")
     return "\n".join(lines).replace("\u2014", "-")
@@ -397,6 +693,10 @@ def main() -> int:
             "ad_units_active": len([u for u in data["by_ad_unit_28d"] if u["impressions"] > 0]),
             "countries_active": len([c for c in data["by_country_28d"] if c["impressions"] > 0]),
             "notes_count": len(data["notes"]),
+            "kpi_targets": data.get("kpi_targets", []),
+            "app_ads_healthy": (data.get("health_checks", {}).get("app_ads_txt", {}) or {}).get("healthy"),
+            "ad_config_in_sync": (data.get("health_checks", {}).get("ad_config_sync", {}) or {}).get("in_sync"),
+            "ad_config_diff_count": (data.get("health_checks", {}).get("ad_config_sync", {}) or {}).get("diff_count"),
         }, indent=2, ensure_ascii=False))
         return 0
     except Exception as exc:

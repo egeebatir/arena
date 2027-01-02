@@ -1210,7 +1210,6 @@ var nav_bar_btns: Array = []
 var swipe_start: Vector2 = Vector2.ZERO
 var swipe_active: bool = false
 var gesture_direction: String = "none"
-var is_rewarded_loading: bool = false
 var is_refreshing_shop: bool = false
 var shop_cosmetic_category: int = 0
 var swipe_threshold: float = 60.0
@@ -1253,7 +1252,6 @@ var update_notice_banner: Control = null
 
 var is_banner_loading: bool = false
 var menu_banner_retry_count: int = 0
-var rewarded_retry_count: int = 0
 const MAX_MENU_AD_RETRIES: int = 3
 var is_tablet: bool = false
 
@@ -1329,11 +1327,6 @@ func _ready():
 	
 	if admob_node:
 		var sig_map = {
-			"rewarded_ad_user_earned_reward": "_on_rewarded_video_earned",
-			"rewarded_ad_loaded": "_on_rewarded_ad_loaded",
-			"rewarded_ad_dismissed_full_screen_content": "_on_rewarded_dismissed",
-			"rewarded_ad_failed_to_show_full_screen_content": "_on_rewarded_failed_to_show",
-			"rewarded_ad_failed_to_load": "_on_rewarded_failed_to_load",
 			"banner_ad_loaded": "_on_banner_loaded",
 			"banner_ad_failed_to_load": "_on_banner_failed_to_load",
 			"initialization_completed": "_on_admob_initialized"
@@ -1347,9 +1340,6 @@ func _ready():
 						admob_node.disconnect(sig, target)
 				if not admob_node.is_connected(sig, Callable(self, method)):
 					admob_node.connect(sig, Callable(self, method))
-		
-		_request_rewarded_ad()
-		Global.maybe_preload_interstitial_if_due()
 	_update_shop_notification()
 
 	# Lobi müziği: menüye her dönüşte (oyun başlatılıp geri dönüldü de dahil) güvenli şekilde çalsın.
@@ -2504,6 +2494,7 @@ func _maybe_show_daily_login_reward():
 	apply_3d_style_to_button(claim_btn, active_theme.accent.darkened(0.08), active_theme.accent.darkened(0.42), 14, 4, 18, 6)
 	claim_btn.set_meta("custom_sfx", true)
 	claim_btn.pressed.connect(func():
+		Global.cancel_pending_rewarded_autoshow()
 		var res = Global.claim_daily_login_reward(1)
 		if bool(res.get("claimed", false)):
 			Global.play_reward_collect()
@@ -2517,6 +2508,7 @@ func _maybe_show_daily_login_reward():
 	)
 
 	if Global.is_rewarded_ads_enabled() and Global.daily_login_2x_enabled:
+		Global.preload_rewarded_ad()
 		var claim_2x_txt = "2x AL  +%d (VİDEO)" % (reward_coins * 2)
 		if lang == "ENG":
 			claim_2x_txt = "CLAIM 2x  +%d (VIDEO)" % (reward_coins * 2)
@@ -6726,6 +6718,8 @@ func _switch_tab(idx: int, instant: bool = false):
 
 	var tab_changed = (idx != current_tab)
 	current_tab = idx
+	if idx == 2 and Global.is_rewarded_ads_enabled() and Global.is_rewarded_ad_ready():
+		Global.preload_rewarded_ad()
 	if tab_changed:
 		var tab_names = ["stats", "home", "shop"]
 		if idx >= 0 and idx < tab_names.size():
@@ -10699,23 +10693,10 @@ func _get_shop_watch_ad_label() -> String:
 		_: return "VİDEO İZLE (+%d Jeton)" % amt
 
 func _request_rewarded_ad():
-	if not Global.is_rewarded_ads_enabled():
-		return
-	if is_rewarded_loading: return
-	var admob_node = Global.get_admob()
-	if admob_node and admob_node.has_method("load_rewarded_ad"):
-		if admob_node.get("is_initialization_completed") != true:
-			return
-		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
-			return
-		is_rewarded_loading = true
-		admob_node.load_rewarded_ad()
+	Global.preload_rewarded_ad()
 
-var active_reward_purpose: String = "none"
-var reward_session_token: int = 0
-var reward_earned_for_session: int = -1
-var wheel_on_reward_callback: Callable = Callable()
 var current_wheel_status_callback: Callable = Callable()
+var current_wheel_wait_settled_callback: Callable = Callable()
 var current_shop_reward_btn_refresh: Callable = Callable()
 
 func _on_shop_reward_btn_pressed():
@@ -10778,32 +10759,51 @@ func _show_admob_rewarded():
 		_show_toast(fmt % [mins, secs])
 		return
 
-	if OS.get_name() == "Android" and not Global.has_device_internet_now():
-		Global.trigger_network_recovery_now()
-		_show_toast(_get_offline_or_loading_ad_toast())
-		return
-
-	var admob_node = Global.get_admob()
-	if admob_node and admob_node.has_method("show_rewarded_ad"):
-		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
-			reward_session_token += 1
-			active_reward_purpose = "general"
-			wheel_on_reward_callback = Callable()
-			admob_node.show_rewarded_ad()
-		else:
+	Global.show_rewarded_ad_for_reward(
+		func():
+			var earned_amt = Global.rewarded_coin_amount
+			Global.ad_credits += earned_amt
+			Global.mark_rewarded_ad_completed(true)
+			Global.track_ad_event("rewarded", "earned", "shop_watch")
+			Global.save_progression()
+			if not is_instance_valid(self) or not is_inside_tree():
+				return
+			_refresh_shop_tab()
+			_update_start_button_display()
+			var title_txt = "TEBRİKLER!"
+			var bal_prefix = "Güncel Bakiye: "
+			if Global.current_lang == "ENG":
+				title_txt = "CONGRATULATIONS!"
+				bal_prefix = "Current Balance: "
+			elif Global.current_lang == "ESP":
+				title_txt = "¡FELICITACIONES!"
+				bal_prefix = "Saldo Actual: "
+			elif Global.current_lang == "POR":
+				title_txt = "PARABÉNS!"
+				bal_prefix = "Saldo Atual: "
+			elif Global.current_lang == "ITA":
+				title_txt = "CONGRATULAZIONI!"
+				bal_prefix = "Saldo Attuale: "
+			elif Global.current_lang == "RUS":
+				title_txt = "ПОЗДРАВЛЯЕМ!"
+				bal_prefix = "Текущий баланс: "
+			elif Global.current_lang == "UZB":
+				title_txt = "TABRIKLAYMIZ!"
+				bal_prefix = "Joriy balans: "
+			elif Global.current_lang == "DEU":
+				title_txt = "GLÜCKWUNSCH!"
+				bal_prefix = "Aktuelles Guthaben: "
+			elif Global.current_lang == "FRA":
+				title_txt = "FÉLICITATIONS !"
+				bal_prefix = "Solde actuel : "
+			var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
+			_show_prize_dialog(title_txt, "+" + str(earned_amt) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name),
+		Callable(),
+		func():
 			Global.trigger_network_recovery_now()
-			_show_toast(_get_offline_or_loading_ad_toast())
-			_request_rewarded_ad()
-	elif OS.is_debug_build() and not (OS.get_name() in ["Android", "iOS"]):
-		# Fallback strictly for desktop PC editor testing without mobile AdMob SDK
-		print("AdMob plugin not loaded on desktop debug. Mocking reward.")
-		reward_session_token += 1
-		active_reward_purpose = "general"
-		wheel_on_reward_callback = Callable()
-		_on_rewarded_video_earned(null, null)
-	else:
-		Global.trigger_network_recovery_now()
-		_show_toast(_get_offline_or_loading_ad_toast())
+			if is_instance_valid(self) and is_inside_tree():
+				_show_toast(_get_offline_or_loading_ad_toast())
+	)
 
 func _get_offline_or_loading_ad_toast() -> String:
 	if not Global._is_network_verified:
@@ -11151,73 +11151,6 @@ func _show_prize_dialog(title_txt: String, amount_txt: String, sub_txt: String =
 	)
 	vbox.add_child(ok_btn)
 
-func _on_rewarded_video_earned(_ad_info = null, _reward_data = null):
-	is_rewarded_loading = false
-	# Guard against duplicate AdMob reward signals or unrequested invocations
-	if active_reward_purpose == "none" or reward_session_token == reward_earned_for_session:
-		return
-	reward_earned_for_session = reward_session_token
-	var purpose = active_reward_purpose
-	active_reward_purpose = "none"
-
-	if purpose == "wheel":
-		Global.mark_rewarded_ad_completed(false)
-		Global.track_ad_event("rewarded", "earned", "lucky_wheel")
-		if wheel_on_reward_callback.is_valid():
-			var cb = wheel_on_reward_callback
-			wheel_on_reward_callback = Callable()
-			cb.call()
-		else:
-			Global.lucky_wheel_pending_ad_spins = 1
-			Global.lucky_wheel_ad_spins_used += 1
-			Global.save_progression()
-			if current_wheel_status_callback.is_valid():
-				current_wheel_status_callback.call()
-		_request_rewarded_ad()
-		return
-
-	if purpose != "general":
-		return
-	
-	var earned_amt = Global.rewarded_coin_amount
-	Global.ad_credits += earned_amt
-	Global.mark_rewarded_ad_completed(true)
-	Global.track_ad_event("rewarded", "earned", "shop_watch")
-	Global.save_progression()
-	_refresh_shop_tab()
-	_update_start_button_display()
-	
-	var title_txt = "TEBRİKLER!"
-	var bal_prefix = "Güncel Bakiye: "
-	if Global.current_lang == "ENG":
-		title_txt = "CONGRATULATIONS!"
-		bal_prefix = "Current Balance: "
-	elif Global.current_lang == "ESP":
-		title_txt = "¡FELICITACIONES!"
-		bal_prefix = "Saldo Actual: "
-	elif Global.current_lang == "POR":
-		title_txt = "PARABÉNS!"
-		bal_prefix = "Saldo Atual: "
-	elif Global.current_lang == "ITA":
-		title_txt = "CONGRATULAZIONI!"
-		bal_prefix = "Saldo Attuale: "
-	elif Global.current_lang == "RUS":
-		title_txt = "ПОЗДРАВЛЯЕМ!"
-		bal_prefix = "Текущий баланс: "
-	elif Global.current_lang == "UZB":
-		title_txt = "TABRIKLAYMIZ!"
-		bal_prefix = "Joriy balans: "
-	elif Global.current_lang == "DEU":
-		title_txt = "GLÜCKWUNSCH!"
-		bal_prefix = "Aktuelles Guthaben: "
-	elif Global.current_lang == "FRA":
-		title_txt = "FÉLICITATIONS !"
-		bal_prefix = "Solde actuel : "
-		
-	var curr_name = LANG.get(Global.current_lang, LANG["ENG"]).get("CURRENCY", "Jeton")
-	_show_prize_dialog(title_txt, "+" + str(earned_amt) + " " + curr_name, bal_prefix + str(Global.ad_credits) + " " + curr_name)
-	_request_rewarded_ad()
-
 func _setup_admob():
 	if not Global.is_ads_enabled():
 		return
@@ -11231,8 +11164,6 @@ func _setup_admob():
 		return
 
 	_connect_admob_signals(admob_node)
-	_request_rewarded_ad()
-	Global.maybe_preload_interstitial_if_due()
 	
 	if Global.is_banner_ads_enabled():
 		_ensure_menu_top_banner()
@@ -11243,8 +11174,6 @@ func _on_admob_initialized(_status = null):
 	var admob_node = Global.admob_instance if (Global.admob_instance and is_instance_valid(Global.admob_instance)) else Global.get_node_or_null("Admob")
 	if admob_node:
 		_connect_admob_signals(admob_node)
-		_request_rewarded_ad()
-		Global.maybe_preload_interstitial_if_due()
 		if Global.is_banner_ads_enabled():
 			_ensure_menu_top_banner()
 	_update_shop_notification()
@@ -11263,7 +11192,6 @@ func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
 		Global.remove_all_banners()
 		menu_banner_ad_id = ""
 		is_banner_loading = false
-		is_rewarded_loading = false
 		_ensure_menu_top_banner()
 	_update_start_button_display()
 	_update_shop_notification()
@@ -11276,15 +11204,11 @@ func _on_network_restored():
 	if not is_inside_tree():
 		return
 	menu_banner_retry_count = 0
-	rewarded_retry_count = 0
 	is_banner_loading = false
-	is_rewarded_loading = false
 	if Global.is_ads_enabled():
 		_setup_admob()
 		if Global.is_banner_ads_enabled():
 			_ensure_menu_top_banner()
-		if Global.is_rewarded_ads_enabled():
-			_request_rewarded_ad()
 	_update_start_button_display()
 	_update_shop_notification()
 	if current_tab == 2:
@@ -11300,16 +11224,6 @@ func _on_network_restored():
 
 func _connect_admob_signals(admob_node: Node):
 	if not admob_node: return
-	if not admob_node.is_connected("rewarded_ad_loaded", Callable(self, "_on_rewarded_ad_loaded")):
-		admob_node.connect("rewarded_ad_loaded", Callable(self, "_on_rewarded_ad_loaded"))
-	if not admob_node.is_connected("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_rewarded_dismissed")):
-		admob_node.connect("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_rewarded_dismissed"))
-	if not admob_node.is_connected("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_rewarded_failed_to_show")):
-		admob_node.connect("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_rewarded_failed_to_show"))
-	if not admob_node.is_connected("rewarded_ad_failed_to_load", Callable(self, "_on_rewarded_failed_to_load")):
-		admob_node.connect("rewarded_ad_failed_to_load", Callable(self, "_on_rewarded_failed_to_load"))
-	if not admob_node.is_connected("rewarded_ad_user_earned_reward", Callable(self, "_on_rewarded_video_earned")):
-		admob_node.connect("rewarded_ad_user_earned_reward", Callable(self, "_on_rewarded_video_earned"))
 	if not admob_node.is_connected("banner_ad_loaded", Callable(self, "_on_banner_loaded")):
 		admob_node.connect("banner_ad_loaded", Callable(self, "_on_banner_loaded"))
 	if not admob_node.is_connected("banner_ad_failed_to_load", Callable(self, "_on_banner_failed_to_load")):
@@ -11777,6 +11691,7 @@ func _open_our_games():
 	tw.tween_property(panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _exit_tree():
+	Global.cancel_pending_rewarded_autoshow()
 	if Global.update_available_detected.is_connected(_on_update_available_detected):
 		Global.update_available_detected.disconnect(_on_update_available_detected)
 	if Global.remote_cosmetics_updated.is_connected(_on_remote_cosmetics_updated):
@@ -11795,44 +11710,6 @@ func _exit_tree():
 			admob_node.disconnect("banner_ad_loaded", Callable(self, "_on_banner_loaded"))
 		if admob_node.is_connected("banner_ad_failed_to_load", Callable(self, "_on_banner_failed_to_load")):
 			admob_node.disconnect("banner_ad_failed_to_load", Callable(self, "_on_banner_failed_to_load"))
-		if admob_node.is_connected("rewarded_ad_loaded", Callable(self, "_on_rewarded_ad_loaded")):
-			admob_node.disconnect("rewarded_ad_loaded", Callable(self, "_on_rewarded_ad_loaded"))
-		if admob_node.is_connected("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_rewarded_dismissed")):
-			admob_node.disconnect("rewarded_ad_dismissed_full_screen_content", Callable(self, "_on_rewarded_dismissed"))
-		if admob_node.is_connected("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_rewarded_failed_to_show")):
-			admob_node.disconnect("rewarded_ad_failed_to_show_full_screen_content", Callable(self, "_on_rewarded_failed_to_show"))
-		if admob_node.is_connected("rewarded_ad_failed_to_load", Callable(self, "_on_rewarded_failed_to_load")):
-			admob_node.disconnect("rewarded_ad_failed_to_load", Callable(self, "_on_rewarded_failed_to_load"))
-		if admob_node.is_connected("rewarded_ad_user_earned_reward", Callable(self, "_on_rewarded_video_earned")):
-			admob_node.disconnect("rewarded_ad_user_earned_reward", Callable(self, "_on_rewarded_video_earned"))
-
-func _on_rewarded_ad_loaded(_ad_info = null, _response_info = null):
-	is_rewarded_loading = false
-	rewarded_retry_count = 0
-	print("[AdMob] Rewarded ad loaded and ready.")
-
-func _on_rewarded_dismissed(_ad_info = null):
-	is_rewarded_loading = false
-	var dismissed_token = reward_session_token
-	# Brief grace delay handles adapters where dismissed arrives right before earned_reward
-	get_tree().create_timer(0.4).timeout.connect(func():
-		if not is_instance_valid(self): return
-		if reward_session_token == dismissed_token and reward_earned_for_session != dismissed_token:
-			active_reward_purpose = "none"
-			wheel_on_reward_callback = Callable()
-			if current_wheel_status_callback.is_valid():
-				current_wheel_status_callback.call()
-	)
-	_request_rewarded_ad()
-
-func _on_rewarded_failed_to_show(_ad_info = null, _error_data = null):
-	is_rewarded_loading = false
-	print("[AdMob] Rewarded ad failed to show.")
-	active_reward_purpose = "none"
-	wheel_on_reward_callback = Callable()
-	if current_wheel_status_callback.is_valid():
-		current_wheel_status_callback.call()
-	_request_rewarded_ad()
 
 func _on_banner_loaded(ad_info, _response_info = null):
 	is_banner_loading = false
@@ -11901,20 +11778,6 @@ func _on_banner_failed_to_load(ad_info, error_data):
 	if is_inside_tree() and Global.is_banner_ads_enabled() and menu_banner_ad_id == "":
 		print("[AdMob] Retrying Unified Menu Banner now...")
 		_ensure_menu_top_banner()
-
-func _on_rewarded_failed_to_load(ad_info, error_data):
-	is_rewarded_loading = false
-	var err_code = error_data.get_code() if error_data and error_data.has_method("get_code") else -1
-	var err_msg = error_data.get_message() if error_data and error_data.has_method("get_message") else ""
-	print("[AdMob] Rewarded ad failed to load. Code: ", err_code, " Message: ", err_msg)
-	if rewarded_retry_count >= MAX_MENU_AD_RETRIES:
-		print("[AdMob] Rewarded ad retry cap reached (%d). Stopping automatic retries." % MAX_MENU_AD_RETRIES)
-		return
-	rewarded_retry_count += 1
-	var delay = 30.0 * pow(2.0, rewarded_retry_count - 1) # 30s -> 60s -> 120s
-	await get_tree().create_timer(delay).timeout
-	if is_inside_tree() and Global.is_rewarded_ads_enabled():
-		_request_rewarded_ad()
 
 # ======================================================
 # DAILY QUESTS MODAL
@@ -12100,6 +11963,8 @@ func _open_daily_quests():
 func _open_lucky_wheel():
 	Global.play_click()
 	Global.check_daily_reset()
+	if Global.is_rewarded_ads_enabled() and Global.lucky_wheel_free_spins_used >= 1 and Global.lucky_wheel_pending_ad_spins <= 0 and Global.lucky_wheel_ad_spins_used < 3:
+		Global.preload_rewarded_ad()
 	
 	var coin_tex = preload("res://jeton_icon.svg")
 	
@@ -12265,7 +12130,7 @@ func _open_lucky_wheel():
 	spin_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	vbox.add_child(spin_btn)
 	
-	var spin_state = {"is_spinning": false}
+	var spin_state = {"is_spinning": false, "is_waiting_ad": false}
 	var close_btn = Button.new()
 	
 	var update_wheel_status = func():
@@ -12274,6 +12139,9 @@ func _open_lucky_wheel():
 			close_btn.disabled = true
 			return
 		close_btn.disabled = false
+		if spin_state["is_waiting_ad"]:
+			spin_btn.disabled = true
+			return
 		
 		var free_avail = (Global.lucky_wheel_free_spins_used < 1)
 		var pending_ad = (Global.lucky_wheel_pending_ad_spins > 0)
@@ -12387,8 +12255,13 @@ func _open_lucky_wheel():
 	
 	update_wheel_status.call()
 	current_wheel_status_callback = update_wheel_status
+	current_wheel_wait_settled_callback = func():
+		spin_state["is_waiting_ad"] = false
 	overlay.tree_exiting.connect(func():
+		spin_state["is_waiting_ad"] = false
 		current_wheel_status_callback = Callable()
+		current_wheel_wait_settled_callback = Callable()
+		Global.cancel_pending_rewarded_autoshow()
 	)
 	
 	var live_clock_timer = Timer.new()
@@ -12398,7 +12271,7 @@ func _open_lucky_wheel():
 	live_clock_timer.timeout.connect(func():
 		if not is_instance_valid(overlay): return
 		Global.check_daily_reset()
-		if not spin_state["is_spinning"]:
+		if not spin_state["is_spinning"] and not spin_state["is_waiting_ad"]:
 			update_wheel_status.call()
 	)
 	
@@ -12522,7 +12395,9 @@ func _open_lucky_wheel():
 				else:
 					update_wheel_status.call()
 			else:
+				spin_state["is_waiting_ad"] = true
 				var started = _show_admob_rewarded_for_wheel(func():
+					spin_state["is_waiting_ad"] = false
 					if not is_instance_valid(overlay): return
 					Global.lucky_wheel_pending_ad_spins = 1
 					Global.lucky_wheel_ad_spins_used += 1
@@ -12541,10 +12416,11 @@ func _open_lucky_wheel():
 					elif Global.current_lang == "FRA": earned_txt = "Félicitations ! Tu as gagné 1 tour !"
 					_show_toast(earned_txt)
 				)
-				if started:
+				if started and spin_state["is_waiting_ad"]:
 					spin_btn.disabled = true
-					close_btn.disabled = true
+					close_btn.disabled = false
 				else:
+					spin_state["is_waiting_ad"] = false
 					update_wheel_status.call()
 		else:
 			overlay.queue_free()
@@ -12562,40 +12438,40 @@ func _open_lucky_wheel():
 	close_btn.pressed.connect(func():
 		Global.play_click()
 		if spin_state["is_spinning"]: return
+		spin_state["is_waiting_ad"] = false
+		Global.cancel_pending_rewarded_autoshow()
 		overlay.queue_free()
 	)
 	vbox.add_child(close_btn)
 
 func _show_admob_rewarded_for_wheel(on_reward_callback: Callable) -> bool:
-	if OS.get_name() == "Android" and not Global.has_device_internet_now():
-		Global.trigger_network_recovery_now()
-		_show_toast(_get_offline_or_loading_ad_toast())
-		return false
-	var admob_node = Global.get_admob()
-	if admob_node and admob_node.has_method("show_rewarded_ad"):
-		if admob_node.has_method("is_rewarded_ad_loaded") and admob_node.is_rewarded_ad_loaded():
-			reward_session_token += 1
-			active_reward_purpose = "wheel"
-			wheel_on_reward_callback = on_reward_callback
-			admob_node.show_rewarded_ad()
-			return true
-		else:
+	return Global.show_rewarded_ad_for_reward(
+		func():
+			Global.track_ad_event("rewarded", "earned", "lucky_wheel")
+			if current_wheel_wait_settled_callback.is_valid():
+				current_wheel_wait_settled_callback.call()
+			if on_reward_callback.is_valid():
+				on_reward_callback.call()
+			else:
+				Global.lucky_wheel_pending_ad_spins = 1
+				Global.lucky_wheel_ad_spins_used += 1
+				Global.save_progression()
+				if current_wheel_status_callback.is_valid():
+					current_wheel_status_callback.call(),
+		func():
+			if current_wheel_wait_settled_callback.is_valid():
+				current_wheel_wait_settled_callback.call()
+			if current_wheel_status_callback.is_valid():
+				current_wheel_status_callback.call(),
+		func():
 			Global.trigger_network_recovery_now()
-			_show_toast(_get_offline_or_loading_ad_toast())
-			_request_rewarded_ad()
-			return false
-	elif OS.is_debug_build() and not (OS.get_name() in ["Android", "iOS"]):
-		# Fallback strictly for desktop PC editor testing without mobile AdMob SDK
-		print("[AdMob] Rewarded ad fallback for Lucky Wheel (desktop debug only)...")
-		reward_session_token += 1
-		active_reward_purpose = "wheel"
-		wheel_on_reward_callback = on_reward_callback
-		_on_rewarded_video_earned()
-		return true
-	else:
-		Global.trigger_network_recovery_now()
-		_show_toast(_get_offline_or_loading_ad_toast())
-		return false
+			if current_wheel_wait_settled_callback.is_valid():
+				current_wheel_wait_settled_callback.call()
+			if current_wheel_status_callback.is_valid():
+				current_wheel_status_callback.call()
+			if is_instance_valid(self) and is_inside_tree():
+				_show_toast(_get_offline_or_loading_ad_toast())
+	)
 
 # ======================================================
 # LEADERBOARD MODAL

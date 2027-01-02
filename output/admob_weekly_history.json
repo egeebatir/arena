@@ -1,0 +1,29 @@
+[
+  {
+    "date": "2027-01-02",
+    "generated_at_utc": "2027-01-02T01:04:08.264464+00:00",
+    "currency": "EUR",
+    "summary_7d": {
+      "earnings": 0.0635,
+      "requests": 398,
+      "matched": 241,
+      "match_rate_pct": 60.55,
+      "impressions": 149,
+      "show_rate_pct": 61.83,
+      "clicks": 3,
+      "ctr_pct": 2.01,
+      "ecpm": 0.4262
+    },
+    "summary_28d": {
+      "earnings": 0.0635,
+      "requests": 398,
+      "matched": 241,
+      "match_rate_pct": 60.55,
+      "impressions": 149,
+      "show_rate_pct": 61.83,
+      "clicks": 3,
+      "ctr_pct": 2.01,
+      "ecpm": 0.4262
+    }
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2027-01-01T13:02:43Z",
-  "date": "2027-01-01",
+  "generated_at_utc": "2027-01-02T01:04:54Z",
+  "date": "2027-01-02",
   "skipped_count": 0,
   "coverage": {
     "repos": [
@@ -9,7 +9,7 @@
         "name": "Bol Gol Futbol",
         "path": "c:\\Users\\egebatir\\Documents\\futbol",
         "exists": true,
-        "dirty_files": 17,
+        "dirty_files": 21,
         "audited": true
       },
       {
@@ -25,7 +25,7 @@
         "name": "Futbol Automation",
         "path": "c:\\Users\\egebatir\\Documents\\futbol_automation",
         "exists": true,
-        "dirty_files": 41,
+        "dirty_files": 32,
         "audited": true
       },
       {
@@ -57,7 +57,7 @@
         "name": "ebstudyo.com Web",
         "path": "c:\\Users\\egebatir\\Documents\\Bol Gol Futbol\\webfutbol",
         "exists": true,
-        "dirty_files": 1,
+        "dirty_files": 2,
         "audited": true
       }
     ],
@@ -67,7 +67,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studyoo (TR)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=117, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=116, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -75,7 +75,7 @@
         "platform": "YouTube",
         "handle": "@EB_Studioo (EN)",
         "status": "ready",
-        "detail": "OAuth=OK, UpcomingFixtures=117, CommunitySeriesReady=7",
+        "detail": "OAuth=OK, UpcomingFixtures=116, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -83,7 +83,7 @@
         "platform": "Instagram Reels",
         "handle": "@eb_studyo",
         "status": "ready_bundle",
-        "detail": "ScheduledToday=0, TodayBundles=2, CalendarDays=30, EnvToken=BROWSER_DISPATCH",
+        "detail": "ScheduledToday=0, TodayBundles=1, CalendarDays=30, EnvToken=BROWSER_DISPATCH",
         "audited": true
       },
       {
@@ -91,7 +91,7 @@
         "platform": "TikTok",
         "handle": "@eb_studyo",
         "status": "ready_bundle",
-        "detail": "ScheduledToday=0, TodayBundles=3, CalendarDays=30, CommunitySeriesReady=7",
+        "detail": "ScheduledToday=0, TodayBundles=1, CalendarDays=30, CommunitySeriesReady=7",
         "audited": true
       },
       {
@@ -121,26 +121,26 @@
   "web_and_revenue": {
     "total_views": 2320467,
     "total_downloads": 112,
-    "total_matches": 2197,
-    "global_player_matches": 2127,
-    "stats_age_hours": 0.0,
+    "total_matches": 2215,
+    "global_player_matches": 2144,
+    "stats_age_hours": 1.6,
     "ads_enabled": true,
     "admob_unlock_date": "2026-12-28",
-    "days_to_admob_unlock": -4,
+    "days_to_admob_unlock": -5,
     "admob_guard_safe": true,
     "audited": true
   },
   "experiments": {
-    "ran_analyzer": false,
+    "ran_analyzer": true,
     "matrix_version": "2.1",
-    "total_logged_videos": 12,
+    "total_logged_videos": 13,
     "anti_sameness_compliant": false,
     "winners_count": 0,
     "retire_count": 0,
     "next_experiments": [
       {
         "dimension": "content_pillar",
-        "next_arm": "fixture",
+        "next_arm": "pillar_a_historic",
         "current_samples": 0,
         "target_samples": 5
       },
@@ -181,7 +181,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2027-01-01T03:29:41Z",
-    "age_hours": 9.5,
+    "age_hours": 21.6,
     "ga4_status": "ok",
     "clean_human_users": 49,
     "clean_human_sessions": 61,
@@ -210,7 +210,7 @@
     "exists": true,
     "refreshed": false,
     "generated_at_utc": "2027-01-01T03:29:53Z",
-    "age_hours": 9.52,
+    "age_hours": 21.56,
     "stale": true,
     "bolgol_production": "47 (1.2.6) (completed)",
     "dashdog_alpha": "1.2.2 (completed)",
@@ -224,15 +224,15 @@
     "completed": [
       "Ekosistem kapsam denetimi tamamlandi: 7/7 repo ve 5/5 sosyal kanal tarandi (0 atlanan).",
       "7/24 Canli yayin HUD ve komutsuz sohbet ayristirici 3 canli repo arasinda %100 esitlendi.",
-      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,197 toplam mac (2,127 gercek oyuncu).",
+      "ebstudyo.com canli sayaclar guncel: 2,320,467 izlenme, 112 indirme, 2,215 toplam mac (2,144 gercek oyuncu).",
       "GA4 temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim), Play Store tiklamasi: 18 (9 kullanici), Google organik: 26 ve ChatGPT AI arama: 7 kullanici.",
       "AdMob canli durumda (ads_enabled=true; 29 Aralik 2026 yeniden etkinlestirildi, 2/2 test cihazi dogrulandi).",
-      "Surekli deney motoru v2.1 aktif (12 kayitli video, anti-tekrar=WARN)."
+      "Surekli deney motoru v2.1 aktif (13 kayitli video, anti-tekrar=WARN)."
     ],
     "next_actions": [
       "Google Insights aksiyonu: Temiz insan trafigi: 49 kullanici / 61 oturum (%55.7 etkilesim, ort 110.5 sn).",
       "Google Insights aksiyonu: Otomasyon/QA kaynakli 100 masaustu oturum ayristirildi; Shorts aciklama linki yerine kanal bio linki ve Play Store isim aratma CTA'sina odaklan.",
-      "Deney sirasi: [content_pillar] boyutunda 'fixture' varyantini test et (0/5 ornek).",
+      "Deney sirasi: [content_pillar] boyutunda 'pillar_a_historic' varyantini test et (0/5 ornek).",
       "Deney sirasi: [concept_id] boyutunda 'classic_36s_cinema' varyantini test et (0/5 ornek).",
       "Deney sirasi: [engagement_cue_mode] boyutunda 'like_vs_comment' varyantini test et (0/5 ornek).",
       "Deney sirasi: [thumbnail_style] boyutunda 'clash_diagonal' varyantini test et (0/5 ornek).",
@@ -245,10 +245,11 @@
       "Haftalik otomatik kazanan varyant terfisi: 7 gunluk metriklerle en yuksek izlenme/etkilesim alan formatlari varsayilan yap."
     ],
     "overdue_gaps": [
-      "futbol reposunda commitlenmemis 17 degisiklik var.",
-      "futbol_automation reposunda commitlenmemis 41 degisiklik var.",
-      "webfutbol reposunda commitlenmemis 1 degisiklik var.",
-      "PLAY_CONSOLE_AUDIT.json eskidi (9.52 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
+      "futbol reposunda commitlenmemis 21 degisiklik var.",
+      "futbol_automation reposunda commitlenmemis 32 degisiklik var.",
+      "webfutbol reposunda commitlenmemis 2 degisiklik var.",
+      "GOOGLE_INSIGHTS_REPORT.json eskidi (21.6 saat); '--refresh-insights' ile yenilenmeli.",
+      "PLAY_CONSOLE_AUDIT.json eskidi (21.56 saat); yayin/derleme oncesi '--refresh-play' ile yenilenmeli."
     ],
     "approvals_needed": [
       "AdSense kurulumu eksik: odeme bilgilerini ekleme ve ebstudyo.com sitesini baglama islemi kullanici onayi/islem bekliyor.",

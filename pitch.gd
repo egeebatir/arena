@@ -630,9 +630,11 @@ var arena_ambient_fx: ArenaAmbientFX
 @onready var ball1 = $Ball1
 @onready var ball2 = $Ball2
 
+var _match_interstitial_preloaded: bool = false
+
 func _ready():
 	Engine.time_scale = 1.0 # Remove raw time_scale speedup/slowdown 
-	Global.preload_interstitial_ad()
+	_match_interstitial_preloaded = false
 	if is_instance_valid(Global.bg_music_player) and Global.bg_music_player.playing:
 		Global.bg_music_player.stop()
 	
@@ -854,10 +856,6 @@ func _on_ad_config_updated(_ads_active: bool, _promo_active: bool):
 			_request_match_bottom_banner()
 	else:
 		_clean_match_banner()
-	if Global.is_interstitial_ads_enabled():
-		Global.maybe_preload_interstitial_if_due()
-	if Global.is_rewarded_ads_enabled():
-		Global.preload_rewarded_ad()
 
 func _on_network_restored():
 	if not is_inside_tree():
@@ -865,10 +863,6 @@ func _on_network_restored():
 	match_banner_retry_count = 0
 	if Global.is_banner_ads_enabled() and match_banner_ad_id == "":
 		_request_match_bottom_banner()
-	if Global.is_rewarded_ads_enabled():
-		Global.preload_rewarded_ad()
-	if Global.is_interstitial_ads_enabled():
-		Global.maybe_preload_interstitial_if_due()
 
 func _on_banner_ad_loaded(ad_info, _response_info = null):
 	if not is_inside_tree() or not Global.is_banner_ads_enabled() or get_tree().current_scene != self:
@@ -937,6 +931,7 @@ func _clean_match_banner():
 			admob_node.banner_anchor_to_safe_area = false
 
 func _exit_tree():
+	Global.cancel_pending_rewarded_autoshow()
 	if Global.ad_config_updated.is_connected(_on_ad_config_updated):
 		Global.ad_config_updated.disconnect(_on_ad_config_updated)
 	if Global.network_restored.is_connected(_on_network_restored):
@@ -2297,6 +2292,7 @@ func _reset_match_for_replay():
 	ball2.init_ball(Global.away_team_name, CENTER, ARENA_RADIUS, ball1.position)
 	
 	state = "FIRST_HALF"
+	_match_interstitial_preloaded = false
 	start_delay_timer = int(0.5 * FPS_TARGET)
 	kickoff_whistle_played = false
 	update_card_ui()
@@ -2510,6 +2506,10 @@ func _physics_process(delta):
 			elif penalty_scheduled_this_half and not penalty_used_this_half and goal_cooldown_timer <= 0.0 and sim_minute >= penalty_trigger_minute:
 				_start_penalty_bonus()
 			
+			if state == "SECOND_HALF" and sim_minute >= 75 and not _match_interstitial_preloaded and not Global.is_automation_mode:
+				_match_interstitial_preloaded = true
+				Global.maybe_preload_interstitial_if_due()
+			
 			if sim_minute >= half_offset + 45:
 				display_added_time = true
 				var added_t = added_time_1 if state == "FIRST_HALF" else added_time_2
@@ -2611,8 +2611,6 @@ func _physics_process(delta):
 						"coins": int(pending_match_reward.get("total", 0)),
 						"fav_win": bool(pending_match_reward.get("fav_win", false))
 					})
-					Global.maybe_preload_interstitial_if_due()
-					Global.preload_rewarded_ad()
 					
 		if not Global.is_automation_mode and not post_match_reward_shown and not pending_match_reward.is_empty() and end_match_timer > int(0.85 * FPS_TARGET):
 			post_match_reward_shown = true
